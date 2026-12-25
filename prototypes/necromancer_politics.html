@@ -1,0 +1,587 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data:">
+<title>Movements of the Republic (prototype)</title>
+<script>
+/* =====================================================================
+   EDIT HERE. Every number and every text of the prototype is in CONFIG.
+   All numbers are drafts. Texts are pairs: { en: '...', ru: '...' }.
+   {curly} words inside a text are filled in by the page.
+   ===================================================================== */
+const CONFIG = {
+
+  rules: {
+    limit: 300,             // points of all movements a republic can hold
+    pointsPerShield: 3,     // points above the limit that cost 1 shield
+    winGain: 25,            // an election win adds this to the winner's movement
+    // Placeholders for the yearly change. Replace with the real sources.
+    rulerPerYear: 2,        // the ruler adds this to their movement
+    ministerPerYear: 1,     // each minister adds this to their movement
+    fadePercent: 4,         // every movement loses this % of its value per year
+    yearsBetweenElections: 6
+  },
+
+  start: { language: 'en', layout: 'panel', example: 1 },   // example: 0 is the first
+  firstElection: { day: 1, month: 3, year: 1343 },
+
+  // bonus: `max` is the bonus at 100; it grows evenly from 0.
+  movements: [
+    { id: 'orthodox', icon: 'ladder',
+      name: { en: 'Orthodox', ru: 'Ортодоксы' },
+      line: { en: 'Everyone climbs in person. The queue is shared, the ladder is your own.',
+              ru: 'Каждый поднимается сам. Очередь общая, лестница своя.' },
+      bonus: [ { max: 20, unit: '%', en: 'Research', ru: 'Исследования' } ] },
+    { id: 'liquidators', icon: 'throne',
+      name: { en: 'Liquidators', ru: 'Ликвидаторы' },
+      line: { en: 'Somebody always takes an empty throne. Burn the throne too.',
+              ru: 'Пустой трон всегда кто-нибудь займёт. Сожгите и трон.' },
+      bonus: [ { max: 20, unit: '%', en: 'Siege', ru: 'Осада' },
+               { max: 10, unit: '%', en: 'Morale', ru: 'Боевой дух' } ] },
+    { id: 'humanists', icon: 'door',
+      name: { en: 'Humanists', ru: 'Гуманисты' },
+      line: { en: 'Ask me again at the very door.',
+              ru: 'Спросите меня ещё раз у самой двери.' },
+      bonus: [ { max: 10, unit: '', en: 'Satisfaction of the living', ru: 'Довольство живых' },
+               { max: 20, unit: '%', en: 'Migration', ru: 'Миграция' } ] },
+    { id: 'radicals', icon: 'ring',
+      name: { en: 'Radicals', ru: 'Радикалы' },
+      line: { en: 'You do not ask a drowning man to fill in a form.',
+              ru: 'Утопающего не просят заполнить анкету.' },
+      bonus: [ { max: 100, unit: '%', en: 'Speed of turning undead', ru: 'Скорость обращения в нежить' } ] },
+    { id: 'revisionists', icon: 'wheat',
+      name: { en: 'Revisionists', ru: 'Ревизионисты' },
+      line: { en: 'Let us haggle one summer out of heaven, and the wheat will do the rest.',
+              ru: 'Выторгуем у неба одно лето, а остальное сделает пшеница.' },
+      bonus: [ { max: 25, unit: '%', en: 'Trade', ru: 'Торговля' } ] },
+    { id: 'avantgardists', icon: 'return',
+      name: { en: 'Avant-gardists', ru: 'Авангардисты' },
+      line: { en: 'The first to go must be able to come back for us.',
+              ru: 'Кто уйдёт первым, должен суметь за нами вернуться.' },
+      bonus: [ { max: 10, unit: '', en: 'Skill of ruler and ministers', ru: 'Навыки правителя и министров' } ] },
+    { id: 'collectivists', icon: 'gate',
+      name: { en: 'Collectivists', ru: 'Коллективисты' },
+      line: { en: 'Make the door to heaven as wide as the square.',
+              ru: 'Сделаем дверь на небо шириной с площадь.' },
+      bonus: [ { max: -30, unit: '%', en: 'Upkeep of constructs', ru: 'Содержание конструктов' },
+               { max: 15, unit: '%', en: 'Building speed', ru: 'Стройка' } ] },
+    { id: 'restorers', icon: 'well',
+      name: { en: 'Restorers', ru: 'Реставраторы' },
+      line: { en: 'The power was stolen from a common well. We will find the well.',
+              ru: 'Силу украли из общего колодца. Мы найдём этот колодец.' },
+      bonus: [ { max: 15, unit: '%', en: 'Raw materials', ru: 'Добыча сырья' } ] },
+    { id: 'deliverers', icon: 'address',
+      name: { en: 'Deliverers', ru: 'Вызволители' },
+      line: { en: 'They look for the afterlife, to bring captured citizens home. We have the names. Now we need the address.',
+              ru: 'Ищут загробный мир, чтобы вернуть домой пленённых граждан. Имена у нас есть. Теперь нужен адрес.' },
+      bonus: [ { max: -25, unit: '%', en: 'War exhaustion', ru: 'Усталость от войны' } ] }
+  ],
+
+  // values: in the order of the movements above.
+  // ruler, ministers (up to 6), candidates (up to 3): [person, movement].
+  examples: [
+    { name: { en: 'One at 95', ru: 'Одно на 95' },
+      values: [95, 5, 5, 5, 5, 5, 5, 5, 5],
+      ruler: ['kord', 'orthodox'],
+      ministers: [['tarn', 'orthodox'], ['belik', 'orthodox'], ['osk', 'orthodox'], ['grau', 'orthodox']],
+      candidates: [['lisk', 'orthodox'], ['morn', 'humanists']] },
+    { name: { en: 'Balanced, 290', ru: 'Равновесие, 290' },
+      values: [40, 35, 30, 35, 30, 25, 35, 30, 30],
+      ruler: ['kord', 'orthodox'],
+      ministers: [['tarn', 'liquidators'], ['belik', 'humanists'], ['osk', 'collectivists'], ['grau', 'radicals'], ['venn', 'restorers']],
+      candidates: [['lisk', 'avantgardists'], ['morn', 'revisionists'], ['dahl', 'deliverers']] },
+    { name: { en: 'Crowded, 450', ru: 'Тесно, 450' },
+      values: [70, 45, 55, 60, 40, 35, 65, 50, 30],
+      ruler: ['osk', 'collectivists'],
+      ministers: [['tarn', 'orthodox'], ['belik', 'orthodox'], ['kord', 'radicals'], ['grau', 'radicals'], ['venn', 'collectivists'], ['sidor', 'humanists']],
+      candidates: [['lisk', 'orthodox'], ['morn', 'liquidators'], ['dahl', 'avantgardists']] },
+    { name: { en: 'All at 100', ru: 'Все на 100' },
+      values: [100, 100, 100, 100, 100, 100, 100, 100, 100],
+      ruler: ['grau', 'radicals'],
+      ministers: [['tarn', 'orthodox'], ['belik', 'liquidators'], ['osk', 'collectivists'], ['kord', 'revisionists'], ['venn', 'restorers'], ['sidor', 'deliverers']],
+      candidates: [['lisk', 'avantgardists'], ['morn', 'humanists'], ['dahl', 'collectivists']] }
+  ],
+
+  people: {
+    kord:   { en: 'Vesna Kord',    ru: 'Весна Корд' },
+    tarn:   { en: 'Ilmar Tarn',    ru: 'Ильмар Тарн' },
+    belik: { en: 'Zora Belik',    ru: 'Зора Белик' },
+    osk:    { en: 'Matthias Osk',  ru: 'Маттиас Оск' },
+    grau:   { en: 'Henrika Grau',  ru: 'Хенрика Грау' },
+    venn:   { en: 'Joost Venn',    ru: 'Йост Венн' },
+    sidor:  { en: 'Pavel Sidor',   ru: 'Павел Сидор' },
+    lisk:   { en: 'Agna Lisk',     ru: 'Агна Лиск' },
+    morn:   { en: 'Tobias Morn',   ru: 'Тобиас Морн' },
+    dahl:   { en: 'Runa Dahl',     ru: 'Руна Даль' }
+  },
+
+  months: {
+    en: ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'],
+    ru: ['января', 'февраля', 'марта', 'апреля', 'мая', 'июня', 'июля', 'августа', 'сентября', 'октября', 'ноября', 'декабря']
+  },
+
+  // Texts of the game window.
+  text: {
+    title:         { en: 'Movements of the Republic', ru: 'Движения республики' },
+    shield:        { en: 'Shield', ru: 'Щит' },
+    shieldOf:      { en: '{n} of 100', ru: '{n} из 100' },
+    headFull:      { en: 'The shield is whole', ru: 'Щит цел' },
+    headWeak:      { en: 'The shield is weakened', ru: 'Щит ослаблен' },
+    headGone:      { en: 'There is no shield', ru: 'Щита нет' },
+    whyFull:       { en: 'All movements together have {total} points. The republic can hold {limit}.',
+                     ru: 'У всех движений вместе {total}. Республика вмещает {limit}.' },
+    whyWeak:       { en: 'The movements are too strong together: {total} points, and the republic can hold {limit}.',
+                     ru: 'Движения вместе слишком сильны: {total}, а республика вмещает {limit}.' },
+    ledgerTotal:   { en: 'All movements together', ru: 'Все движения вместе' },
+    ledgerLimit:   { en: 'The republic can hold', ru: 'Республика вмещает' },
+    ledgerOver:    { en: 'Over the limit', ru: 'Сверх предела' },
+    ledgerRoom:    { en: 'Room left', ru: 'Ещё есть место' },
+    ledgerLost:    { en: 'Shield lost (1 per {k})', ru: 'Потеря щита (1 за {k})' },
+    markLimit:     { en: 'limit {n}', ru: 'предел {n}' },
+    markGone:      { en: 'no shield {n}', ru: 'щита нет {n}' },
+    perYear:       { en: 'per year', ru: 'в год' },
+    election:      { en: 'Next election', ru: 'Следующие выборы' },
+    ifWins:        { en: 'After a win', ru: 'В случае победы' },
+    total:         { en: 'Total', ru: 'Всего' },
+    government:    { en: 'Government', ru: 'Правительство' },
+    ruler:         { en: 'Ruler', ru: 'Правитель' },
+    minister:      { en: 'Minister', ru: 'Министр' },
+    candidate:     { en: 'Candidate', ru: 'Кандидат' },
+    vacant:        { en: 'Vacant', ru: 'Вакансия' },
+    now:           { en: 'Now ({n} of 100)', ru: 'Сейчас ({n} из 100)' },
+    atFull:        { en: 'At 100', ru: 'При 100' },
+    changeFrom:    { en: 'Change per year', ru: 'Изменение в год' },
+    fades:         { en: 'Fades by itself ({n}% of its value)', ru: 'Угасает само ({n} % от значения)' },
+    capped:        { en: 'Stops at 100', ru: 'Не выше 100' },
+    floored:       { en: 'Stops at 0', ru: 'Не ниже 0' },
+    sum:           { en: 'Result', ru: 'Итог' },
+    members:       { en: 'People', ru: 'Люди' },
+    nobody:        { en: 'Nobody in office or on the ballot', ru: 'Никого в правительстве и в бюллетене' },
+    winTip:        { en: 'A win adds {n} to the movement of the winner, up to 100. The winner becomes the ruler.',
+                     ru: 'Победа даёт движению победителя +{n}, но не выше 100. Победитель становится правителем.' },
+    shieldTip:     { en: 'The shield protects the country from what the gods send. The weaker it is, the more disasters get through, such as bad weather. The office does not record where a storm came from: nobody can know that.',
+                     ru: 'Щит защищает страну от того, что посылают боги. Чем он слабее, тем больше бедствий проходит, например непогода. Откуда пришла буря, канцелярия не записывает: этого не может знать никто.' },
+    rulerTip:      { en: 'Adds {n} per year to the movement: {m}.', ru: 'Даёт {n} в год движению: {m}.' }
+  },
+
+  // Texts of the test bench around the window. They are not part of the game.
+  bench: {
+    title:    { en: 'Prototype tools', ru: 'Инструменты прототипа' },
+    note:     { en: 'Not part of the window.', ru: 'Не часть окна.' },
+    layout:   { en: 'Layout', ru: 'Макет' },
+    panel:    { en: 'Side panel', ru: 'Боковая панель' },
+    wide:     { en: 'Wide window', ru: 'Широкое окно' },
+    language: { en: 'Language', ru: 'Язык' },
+    examples: { en: 'Examples', ru: 'Примеры' },
+    values:   { en: 'Values', ru: 'Значения' },
+    wins:     { en: 'Hold the election', ru: 'Провести выборы' },
+    winBtn:   { en: '{name} wins', ru: 'Победа: {name}' },
+    winNote:  { en: 'The winner becomes the ruler, and the old ruler runs next time.',
+                ru: 'Победитель становится правителем, а прежний правитель идёт на следующие выборы.' }
+  }
+};
+/* ===================== END OF THE PART TO EDIT ===================== */
+</script>
+<style>
+:root{
+  --paper:#e6eadd; --paper2:#d8dfce; --rule:#b3bfab; --ink:#16231e; --soft:#46564d;
+  --green:#2b5a4b; --red:#a81f2d; --redtext:#9c1826; --yellow:#f4bd3a;
+  --bench:#343a38; --benchtext:#e7ebe8;
+  --body:Arial,"Liberation Sans",sans-serif;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bench);color:var(--benchtext);font:14px/1.35 var(--body)}
+button{font:inherit;color:inherit;cursor:pointer}
+svg.i{width:1em;height:1em;display:block;flex:none;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+
+/* ---------- bench ---------- */
+.bar{display:flex;flex-wrap:wrap;gap:10px 24px;padding:10px 16px;border-bottom:1px solid #56605c}
+.grp{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.grp>span{color:#b5c0ba;margin-right:2px}
+.bar button,.tools button{background:#48514d;border:1px solid #6c7772;border-radius:3px;padding:5px 11px}
+.bar button:hover,.tools button:hover{background:#59645f}
+.bar button[aria-pressed=true]{background:var(--benchtext);color:#1c2220;border-color:var(--benchtext)}
+:focus-visible{outline:2px solid var(--yellow);outline-offset:1px}
+.stage{display:flex;flex-wrap:wrap;gap:20px;padding:16px;align-items:flex-start}
+.tools{width:270px;flex:none}
+.tools h2{font-size:15px;margin:0}
+.tools h3{font-size:14px;margin:16px 0 6px}
+.tools p{margin:2px 0 0;color:#b5c0ba;font-size:13px}
+.sl{display:grid;grid-template-columns:20px 1fr 32px;gap:0 8px;align-items:center;margin-bottom:5px}
+.sl svg{font-size:20px;grid-row:span 2}
+.sl output{text-align:right;font-weight:bold;grid-row:span 2;grid-column:3;grid-row:1/3}
+.sl label{grid-column:2;font-size:13px;line-height:1.2}
+.sl input{grid-column:2;width:100%;margin:0;height:18px;accent-color:var(--yellow)}
+#wins{display:grid;gap:6px}
+#wins button{display:flex;gap:8px;align-items:center;text-align:left}
+#wins svg{font-size:18px}
+@media (max-width:1430px){
+  .wide-on .tools{width:1100px;max-width:100%}
+  .wide-on #sliders{display:grid;grid-template-columns:repeat(3,1fr);gap:2px 24px}
+  .wide-on #wins{grid-template-columns:repeat(3,1fr)}
+}
+
+/* ---------- shared window parts ---------- */
+.win{background:var(--paper);color:var(--ink);border:3px solid var(--ink);flex:none;box-shadow:0 6px 24px #0007}
+.win h1,.win h2{font-weight:bold;margin:0}
+.top{background:var(--ink);color:var(--paper);display:flex;align-items:center;justify-content:space-between;padding:0 14px;height:44px;border-bottom:4px solid var(--red)}
+.top h1{font-size:23px;line-height:1}
+.num{font-variant-numeric:tabular-nums;white-space:nowrap}
+.up{color:var(--green)} .down{color:var(--redtext)}
+.meter{height:8px;background:var(--paper2);border:1px solid var(--soft)}
+.meter i{display:block;height:100%;background:var(--green)}
+.chips{display:flex;gap:3px;align-items:center}
+.chip{display:flex;align-items:center;justify-content:center;width:19px;height:19px;font-size:13px;border:1px solid var(--ink);flex:none}
+.chip.ruler{background:var(--ink);color:var(--yellow)}
+.chip.minister{background:var(--ink);color:var(--paper)}
+.chip.candidate{border-style:dashed}
+.sec{display:flex;justify-content:space-between;align-items:baseline;border-bottom:2px solid var(--ink);padding-bottom:3px}
+.sec h2{font-size:18px;line-height:1.15}
+.sec span{font-weight:bold}
+[data-tip]{cursor:help}
+
+/* poster with the shield: green = whole, red = weakened, black = gone */
+.poster{color:#fff;padding:12px 14px}
+.poster.full{background:var(--green)} .poster.weak{background:var(--red)} .poster.gone{background:#0d1311}
+.poster h2{font-size:25px;line-height:1.1}
+.shield{position:relative;flex:none}
+.shield svg{display:block;width:100%;height:100%}
+.shield b{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font:bold 27px/1 var(--body);padding-bottom:8%}
+.total{position:relative;height:16px;background:#0005;border:1px solid #fff9}
+.total i{position:absolute;top:0;bottom:0}
+.total .in{background:#fff;left:0} .total .over{background:var(--yellow)}
+.total u{position:absolute;top:-4px;bottom:-4px;width:2px;background:#fff;box-shadow:0 0 0 1px #0009}
+.marks{position:relative;height:17px;font-size:13px;margin-top:4px}
+.marks span{position:absolute;transform:translateX(-50%);white-space:nowrap}
+
+/* ---------- layout A: side panel ---------- */
+.panel{width:500px}
+.panel .poster .row{display:flex;gap:14px;align-items:center;margin-bottom:12px}
+.panel .shield{width:66px;height:76px}
+.panel .poster p{margin:3px 0 0}
+.panel .rows{padding:2px 12px 0}
+.mv{display:grid;grid-template-columns:30px 1fr 54px 40px;gap:0 8px;align-items:center;padding:5px 2px 6px;border-bottom:1px solid var(--rule)}
+.mv:hover,.card:hover,.gov li:hover{background:var(--paper2)}
+.mv>svg{font-size:28px;grid-row:1/3}
+.mv .nm{display:flex;justify-content:space-between;font-weight:bold;font-size:15px;min-width:0}
+.mv .ch{text-align:right}
+.mv .vl{text-align:right;font:bold 20px/1 var(--body)}
+.mv .bn{font-size:12.5px;color:var(--soft);white-space:nowrap;grid-column:2/5}
+.mv .meter{grid-column:1/5;margin-top:3px;height:7px}
+.colhead{display:flex;justify-content:space-between;align-items:center;font-size:12.5px;color:var(--soft);padding:6px 60px 2px 14px;white-space:nowrap}
+.key{display:flex;align-items:center;gap:5px}
+.key .chip:not(:first-child){margin-left:9px}
+.panel .el{padding:9px 12px 12px}
+.panel .cand{display:grid;grid-template-columns:26px 1fr auto;gap:0 9px;align-items:center;padding:5px 2px;border-bottom:1px solid var(--rule)}
+.panel .cand:last-child{border:0;padding-bottom:0}
+.panel .cand>svg{font-size:24px}
+.panel .cand .who{font-weight:bold}
+.panel .cand small{font-size:12.5px;color:var(--soft);display:block}
+.panel .cand .fx{display:grid;grid-template-columns:auto auto;gap:0 8px;font-size:13px;text-align:right}
+
+/* ---------- layout B: wide window ---------- */
+.wide{width:1100px;height:750px;display:grid;grid-template-rows:auto 1fr}
+.wide .in2{display:grid;grid-template-columns:1fr 330px;min-height:0}
+.wide .left{padding:12px 14px;display:flex;flex-direction:column;justify-content:space-between;min-width:0}
+.cards{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.card{border:2px solid var(--ink);padding:8px 10px;height:156px;display:flex;flex-direction:column;min-width:0}
+.card .hd{display:flex;align-items:center;gap:7px;margin-bottom:6px}
+.card .hd svg{font-size:32px}
+.card .hd h2{font-size:16px;line-height:1.1;flex:1;min-width:0}
+.card .hd b{font:bold 25px/1 var(--body)}
+.card .bn{font-size:13px;line-height:1.3;margin-top:6px;flex:1}
+.card .bn div{display:flex;justify-content:space-between;gap:6px}
+.card .bn b{white-space:nowrap}
+.card .ft{display:flex;justify-content:space-between;align-items:center;min-height:19px;font-size:13px}
+.ballots{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:8px}
+.ballot{background:#f4f6ef;border:1px solid var(--soft);padding:8px 10px;min-width:0}
+.ballot .who{display:flex;gap:8px;align-items:center;font-weight:bold;font-size:15px;line-height:1.2;margin-bottom:6px}
+.ballot .who>svg{font-size:26px}
+.ballot .who div{flex:1}
+.ballot .who small{display:block;font-weight:normal;font-size:13px;color:var(--soft)}
+.ballot .ln{display:flex;justify-content:space-between;border-top:1px dotted var(--soft);padding:3px 0 2px;font-size:13.5px}
+.wide .right{border-left:3px solid var(--ink);display:flex;flex-direction:column;min-width:0}
+.wide .poster{padding:14px 16px 12px}
+.wide .poster .row{display:flex;gap:14px;align-items:center;min-height:110px;margin-bottom:14px}
+.wide .shield{width:92px;height:106px}
+.wide .poster p{margin:5px 0 0}
+.wide .shield b{font-size:38px}
+.sumup{margin-top:10px}
+.sumup div{display:flex;justify-content:space-between;border-top:1px solid #fff6;padding:4px 0}
+.sumup .big{font-weight:bold}
+.gov{padding:12px 16px;flex:1}
+.gov ul{list-style:none;margin:0;padding:0}
+.gov li{display:grid;grid-template-columns:19px 1fr 20px;gap:8px;align-items:center;border-bottom:1px solid var(--rule);padding:3px 0;min-height:35px;line-height:1.2}
+.gov li svg.mvi{font-size:20px}
+.gov small{font-size:12.5px;color:var(--soft);display:block}
+.gov .empty{color:var(--soft)}
+.gov .empty .chip{border-style:dotted;border-color:var(--soft)}
+
+/* ---------- tooltip ---------- */
+#tip{position:fixed;z-index:9;width:320px;background:var(--ink);color:#eef2ea;border:1px solid var(--yellow);padding:10px 12px;font-size:13px;pointer-events:none;opacity:0;transition:opacity .12s;left:0;top:0}
+#tip.on{opacity:1}
+#tip h3{font:bold 18px/1.1 var(--body);margin:0 0 4px}
+#tip p{margin:0 0 6px}
+#tip h4{margin:8px 0 2px;font-size:13px;color:var(--yellow)}
+#tip .l{display:flex;justify-content:space-between;gap:12px}
+#tip .l b{white-space:nowrap}
+#tip .s{border-top:1px solid #fff5;margin-top:2px;padding-top:2px}
+@media (prefers-reduced-motion:reduce){#tip{transition:none}}
+</style>
+</head>
+<body>
+<header class="bar" id="bar"></header>
+<main class="stage">
+  <section id="window"></section>
+  <aside class="tools">
+    <h2 id="tTitle"></h2><p id="tNote"></p>
+    <h3 id="tValues"></h3><div id="sliders"></div>
+    <h3 id="tWins"></h3><div id="wins"></div><p id="tWinNote"></p>
+  </aside>
+</main>
+<div id="tip" role="tooltip"></div>
+
+<script>
+'use strict';
+/* ---------- icons, drawn for this prototype on a 24 x 24 grid ---------- */
+const ICONS = {
+  ladder:  '<path d="M8 2v20M16 2v20M8 6h8M8 10.7h8M8 15.3h8M8 20h8"/>',
+  throne:  '<path d="M6 22v-9h12v9M6 17h12M8 13V9M16 13V9"/><path d="M12 10c-3 0-4-2-3-4 .5 1 1 1 1.3 1C10 4.500 11 3 13 1.500c-.3 2 2.500 3 2.500 5.500 0 2-1.500 3-3.500 3z"/>',
+  door:    '<path d="M3 22h18M6 22V3h12v19M6 3l8 3v16"/><path d="M11 13v1.500"/>',
+  ring:    '<circle cx="12" cy="12" r="9.500"/><circle cx="12" cy="12" r="4"/><path d="M9.200 9.200 5.300 5.300M14.800 9.200l3.900-3.900M9.200 14.800l-3.900 3.900M14.800 14.800l3.900 3.900"/>',
+  wheat:   '<path d="M12 22V7M12 7c-2-2-2-4 0-5.500 2 1.500 2 3.500 0 5.500zM12 12c-3 0-5-1.500-5-4.500 3 0 5 1.500 5 4.500zM12 12c3 0 5-1.500 5-4.500-3 0-5 1.500-5 4.500zM12 17.500c-3 0-5-1.500-5-4.500 3 0 5 1.500 5 4.500zM12 17.500c3 0 5-1.500 5-4.500-3 0-5 1.500-5 4.500z"/>',
+  return:  '<path d="M3 20h10a7 7 0 0 0 0-14H5M9 2 5 6l4 4"/><circle cx="4" cy="20" r="1"/>',
+  gate:    '<path d="M2 22h20M4 22V10a8 8 0 0 1 16 0v12M12 2v20M9.500 14v1.500M14.500 14v1.500"/>',
+  well:    '<path d="M3 8l9-6 9 6zM5 8v7M19 8v7M3 15h18l-1.500 7h-15zM12 8v3M10 11h4v2.500h-4z"/>',
+  address: '<path d="M12 22c-5-6-7-9-7-12.500a7 7 0 0 1 14 0C19 13 17 16 12 22z"/><path d="M9 12.500V9l3-2.500L15 9v3.500z"/>',
+  ruler:   '<path d="M4 18 3 7l5 4 4-7 4 7 5-4-1 11zM4 21.500h16"/>',
+  minister:'<path d="M9 3h6l-1 8h-4zM5 15c0-3 3-4 7-4s7 1 7 4v2H5zM4 21h16"/>',
+  candidate:'<path d="M3 11h18v10H3zM8 11V3h8v8M10 6.500l1.500 1.500L14 5"/>'
+};
+const SHIELD_PATH = 'M32 3 60 12v24c0 18-12 30-28 37C16 66 4 54 4 36V12z';
+const ico = (n, c = '') => `<svg class="i ${c}" viewBox="0 0 24 24" aria-hidden="true">${ICONS[n]}</svg>`;
+
+/* ---------- state and model ---------- */
+const R = CONFIG.rules, M = CONFIG.movements;
+const S = { lang: CONFIG.start.language, layout: CONFIG.start.layout };
+const byId = id => M.find(m => m.id === id);
+const $ = id => document.getElementById(id);
+
+function loadExample(i) {
+  const e = CONFIG.examples[i];
+  S.example = i;
+  S.values = Object.fromEntries(M.map((m, k) => [m.id, e.values[k]]));
+  S.ruler = e.ruler;
+  S.ministers = e.ministers.slice(0, 6);
+  S.candidates = e.candidates.slice(0, 3);
+  S.date = { ...CONFIG.firstElection };
+}
+const clamp = v => Math.max(0, Math.min(100, v));
+const totalOf = vals => M.reduce((s, m) => s + vals[m.id], 0);
+const shieldOf = total => clamp(100 - Math.max(0, total - R.limit) / R.pointsPerShield);
+const goneAt = () => R.limit + 100 * R.pointsPerShield;
+
+function changeOf(id) {           // yearly change with its sources
+  const parts = [];
+  if (S.ruler[1] === id) parts.push([`${t('ruler')}: ${person(S.ruler[0])}`, R.rulerPerYear]);
+  for (const [p, m] of S.ministers) if (m === id) parts.push([`${t('minister')}: ${person(p)}`, R.ministerPerYear]);
+  const v = S.values[id], fade = -v * R.fadePercent / 100;
+  if (fade) parts.push([t('fades', { n: num(R.fadePercent) }), fade]);
+  const raw = parts.reduce((s, p) => s + p[1], 0), real = clamp(v + raw) - v;
+  return { parts, value: real, stop: Math.abs(real - raw) < 1e-9 ? '' : raw > 0 ? 'capped' : 'floored' };
+}
+function forecast(c) {
+  const id = c[1], after = { ...S.values, [id]: clamp(S.values[id] + R.winGain) };
+  const a = totalOf(S.values), b = totalOf(after);
+  return { from: S.values[id], to: after[id], total: [a, b], shield: [shieldOf(a), shieldOf(b)] };
+}
+function win(i) {
+  const c = S.candidates[i], old = S.ruler;
+  S.values[c[1]] = forecast(c).to;
+  S.ruler = c;
+  S.candidates = S.candidates.map((x, k) => k === i ? old : x);
+  S.date.year += R.yearsBetweenElections;
+  S.example = -1;
+}
+
+/* ---------- text helpers ---------- */
+const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+const fill = (s, v = {}) => s.replace(/\{(\w+)\}/g, (_, k) => v[k]);
+const t = (k, v) => esc(fill(CONFIG.text[k][S.lang], v));
+const b = (k, v) => esc(fill(CONFIG.bench[k][S.lang], v));
+const L = o => esc(o[S.lang]);
+const person = id => L(CONFIG.people[id]);
+const num = (v, d = 1) => {
+  const s = String(+Math.abs(v).toFixed(d));
+  return (v < 0 && +s ? '\u2212' : '') + (S.lang === 'ru' ? s.replace('.', ',') : s);
+};
+const signed = v => (+v.toFixed(1) > 0 ? '+' : '') + num(v);
+const cls = v => +v.toFixed(1) > 0 ? 'up' : +v.toFixed(1) < 0 ? 'down' : '';
+const unit = u => u === '%' && S.lang === 'ru' ? '\u00a0%' : u;
+const bonusVal = (x, v) => signed(x.max * v / 100) + unit(x.unit);
+const bonusLine = (m, v) => m.bonus.map(x => `${L(x)}\u00a0${bonusVal(x, v)}`).join(', ');
+// A shield that has lost anything is never shown as a full 100, and a last scrap never as 0.
+const shownShield = s => s > 99 && s < 100 ? 99 : s > 0 && s < 1 ? 1 : Math.round(s);
+const dateText = d => `${d.day} ${CONFIG.months[S.lang][d.month - 1]} ${d.year}`;
+const arrow = (x, y) => `<span class="num">${x} \u2192 <b>${y}</b></span>`;
+
+/* ---------- shared parts of both layouts ---------- */
+function shieldIcon(s) {
+  const y = 73 - 70 * s / 100;
+  return `<div class="shield"><svg viewBox="0 0 64 76" aria-hidden="true">
+    <defs><clipPath id="sc"><rect x="0" y="${y}" width="64" height="${76 - y}"/></clipPath></defs>
+    <path d="${SHIELD_PATH}" fill="#0006"/><path d="${SHIELD_PATH}" fill="#fff5" clip-path="url(#sc)"/>
+    <path d="${SHIELD_PATH}" fill="none" stroke="#fff" stroke-width="3"/></svg><b>${shownShield(s)}</b></div>`;
+}
+function totalBar(total) {
+  const max = Math.max(100 * M.length, goneAt()), pc = v => (100 * v / max) + '%';
+  return `<div class="total"><i class="in" style="width:${pc(Math.min(total, R.limit))}"></i>
+    <i class="over" style="left:${pc(R.limit)};width:${pc(Math.max(0, total - R.limit))}"></i>
+    <u style="left:${pc(R.limit)}"></u><u style="left:${pc(goneAt())}"></u></div>
+    <div class="marks"><span style="left:${pc(R.limit)}">${t('markLimit', { n: R.limit })}</span>
+    <span style="left:${pc(goneAt())}">${t('markGone', { n: goneAt() })}</span></div>`;
+}
+function verdict(total, s) {
+  const k = s >= 100 ? 'Full' : s > 0 ? 'Weak' : 'Gone';
+  return { k: k.toLowerCase(), head: t('head' + k), why: t(k === 'Full' ? 'whyFull' : 'whyWeak', { total, limit: R.limit }) };
+}
+function chips(id) {
+  const list = [];
+  if (S.ruler[1] === id) list.push('ruler');
+  S.ministers.forEach(p => p[1] === id && list.push('minister'));
+  S.candidates.forEach(p => p[1] === id && list.push('candidate'));
+  return `<span class="chips">${list.map(r => `<span class="chip ${r}">${ico(r)}</span>`).join('')}</span>`;
+}
+const change = c => `<span class="num ${cls(c.value)}">${signed(c.value)}</span>`;
+const tipAttr = k => `tabindex="0" data-tip="${k}"`;
+
+/* ---------- layout A: side panel ---------- */
+function drawPanel() {
+  const total = totalOf(S.values), s = shieldOf(total), v = verdict(total, s);
+  return `<div class="win panel"><div class="top"><h1>${t('title')}</h1></div>
+  <div class="poster ${v.k}" ${tipAttr('shield')}><div class="row">${shieldIcon(s)}<div><h2>${v.head}</h2><p>${v.why}</p></div></div>${totalBar(total)}</div>
+  <div class="colhead"><span class="key">${['ruler', 'minister', 'candidate'].map(r => `<span class="chip ${r}">${ico(r)}</span>${t(r)}`).join('')}</span>${t('perYear')}</div>
+  <div class="rows">${M.map(m => `<div class="mv" ${tipAttr('m:' + m.id)}>${ico(m.icon)}
+    <div class="nm"><span>${L(m.name)}</span>${chips(m.id)}</div><div class="ch">${change(changeOf(m.id))}</div><div class="vl num">${S.values[m.id]}</div>
+    <div class="bn">${bonusLine(m, S.values[m.id])}</div>
+    <div class="meter"><i style="width:${S.values[m.id]}%"></i></div></div>`).join('')}</div>
+  <div class="el"><div class="sec"><h2>${t('election')}</h2><span>${dateText(S.date)}</span></div>
+  ${S.candidates.map((c, i) => { const f = forecast(c), m = byId(c[1]); return `<div class="cand" ${tipAttr('c:' + i)}>${ico(m.icon)}
+    <div><div class="who">${person(c[0])}</div><small>${L(m.name)} ${arrow(f.from, f.to)}</small></div>
+    <div class="fx"><span>${t('total')}</span>${arrow(...f.total)}<span>${t('shield')}</span>${shieldArrow(f)}</div></div>`; }).join('')}</div></div>`;
+}
+const shieldArrow = f => `<span class="${f.shield[1] < f.shield[0] ? 'down' : ''}">${arrow(...f.shield.map(shownShield))}</span>`;
+
+/* ---------- layout B: wide window ---------- */
+function drawWide() {
+  const total = totalOf(S.values), s = shieldOf(total), v = verdict(total, s), over = Math.max(0, total - R.limit);
+  const seat = (role, p) => p
+    ? `<li ${tipAttr(`p:${role}:${p[1]}`)}><span class="chip ${role}">${ico(role)}</span><div>${person(p[0])}<small>${t(role)}, ${L(byId(p[1]).name)}</small></div>${ico(byId(p[1]).icon, 'mvi')}</li>`
+    : `<li class="empty"><span class="chip"></span><div>${t('vacant')}</div></li>`;
+  const line = (k, val, c = '', a) => `<div class="${c}"><span>${t(k, a)}</span><span class="num">${val}</span></div>`;
+  return `<div class="win wide"><div class="top"><h1>${t('title')}</h1></div><div class="in2"><div class="left">
+  <div class="cards">${M.map(m => { const c = changeOf(m.id); return `<div class="card" ${tipAttr('m:' + m.id)}>
+    <div class="hd">${ico(m.icon)}<h2>${L(m.name)}</h2><b class="num">${S.values[m.id]}</b></div>
+    <div class="meter"><i style="width:${S.values[m.id]}%"></i></div>
+    <div class="bn">${m.bonus.map(x => `<div><span>${L(x)}</span><b>${bonusVal(x, S.values[m.id])}</b></div>`).join('')}</div>
+    <div class="ft">${chips(m.id)}<span>${change(c)} ${t('perYear')}</span></div></div>`; }).join('')}</div>
+  <div><div class="sec"><h2>${t('election')}</h2><span>${dateText(S.date)}</span></div>
+  <div class="ballots">${S.candidates.map((c, i) => { const f = forecast(c), m = byId(c[1]); return `<div class="ballot" ${tipAttr('c:' + i)}>
+    <div class="who">${ico(m.icon)}<div>${person(c[0])}<small>${t('ifWins')}</small></div><span class="chip candidate">${ico('candidate')}</span></div>
+    <div class="ln"><span>${L(m.name)}</span>${arrow(f.from, f.to)}</div>
+    <div class="ln"><span>${t('total')}</span>${arrow(...f.total)}</div>
+    <div class="ln"><span>${t('shield')}</span>${shieldArrow(f)}</div></div>`; }).join('')}</div></div></div>
+  <div class="right"><div class="poster ${v.k}" ${tipAttr('shield')}><div class="row">${shieldIcon(s)}<div><h2>${v.head}</h2><p>${v.why}</p></div></div>
+    ${totalBar(total)}<div class="sumup">${line('ledgerTotal', total)}${line('ledgerLimit', R.limit)}
+    ${over ? line('ledgerOver', over, 'big') : line('ledgerRoom', R.limit - total, 'big')}
+    ${line('ledgerLost', signed(shownShield(s) - 100), 'big', { k: num(R.pointsPerShield) })}</div></div>
+  <div class="gov"><div class="sec"><h2>${t('government')}</h2></div><ul>${seat('ruler', S.ruler)}
+    ${Array.from({ length: 6 }, (_, i) => seat('minister', S.ministers[i])).join('')}</ul></div></div></div></div>`;
+}
+
+/* ---------- tooltips ---------- */
+function tipHtml(key) {
+  const [kind, x, y] = key.split(':');
+  const row = (a, v, c = '') => `<div class="l ${c}"><span>${a}</span><b>${v}</b></div>`;
+  if (kind === 'm') {
+    const m = byId(x), v = S.values[x], c = changeOf(x);
+    const who = [['ruler', [S.ruler]], ['minister', S.ministers], ['candidate', S.candidates]]
+      .flatMap(([r, l]) => l.filter(p => p[1] === x).map(p => row(person(p[0]), t(r))));
+    return `<h3>${L(m.name)}</h3><p>${L(m.line)}</p>
+      <h4>${t('now', { n: v })}</h4>${m.bonus.map(q => row(L(q), bonusVal(q, v))).join('')}
+      <h4>${t('atFull')}</h4>${m.bonus.map(q => row(L(q), bonusVal(q, 100))).join('')}
+      <h4>${t('changeFrom')}</h4>${c.parts.map(p => row(p[0], signed(p[1]))).join('')}
+      ${c.stop ? row(t(c.stop), '') : ''}${row(t('sum'), signed(c.value), 's')}
+      <h4>${t('members')}</h4>${who.join('') || t('nobody')}`;
+  }
+  if (kind === 'c') {
+    const c = S.candidates[x];
+    return `<h3>${person(c[0])}</h3><p>${L(byId(c[1]).name)}. ${L(byId(c[1]).line)}</p><p>${t('winTip', { n: R.winGain })}</p>`;
+  }
+  if (kind === 'p') return `<h3>${t(x)}</h3><p>${t('rulerTip', { n: signed(x === 'ruler' ? R.rulerPerYear : R.ministerPerYear), m: byId(y).name[S.lang] })}</p>`;
+  const total = totalOf(S.values), s = shieldOf(total), over = Math.max(0, total - R.limit);
+  return `<h3>${t('shield')}: ${t('shieldOf', { n: shownShield(s) })}</h3><p>${t('shieldTip')}</p>
+    ${row(t('ledgerTotal'), total)}${row(t('ledgerLimit'), R.limit)}${over ? row(t('ledgerOver'), over) : row(t('ledgerRoom'), R.limit - total)}
+    ${row(t('ledgerLost', { k: num(R.pointsPerShield) }), signed(shownShield(s) - 100), 's')}`;
+}
+function showTip(el, x, y) {
+  const tip = $('tip');
+  tip.innerHTML = tipHtml(el.dataset.tip);
+  tip.classList.add('on');
+  if (x === undefined) { const r = el.getBoundingClientRect(); x = r.left + 20; y = r.bottom - 8; }
+  const w = tip.offsetWidth, h = tip.offsetHeight;
+  tip.style.left = Math.max(6, x + 16 + w > innerWidth ? x - w - 12 : x + 16) + 'px';
+  tip.style.top = Math.max(6, Math.min(y + 14, innerHeight - h - 6)) + 'px';
+}
+const hideTip = () => $('tip').classList.remove('on');
+const host = e => e.target.closest && e.target.closest('[data-tip]');
+$('window').addEventListener('mousemove', e => { const h = host(e); h ? showTip(h, e.clientX, e.clientY) : hideTip(); });
+$('window').addEventListener('mouseleave', hideTip);
+$('window').addEventListener('focusin', e => { const h = host(e); if (h && h.matches(':focus-visible')) showTip(h); });
+$('window').addEventListener('focusout', hideTip);
+
+/* ---------- bench ---------- */
+function drawBench() {
+  document.documentElement.lang = S.lang;
+  const btn = (act, on, label) => `<button data-act="${act}" aria-pressed="${on}">${label}</button>`;
+  const focus = document.activeElement && document.activeElement.dataset.act;
+  $('bar').innerHTML = `<div class="grp"><span>${b('layout')}</span>${['panel', 'wide'].map(x => btn('layout:' + x, S.layout === x, b(x))).join('')}</div>
+    <div class="grp"><span>${b('language')}</span>${btn('lang:en', S.lang === 'en', 'English')}${btn('lang:ru', S.lang === 'ru', 'Русский')}</div>
+    <div class="grp"><span>${b('examples')}</span>${CONFIG.examples.map((e, i) => btn('ex:' + i, S.example === i, L(e.name))).join('')}</div>`;
+  $('tTitle').innerHTML = b('title'); $('tNote').innerHTML = b('note'); $('tValues').innerHTML = b('values');
+  $('tWins').innerHTML = b('wins'); $('tWinNote').innerHTML = b('winNote');
+  $('wins').innerHTML = S.candidates.map((c, i) => `<button data-act="win:${i}">${ico(byId(c[1]).icon)}<span>${b('winBtn', { name: CONFIG.people[c[0]][S.lang] })}</span></button>`).join('');
+  for (const m of M) {
+    $('l-' + m.id).textContent = m.name[S.lang];
+    $('s-' + m.id).value = S.values[m.id];
+    $('o-' + m.id).textContent = S.values[m.id];
+  }
+  if (focus) { const f = document.querySelector(`[data-act="${focus}"]`); if (f) f.focus(); }
+}
+function draw() {
+  document.body.classList.toggle('wide-on', S.layout === 'wide');
+  $('window').innerHTML = S.layout === 'wide' ? drawWide() : drawPanel();
+  drawBench();
+}
+$('sliders').innerHTML = M.map(m => `<div class="sl">${ico(m.icon)}<label id="l-${m.id}" for="s-${m.id}"></label>
+  <input type="range" min="0" max="100" step="1" id="s-${m.id}"><output id="o-${m.id}" for="s-${m.id}"></output></div>`).join('');
+$('sliders').addEventListener('input', e => { S.values[e.target.id.slice(2)] = +e.target.value; S.example = -1; draw(); });
+document.addEventListener('click', e => {
+  const a = e.target.closest('[data-act]');
+  if (!a) return;
+  const [k, v] = a.dataset.act.split(':');
+  if (k === 'layout') S.layout = v;
+  if (k === 'lang') S.lang = v;
+  if (k === 'ex') loadExample(+v);
+  if (k === 'win') win(+v);
+  hideTip();
+  draw();
+});
+
+loadExample(CONFIG.start.example);
+draw();
+</script>
+</body>
+</html>
