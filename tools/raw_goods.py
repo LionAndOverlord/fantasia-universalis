@@ -31,10 +31,14 @@ def weight(rule, place, penalty):
     return w
 
 
+def _matches(place, where):
+    return all(place[k] in values for k, values in where.items())
+
+
 def _scores(data, place, goods):
     scores = {g: weight(data["goods"][g], place, data["outside_weight"]) for g in goods}
     for province in data["province_types"].values():
-        if all(place[k] in vs for k, vs in province["where"].items()):
+        if _matches(place, province["where"]):
             for g, factor in province["goods"].items():
                 if g not in data["goods"] or not 0 <= factor < math.inf:
                     raise ValueError(f"invalid province multiplier for {g}")
@@ -158,7 +162,7 @@ def _feed_regions(rng, land, weights, out, food):
         floor = (before + 1) // 2 if len(places) >= 30 else 0
         surplus[region] = sum(out[k] in food for k in places) - floor
     if all(n >= 0 for n in surplus.values()):
-        return
+        return surplus
     donors = sorted((k for k in weights if out[k] in food), key=lambda k: rng.random())
     for region, places in regions.items():
         if surplus[region] >= 0:
@@ -186,10 +190,59 @@ def _feed_regions(rng, land, weights, out, food):
                 break
         if surplus[region] < 0:
             raise ValueError(f"cannot meet food floor in {region} with legal swaps")
+    return surplus
+
+
+def _add_anomalies(seed, land, weights, out, surplus, data):
+    """Swap in exceptions last. Only the marked end of a swap ignores habitat."""
+    marked = {}
+    used_regions = set()
+    food = set(data["food"])
+    for name, rule in data.get("anomalies", {}).items():
+        rng = Rng(seed, "raw goods anomalies", name)
+        good = rule["good"]
+        low, high = rule["count"]
+        wanted = rng.integer(low, high)
+        # weights has a stable location order, even if the input map was reordered.
+        donors = [k for k in weights if out[k] == good and k not in marked]
+        sites = [k for k in weights if out[k] != good and _matches(land[k], rule["where"])]
+        donors.sort(key=lambda _: rng.random())
+        sites.sort(key=lambda _: rng.random())
+        placed = 0
+        for site in sites:
+            if placed == wanted:
+                break
+            region = land[site]["region"]
+            if region in used_regions:
+                continue
+            displaced = out[site]
+            gain = int(good in food) - int(displaced in food)
+            for donor in donors:
+                if out[donor] != good or not weights[donor][displaced]:
+                    continue
+                source = land[donor]["region"]
+                if source != region and (surplus[source] < gain or surplus[region] < -gain):
+                    continue
+                out[site], out[donor] = good, displaced
+                surplus[region] += gain
+                surplus[source] -= gain
+                marked[site] = name
+                used_regions.add(region)
+                placed += 1
+                break
+        # Subsets and test maps may have no suitable terrain or no donor at all.
+        if placed < low and len(land) == data["reference_size"]:
+            raise ValueError(f"{name} needs at least {low} sites, only {placed} swaps possible")
+    return marked
 
 
 def assign(seed, land, *, include_new=False):
-    """Return {location: good} from vanilla land without changing the input.
+    """Return just the goods, including any anomalies, without changing the input."""
+    return assign_with_anomalies(seed, land, include_new=include_new)[0]
+
+
+def assign_with_anomalies(seed, land, *, include_new=False):
+    """Return ({location: good}, {exceptional location: anomaly id}).
 
     Set include_new only when the mod defines the optional goods in the YAML.
     """
@@ -206,8 +259,9 @@ def assign(seed, land, *, include_new=False):
         weights[name] = scores[key]
     out = _place(rng, counts, weights)
     _mix(rng, land, weights, out, data["neighbour_bonus"])
-    _feed_regions(rng, land, weights, out, set(data["food"]))
-    return {k: out[k] for k in weights}
+    surplus = _feed_regions(rng, land, weights, out, set(data["food"]))
+    anomalies = _add_anomalies(seed, land, weights, out, surplus, data)
+    return {k: out[k] for k in weights}, anomalies
 
 
 def report(land, made, *, all_goods=False):
@@ -245,5 +299,7 @@ if __name__ == "__main__":
     parser.add_argument("--include-new", action="store_true", help="include optional goods such as mammoths")
     args = parser.parse_args()
     land = mapdata.locations()
-    made = assign(args.seed, land, include_new=args.include_new)
+    made, anomalies = assign_with_anomalies(args.seed, land, include_new=args.include_new)
     print(report(land, made, all_goods=args.all))
+    for loc, anomaly in anomalies.items():
+        print(f"{anomaly}: {loc} ({land[loc]['region']})")

@@ -13,11 +13,24 @@ neighbour_bonus: 1.65
 # Working list for the regional food check. Adjust it here if the food basket changes.
 food: [livestock, wild_game, fish, wheat, legumes, fruit, millet, rice, maize, potato]
 
+# Named exceptions to ordinary placement. Each gets a separate region, across all types.
+# The inclusive count is drawn per world. Only "where" restricts the new site.
+# Swap with an existing source of the good, keeping totals and regional food floors.
+anomalies:
+  winter_rice:
+    good: rice
+    count: [1, 2]
+    where: {climate: [arctic, subpolar], topography: [flatland, wetlands, plateau, hills]}
+
 # All conditions in "where" must match. List alternatives inside each field.
 # Multiply each base weight by the factors from all matching types.
 # Use 0 to rule out a good. An omitted good keeps its weight. Coast takes [true] or [false].
 # Add a named entry here to define a type. The map has no river or lake flag.
 province_types:
+  cold_land:
+    where: {climate: [arctic, subpolar]}
+    goods: {rice: 0, tea: 0, cotton: 0, camels: 0, chili: 0, incense: 0, sugar: 0,
+            olives: 0, pepper: 0, tobacco: 0, cocoa: 0, coffee: 0, cloves: 0, silk: 0}
   tundra:
     where: {climate: [arctic, subpolar], vegetation: [sparse, grasslands]}
     goods: {mammoths: 20, ivory: 4, fur: 1.5}

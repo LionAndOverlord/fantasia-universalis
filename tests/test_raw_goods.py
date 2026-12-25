@@ -135,6 +135,7 @@ def test_rules():
     assert {g for g, r in rules.items() if r.get("new")} == {"mammoths"}
     assert len(rules) == 54 and sum(r.get("count", 0) for r in rules.values()) == 20893
     assert {g for g, r in rules.items() if "only" in r or "exclude" in r} == {"lumber", "mammoths", "elephants"}
+    assert set(rules["elephants"]["exclude"]["climate"]) == {"arctic", "subpolar", "cold_arid", "cold_semi_arid"}
     soft = {g for g, r in rules.items() if "prefer" in r or "avoid" in r}
     assert soft == set("wheat millet rice maize potato livestock wool horses olives beeswax wine "
                        "saffron pepper cloves chili cotton sugar tobacco cocoa coffee".split())
@@ -148,6 +149,68 @@ def test_rules():
         assert province["where"].keys() <= set(raw_goods.FIELDS) | {"coast"}
         assert province["goods"].keys() <= rules.keys()
         assert all(x >= 0 for x in province["goods"].values())
+    for anomaly in data["anomalies"].values():
+        assert anomaly["good"] in rules
+        assert 0 <= anomaly["count"][0] <= anomaly["count"][1]
+        assert anomaly["where"].keys() <= set(raw_goods.FIELDS) | {"coast"}
+
+
+def check_winter_rice(land, made, marks):
+    cold = {"arctic", "subpolar"}
+    warm = set("rice tea cotton camels chili incense sugar olives pepper tobacco cocoa coffee cloves silk".split())
+    assert 1 <= len(marks) <= 2
+    assert len({land[k]["region"] for k in marks}) == len(marks)
+    assert {k for k, g in made.items() if g in warm and land[k]["climate"] in cold} == marks.keys()
+    for k, name in marks.items():
+        assert name == "winter_rice" and made[k] == "rice"
+        assert land[k]["climate"] in cold
+        assert land[k]["topography"] in {"flatland", "wetlands", "plateau", "hills"}
+
+
+def test_winter_rice_seeds_and_order():
+    land = {str(i): dict(topography="hills", vegetation="sparse", coast=False, neighbours=[],
+                         region=str(i // 30), climate="subpolar" if i < 60 else "tropical",
+                         goods="iron" if i < 60 else "rice") for i in range(90)}
+    reverse = dict(reversed(land.items()))
+    counts = set()
+    for seed in range(16):
+        made, marks = raw_goods.assign_with_anomalies(seed, land)
+        assert (made, marks) == raw_goods.assign_with_anomalies(seed, reverse)
+        assert made == raw_goods.assign(seed, land)
+        check_map(land, made)
+        check_winter_rice(land, made, marks)
+        counts.add(len(marks))
+    assert counts == {1, 2}
+
+
+def test_anomaly_swap_needs_spare_food_and_a_home_for_the_displaced_good():
+    land = {k: dict(region=k, topography="flatland", climate="tropical")
+            for k in ("cold", "at_floor", "treeless", "eligible")}
+    land["cold"]["climate"] = "arctic"
+    data = content.load("raw_goods")
+    for seed in range(12):
+        out = dict(cold="lumber", at_floor="rice", treeless="rice", eligible="rice")
+        weights = {k: {"lumber": int(k != "treeless"), "rice": int(k != "cold")} for k in land}
+        surplus = dict(cold=0, at_floor=0, treeless=1, eligible=1)
+        marks = raw_goods._add_anomalies(seed, land, weights, out, surplus, data)
+        assert marks == {"cold": "winter_rice"}
+        assert out == dict(cold="rice", at_floor="rice", treeless="rice", eligible="lumber")
+        assert surplus == dict(cold=1, at_floor=0, treeless=1, eligible=0)
+
+
+def test_anomalies_share_a_region_limit_across_types():
+    data = deepcopy(content.load("raw_goods"))
+    for name in ("winter_rice", "other"):
+        data["anomalies"][name] = dict(good="rice", count=[1, 1], where={"climate": ["arctic"]})
+    land = {k: dict(region=k[0], climate="tropical" if k.startswith("s") else "arctic")
+            for k in ("a1", "a2", "b1", "s1", "s2")}
+    weights = {k: {"fish": 1, "rice": int(k.startswith("s"))} for k in land}
+    for seed in range(8):
+        out = {k: "rice" if k.startswith("s") else "fish" for k in land}
+        marks = raw_goods._add_anomalies(seed, land, weights, out, dict(a=0, b=0, s=0), data)
+        assert set(marks.values()) == {"winter_rice", "other"}
+        assert {land[k]["region"] for k in marks} == {"a", "b"}
+        assert {k for k, g in out.items() if g == "rice"} == marks.keys()
 
 
 def synthetic_world():
@@ -180,11 +243,12 @@ def synthetic_world():
 def check_world(land, include_new):
     cold = {"arctic", "subpolar"}
     hot = {"tropical", "subtropical"}
-    one, two = (raw_goods.assign(seed, land, include_new=include_new) for seed in (1, 2))
-    assert one == raw_goods.assign(1, land, include_new=include_new)
-    assert sum(one[k] != two[k] for k in land) > len(land) / 2
-    for made in (one, two):
+    one, two = (raw_goods.assign_with_anomalies(seed, land, include_new=include_new) for seed in (1, 2))
+    assert one[0] == raw_goods.assign(1, land, include_new=include_new)
+    assert sum(one[0][k] != two[0][k] for k in land) > len(land) / 2
+    for made, marks in (one, two):
         check_map(land, made, include_new)
+        check_winter_rice(land, made, marks)
         check_bias(land, made)
         climates = defaultdict(set)
         for k, good in made.items():
