@@ -1,0 +1,706 @@
+# The 114 aspects of the gods.
+# Numbers and Russian names come from the draft, English names and spheres from SPEC.md, Appendix A.
+# Russian descriptions keep the draft's own wording where the draft has one.
+# The price of an aspect is the price of its group.
+
+groups:
+  1: {price: 1.0, name: {en: Fundamental, ru: Фундаментальные}}
+  2: {price: 0.8, name: {en: Classical, ru: Классические}}
+  3: {price: 0.6, name: {en: Metaphysical, ru: Метафизические}}
+  4: {price: 0.45, name: {en: Human experiences, ru: Человеческие переживания}}
+  5: {price: 0.25, name: {en: Strange and esoteric, ru: Странные и эзотерические}}
+
+aspects:
+  # I. Fundamental
+  - id: life
+    number: 1
+    group: 1
+    sphere: growth
+    name: {en: "Life", ru: "Жизнь"}
+    desc: {en: "Growth, birth, the pulse of flesh.", ru: "Рост, рождение, пульс плоти."}
+  - id: death
+    number: 2
+    group: 1
+    sphere: death
+    name: {en: "Death", ru: "Смерть"}
+    desc: {en: "The end, rest, inevitability.", ru: "Финал, покой, неизбежность."}
+  - id: light
+    number: 3
+    group: 1
+    sphere: knowledge
+    name: {en: "Light", ru: "Свет"}
+    desc: {en: "Clarity, daytime, truth lying on the surface.", ru: "Ясность, день, истина на поверхности."}
+  - id: darkness
+    number: 4
+    group: 1
+    sphere: secrecy
+    name: {en: "Darkness", ru: "Тьма"}
+    desc: {en: "Shadow, concealment, the space before dawn.", ru: "Тень, сокрытие, пространство до рассвета."}
+  - id: nature
+    number: 5
+    group: 1
+    sphere: elements
+    name: {en: "Nature", ru: "Природа"}
+    desc: {en: "The wild forest, roots, the chain of who eats whom.", ru: "Дикий лес, корни, цепь питания."}
+  - id: fire
+    number: 6
+    group: 1
+    sphere: elements
+    name: {en: "Fire", ru: "Огонь"}
+    desc: {en: "Heat, cleansing, the urge to destroy.", ru: "Жар, очищение, разрушительный импульс."}
+  - id: water
+    number: 7
+    group: 1
+    sphere: elements
+    name: {en: "Water and seas", ru: "Вода и моря"}
+    desc: {en: "Current, depth, the memory of shape.", ru: "Течение, глубина, память формы."}
+  - id: earth
+    number: 8
+    group: 1
+    sphere: elements
+    name: {en: "Earth", ru: "Земля"}
+    desc: {en: "Stone, boundary, stubborn weight.", ru: "Камень, граница, упрямый вес."}
+  - id: wind
+    number: 9
+    group: 1
+    sphere: elements
+    name: {en: "Wind", ru: "Ветер"}
+    desc: {en: "Migration, rumour, unseen pressure.", ru: "Миграция, слух, невидимый напор."}
+  - id: thunderstorms
+    number: 10
+    group: 1
+    sphere: elements
+    name: {en: "Thunderstorms", ru: "Грозы"}
+    desc: {en: "The sky losing its temper, and the clean air afterwards.", ru: "Небо, вышедшее из себя, и чистый воздух после."}
+  - id: time
+    number: 11
+    group: 1
+    sphere: death
+    name: {en: "Time", ru: "Время"}
+    desc: {en: "Wear, rhythm, no way back.", ru: "Износ, ритм, необратимость."}
+  - id: space
+    number: 12
+    group: 1
+    sphere: paths
+    name: {en: "Space", ru: "Пространство"}
+    desc: {en: "Distance, emptiness and room for everything else.", ru: "Даль, пустота и место для всего остального."}
+  - id: order
+    number: 13
+    group: 1
+    sphere: order
+    name: {en: "Order", ru: "Порядок"}
+    desc: {en: "Everything in its place, and everyone too.", ru: "Всё на своём месте, и все тоже."}
+  - id: chaos
+    number: 14
+    group: 1
+    sphere: change
+    name: {en: "Chaos", ru: "Хаос"}
+    desc: {en: "A glitch, an accident, birth out of noise.", ru: "Сбой, случайность, рождение из шума."}
+  - id: fate
+    number: 15
+    group: 1
+    sphere: fate
+    name: {en: "Fate", ru: "Судьба"}
+    desc: {en: "The thread, predestination, the loop of choice, each to their own station.", ru: "Нить, предопределение, петля выбора, стратификация."}
+
+  # II. Classical
+  - id: war
+    number: 16
+    group: 2
+    sphere: war
+    name: {en: "War", ru: "Война"}
+    desc: {en: "Tactics, triumph, the thirst for a clash.", ru: "Тактика, триумф, жажда столкновения."}
+  - id: peace
+    number: 17
+    group: 2
+    sphere: concord
+    name: {en: "Peace", ru: "Мир"}
+    desc: {en: "Truce, treaty, a fragile silence.", ru: "Перемирие, договор, хрупкая тишина."}
+  - id: love
+    number: 18
+    group: 2
+    sphere: concord
+    name: {en: "Love", ru: "Любовь"}
+    desc: {en: "Someone else's happiness, suddenly more important than your own.", ru: "Чужое счастье, которое вдруг важнее своего."}
+  - id: knowledge
+    number: 19
+    group: 2
+    sphere: knowledge
+    name: {en: "Knowledge and wisdom", ru: "Знание и мудрость"}
+    desc: {en: "The answer, and the sense to know when to keep it to yourself.", ru: "Ответ и умение вовремя о нём промолчать."}
+  - id: fertility
+    number: 20
+    group: 2
+    sphere: growth
+    name: {en: "Fertility and harvest", ru: "Плодородие и урожай"}
+    desc: {en: "A full belly, the mercy of the weather, the cycle of reaping.", ru: "Сытость, зависимость от погоды, цикл жатвы."}
+  - id: craft
+    number: 21
+    group: 2
+    sphere: prosperity
+    name: {en: "Craft and smithing", ru: "Ремесло и кузнечное дело"}
+    desc: {en: "Alloy, anvil, tamed metal.", ru: "Сплав, наковальня, укрощённый металл."}
+  - id: trade
+    number: 22
+    group: 2
+    sphere: prosperity
+    name: {en: "Trade", ru: "Торговля"}
+    desc: {en: "Fair exchange, risk, the language of prices.", ru: "Эквивалент, риск, язык цен."}
+  - id: justice
+    number: 23
+    group: 2
+    sphere: order
+    name: {en: "Justice and law", ru: "Правосудие и закон"}
+    desc: {en: "The sentence, balance, the letter of the statute.", ru: "Приговор, симметрия, буква устава."}
+  - id: deceit
+    number: 24
+    group: 2
+    sphere: secrecy
+    name: {en: "Deceit", ru: "Обман"}
+    desc: {en: "A truth that fits better than the real one.", ru: "Правда, которая сидит лучше настоящей."}
+  - id: roads
+    number: 25
+    group: 2
+    sphere: paths
+    name: {en: "Roads and travel", ru: "Дороги и путешествия"}
+    desc: {en: "The horizon, a stranger's doorstep.", ru: "Горизонт, чужой порог."}
+  - id: hearth
+    number: 26
+    group: 2
+    sphere: concord
+    name: {en: "Hearth and hospitality", ru: "Домашний очаг и гостеприимство"}
+    desc: {en: "Sacred bread, a truce under one roof.", ru: "Священный хлеб, перемирие под крышей."}
+  - id: luck
+    number: 27
+    group: 2
+    sphere: fate
+    name: {en: "Luck and chance", ru: "Удача и случайности"}
+    desc: {en: "The coin while it is still in the air.", ru: "Монета, пока она ещё в воздухе."}
+  - id: revenge
+    number: 28
+    group: 2
+    sphere: war
+    name: {en: "Revenge", ru: "Месть"}
+    desc: {en: "A debt of pain, carefully kept and repaid with interest.", ru: "Счёт за боль, который берегут и закрывают с процентами."}
+  - id: diseases
+    number: 29
+    group: 2
+    sphere: death
+    name: {en: "Diseases", ru: "Болезни"}
+    desc: {en: "Fever, quarantine, a guest that everyone passes on.", ru: "Жар, карантин, гость, которого все передают дальше."}
+  - id: intoxication
+    number: 30
+    group: 2
+    sphere: feelings
+    name: {en: "Intoxication", ru: "Опьянение"}
+    desc: {en: "Courage in the evening and philosophy towards morning.", ru: "Вечером храбрость, под утро философия."}
+  - id: dreams
+    number: 31
+    group: 2
+    sphere: feelings
+    name: {en: "Dreams", ru: "Сны"}
+    desc: {en: "Symbols, the theatre of night, a way around the censor.", ru: "Символизм, ночной театр, обход цензуры."}
+  - id: riddles
+    number: 32
+    group: 2
+    sphere: knowledge
+    name: {en: "Riddles", ru: "Загадки"}
+    desc: {en: "Hidden meaning, a test of wit, a maze of words, several right answers.", ru: "Скрытый смысл, проверка ума, лабиринт слов, несколько правильных ответов."}
+  - id: oaths
+    number: 33
+    group: 2
+    sphere: concord
+    name: {en: "Oaths", ru: "Клятвы"}
+    desc: {en: "A word turned to bone, even one given in the heat of the moment.", ru: "Слово, ставшее костью, в том числе данное сгоряча."}
+  - id: memory
+    number: 34
+    group: 2
+    sphere: knowledge
+    name: {en: "Memory", ru: "Память"}
+    desc: {en: "An archive, a scar, loyalty to the past.", ru: "Архив, шрам, верность прошлому."}
+
+  # III. Metaphysical
+  - id: oblivion
+    number: 35
+    group: 3
+    sphere: secrecy
+    name: {en: "Oblivion", ru: "Забвение"}
+    desc: {en: "Erased and forgotten names, faded frescoes, the mercy of emptiness.", ru: "Стёртые и забытые имена, выцветшие фрески, милосердие пустоты."}
+  - id: opportunities
+    number: 36
+    group: 3
+    sphere: fate
+    name: {en: "Opportunities", ru: "Возможности"}
+    desc: {en: "Every road, while none of them has been taken yet.", ru: "Все дороги, пока ни одна ещё не выбрана."}
+  - id: borders
+    number: 37
+    group: 3
+    sphere: paths
+    name: {en: "Borders, thresholds and doors", ru: "Границы, пороги и двери"}
+    desc: {en: "The passage from \"ours\" to \"theirs\".", ru: "Переход из «своего» в «чужое»."}
+  - id: contradictions
+    number: 38
+    group: 3
+    sphere: change
+    name: {en: "Contradictions", ru: "Противоречия"}
+    desc: {en: "Two truths that cannot both stand, and do.", ru: "Две правды, которые не уживаются, но живут рядом."}
+  - id: names
+    number: 39
+    group: 3
+    sphere: knowledge
+    name: {en: "Names", ru: "Имена"}
+    desc: {en: "The handle by which a thing can be picked up.", ru: "Ручка, за которую можно ухватить любую вещь."}
+  - id: secrets
+    number: 40
+    group: 3
+    sphere: secrecy
+    name: {en: "Secrets", ru: "Тайны"}
+    desc: {en: "What is worth more while nobody says it aloud.", ru: "То, что дороже, пока не сказано вслух."}
+  - id: transformations
+    number: 41
+    group: 3
+    sphere: change
+    name: {en: "Transformations", ru: "Превращения"}
+    desc: {en: "No longer the one, not yet the other.", ru: "Уже не то и ещё не это."}
+  - id: inevitability
+    number: 42
+    group: 3
+    sphere: fate
+    name: {en: "Inevitability", ru: "Неизбежность"}
+    desc: {en: "It will come, whether or not anyone gets ready.", ru: "Оно придёт, готовься к нему или нет."}
+  - id: rust
+    number: 43
+    group: 3
+    sphere: death
+    name: {en: "Rust and slow decay", ru: "Ржавчина и медленная порча"}
+    desc: {en: "The patience with which the world takes everything back.", ru: "Терпение, с которым мир забирает всё обратно."}
+  - id: symmetry
+    number: 44
+    group: 3
+    sphere: order
+    name: {en: "Symmetry", ru: "Симметрия"}
+    desc: {en: "For every left there is a right, for every act an answer.", ru: "На каждое «слева» есть «справа», на каждый поступок есть ответ."}
+  - id: no_return
+    number: 45
+    group: 3
+    sphere: fate
+    name: {en: "The point of no return", ru: "Точка невозврата"}
+    desc: {en: "The step after which the bridge behind you is only smoke.", ru: "Шаг, после которого от моста за спиной остаётся дым."}
+  - id: endings
+    number: 46
+    group: 3
+    sphere: death
+    name: {en: "Endings", ru: "Окончания"}
+    desc: {en: "Not death, but the moment when a story is complete.", ru: "Не смерть, а момент, когда история завершена."}
+  - id: distance_between_people
+    number: 47
+    group: 3
+    sphere: paths
+    name: {en: "The distance between two people", ru: "Расстояние между двумя людьми"}
+    desc: {en: "Sometimes it is a sea, sometimes one unasked question.", ru: "Иногда это море, иногда один незаданный вопрос."}
+  - id: memory_of_objects
+    number: 48
+    group: 3
+    sphere: prosperity
+    name: {en: "The memory of objects", ru: "Память предметов"}
+    desc: {en: "A worn handle that still knows the hand.", ru: "Стёртая рукоять, которая ещё помнит ладонь."}
+  - id: useful_emptiness
+    number: 49
+    group: 3
+    sphere: prosperity
+    name: {en: "Useful emptiness", ru: "Полезная пустота"}
+    desc: {en: "The inside of a bowl, a bell, a room.", ru: "Внутри чаши, колокола, комнаты."}
+  - id: exceptions
+    number: 50
+    group: 3
+    sphere: change
+    name: {en: "Exceptions to the rules", ru: "Исключения из правил"}
+    desc: {en: "\"Just this once\", repeated for a thousand years.", ru: "«Только в этот раз», повторённое тысячу лет подряд."}
+
+  # IV. Human experiences
+  - id: first_love
+    number: 51
+    group: 4
+    sphere: concord
+    name: {en: "First love", ru: "Первая любовь"}
+    desc: {en: "Awkwardness, idealisation, a fragile delight.", ru: "Неловкость, идеализация, хрупкий восторг."}
+  - id: fleeting_crush
+    number: 52
+    group: 4
+    sphere: concord
+    name: {en: "A fleeting crush", ru: "Мимолётная симпатия"}
+    desc: {en: "A glance at the market that lasts until the next corner.", ru: "Взгляд на рынке, которого хватает до следующего угла."}
+  - id: casual_dislike
+    number: 53
+    group: 4
+    sphere: change
+    name: {en: "Casual dislike", ru: "Кэжуал дислайк"}
+    desc: {en: "Mild, groundless distaste without hatred: \"meh\", and the stamp is refused.", ru: "Лёгкая беспричинная неприязнь без ненависти: «ну такое», отказ ставить печать."}
+  - id: false_nostalgia
+    number: 54
+    group: 4
+    sphere: feelings
+    name: {en: "Nostalgia for what never was", ru: "Ностальгия по тому, чего никогда не было"}
+    desc: {en: "Sweet pain for \"the way things were\" when they were not, longing for a place never visited.", ru: "Сладкая боль по несуществующему «как раньше», тоска по месту, где никогда не был."}
+  - id: anger
+    number: 55
+    group: 4
+    sphere: war
+    name: {en: "Anger", ru: "Гнев"}
+    desc: {en: "A flash, righteous or blind.", ru: "Вспышка, праведность или слепота."}
+  - id: shame
+    number: 56
+    group: 4
+    sphere: feelings
+    name: {en: "Shame", ru: "Стыд"}
+    desc: {en: "The wish to fall through the floor, a brake on society.", ru: "Желание провалиться сквозь пол, социальный тормоз."}
+  - id: secondhand_embarrassment
+    number: 57
+    group: 4
+    sphere: feelings
+    name: {en: "Second-hand embarrassment", ru: "Чужой стыд"}
+    desc: {en: "Someone else is singing, and it is you who blushes.", ru: "Поёт кто-то другой, а краснеешь ты."}
+  - id: causeless_anxiety
+    number: 58
+    group: 4
+    sphere: feelings
+    name: {en: "Causeless anxiety", ru: "Беспричинная тревога"}
+    desc: {en: "All is well, and that is precisely what is suspicious.", ru: "Всё хорошо, и именно это подозрительно."}
+  - id: hope
+    number: 59
+    group: 4
+    sphere: fate
+    name: {en: "Hope", ru: "Надежда"}
+    desc: {en: "A stubborn bet on the unlikely.", ru: "Упрямая ставка на маловероятное."}
+  - id: despair
+    number: 60
+    group: 4
+    sphere: feelings
+    name: {en: "Despair", ru: "Отчаяние"}
+    desc: {en: "Silence after the collapse, freedom from calculation.", ru: "Тишина после краха, свобода от расчётов."}
+  - id: curiosity
+    number: 61
+    group: 4
+    sphere: knowledge
+    name: {en: "Curiosity", ru: "Любопытство"}
+    desc: {en: "Opening the forbidden door, risking it all for a fact.", ru: "Открытие запретной двери, риск ради факта."}
+  - id: petty_revenge
+    number: 62
+    group: 4
+    sphere: change
+    name: {en: "Petty revenge", ru: "Мелочная месть"}
+    desc: {en: "Salt in the sugar bowl and a perfectly innocent face.", ru: "Соль в сахарнице и совершенно невинное лицо."}
+  - id: awkward_silence
+    number: 63
+    group: 4
+    sphere: concord
+    name: {en: "Awkward silence", ru: "Неловкое молчание"}
+    desc: {en: "The moment when everyone hears the clock.", ru: "Минута, когда всем слышно часы."}
+  - id: wish_to_be_understood
+    number: 64
+    group: 4
+    sphere: concord
+    name: {en: "The wish to be understood without explaining", ru: "Желание быть понятым без объяснений"}
+    desc: {en: "\"Nothing's wrong\", said so that somebody will ask again.", ru: "«Всё нормально», сказанное так, чтобы переспросили."}
+  - id: relief_after_dream
+    number: 65
+    group: 4
+    sphere: feelings
+    name: {en: "Relief after giving up a dream", ru: "Облегчение после отказа от мечты"}
+    desc: {en: "The sack is off your back, and there is nowhere left to hurry.", ru: "Мешок снят с плеч, и спешить больше некуда."}
+  - id: forgotten_grudge
+    number: 66
+    group: 4
+    sphere: change
+    name: {en: "A grudge whose cause everyone has forgotten", ru: "Обида, причину которой все забыли"}
+    desc: {en: "The families have not spoken for three generations. Ask them why.", ru: "Семьи не разговаривают три поколения. Спросите их почему."}
+  - id: undeserved_confidence
+    number: 67
+    group: 4
+    sphere: fate
+    name: {en: "Undeserved self-confidence", ru: "Незаслуженная уверенность в себе"}
+    desc: {en: "\"How hard can it be?\"", ru: "«Да что там сложного?»"}
+  - id: late_reply
+    number: 68
+    group: 4
+    sphere: knowledge
+    name: {en: "A witty reply thought of too late", ru: "Остроумный ответ, придуманный слишком поздно"}
+    desc: {en: "Brilliant, crushing, and already halfway down the stairs.", ru: "Блестящий, убийственный и уже на лестнице."}
+  - id: five_more_minutes
+    number: 69
+    group: 4
+    sphere: feelings
+    name: {en: "\"Five more minutes\"", ru: "«Ещё пять минут»"}
+    desc: {en: "The oldest treaty with the morning, broken daily.", ru: "Древнейший договор с утром, нарушаемый ежедневно."}
+  - id: unspoken_words
+    number: 70
+    group: 4
+    sphere: secrecy
+    name: {en: "Unspoken words", ru: "Несказанные слова"}
+    desc: {en: "Things left out, a pause between phrases that changes the meaning of a whole life.", ru: "Недосказанность, пауза между фразами, меняющая смысл всей жизни."}
+  - id: words_to_wrong_person
+    number: 71
+    group: 4
+    sphere: secrecy
+    name: {en: "Words said to the wrong person", ru: "Слова, сказанные не тому человеку"}
+    desc: {en: "An honest confession and the wrong pair of ears.", ru: "Честное признание и не те уши."}
+  - id: lost_letters
+    number: 72
+    group: 4
+    sphere: paths
+    name: {en: "Letters that never arrived", ru: "Письма, которые не дошли"}
+    desc: {en: "Somebody is still waiting for an answer to them.", ru: "Кто-то всё ещё ждёт на них ответа."}
+  - id: white_lies
+    number: 73
+    group: 4
+    sphere: secrecy
+    name: {en: "White lies", ru: "Ложь во благо"}
+    desc: {en: "\"Delicious\", \"it suits you\", \"he did not suffer\".", ru: "«Очень вкусно», «тебе идёт», «он не мучился»."}
+  - id: second_chance
+    number: 74
+    group: 4
+    sphere: fate
+    name: {en: "A second chance", ru: "Второй шанс"}
+    desc: {en: "A crack in the verdict, an inconvenient resurrection.", ru: "Трещина в приговоре, неудобное воскрешение."}
+  - id: bitter_victory
+    number: 75
+    group: 4
+    sphere: war
+    name: {en: "Bitterness after victory", ru: "Горечь после победы"}
+    desc: {en: "An empty throne, the price of the trophy.", ru: "Пустой трон, цена трофея."}
+  - id: silence_after_battle
+    number: 76
+    group: 4
+    sphere: war
+    name: {en: "Silence after battle", ru: "Тишина после битвы"}
+    desc: {en: "The crows have not arrived yet, and nobody wants to speak first.", ru: "Вороны ещё не прилетели, и никто не хочет заговорить первым."}
+  - id: respect_for_enemy
+    number: 77
+    group: 4
+    sphere: war
+    name: {en: "Respect for the enemy", ru: "Уважение к врагу"}
+    desc: {en: "A bow before the blow, and a grave dug as if for one's own.", ru: "Поклон перед ударом и могила, вырытая как для своего."}
+  - id: inappropriate_laughter
+    number: 78
+    group: 4
+    sphere: feelings
+    name: {en: "Inappropriate laughter", ru: "Неуместный смех"}
+    desc: {en: "Release at a funeral or before an execution.", ru: "Разрядка на похоронах или перед казнью."}
+  - id: last_warm_day
+    number: 79
+    group: 4
+    sphere: growth
+    name: {en: "The last warm day of the year", ru: "Последний тёплый день года"}
+    desc: {en: "Recognised only a week later, when it is raining.", ru: "Его узнают только через неделю, когда уже льёт дождь."}
+  - id: almost
+    number: 80
+    group: 4
+    sphere: fate
+    name: {en: "\"Almost\"", ru: "«Почти»"}
+    desc: {en: "A finger's breadth that people remember all their lives.", ru: "Расстояние в палец, о котором помнят всю жизнь."}
+  - id: second_to_last
+    number: 81
+    group: 4
+    sphere: fate
+    name: {en: "The second-to-last", ru: "Предпоследние"}
+    desc: {en: "Those who did not win and did not even lose beautifully.", ru: "Те, кто не победил и даже не проиграл красиво."}
+  - id: debt
+    number: 82
+    group: 4
+    sphere: prosperity
+    name: {en: "Debt", ru: "Долг"}
+    desc: {en: "An unpaid bill, moral gravity.", ru: "Невыплаченный вексель, моральная гравитация."}
+  - id: gossip
+    number: 83
+    group: 4
+    sphere: secrecy
+    name: {en: "Gossip", ru: "Сплетни"}
+    desc: {en: "History at full speed, reputation without evidence.", ru: "Ускоренная история, репутация без доказательств."}
+  - id: queues
+    number: 84
+    group: 4
+    sphere: order
+    name: {en: "Queues", ru: "Очереди"}
+    desc: {en: "Patience, bureaucracy, the hypnosis of waiting.", ru: "Терпение, бюрократия, гипноз ожидания."}
+  - id: uninvited_guests
+    number: 85
+    group: 4
+    sphere: paths
+    name: {en: "Uninvited guests", ru: "Незваные гости"}
+    desc: {en: "A knock at the wrong hour, a break in the script.", ru: "Стук в неподходящий час, нарушение сценария."}
+  - id: lost_things
+    number: 86
+    group: 4
+    sphere: prosperity
+    name: {en: "Lost things", ru: "Потерянные вещи"}
+    desc: {en: "Socks, keys and letters that went missing without ever leaving the house.", ru: "Носки, ключи, письма, пропавшие даже в собственном доме."}
+  - id: unfinished_works
+    number: 87
+    group: 4
+    sphere: prosperity
+    name: {en: "Unfinished works", ru: "Незаконченные труды"}
+    desc: {en: "A tower with no roof, a book with no last chapter, \"I'll finish it in spring\".", ru: "Башня без крыши, книга без последней главы, «весной доделаю»."}
+
+  # V. Strange and esoteric
+  - id: overcomplicated_conspiracies
+    number: 88
+    group: 5
+    sphere: secrecy
+    name: {en: "Overcomplicated conspiracies", ru: "Слишком сложные заговоры"}
+    desc: {en: "Intrigue for the sake of the pattern, its goal long forgotten.", ru: "Интриги ради самого узора, где цель давно забыта."}
+  - id: bad_ideas_that_worked
+    number: 89
+    group: 5
+    sphere: fate
+    name: {en: "Bad ideas that worked", ru: "Плохие идеи, которые сработали"}
+    desc: {en: "Nobody should repeat this. Everybody will.", ru: "Повторять это не стоит никому. Повторят все."}
+  - id: suspiciously_good_deals
+    number: 90
+    group: 5
+    sphere: prosperity
+    name: {en: "Suspiciously good deals", ru: "Подозрительно выгодные сделки"}
+    desc: {en: "Half the price, no questions, sign here.", ru: "Вдвое дешевле, без вопросов, подпишите здесь."}
+  - id: secrets_everyone_knows
+    number: 91
+    group: 5
+    sphere: secrecy
+    name: {en: "Secrets everyone knows", ru: "Тайны, которые знают все"}
+    desc: {en: "The whole town keeps quiet about it, loudly and in chorus.", ru: "Весь город молчит об этом громко и хором."}
+  - id: unopened_doors
+    number: 92
+    group: 5
+    sphere: paths
+    name: {en: "Doors nobody has opened", ru: "Двери, которые никто не открывал"}
+    desc: {en: "The dust on the handle is older than the house.", ru: "Пыль на ручке старше самого дома."}
+  - id: coincidences
+    number: 93
+    group: 5
+    sphere: fate
+    name: {en: "Coincidences", ru: "Совпадения"}
+    desc: {en: "Including those mistaken for omens.", ru: "В том числе ошибочно принятые за знамения."}
+  - id: places_only_on_maps
+    number: 94
+    group: 5
+    sphere: paths
+    name: {en: "Places that exist only on maps", ru: "Места, существующие только на картах"}
+    desc: {en: "An island copied from chart to chart, with a harbour dues table.", ru: "Остров, который перерисовывают с карты на карту вместе с портовыми сборами."}
+  - id: maps_of_future_places
+    number: 95
+    group: 5
+    sphere: paths
+    name: {en: "Maps of places that do not exist yet", ru: "Карты мест, которых ещё нет"}
+    desc: {en: "The streets are drawn, the founder has not been born.", ru: "Улицы уже начерчены, основатель ещё не родился."}
+  - id: moment_of_waking
+    number: 96
+    group: 5
+    sphere: feelings
+    name: {en: "The moment between waking and becoming aware of oneself", ru: "Мгновение между пробуждением и осознанием себя"}
+    desc: {en: "Eyes already open, and nobody behind them yet.", ru: "Глаза уже открыты, а за ними ещё никого."}
+  - id: what_never_came_to_be
+    number: 97
+    group: 5
+    sphere: fate
+    name: {en: "What never came to be", ru: "Несбывшееся"}
+    desc: {en: "All the lives that did not happen, and the future that stopped being possible.", ru: "Все жизни, которые не случились, и будущее, переставшее быть возможным."}
+  - id: doubts_of_gods
+    number: 98
+    group: 5
+    sphere: faith
+    name: {en: "The gods' doubts about their own existence", ru: "Сомнения богов в собственном существовании"}
+    desc: {en: "A prayer addressed upwards by the one it was meant for.", ru: "Молитва, которую возносит тот, кому она адресована."}
+  - id: vacant_aspect
+    number: 99
+    group: 5
+    sphere: faith
+    name: {en: "The vacant aspect", ru: "Вакантный аспект"}
+    desc: {en: "There is no god, yet someone answers the prayers.", ru: "Бога нет, но на молитвы кто-то отвечает."}
+  - id: weariness_of_infinity
+    number: 100
+    group: 5
+    sphere: faith
+    name: {en: "Weariness of infinity", ru: "Усталость от бесконечности"}
+    desc: {en: "Divine boredom, the wish to become mortal.", ru: "Божественная скука, желание стать смертным."}
+  - id: false_memories
+    number: 101
+    group: 5
+    sphere: secrecy
+    name: {en: "False memories", ru: "Ложные воспоминания"}
+    desc: {en: "Warm scenes from a childhood that never took place.", ru: "Тёплые сцены из детства, которых никогда не было."}
+  - id: symmetry_of_mistakes
+    number: 102
+    group: 5
+    sphere: war
+    name: {en: "Symmetry of mistakes", ru: "Симметрия ошибок"}
+    desc: {en: "Two enemies repeating one and the same failure.", ru: "Два врага, повторяющие один и тот же провал."}
+  - id: echo_without_source
+    number: 103
+    group: 5
+    sphere: elements
+    name: {en: "An echo without a source", ru: "Эхо без источника"}
+    desc: {en: "A sound that answers before the voice is heard.", ru: "Звук, который отвечает раньше, чем прозвучал голос."}
+  - id: translation_losses
+    number: 104
+    group: 5
+    sphere: faith
+    name: {en: "Translation losses", ru: "Перевод потерь"}
+    desc: {en: "Distortions in the retelling that become a new cult.", ru: "Искажения при пересказе, которые становятся новым культом."}
+  - id: blank_pages
+    number: 105
+    group: 5
+    sphere: knowledge
+    name: {en: "Blank pages", ru: "Пустые страницы"}
+    desc: {en: "Potential that nobody ever dared to write down.", ru: "Потенциал, который так и не решились записать."}
+  - id: lightning_interval
+    number: 106
+    group: 5
+    sphere: elements
+    name: {en: "The interval between lightning and thunder", ru: "Промежуток между молнией и громом"}
+    desc: {en: "One, two, three. The whole house is counting.", ru: "Раз, два, три. Считает весь дом."}
+  - id: wrong_question
+    number: 107
+    group: 5
+    sphere: knowledge
+    name: {en: "A wrongly asked question", ru: "Неправильно заданный вопрос"}
+    desc: {en: "The answer was exact, true and of no use to anyone.", ru: "Ответ был точным, верным и никому не пригодился."}
+  - id: sourceless_shadows
+    number: 108
+    group: 5
+    sphere: secrecy
+    name: {en: "Shadows cast by nothing", ru: "Тени, которые ничто не отбрасывает"}
+    desc: {en: "Noon, a bare square, and a shadow going about its business.", ru: "Полдень, пустая площадь и тень, идущая по своим делам."}
+  - id: exists_unseen
+    number: 109
+    group: 5
+    sphere: secrecy
+    name: {en: "That which exists only while nobody is looking at it", ru: "То, что существует, только пока на него не смотрят"}
+    desc: {en: "Witnesses agree on one thing: they turned round too late.", ru: "Свидетели согласны в одном: они обернулись слишком поздно."}
+  - id: names_before_given
+    number: 110
+    group: 5
+    sphere: knowledge
+    name: {en: "Names before they were given to anyone", ru: "Имена до того, как их кому-то дали"}
+    desc: {en: "They wait in a row, each sure of its future owner.", ru: "Они ждут в ряд, и каждое уверено в своём будущем хозяине."}
+  - id: last_who_remembers
+    number: 111
+    group: 5
+    sphere: knowledge
+    name: {en: "The last one who remembers", ru: "Последний, кто помнит"}
+    desc: {en: "A whole vanished town that fits into one old head.", ru: "Целый исчезнувший город, уместившийся в одной старой голове."}
+  - id: late_causes
+    number: 112
+    group: 5
+    sphere: fate
+    name: {en: "Causes that arose after their effects", ru: "Причины, возникшие позже следствий"}
+    desc: {en: "The bridge fell on Monday. On Thursday it was found out why it would.", ru: "Мост рухнул в понедельник. Повод появился в четверг."}
+  - id: number_seven
+    number: 113
+    group: 5
+    sphere: fate
+    name: {en: "The number seven (and its feud with the number eight)", ru: "Число семь (и вражда с числом восемь)"}
+    desc: {en: "Seven gates, seven years, seven witnesses. Eight is not mentioned here.", ru: "Семь ворот, семь лет, семь свидетелей. О восьми здесь не говорят."}
+  - id: belief_in_other_gods
+    number: 114
+    group: 5
+    sphere: faith
+    name: {en: "Belief in other gods", ru: "Вера в других богов"}
+    desc: {en: "A temple where they kindly explain the way to the temple next door.", ru: "Храм, где любезно подскажут дорогу к соседнему храму."}

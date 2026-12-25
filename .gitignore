@@ -1,0 +1,9 @@
+# game runs: isolated user folder, saves, logs
+/.run/
+*.eu5
+*.log
+worlds/*/saves/
+worlds/*/log/
+
+__pycache__/
+.pytest_cache/

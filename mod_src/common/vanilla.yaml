@@ -1,0 +1,168 @@
+# Vanilla content that our world does not have, by category (SPEC 10.3, tools/vanilla.py).
+# folders: replaced as a whole through replace_paths, written without "in_game/" or "main_menu/".
+# files: replaced with an empty file of the same name. "folder/* -a -b" means every file except a.txt and b.txt.
+# drop: statements that are taken out wherever they occur.
+# disable: single things that stay in their file but can never be used.
+
+categories:
+  world:
+    folders: [setup/countries, common/religions, common/religion_groups, common/gods, common/cultures,
+              common/culture_groups, common/languages]
+  religion:             # parts of historical religions
+    folders: [common/religious_aspects, common/religious_schools, common/religious_figures, common/religious_factions,
+              common/religious_focuses, common/avatars, common/holy_sites, common/religious_order_types,
+              common/religious_order_callings, common/movements]
+    files:
+      - in_game/events/religion/* -propagate_religion_events -missionaries
+      - in_game/common/generic_actions/D008_lutheran.txt
+      - in_game/common/generic_actions/D008_orthodox.txt
+      - in_game/common/generic_actions/autocephalous_patriarchates.txt
+      - in_game/common/generic_actions/canonization.txt
+      - in_game/common/generic_actions/catholic.txt
+      - in_game/common/generic_actions/church_power.txt
+      - in_game/common/generic_actions/hindu_branches.txt
+      - in_game/common/generic_actions/ibadi.txt
+      - in_game/common/generic_actions/invoke_omen.txt
+      - in_game/common/generic_actions/mayan.txt
+      - in_game/common/generic_actions/muslim.txt
+      - in_game/common/generic_actions/nahuatl.txt
+      - in_game/common/generic_actions/orthodox.txt
+      - in_game/common/generic_actions/pilgrimage.txt
+      - in_game/common/generic_actions/religious_factions.txt
+      - in_game/common/generic_actions/religious_orders.txt
+      - in_game/common/generic_actions/sects.txt
+      - in_game/common/generic_actions/yanantin.txt
+      - in_game/common/auto_modifiers/catholic_church.txt
+  history:              # events and decisions of real countries, their missions and formable countries
+    folders: [events/DHE, events/debug, events/missionevents, events/ai_area_conqest_events, common/missions,
+              common/formable_countries, common/scripted_country_names, common/tests, common/achievements]
+    files:
+      - in_game/events/culture/* -cultural_event -language_events
+      - in_game/events/character/ibn_battuta_events.txt
+      - in_game/events/economy/nanban_trade.txt
+      - in_game/events/flavor_iberian_union.txt
+      - in_game/events/king_in_prussia.txt
+      - in_game/events/legatusnatus.txt
+      - in_game/events/primasgermaniae.txt
+      - in_game/events/russian_principality_events.txt
+      - in_game/events/wokou_events.txt
+      - in_game/common/decisions/* -canal_construction -canal_passage -coal_prospecting -generic_age_decisions
+      - in_game/common/auto_modifiers/byzantium.txt
+      - in_game/common/auto_modifiers/castile.txt
+      - in_game/common/auto_modifiers/rome.txt
+      - in_game/common/historical_scores/the_best_and_worst.txt
+  situations:
+    folders: [common/situations]
+    files:
+      - in_game/events/situations/* -diseases
+      - in_game/common/generic_actions/black_death.txt
+      - in_game/common/generic_actions/colonial_revolution.txt
+      - in_game/common/generic_actions/columbian_exchange.txt
+      - in_game/common/generic_actions/council_of_trent.txt
+      - in_game/common/generic_actions/fall_of_delhi.txt
+      - in_game/common/generic_actions/golden_age_of_piracy.txt
+      - in_game/common/generic_actions/great_pestilence.txt
+      - in_game/common/generic_actions/guelphs_and_ghibellines.txt
+      - in_game/common/generic_actions/hundred_years_war.txt
+      - in_game/common/generic_actions/hussite_wars_actions.txt
+      - in_game/common/generic_actions/italian_wars.txt
+      - in_game/common/generic_actions/little_ice_age_actions.txt
+      - in_game/common/generic_actions/nanbokuchou.txt
+      - in_game/common/generic_actions/red_turban_rebellions.txt
+      - in_game/common/generic_actions/reformation.txt
+      - in_game/common/generic_actions/rise_of_the_ottomans.txt
+      - in_game/common/generic_actions/rise_of_timur.txt
+      - in_game/common/generic_actions/sengoku.txt
+      - in_game/common/generic_actions/the_revolution.txt
+      - in_game/common/generic_actions/treaty_of_tordesillas.txt
+      - in_game/common/generic_actions/war_of_religions.txt
+      - in_game/common/generic_actions/western_schism.txt
+  disasters:            # those of one country; the general ones stay for the simulation
+    files:
+      - in_game/common/disasters/* -aspiration_for_liberty -coup_attempt -court_and_country -crisis_of_faith -decline_of_empire -horde_civil_war -oligarchic_capture -peasants_war -religious_turmoil -revolution_disaster -revolutionary_chaos -struggle_for_royal_power -succession_crisis
+      - in_game/events/disaster/* -aspiration_events -coup_attempt -court_and_country -crisis_of_faith -decline_of_empire_events -horde_civil_war -oligarchic_capture -peasants_war -religious_turmoil -revolution_disaster -revolutionary_chaos -struggle_for_royal_power -succession_crisis
+      - in_game/common/generic_actions/crisis_of_the_chinese_dynasty_actions.txt
+      - in_game/common/generic_actions/decline_of_majapahit_actions.txt
+      - in_game/common/generic_actions/french_wars_religion_actions.txt
+      - in_game/common/generic_actions/rise_of_the_szlachta_actions.txt
+      - in_game/common/generic_actions/twilight_of_the_tsardom_actions.txt
+      - in_game/common/generic_actions/war_of_the_roses_actions.txt
+  organizations:        # the general ones stay: coalitions, leagues, unions
+    files:
+      - in_game/common/international_organizations/* -coalition -colonial_federation -defensive_league -independence_movement -marriage_union -tribal_confederation -union
+      - in_game/common/generic_actions/crusade_actions.txt
+      - in_game/common/generic_actions/high_kingship_of_ireland.txt
+      - in_game/common/generic_actions/hre_circle_actions.txt
+      - in_game/common/generic_actions/ilkhanate_actions.txt
+      - in_game/common/generic_actions/japanese_shogunate.txt
+      - in_game/common/generic_actions/jihad_actions.txt
+      - in_game/common/generic_actions/lordship_of_ireland.txt
+      - in_game/common/generic_actions/middle_kingdom.txt
+      - in_game/common/generic_actions/overrule_imperial_diet.txt
+      - in_game/common/generic_actions/tatar_yoke.txt
+      - in_game/common/building_types/hre_buildings.txt
+      - in_game/common/laws/10_italian_wars_laws.txt
+      - in_game/common/laws/20_hre.txt
+      - in_game/common/laws/20_middle_kingdom.txt
+      - in_game/common/laws/20_shogunate.txt
+      - in_game/common/laws/21_jurchen_confederation.txt
+      - in_game/common/laws/22_swiss_confederation.txt
+      - in_game/common/laws/23_lordship_of_ireland.txt
+      - in_game/common/laws/30_hindu.txt
+      - in_game/common/laws/31_catholic_church.txt
+      - in_game/common/laws/32_ibadi.txt
+      - in_game/common/laws/christian_tenets.txt
+      - in_game/common/laws/sects.txt
+      - in_game/common/laws/sikhism.txt
+      - in_game/common/parliament_agendas/10_hre_agendas.txt
+      - in_game/common/parliament_agendas/11_crusade_agendas.txt
+      - in_game/common/parliament_issues/10_hre_issues.txt
+      - in_game/common/resolutions/* -enact_policy -international_organization_election -policy_vote -repeal_law
+      - in_game/common/international_organization_special_statuses/* -union
+      - in_game/common/international_organization_payments/* -union_contribution
+      - in_game/common/international_organization_land_ownership_rules/*
+      - in_game/common/country_interactions/hre.txt
+      - in_game/common/country_interactions/imperial_circles.txt
+      - in_game/common/country_interactions/lordship_of_ireland.txt
+      - in_game/common/country_interactions/ask_support_curia_proposal.txt
+      - in_game/common/country_interactions/ask_reject_curia_proposal.txt
+      - in_game/common/country_interactions/catholic_interactions.txt
+      - in_game/events/hre.txt
+      - in_game/events/imperial_circles_events.txt
+      - in_game/events/jurchen_confederation_events.txt
+  race:                 # race never changes (SPEC 3.2)
+    drop: [change_culture]
+    disable:
+      in_game/common/generic_actions/culture.txt: [change_primary_culture]
+      in_game/common/cabinet_actions/form_new_culture.txt: [form_new_culture]
+      in_game/common/cabinet_actions/merge_culture_group.txt: [merge_culture_group]
+
+# Statements that name a thing without its prefix, as in "tag = SWE".
+bare:
+  c: [tag, has_or_had_tag, original_tag, tag_exists, law_country_group]
+  religion: [religion, conversion_religion, force_religion]
+  god: [god, looking_for_a]
+  culture: [culture, allowed_culture, force_culture]
+  culture_group: [culture_group]
+  religion_group: [religion_group]
+  language: [language]
+  international_organization_type: [international_organization_type, international_organization_link,
+                                    is_member_of_international_organization_of_type]
+  policy: [has_policy, international_organization_has_policy]
+  law: [has_law, international_organization_has_law]
+  religious_focus: [active_religious_focus, has_completed_religious_focus]
+  religious_figure: [religious_figure_type]
+  dialect: [language]
+# Statements, by the end of their name, whose argument "type" is a name of this kind.
+arguments:
+  international_organization_type: [international_organization_of_type]
+  special_status: [special_status_of_type]
+# Blocks that list names one after another, as in "actions = { a b c }".
+lists:
+  actions: [generic_action]
+  law_religion_group: [religion, religion_group]
+# Who may use a thing. When nobody on the list exists, the named condition of the thing becomes false.
+whitelists:
+  allowed_culture: allow
+  law_religion_group: potential
+  law_country_group: potential

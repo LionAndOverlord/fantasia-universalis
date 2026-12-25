@@ -1,0 +1,23 @@
+# What a heresy teaches. A heresy keeps the gods of its parent faith.
+# The gods used to be people and hide it (SPEC 2, rule 1): only a rumour here, never a fact.
+# The name of the faith is "<name> of <head god>".
+
+heresies:
+  mortal_cradle:
+    name: {en: Cradle, ru: Колыбель}
+    desc: {en: "They whisper that the gods once had mothers. The temples answer with fire and offer no arguments.", ru: "Шепчут, что у богов когда-то были матери. Храмы отвечают огнём и не приводят доводов."}
+  no_priests:
+    name: {en: Silent Prayer, ru: Тихая молитва}
+    desc: {en: "A prayer needs no priest, no temple and no tithe.", ru: "Молитве не нужны ни жрец, ни храм, ни десятина."}
+  open_question:
+    name: {en: Question, ru: Вопрос}
+    desc: {en: "When a god answers with an enigmatic smile, they ask again, louder.", ru: "Когда бог отвечает загадочной миной, они переспрашивают громче."}
+  equal_share:
+    name: {en: Equal Share, ru: Равная доля}
+    desc: {en: "Miracles belong to those whose feelings paid for them, not to kings.", ru: "Чудеса принадлежат тем, чьими чувствами за них заплачено, а не королям."}
+  empty_beyond:
+    name: {en: Unlit Shore, ru: Тёмный берег}
+    desc: {en: "Nobody has come back to describe the afterlife, and they say so at funerals.", ru: "Никто не вернулся описать загробную жизнь, и они говорят об этом на похоронах."}
+  old_letter:
+    name: {en: Old Letter, ru: Старая буква}
+    desc: {en: "The rites were changed by scribes; only the oldest copy is true. Each has a copy of their own.", ru: "Обряды исказили переписчики, верен лишь старейший список. Список у каждого свой."}

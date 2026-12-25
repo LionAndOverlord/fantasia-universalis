@@ -1,0 +1,127 @@
+# The 12 living races of v1 and the undead (SPEC 6.1, 7.2).
+# share: per cent of spawn points. The undead take no part in the draw.
+# prefers: keys from in_game/map_data/location_templates.txt; a missing line means "any".
+#   island: true means that small islands suit the race too.
+
+# lifestyles: which ways of life come easily to the race; not listed means 1.
+
+# people: thousands of peasants in a country of year 1.
+# look: graphical culture tags of the game, the closest human models (SPEC 6.2).
+# modifiers: what the race gives to a country, keys of the game's modifier_type_definitions. First guesses.
+
+races:
+  human:
+    share: 20
+    name: {en: Humans, ru: Люди}
+    desc: {en: "Versatile, stubborn and short-lived. They can worship ten contradictory things at once and see no problem in it.", ru: "Универсальны, упрямы и живут недолго. Могут поклоняться десятку противоречий сразу и не видеть в этом беды."}
+    prefers: {climate: [oceanic, continental, mediterranean, subtropical]}
+    people: 20
+    look: [western_european_gfx, european_gfx]
+    modifiers: {tolerance_heathen: 1, diplomatic_reputation: 1}
+  orc:
+    share: 13
+    name: {en: Orcs, ru: Орки}
+    desc: {en: "Clans of warriors, herders and mercenaries bound by scars and oaths. A strong army, and a high price for order at home.", ru: "Кланы воинов, пастухов и наёмников, связанные шрамом и клятвой. Сильная армия и высокая цена порядка дома."}
+    prefers: {topography: [flatland, hills, plateau], vegetation: [grasslands, sparse], climate: [continental, cold_semi_arid, hot_semi_arid]}
+    lifestyles: {horde: 4, warriors: 3, temple: 0.5}
+    people: 20
+    look: [central_asian_gfx, middle_east_gfx, afrasian_gfx]
+    modifiers: {global_levy_size_modifier: 0.2, army_light_infantry_power: 0.1, stability_cost_efficiency: -0.2}
+  goblin:
+    share: 12
+    name: {en: Goblins, ru: Гоблины}
+    desc: {en: "Inventive, prolific and hard to be rid of. They will settle on land that others did not even count as land.", ru: "Изобретательны, плодовиты и живучи. Селятся на земле, которую другие и землёй не сочли."}
+    prefers: {}
+    lifestyles: {traders: 2, artisans: 2, horde: 2}
+    people: 26
+    look: [south_american_gfx, american_gfx]
+    modifiers: {global_population_growth: 0.001, global_max_rgo_size_modifier: -0.1}
+  dwarf:
+    share: 10
+    name: {en: Dwarves, ru: Гномы}
+    desc: {en: "Builders, miners and engineers. Stone, the debts of ancestors and exact accounts; few children.", ru: "Строители, рудокопы и инженеры. Камень, долги предков, точный учёт и мало детей."}
+    prefers: {topography: [mountains]}
+    lifestyles: {artisans: 5, warriors: 2, horde: 0.1}
+    people: 16
+    look: [north_german_gfx, german_gfx, european_gfx]
+    modifiers: {global_population_growth: -0.0005, global_max_rgo_size_modifier: 0.1, global_defensive: 0.2, fort_maintenance_efficiency: 0.2}
+  halfling:
+    share: 10
+    name: {en: Halflings, ru: Полурослики}
+    desc: {en: "Peaceful farmers and caravaners who keep the post, the inns and the smuggling. Good food, a weak army.", ru: "Мирные земледельцы и караванщики. Держат почту, трактиры и контрабанду. Сытная еда, слабая армия."}
+    prefers: {topography: [flatland], vegetation: [farmland, grasslands, woods], climate: [oceanic, continental, mediterranean, subtropical]}
+    lifestyles: {farmers: 5, traders: 3, warriors: 0.3, horde: 0.2}
+    people: 22
+    look: [french_gfx, western_european_gfx, european_gfx]
+    modifiers: {global_monthly_food_modifier: 0.1, global_merchant_power: 0.1, global_levy_size_modifier: -0.2}
+  elf:
+    share: 9
+    name: {en: Elves, ru: Эльфы}
+    desc: {en: "Long-lived, with a long memory. Why the gods allow them so many years nobody can explain. Rulers sit for generations, children are rare.", ru: "Долгожители с долгой памятью. Почему боги отпускают им столько лет, никто не объяснит. Правят поколениями, дети редки."}
+    prefers: {vegetation: [forest, woods]}
+    lifestyles: {temple: 3, artisans: 2, horde: 0.3}
+    people: 12
+    look: [east_asian_gfx]
+    modifiers: {global_population_growth: -0.001, global_life_expectancy: 40, cultural_tradition_modifier: 0.2}
+  kobold:
+    share: 8
+    name: {en: Kobolds, ru: Кобольды}
+    desc: {en: "Small reptilians, masters of traps and of working together. Taking their hills by storm costs more than the hills.", ru: "Мелкие рептилоиды, мастера ловушек и общего труда. Штурм их холмов обходится дороже самих холмов."}
+    prefers: {topography: [mountains, hills, plateau], vegetation: [desert, sparse], climate: [arid, cold_arid, hot_semi_arid, cold_semi_arid]}
+    lifestyles: {artisans: 3, warriors: 1.5}
+    people: 20
+    look: [papuan_gfx, aboriginal_gfx, indian_gfx, afrasian_gfx]
+    modifiers: {global_defensive: 0.2, global_hostile_attrition: 1, global_construction_speed: 0.1}
+  troll:
+    share: 5
+    name: {en: Trolls, ru: Тролли}
+    desc: {en: "Large and few. What does not kill a troll grows back by the end of the week.", ru: "Крупны и малочисленны. То, что не убило тролля, отрастает к концу недели."}
+    prefers: {topography: [wetlands], climate: [subpolar, arctic, continental]}
+    lifestyles: {farmers: 2, horde: 2, temple: 0.5}
+    people: 11
+    look: [eastern_european_gfx, european_gfx]
+    modifiers: {global_devastation_recovery: 0.0025, global_disease_resistance: 0.1, global_population_growth: -0.0005}
+  ogre:
+    share: 4
+    name: {en: Giants and ogres, ru: Великаны и огры}
+    desc: {en: "The whole economy is built around lunch. Powerful regiments and an enormous appetite.", ru: "Всё хозяйство построено вокруг обеда. Мощные отряды и огромный аппетит."}
+    prefers: {topography: [mountains, plateau], climate: [subpolar, arctic, cold_arid]}
+    lifestyles: {warriors: 3, horde: 2, farmers: 2}
+    people: 9
+    look: [african_gfx, afrasian_gfx]
+    modifiers: {army_heavy_infantry_power: 0.2, global_pop_food_consumption: 0.2}
+  werebeast:
+    share: 4
+    name: {en: Werebeasts, ru: Оборотни}
+    desc: {en: "A people with several equal shapes. Superb raiders; the neighbours count their sheep and do not trust them.", ru: "Народ с несколькими равноправными обличьями. Отличные налётчики, соседи пересчитывают овец и не доверяют."}
+    prefers: {topography: [hills], vegetation: [forest, woods]}
+    lifestyles: {horde: 3, warriors: 3, artisans: 0.5}
+    people: 16
+    look: [slavic_gfx, eastern_european_gfx, european_gfx]
+    modifiers: {amount_looted_modifier: 0.25, army_movement_speed: 0.1, diplomatic_reputation: -1}
+  fairy:
+    share: 3
+    name: {en: Fairies, ru: Феи}
+    desc: {en: "A tiny people with intricate laws of hospitality and promises. Read their treaties twice.", ru: "Крошечный народ со сложными законами гостеприимства и обещаний. Их договоры читают дважды."}
+    prefers: {vegetation: [forest, woods, jungle], island: true}
+    lifestyles: {temple: 3, traders: 3, warriors: 0.3}
+    people: 8
+    look: [indian_gfx]
+    modifiers: {diplomatic_reputation: 2, diplomatic_capacity_modifier: 0.2, army_heavy_infantry_power: -0.1}
+  vampire:
+    share: 2
+    outcast: true
+    name: {en: Vampires, ru: Вампиры}
+    desc: {en: "An undying aristocracy above subjects of other races, where blood is tax and currency. The gods have declared them a heresy.", ru: "Бессмертная аристократия над подданными других рас, где кровь служит налогом и валютой. Боги объявили их ересью."}
+    prefers: {vegetation: [forest, woods], climate: [oceanic, continental, subpolar]}
+    people: 18
+    look: [eastern_european_gfx, european_gfx]
+    modifiers: {global_life_expectancy: 40, global_population_growth: -0.001, diplomatic_reputation: -1}
+  undead:
+    share: 0
+    name: {en: Undead, ru: Нежить}
+    desc: {en: "Those who chose to die on their own terms. They do not eat, fall ill or have children, but a broken leg has to be repaired by hand.", ru: "Те, кто решил умереть на своих условиях. Не едят, не болеют и не заводят детей, зато сломанную ногу приходится чинить вручную."}
+    prefers: {}
+    people: 0
+    look: [middle_east_gfx]
+    modifiers: {global_life_expectancy: 40, global_disease_resistance: 0.5}

@@ -1,0 +1,24 @@
+# The two faiths without gods (SPEC 6.3 and 7.2). They are the same in every world.
+# currency: purity is the scale of ideological purity (SPEC 7.3).
+# dormant: nobody has the faith in year 1; it wakes with the first necromancer.
+# modifiers and values: as in lifestyles.yaml.
+
+faiths:
+  faith_blood:
+    name: {en: Blood Covenant, ru: Кровавый Завет}
+    desc: {en: "No god answers here, and none is asked. Blood is owed downwards and paid upwards, and the ledger never closes.", ru: "Здесь ни один бог не отвечает, и никого из них не спрашивают. Кровь должны нижние, получают верхние, и счёт не закрывается никогда."}
+    color: [120, 10, 30]
+    values: {aristocracy_vs_plutocracy: -100, serfdom_vs_free_subjects: -80, spiritualist_vs_humanist: 0}
+    modifiers: {global_max_control: 0.05}
+  faith_apostate:
+    name: {en: Teaching of the Apostate, ru: Учение Отступника}
+    desc: {en: "The gods are a government that nobody elected. The dead have joined the opposition.", ru: "Боги суть правительство, которого никто не выбирал. Мёртвые вступили в оппозицию."}
+    color: [60, 90, 80]
+    currency: purity
+    dormant: true
+    values: {aristocracy_vs_plutocracy: 40, serfdom_vs_free_subjects: 60, spiritualist_vs_humanist: 80, traditionalist_vs_innovative: 30}
+    modifiers: {global_max_literacy: 5}
+
+group:
+  name: {en: Godless teachings, ru: Безбожные учения}
+  desc: {en: "Two teachings that need no god: one keeps books on blood, the other keeps minutes of meetings.", ru: "Два учения, которым боги не нужны: одно ведёт учёт крови, другое ведёт протоколы собраний."}

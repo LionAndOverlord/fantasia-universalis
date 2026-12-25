@@ -1,0 +1,13 @@
+{
+	"game_custom_data": {
+		"replace_paths": [
+			"setup/countries",
+			"common/religions",
+			"common/religion_groups",
+			"common/gods",
+			"common/cultures",
+			"common/culture_groups",
+			"common/languages"
+		]
+	}
+}

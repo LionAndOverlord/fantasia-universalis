@@ -1,0 +1,137 @@
+# Development notes
+
+How things work in practice: what is easy to forget and costs time to find again. Read this before starting a stage.
+Answers to the M0 questions are in [tests/M0.md](tests/M0.md), open problems in [KNOWN_ISSUES.md](KNOWN_ISSUES.md), design in [SPEC.md](SPEC.md).
+
+Everything here was seen in game version 1.4.10 (build 27086590), unless a line says otherwise.
+
+## Running the game
+
+```
+python tools/build.py fu_probe
+python tools/segment.py NAME --mods fu_probe --months 301 --saves "2|26" --option=-seed --option=4242
+```
+
+- `segment.py` starts the game through Steam, copies the log, guards memory, waits for the game to close and puts everything in `.run/results/NAME`. It **clears that folder first**, so use a new name for a result worth keeping.
+- `.run` is outside git. `tools/probe.py` reads its results from there, so on a fresh copy of the project the runs have to be made again.
+- Only one copy of the game can run at a time. The time limit is 6 hours by default; raise it with `--limit`.
+- The first run of the real world: 10 years in 113 seconds, loading included, with 3,300 messages in `game.log`, nearly all from loading. `python tools/validate.py run --until 11` checks the run named `ten_years`; another one with `--name`.
+- Loading takes 45–170 seconds. To compare speed, leave out year 1: it contains one-off work.
+- `-handsoff_save_at_dates` accepts years. The date `1.2.1` produced no save; other full dates were not tried. The first possible save is in year 2, so a test run needs at least 13 months. A run without a save does not prove that time moved.
+- `-userdir` points to `.run/userdir`, so the author's settings, playsets and saves are not touched. The game rewrites `playsets.json` there and adds the DLC itself.
+- With `-nographics` the game creates no interface, so nothing in `.gui` files runs.
+- The game's own timer, `logs/gametimer_*.tsv`, gives seconds per day; month and year rows are totals. It is not written when a run continues from a save.
+- After a crash the window of `CrashReporter.exe` stays open and keeps the logs locked. `segment.py` closes it, but only when its crash folder is in our `.run/userdir`, and reports the state `crashed`.
+- A crash while loading leaves the reason near the end of `game.log` and `debug.log`; `crashes/*/exception.txt` has no function names. Compare the build with the last good one.
+- Do not build `fu_sim` while the game is loading it. `validate.py build`, `validate.py setup` and `removal.py` build it too. If `removal.py` is killed, the build may be left with only some categories removed: build it again.
+- Logs are written in blocks, so the last lines appear with a delay.
+- Useful options not used yet: `-profile_ticktasks` (which tasks take the time), `-bookmark_debug_save` (the starting world as text), `-validate_gs`.
+
+## Memory
+
+- 600 countries without graphics: 4–5.4 GB. With graphics: 12–13.4 GB. The computer has 16 GB.
+- `segment.py` stops its own game when less than 5 GB can still be promised to programs, counting the growth of the page file.
+
+## Files and setup
+
+- Script files need UTF-8 with BOM. Files in `main_menu/setup/<bookmark folder>` must not have it. `tools/build.py` handles both.
+- A file with the same path and name as a vanilla file replaces it completely.
+- `replace_paths` goes into `game_custom_data` in the metadata, without the `in_game/` prefix. A wrong path gives no error, so always check a save with `python tools/probe.py strip`.
+- Each country needs `discovered_areas` and all societal values, otherwise the game reports errors.
+- **Empty land is not empty.** Each unowned location holds one or a few people, about 20,000 groups in total. Their race and faith come from `in_game/map_data/location_templates.txt`. That file has to be rewritten for our races and faiths, as the `strip` layer does. Otherwise vanilla cultures remain in the world and can even become the race of a country.
+- Tags that begin with `AAA` belong to countries that the game creates during play. Our own tags must not use them.
+- `in_game/map_data/definitions.txt` lists locations together with flags such as `not_eligible_for_dynamic_country_name`. Accept a word as a location only if `location_templates.txt` has it. Leave out seas, lakes, impassable and non-ownable land from `default.map`.
+
+## Game rules
+
+- A hands-off run uses the default of every rule in `main_menu/common/game_rules/00_game_rules.txt`. The rules in force are listed in the save under `game_rules`; check them there.
+- Several defaults follow real history and do not suit our world: `ai_colonisation_rule`, `ai_exploration_rule`, `historical_ai`, `ai_personalities`, `ai_religious_conversion_rule` (only within a religion group), `black_death_date_rule`, `black_death_origin_rule`, `institution_spawn_rule`. All but the origin of the Black Death are changed.
+- `RULES` in `tools/simworld.py` lists the defaults we change. The build copies the vanilla file with those defaults, and the save confirms them.
+
+## Script
+
+- `debug_log = "FU|[GetDateString]|TYPE|..."` writes a line to `debug.log`. The date looks like `1 January, 1`.
+- To change a value in a global variable map, remove the key and add it again.
+- Variables work on a country and on a religion, but not on a god.
+- `religious_influence` and `purity` stop at their limits by themselves; script does not have to check.
+- A faith's modifier protects only its own followers. A minority that converts to its ruler's faith gets the modifier of the new faith, so **every** faith must block assimilation.
+
+## Interface and debug tools
+
+- An interface file can run a console command: `on_start = "[ExecuteConsoleCommand('...')]"` in a `state` with `trigger_on_create = yes`. One state can run only one command. For several, use `ExecuteConsoleCommands('a;b')`. Example: `tools/fast_ticks.py`.
+- `debug.log` records each command and its result, for example `console_success: Disabled`. Check it there, not by the effect.
+- In debug mode the game reloads a changed `.gui` file while running. It takes several seconds, and a state set to run on creation did not always run again.
+- `dump_tweakables` writes the names of all debug options to `tools/tweaker/tweakables.txt` in the user folder, without values. `tweak <filter>` shows the values in a window.
+- Desktop control: screenshots of the game window work in the background, clicks on the map and interface do not. Prefer launch options and script.
+
+## Reading results
+
+- Saves are text of 35 MB in year 2 and 157 MB in 1337. `tools/worldread.py` gives countries, locations, races and faiths.
+- A save keeps yearly population and tax for each country and the causes of population changes, which is useful for the chronicle.
+- `game.log` holds every script error in full; `error.log` keeps only the last 6 MB or so. `python tools/errorlog.py NAME` groups them by file, and `--file PART` shows all errors of one file.
+- `game.log` can reach gigabytes. Delete it once the errors have been counted.
+
+## Measuring
+
+- One run proves little. Repeat the default variant to see the noise: it was under 1% without graphics.
+- With graphics, speed also depends on whether the window is visible, covered or minimized. During M0 this led to a wrong conclusion about a debug option until both were tested separately.
+
+## World generator
+
+```
+python tools/worldgen.py --seed 1 --check-repeat
+python tools/validate.py seeds --count 1000
+```
+
+- The result is `worlds/<seed>/world.yaml` for the next tools and `report.md` for reading. If the folder already has `saves` or `log`, a different world is not written over it.
+- **Any change in `data/` or in the generator changes the worlds of all seeds.** From the first long run on, `world.yaml` of a played world is the source, not the seed.
+- Use only `tools/rng.py` for random choices. Of Python's own functions only `random.random()` promises the same numbers in every version. Each part has its own key (`Rng(seed, "gods")`), so new parts, such as the spawn points, do not disturb the old ones.
+- Do not go through a `set` where the order matters: text order in sets differs between processes. `--check-repeat` makes the world again in two processes to catch this.
+- YAML reads the bare words `on`, `off`, `yes`, `no` as true and false. The syllable `"on"` in `names.yaml` has to stay in quotes.
+- `tools/checks.py` repeats the limits of the spec instead of importing them from the generator. It also reads the tables of SPEC.md (4.1, 4.2, 4.5, 6.1, Appendix A) and the list of aspects in the draft, so a change there must be made in `data/` as well.
+- Russian names are transliterated from the English spelling. Avoid silent English letters in `names.yaml`; samples: `python tools/names.py`. Set `PYTHONIOENCODING=utf-8` before sending the output of a tool to a pipe or a file, otherwise the Russian text is unreadable. The files that the tools write themselves are not affected.
+- Names of gods must end in a consonant (gods) or -a (goddesses): the names of faiths need their genitive.
+- The averages over 1000 worlds: 7.5 pantheons, 18.8 active faiths, 1.3 esoteric gods. A god has 1 to 16 aspects, mostly 2 to 5.
+- 12% of worlds have no active faith of one or more lifestyles, so a script must not rely on, for example, a horde faith being there.
+
+## Map and countries
+
+```
+python tools/validate.py map
+python tools/validate.py spawns --seed 1
+python tools/validate.py setup fu_sim
+```
+
+- `tools/mapdata.py` reads neighbours, coasts and distances from the map picture (about 10 seconds) and keeps them in `.run/cache/map.json`.
+- `tools/spawns.py` places the countries. The quota of a place goes by subcontinent: by continent alone the tropics stayed almost empty.
+- `countries.yaml` lists tag, name, location, race, faith and government. Like `world.yaml`, it is the source for a played world.
+- A law that a country may not have is removed at the start with a message in `government.cpp`. Theocracies need `celibacy` and `heir_special_succession`.
+- A culture whose `tags` have no match for the sound of its people gives an error in `audio_culturetype.cpp`. Copy a whole set of tags from a vanilla culture.
+- Every religion group needs texts for `_ADJ` and `_desc` as well.
+
+## Removing vanilla content
+
+```
+python tools/vanilla.py                     what is removed and rewritten
+python tools/vanilla.py --show in_game/common/casus_belli/ilkhanate.txt
+python tools/vanilla.py --bare              names of removed things without a prefix
+python tools/build.py fu_sim --categories world,religion
+python tools/removal.py                     one category after another, the game started after each
+```
+
+- `mod_src/common/vanilla.yaml` lists what goes. Vanilla files that refer to it are rewritten at build time, so a game update needs only a new build. The result is kept in `.run/cache`.
+- **A condition must never disappear.** An empty `potential` or `create_visible` is true for everyone: dropping one gave the advances of Morocco or Georgia to the whole world. A block of conditions that `TRIGGERS` in `tools/vanilla.py` does not know is treated as data, and its lines are dropped. `test_no_condition_becomes_empty` watches for this.
+- A condition with arguments, such as `has_special_status_in_international_organization = { type = x }`, has to go as a whole. Half of it is an error.
+- Whitelists work the other way round: `allowed_culture = swedish` without the line is open to all, so the thing itself is closed.
+- An event with `dynamic_historical_event` and no tag would come to any country, so the whole block goes.
+- The name patterns `TRIGGERS`, `EFFECTS` and `VALUES` decide what happens to a line, so a broad one does harm: `\w+_if` for `remove_if` also caught `else_if` and put conditions among effects. Add exact names and a test.
+- Lines that name a thing without a prefix are found only through `bare`, `lists` and `arguments` in `vanilla.yaml`. After a game update run `--bare` again and look at `errorlog.py`.
+- `validate.py errorlog` fails when `vanilla.py`, `vanilla.yaml` or the game files changed after the runs. Run `removal.py` again then (about 8 minutes).
+- `replace_paths` also covers the files of the DLC: the game counted 0 situations, although a DLC adds two.
+- A harmless notice about one of our own keys goes into `EXPECTED` in `tools/errorlog.py`, otherwise it counts as an error.
+- Search game scripts only in `in_game/common`, `in_game/events` and `main_menu/common`. A search through the whole game folder reads the graphics as well and takes minutes.
+
+## Gods and faiths in the game files
+
+- One god can belong to several religions, each with its own `name_key`; `is_female` makes it a goddess.
+- The government types are `monarchy`, `republic`, `theocracy`, `steppe_horde` and `tribe`. There is none for an order or a free city; the Teutonic Order is a `theocracy`.

@@ -1,0 +1,103 @@
+# The six lifestyles of v1 (SPEC 4.5).
+# governments: keys of in_game/common/government_types, the typical one first.
+#   A free city is a republic and an order is a theocracy: the game has no such government types.
+# spheres: how strongly an aspect of the sphere draws a faith to this lifestyle; not listed means 1.
+# free: how readily a country of this lifestyle is something other than a monarchy. About 20% of all countries
+#   are (SPEC 2); its other government is then the one listed besides monarchy. 0 means never.
+# places: where this way of life starts, with the same keys as "prefers" in races.yaml.
+#   coast: true means that a shore suits it too, goods: a mine or a workshop material there.
+# values: societal values at the start, from -100 (the first word of the key) to 100. The others are in tools/simworld.py.
+# modifiers: what the way of life gives to a country, through its faith. First guesses.
+# faith_names: words for the names of faiths, "<word> of <god>".
+
+lifestyles:
+  farmers:
+    name: {en: Farmers, ru: Земледельцы}
+    desc: {en: "Fields, villages and patience. They grow, keep the peace at home and rarely go far.", ru: "Поля, деревни и терпение. Растут, берегут покой в доме и редко уходят далеко."}
+    governments: [monarchy]
+    free: 0
+    places: {topography: [flatland, hills], vegetation: [farmland, grasslands, woods], climate: [oceanic, continental, mediterranean, subtropical, tropical]}
+    values: {belligerent_vs_conciliatory: 30, outward_vs_inward: 40, land_vs_naval: -10}
+    modifiers: {global_monthly_food_modifier: 0.1, global_population_growth: 0.0002, stability_cost_efficiency: 0.1}
+    spheres: {growth: 6, elements: 3, concord: 3, death: 2, feelings: 2, order: 2, war: 0.5, secrecy: 0.5}
+    faith_names:
+      - {en: Harvest, ru: Жатва}
+      - {en: Furrow, ru: Борозда}
+      - {en: Sheaf, ru: Сноп}
+      - {en: Granary, ru: Житница}
+      - {en: Orchard, ru: Сад}
+  artisans:
+    name: {en: Artisans, ru: Мастера}
+    desc: {en: "Cities, workshops and guild marks. A thing made badly is a sin here.", ru: "Города, мастерские и цеховые клейма. Плохо сделанная вещь здесь грех."}
+    governments: [monarchy, republic]
+    free: 1
+    places: {topography: [hills, mountains, plateau], goods: [iron, copper, tin, silver, goods_gold, lead, coal, stone, marble, clay, sand, gems, mercury, alum]}
+    values: {aristocracy_vs_plutocracy: 0, capital_economy_vs_traditional_economy: 50, quality_vs_quantity: -30}
+    modifiers: {global_max_rgo_size_modifier: 0.1, global_construction_speed: 0.1}
+    spheres: {prosperity: 5, order: 3, knowledge: 3, elements: 2, growth: 0.5}
+    faith_names:
+      - {en: Forge, ru: Горн}
+      - {en: Anvil, ru: Наковальня}
+      - {en: Workshop, ru: Мастерская}
+      - {en: Loom, ru: Станок}
+      - {en: Chisel, ru: Резец}
+  traders:
+    name: {en: Traders, ru: Торговцы}
+    desc: {en: "Markets, ships and contracts. Everyone is a neighbour if the road to them is short enough.", ru: "Рынки, корабли и договоры. Сосед любой, до кого есть дорога."}
+    governments: [republic, monarchy]
+    free: 3
+    places: {coast: true, goods: [salt, silk, pepper, cloves, sugar, fish, wine, dyes, incense, ivory, amber, pearls, saffron]}
+    values: {aristocracy_vs_plutocracy: 30, capital_economy_vs_traditional_economy: 50, mercantilism_vs_free_trade: 30, land_vs_naval: 30, belligerent_vs_conciliatory: 30}
+    modifiers: {global_merchant_power: 0.1, diplomatic_capacity_modifier: 0.1}
+    spheres: {paths: 5, prosperity: 5, secrecy: 3, fate: 2, concord: 2, war: 0.5}
+    faith_names:
+      - {en: Scales, ru: Весы}
+      - {en: Harbour, ru: Гавань}
+      - {en: Coin, ru: Монета}
+      - {en: Caravan, ru: Караван}
+      - {en: Lantern, ru: Фонарь}
+  horde:
+    name: {en: Horde nomads, ru: Ордынцы}
+    desc: {en: "Herds, raids and the open sky. A border is a place where the grass is better.", ru: "Стада, набеги и открытое небо. Граница там, где трава лучше."}
+    governments: [steppe_horde, monarchy]
+    free: 8
+    places: {topography: [flatland, plateau, hills], vegetation: [grasslands, sparse, desert], climate: [continental, cold_semi_arid, hot_semi_arid, cold_arid, arid]}
+    values: {belligerent_vs_conciliatory: -60, quality_vs_quantity: 50, offensive_vs_defensive: -70, land_vs_naval: -80, centralization_vs_decentralization: 60, outward_vs_inward: -40, capital_economy_vs_traditional_economy: 100}
+    modifiers: {army_light_cavalry_power: 0.1, army_movement_speed: 0.1, global_max_control: -0.05}
+    spheres: {change: 5, war: 4, elements: 4, paths: 3, fate: 2, order: 0.2, prosperity: 0.5, knowledge: 0.5}
+    faith_names:
+      - {en: Banner, ru: Стяг}
+      - {en: Herd, ru: Табун}
+      - {en: Whip, ru: Плеть}
+      - {en: Campfire, ru: Костёр}
+      - {en: Hoof, ru: Копыто}
+  warriors:
+    name: {en: Warrior nobility, ru: Воинская знать}
+    desc: {en: "Castles, oaths and old quarrels. A name is inherited together with its enemies.", ru: "Замки, клятвы и старые ссоры. Имя наследуют вместе с врагами."}
+    governments: [monarchy, theocracy]
+    free: 1
+    places: {topography: [hills, mountains, plateau], vegetation: [forest, woods, grasslands, sparse]}
+    values: {belligerent_vs_conciliatory: -40, aristocracy_vs_plutocracy: -80, quality_vs_quantity: -30, offensive_vs_defensive: -10, serfdom_vs_free_subjects: -30}
+    modifiers: {discipline: 0.025, global_defensive: 0.1}
+    spheres: {war: 6, order: 3, death: 2, concord: 2, fate: 2, change: 2, growth: 0.5, prosperity: 0.5}
+    faith_names:
+      - {en: Sword, ru: Меч}
+      - {en: Shield, ru: Щит}
+      - {en: Crown, ru: Венец}
+      - {en: Tower, ru: Башня}
+      - {en: Spear, ru: Копьё}
+  temple:
+    name: {en: Temple, ru: Храмовый уклад}
+    desc: {en: "Schools, rites and a calendar full of duties. The god's attention is the chief harvest.", ru: "Школы, обряды и календарь, полный обязанностей. Главный урожай здесь внимание бога."}
+    governments: [theocracy, monarchy]
+    free: 3
+    places: {}
+    values: {spiritualist_vs_humanist: -80, traditionalist_vs_innovative: -30, belligerent_vs_conciliatory: 10}
+    modifiers: {global_max_literacy: 5, monthly_religious_influence: 0.1}
+    spheres: {faith: 5, knowledge: 4, feelings: 4, death: 3, fate: 3, secrecy: 3, order: 2, war: 0.5}
+    faith_names:
+      - {en: Altar, ru: Алтарь}
+      - {en: Covenant, ru: Завет}
+      - {en: Bell, ru: Колокол}
+      - {en: Candle, ru: Свеча}
+      - {en: Vigil, ru: Бдение}

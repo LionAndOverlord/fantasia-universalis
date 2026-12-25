@@ -1,0 +1,285 @@
+"""Checks from PLAN.md. Every command exits with 0 only when the check passes.
+
+    python tools/validate.py build fu_probe
+    python tools/validate.py data aspects
+    python tools/validate.py seeds --count 1000
+    python tools/validate.py spawns --seed 1
+"""
+import argparse
+import json
+import re
+import sys
+from collections import Counter
+
+import build as builder
+import checks
+import content
+import errorlog
+import mapdata
+import removal
+import simworld
+import spawns
+import vanilla
+import worldgen
+from paths import GAME_DIR, RESULTS, ROOT
+from worldread import World
+
+
+def brace_balance(text):
+    """Return the final brace depth, ignoring comments and strings."""
+    text = re.sub(r'"[^"\n]*"|#[^\n]*', "", text)
+    depth = 0
+    for ch in text:
+        depth += (ch == "{") - (ch == "}")
+        if depth < 0:
+            return depth
+    return depth
+
+
+def check_build(name):
+    target = builder.build(name)
+    errors = []
+    meta = target / ".metadata" / "metadata.json"
+    data = json.loads(meta.read_text(encoding="utf-8"))
+    for key in ["name", "id", "version", "supported_game_version", "game_custom_data"]:
+        if key not in data:
+            errors.append(f"metadata.json: no '{key}'")
+    scripts = [f for f in target.rglob("*") if f.suffix in builder.SCRIPT_SUFFIXES]
+    if not scripts:
+        errors.append("no script files")
+    for f in scripts:
+        raw = f.read_bytes()
+        rel = f.relative_to(target)
+        if raw.startswith(builder.BOM) != builder.needs_bom(rel):
+            errors.append(f"{rel}: UTF-8 BOM is {'missing' if builder.needs_bom(rel) else 'not allowed here'}")
+        text = raw.decode("utf-8-sig")
+        if f.suffix == ".txt" and brace_balance(text) != 0:
+            errors.append(f"{rel}: unbalanced braces")
+    if name in builder.WORLDS:
+        errors += check_script(target)
+    return errors, f"{target} ({len(scripts)} script files)"
+
+
+def script(target, rel):
+    return mapdata.strip_comments((target / rel).read_text(encoding="utf-8-sig"))
+
+
+def top_keys(text):
+    """Keys at the outermost level of a file."""
+    out, depth = [], 0
+    for word, sym in re.findall(r"([\w:.\-]+)\s*=|([{}])", re.sub(r'"[^"\n]*"', "", text)):
+        if sym:
+            depth += 1 if sym == "{" else -1
+        elif depth == 0:
+            out.append(word)
+    return out
+
+
+def check_script(target):
+    """Keys of ours begin with fu_, everything they refer to exists, both languages have every text."""
+    errors, common = [], "in_game/common"
+    ours = {}
+    for f in target.glob(f"{common}/*/fu_*.txt"):
+        folder = f.parent.name
+        keys = top_keys(script(target, f.relative_to(target)))
+        ours.setdefault(folder, []).extend(keys)
+        if folder != "on_action":                       # vanilla hooks are extended under their own names
+            errors += [f"{folder}: key {k} does not begin with fu_" for k in keys if not k.startswith("fu_")]
+    for folder, keys in ours.items():
+        errors += [f"{folder}: {k} twice" for k, n in Counter(keys).items() if n > 1 and folder != "on_action"]
+    cultures, religions, gods = (script(target, f"{common}/{x}/fu_{x}.txt") for x in ["cultures", "religions", "gods"])
+    for text, pattern, folder in [
+            (cultures, r"language = (\w+)", "languages"), (cultures, r"culture_groups = \{ (\w+)", "culture_groups"),
+            (religions, r"\bgroup = (\w+)", "religion_groups"), (gods, r"\breligion = (\w+)", "religions"),
+            (religions, r"^\t\t(\w+) = (?:enemy|negative|positive|kindred)", "religions")]:
+        found = set(re.findall(pattern, text, re.M))
+        if not found or found - set(ours.get(folder, [])):
+            errors.append(f"{folder}: unknown {sorted(found - set(ours.get(folder, [])))[:5]}, or none is used")
+    known = set()
+    for f in (GAME_DIR / "main_menu/common/modifier_type_definitions").glob("*.txt"):
+        known.update(re.findall(r"^(\w+)\s*=", f.read_text(encoding="utf-8-sig"), re.M))
+    for text in [cultures, religions]:
+        for body in re.findall(r"_modifier = \{([^}]*)\}", text):
+            errors += [f"unknown modifier {m}" for m in re.findall(r"(\w+) =", body) if m not in known]
+    for religion in re.findall(r"^\w+ = \{.*?^\}", religions, re.M | re.S):
+        if "global_pop_assimilation_speed_modifier = -10" not in religion:      # SPEC 3.2
+            errors.append(f"{religion.split()[0]} does not block assimilation")
+    looks = {t for body in re.findall(r"tags = \{([^}]*)\}", cultures) for t in body.split()}
+    vanilla = " ".join(f.read_text(encoding="utf-8-sig") for f in (GAME_DIR / common / "cultures").glob("*.txt"))
+    errors += [f"unknown look {x}" for x in looks if x not in vanilla]
+    texts = {lang: set(re.findall(r"^ ([\w.]+):", " ".join(f"\n{f.read_text(encoding='utf-8-sig')}" for f in (
+        target / "main_menu/localization" / lang).glob("*.yml")), re.M)) for lang in ["english", "russian"]}
+    if texts["english"] != texts["russian"]:
+        errors.append(f"texts in one language only: {sorted(texts['english'] ^ texts['russian'])[:5]}")
+    wanted = {k for x in ["cultures", "religions", "gods", "religion_groups", "languages"] for k in ours.get(x, [])}
+    wanted |= set(re.findall(r"fu_(?:name|dynasty)_\w+", script(target, f"{common}/languages/fu_languages.txt")))
+    errors += [f"no text for {k}" for k in sorted(wanted - texts["english"])]
+    return errors
+
+
+def check_setup(name, seed):
+    """Every country of the generator has land, a capital, people and a government in the build."""
+    target = builder.build(name, seed=seed)
+    world, countries = simworld.load(seed)
+    folder = "main_menu/setup/fu_sim"
+    text = script(target, f"{folder}/10_countries.txt")
+    made = {m[1]: m[2] for m in re.finditer(r"^\t\t(\w+) = \{(.*?)^\t\t\}", text, re.M | re.S)}
+    defined = set(top_keys(script(target, "in_game/setup/countries/fu_countries.txt")))
+    pops = {m[1]: re.findall(r"type = (\w+) size = ([\d.]+) culture = fu_(\w+) religion = fu_(\w+)", m[2]) for m in
+            re.finditer(r"^\t(\w+) = \{(.*?)^\t\}", script(target, f"{folder}/06_pops.txt"), re.M | re.S)}
+    races = content.load("races")["races"]
+    faiths = {f["id"]: f["kind"] for f in world["faiths"]} | dict.fromkeys(content.load("outcasts")["faiths"], "active")
+    land, people, errors = mapdata.locations(), 0, []
+    areas = {p["area"] for p in land.values()}
+    if set(made) != {c["tag"] for c in countries} or defined != set(made):
+        errors.append("the build and the generator have different countries")
+    for c in countries:
+        body, own = made.get(c["tag"], ""), pops.get(c["location"], [])
+        for part in [f"own_control_core = {{ {c['location']} }}", f"capital = {c['location']}", "ruler = random"]:
+            if part not in body:
+                errors.append(f"{c['tag']}: no '{part}'")
+        included = re.search(r'include = "(\w+)"', body)
+        template = target / f"main_menu/setup/templates/{included and included[1]}.txt"
+        if not template.exists() or f"type = {c['government']}\n" not in template.read_text(encoding="utf-8-sig"):
+            errors.append(f"{c['tag']}: no template for a {c['government']}")
+        seen = set(re.search(r"discovered_areas = \{([^}]*)\}", body)[1].split())
+        if land[c["location"]]["area"] not in seen or seen - areas:
+            errors.append(f"{c['tag']}: wrong discovered areas")
+        if any(r not in races or faiths.get(f) != "active" for _, _, r, f in own):
+            errors.append(f"{c['tag']}: people of an unknown race or of a dormant faith")
+        size = sum(float(n) for _, n, _, _ in own)
+        if size < 5 or not any((r, f) == (c["race"], c["faith"]) for _, _, r, f in own):
+            errors.append(f"{c['tag']}: {size:.1f} thousand people, or none of its own race and faith")
+        people += size
+    if set(pops) != {c["location"] for c in countries}:
+        errors.append("people in locations without a country")
+    wild = script(target, "in_game/map_data/location_templates.txt")
+    foreign = [x for x in re.findall(r"\b(?:culture|religion) = (\w+)", wild) if not x.startswith("fu_")]
+    if foreign:
+        errors.append(f"wild people of vanilla races or faiths: {sorted(set(foreign))[:5]}")
+    bookmark = script(target, "main_menu/common/bookmarks/00_bookmarks.txt")
+    if "start_date = 1.1.1" not in bookmark or folder.removeprefix("main_menu/") not in bookmark:
+        errors.append("the bookmark does not lead to this world")
+    found = script(target, f"{folder}/03_markets.txt").count("add_market")
+    if not 40 <= found <= 100:
+        errors.append(f"{found} markets")
+    return errors, f"{len(made)} countries, {people / 1000:.1f} million people, {found} markets"
+
+
+def check_m0():
+    """tests/M0.md must answer all ten questions, and SPEC.md must refer to it."""
+    path = ROOT / "tests" / "M0.md"
+    if not path.exists():
+        return ["tests/M0.md does not exist"], str(path)
+    text = path.read_text(encoding="utf-8")
+    errors = []
+    blocks = dict(re.findall(r"^## Q(\d+)\.[^\n]*\n(.*?)(?=^## |\Z)", text, re.M | re.S))
+    for n in map(str, range(1, 11)):
+        body = blocks.get(n, "")
+        for part in ["Answer", "Evidence", "Consequence"]:
+            m = re.search(rf"^\*\*{part}:\*\* *(\S.*)$", body, re.M)
+            if not m or re.search(r"\bTBD\b|\bTODO\b", m[1]):
+                errors.append(f"Q{n}: no '{part}'")
+    if "tests/M0.md" not in (ROOT / "SPEC.md").read_text(encoding="utf-8"):
+        errors.append("SPEC.md does not refer to tests/M0.md")
+    return errors, str(path)
+
+
+def check_seeds(count):
+    """Worlds 1 to count pass every check, and together they use every aspect."""
+    errors, unseen = [], set(content.aspects())
+    for seed in range(1, count + 1):
+        try:
+            world = worldgen.make_world(seed)
+            errors += [f"seed {seed}: {e}" for e in checks.check_world(world)]
+        except Exception as e:                     # one broken seed must not hide the others
+            errors.append(f"seed {seed}: {type(e).__name__}: {e}")
+            continue
+        unseen -= {a for g in world["gods"] for a in g["aspects"]}
+    errors += [f"aspect {a} never appears" for a in sorted(unseen)]
+    return errors, f"{count} worlds, {len(content.aspects()) - len(unseen)} of {len(content.aspects())} aspects seen"
+
+
+def check_spawns(seed):
+    world = worldgen.make_world(seed)
+    countries = spawns.make_countries(world)
+    land = {c["tag"]: mapdata.locations()[c["location"]] for c in countries}
+    return (checks.check_countries(world, countries),
+            f"{len(countries)} countries, " + ", ".join(
+                f"{k} {n}" for k, n in Counter(p["continent"] for p in land.values()).most_common()))
+
+
+def run_errors(name):
+    """What is wrong with a finished run, and its summary."""
+    file = RESULTS / name / "summary.json"
+    if not file.exists():
+        return [f"{name}: no such run"], {}
+    summary = json.loads(file.read_text(encoding="utf-8"))
+    errors = [] if summary["state"] == "exited" else [f"{name}: the game {summary['state']}"]
+    errors += [f"{name}: no save"] if not list((RESULTS / name).glob("*.eu5")) else []
+    return errors + [f"{name}: {n} x {what}" for what, n in errorlog.own(name).items()], summary
+
+
+def check_errorlog():
+    """The game started after each category of vanilla content was removed (tools/removal.py)."""
+    errors, counts = [], []
+    for name, categories in removal.steps():
+        found, summary = run_errors(name)
+        errors += found
+        if summary:
+            if summary.get("stamp") != vanilla.generate(categories)["stamp"]:
+                errors.append(f"{name}: the rules of removal have changed since this run; run tools/removal.py")
+            counts.append(f"{categories[-1]} {sum(sum(c.values()) for c in errorlog.group(name).values())}")
+    return errors, "game messages after each removal: " + ", ".join(counts)
+
+
+def check_run(name, until):
+    """A long run reached the given year without a crash or an error of ours."""
+    errors, summary = run_errors(name)
+    saves = sorted((RESULTS / name).glob("*.eu5"), key=lambda f: f.stat().st_mtime)
+    if not saves:
+        return errors, name
+    world = World(saves[-1])
+    if int(world.date.split(".")[0]) < until:
+        errors.append(f"{name}: the last save is of {world.date}")
+    errors += [f"{name}: not ours: {k}" for k in [*world.cultures.values(), *world.religions.values()]
+               if not k.startswith("fu_")]
+    return errors, (f"{world.date}, {len(world.owned())} countries, "
+                    f"{sum(p.get('size', 0) for p in world.pops.values()) / 1000:.1f} million people, "
+                    f"{summary.get('total_s')} s")
+
+
+def main(argv=None):
+    p = argparse.ArgumentParser()
+    sub = p.add_subparsers(dest="cmd", required=True)
+    b = sub.add_parser("build")
+    b.add_argument("name", choices=builder.BUILDS)
+    sub.add_parser("m0")
+    data = {"aspects": checks.check_aspects, "spheres": checks.check_spheres, "races": checks.check_races}
+    d = sub.add_parser("data")
+    d.add_argument("name", choices=data)
+    s = sub.add_parser("seeds")
+    s.add_argument("--count", type=int, default=1000)
+    sub.add_parser("map")
+    sp = sub.add_parser("spawns")
+    sp.add_argument("--seed", type=int, required=True)
+    st = sub.add_parser("setup")
+    st.add_argument("name", choices=builder.WORLDS)
+    st.add_argument("--seed", type=int, default=1)
+    sub.add_parser("errorlog")
+    r = sub.add_parser("run")
+    r.add_argument("--until", type=int, required=True, help="year that the run had to reach")
+    r.add_argument("--name", default="ten_years", help="run in .run/results")
+    a = p.parse_args(argv)
+    errors, summary = {"build": lambda: check_build(a.name), "m0": check_m0, "data": lambda: data[a.name](),
+                       "seeds": lambda: check_seeds(a.count), "map": checks.check_map,
+                       "spawns": lambda: check_spawns(a.seed), "setup": lambda: check_setup(a.name, a.seed),
+                       "errorlog": check_errorlog, "run": lambda: check_run(a.name, a.until)}[a.cmd]()
+    for e in errors:
+        print("FAIL", e)
+    print("FAILED" if errors else "OK", summary)
+    return 1 if errors else 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

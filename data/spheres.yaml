@@ -1,0 +1,36 @@
+# The 14 spheres (SPEC 4.2) and how well their aspects go together (SPEC 4.3).
+# compatibility: from -60 (antagonists) to 40 (kindred). The table is symmetrical.
+# Exceptions for single aspects are in aspect_pairs.yaml.
+
+spheres:
+  growth:     {en: Growth, ru: Рост}
+  death:      {en: Death and decay, ru: Смерть и распад}
+  elements:   {en: Elements, ru: Стихии}
+  paths:      {en: Paths, ru: Пути}
+  order:      {en: Order, ru: Порядок}
+  change:     {en: Change and strife, ru: Перемены и раздор}
+  war:        {en: War, ru: Война}
+  concord:    {en: Concord, ru: Согласие}
+  prosperity: {en: Prosperity, ru: Достаток}
+  knowledge:  {en: Knowledge, ru: Знание}
+  secrecy:    {en: Secrecy, ru: Тайна}
+  fate:       {en: Fate, ru: Судьба}
+  feelings:   {en: Feelings, ru: Чувства}
+  faith:      {en: Faith, ru: Вера}
+
+compatibility:
+  #            gro  dea  ele  pat  ord  cha  war  con  pro  kno  sec  fat  fee  fai
+  growth:     [ 40, -45,  25,   0,  10, -15, -40,  25,  25,   5,  -5,   0,  15,   5]
+  death:      [-45,  35,  10,   0,   5,  15,  25, -25, -30,   0,  10,  20, -15,   0]
+  elements:   [ 25,  10,  30,  10, -25,  20,   0,  -5, -20, -10,   0,  10,   5,   0]
+  paths:      [  0,   0,  10,  30, -10,  10,   0,  10,  25,  20,  -5,  15,   5,  10]
+  order:      [ 10,   5, -25, -10,  40, -60,   5,  20,  20,  20, -35, -20, -15, -10]
+  change:     [-15,  15,  20,  10, -60,  20,  25, -35, -15,   5,  15,  20,  15,  10]
+  war:        [-40,  25,   0,   0,   5,  25,  25, -60, -25, -10,  -5,  10,   5, -15]
+  concord:    [ 25, -25,  -5,  10,  20, -35, -60,  40,  25,  10, -35,  -5,  20,  20]
+  prosperity: [ 25, -30, -20,  25,  20, -15, -25,  25,  35,  20, -10,   5,   0,   0]
+  knowledge:  [  5,   0, -10,  20,  20,   5, -10,  10,  20,  35, -45, -10,   0,   5]
+  secrecy:    [ -5,  10,   0,  -5, -35,  15,  -5, -35, -10, -45,  30,  10,   5,  -5]
+  fate:       [  0,  20,  10,  15, -20,  20,  10,  -5,   5, -10,  10,  30,  10,   5]
+  feelings:   [ 15, -15,   5,   5, -15,  15,   5,  20,   0,   0,   5,  10,  30,  10]
+  faith:      [  5,   0,   0,  10, -10,  10, -15,  20,   0,   5,  -5,   5,  10,  30]

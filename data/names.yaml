@@ -1,0 +1,104 @@
+# Name generators: start + sometimes a middle + an ending (tools/names.py).
+# Only the English spelling is written here; the Russian one is transliterated by tools/names.py.
+# "on" is in quotes because YAML reads it as "true" otherwise.
+# A start and a middle end in a consonant, a middle and an ending begin with a vowel.
+# Male gods' names end in a consonant and female ones in -a, so that Russian cases stay simple.
+
+gods:
+  start: [Akh, Alz, Azh, Bal, Belm, Davr, Eld, Er, Gal, Ish, Kar, Kelm, Lum, Mar, Meld, Nam, Nar, Orv, Ost, Rakh, Sar, Selm, Shar, Temr, Tel, Ulm, Umbr, Vorn, Velk, Yar, Zar, Zelv]
+  middle: [ad, al, am, an, ar, av, el, en, er, il, im, ir, od, ol, "on", or, ud, ul, un, ur]
+  male: [ad, an, ar, el, en, esh, il, im, ion, ir, "on", or, oth, um, ur, ush]
+  female: [ana, ara, ela, ena, esha, ia, ika, ila, ima, ira, ona, ora, una, ura]
+
+races:
+  human:
+    start: [Al, Bar, Ber, Dal, Dar, Ed, Fal, Gar, Hal, Hend, Jor, Kel, Lan, Mar, Nor, Osk, Per, Ral, Sand, Tar, Ulr, Var, Vil, Yor]
+    middle: [ab, am, an, ar, el, en, er, in, ol, or]
+    male: [ald, an, en, in, ik, is, "on", or, us, ert]
+    female: [a, ana, ena, eta, ia, ina, isa, ona, ora, essa]
+    dynasty: [ell, enfort, ering, ett, idar, igan, ov, orn, ard, usk]
+    place: [aburg, afeld, aford, agard, aport, astad, enholm, enmark, estow, ington, ova, unda]
+  orc:
+    start: [Arg, Bolg, Brakh, Dhur, Dragh, Garg, Ghor, Grom, Gruk, Kharg, Krag, Lurg, Morg, Nazg, Org, Rag, Rokh, Shag, Skar, Thrak, Ug, Urz, Yarg, Zug]
+    middle: [ab, ad, ag, akh, ar, ob, og, ug, ul, ur]
+    male: [ak, akh, ar, ash, og, okh, or, ug, uk, ush]
+    female: [aga, akha, ara, asha, oga, ula, uma, ura, usha, uza]
+    dynasty: [agar, akar, akhan, odan, ogar, ukai, ulak, umar, urakh, uzgan]
+    place: [abad, adukh, agash, akhor, ordum, orgai, ugar, ughal, ukart, umog, urda, uzgar]
+  goblin:
+    start: [Bizz, Blik, Chik, Drib, Fizz, Gik, Glim, Grik, Jab, Kik, Klip, Mig, Nab, Nik, Pik, Rizz, Skrik, Snag, Snik, Sprig, Tik, Vik, Yik, Zik]
+    middle: [ab, ag, ak, ib, ig, ik, iz, ob, uk, uz]
+    male: [ak, az, et, ik, ikin, it, ix, o, ok, uz]
+    female: [a, eta, i, ika, ini, isha, ita, iza, oka, uzi]
+    dynasty: [abak, agrat, erik, ibit, iglob, ikrak, oblin, okat, uzak, uzgik]
+    place: [abog, akrat, atak, ibuk, idrop, igrot, iknob, inook, itrap, izak, opik, uzhole]
+  dwarf:
+    start: [Bald, Bor, Brak, Brom, Dor, Durn, Dvar, Fund, Gald, Gim, Grim, Hard, Karn, Kaz, Kord, Mord, Nor, Rund, Skald, Storn, Thor, Thrund, Tor, Vand]
+    middle: [ab, ag, al, am, ar, ed, im, od, or, un]
+    male: [ak, ar, ek, il, im, in, ok, or, ul, un]
+    female: [a, ena, ahild, ida, ild, ina, isa, ela, una, ur]
+    dynasty: [aksen, amar, anvar, arak, eldun, ending, odim, orak, ulfar, unsen]
+    place: [abor, agrund, akhal, aldur, amdol, arvik, azan, enhall, enstol, erag, odrum, undin]
+  halfling:
+    start: [Barl, Burr, Bram, Dill, Fenn, Fern, Gamm, Hamm, Hobb, Loam, Marl, Mell, Nell, Odd, Pepp, Pitt, Pond, Roll, Samm, Tamm, Till, Toll, Tubb, Vill]
+    middle: [al, am, ar, el, en, er, il, in, ol, om]
+    male: [ard, as, en, er, ero, in, ir, o, om, us]
+    female: [a, ela, ella, erry, ia, ily, ina, ira, issa, y]
+    dynasty: [abutt, afoot, amill, apot, away, ebrook, efield, erby, erley, ingham]
+    place: [abarn, abridge, aferry, ahill, amead, ebarrow, ebrook, edale, eham, ewell, ingley, ingstead]
+  elf:
+    start: [Ael, Aer, Ail, Al, Cael, Eil, El, Fael, Gael, Il, Lar, Lir, Lor, Mael, Mir, Nael, Nil, Sael, Sil, Thal, Tir, Val, Vael, Yl]
+    middle: [ad, al, an, ar, el, en, er, il, in, ir]
+    male: [ar, ael, ias, ien, il, ion, ir, is, or, orn]
+    female: [aela, aia, anna, elin, ia, iel, iena, ira, is, ynn]
+    dynasty: [adriel, alain, amir, anor, arien, elion, enath, indal, irion, oriel]
+    place: [aduin, alion, amar, andor, arion, athil, elond, enor, eril, iath, inost, orien]
+  kobold:
+    start: [Bak, Dakk, Dek, Drak, Izz, Jak, Kakh, Kek, Kix, Kob, Krak, Mekk, Nakk, Rak, Rikk, Sekk, Sik, Skik, Takk, Tik, Trok, Vrik, Yakk, Zekk]
+    middle: [ad, ak, ar, as, ek, ik, ir, is, ok, ur]
+    male: [ak, ar, ax, ek, ik, ir, is, ok, or, us]
+    female: [a, aki, ara, eka, iki, ira, isi, oka, ura, ussa]
+    dynasty: [adesh, akesh, arix, ataki, ekash, ikrit, irax, okhet, orix, uxar]
+    place: [adak, akhet, akir, arax, ekarn, ekhat, ikesh, irak, isket, okhar, otep, uxal]
+  troll:
+    start: [Byorg, Bolm, Drov, Durg, Glum, Grumm, Gull, Hrung, Hul, Yokl, Kluf, Lodd, Mogg, Mumm, Osk, Rumb, Skrod, Slud, Snorr, Stumm, Trond, Ulg, Vomm, Yorg]
+    middle: [ab, al, am, ob, od, ol, om, ub, ul, um]
+    male: [a, ak, o, od, ok, ol, om, u, ul, ur]
+    female: [a, ala, ada, aga, aja, ola, uga, ula, uma, ura]
+    dynasty: [adott, akamp, amose, andur, ofen, ogard, okull, ostrom, uldar, umar]
+    place: [abekk, adal, afell, afoss, alund, amyr, avatn, oddi, olm, omose, ufen, uvik]
+  ogre:
+    start: [Bamm, Bhum, Boom, Borb, Dhum, Dorm, Drumm, Gamb, Ghom, Gorm, Gulp, Humb, Khund, Lomm, Mamm, Mund, Obb, Omm, Rhum, Thumb, Tomm, Umb, Vhar, Yumm]
+    middle: [ab, ad, am, an, ob, od, ol, om, ub, um]
+    male: [a, an, ar, o, od, og, om, "on", or, und]
+    female: [aba, ada, ala, ama, ana, oba, oda, olla, oma, unda]
+    dynasty: [abaran, adamon, adorr, ahan, amandu, ogoth, olong, omahan, ombar, undar]
+    place: [abund, adoon, agorn, akarm, ambara, andum, ogar, olond, omorr, ongar, umbal, undoor]
+  werebeast:
+    start: [Arv, Bryn, Fark, Fenr, Garv, Hrav, Hvar, Jar, Korv, Lup, Lyk, Marv, Narv, Rav, Rolv, Skoll, Sorv, Thrav, Ulf, Urs, Varg, Vilk, Volk, Yarv]
+    middle: [ad, al, an, ar, en, er, ik, il, in, or]
+    male: [an, ar, en, ik, il, in, ir, "on", or, ulf]
+    female: [a, ana, eva, ika, ila, ina, ira, isa, ora, una]
+    dynasty: [aklav, alov, anhild, arfang, avoy, enman, erov, ilovar, orovan, ulven]
+    place: [abor, agrod, alesk, amark, anitz, arnik, avolk, eden, enwald, erova, ilova, oral]
+  fairy:
+    start: [Bell, Brill, Dell, Fann, Fill, Fliss, Glinn, Ill, Liss, Loll, Lull, Mimm, Nimm, Phil, Pimm, Rinn, Sill, Tann, Tilv, Tinn, Trill, Vinn, Will, Zinn]
+    middle: [ab, al, am, el, em, en, il, im, in, ol]
+    male: [ael, ano, ello, en, eo, ian, in, io, is, olo]
+    female: [a, amy, ella, etta, ia, ibel, ina, ini, issa, y]
+    dynasty: [abell, aflor, amor, elun, ember, ilun, indell, iris, olyn, ormel]
+    place: [abel, adell, aglen, aluna, amir, aval, eflor, eliss, enil, idell, imer, olumi]
+  vampire:
+    start: [Adr, Baz, Bel, Bran, Kass, Dan, Drag, Emer, Farkh, Ghen, Ign, Kaz, Laz, Luc, Mir, Nadr, Oct, Rad, Sev, Strav, Tib, Val, Vlad, Zor]
+    middle: [al, an, ar, el, er, es, il, in, is, or]
+    male: [an, ar, en, esk, ian, il, in, ir, or, us]
+    female: [ana, elia, ena, ia, ika, ina, ira, ita, ona, ora]
+    dynasty: [abescu, akovar, andru, anescu, areth, avoda, escar, idrazh, orovei, ovici]
+    place: [abrun, adova, amort, arest, atzi, avar, enburg, esti, ibor, idava, ograd, oveni]
+  undead:
+    start: [Akher, Ank, Azr, Dehr, Dhat, Emm, Hesp, Kadr, Kher, Lem, Maur, Memn, Nekh, Neth, Osr, Sekh, Sepul, Setn, Sokh, Tham, Thok, Umr, Vesp, Zekh]
+    middle: [ab, am, an, ar, em, en, eph, et, is, or]
+    male: [ar, em, en, es, ep, is, "on", or, oth, us]
+    female: [a, asha, ena, eph, et, ia, is, ora, ut, aya]
+    dynasty: [adon, akhet, amur, anath, apet, eptah, erkhon, etmos, oseris, uris]
+    place: [abydon, akhtar, amenti, anopolis, arneth, eketh, enmaat, epolis, ostris, othep, uneb, usir]

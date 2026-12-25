@@ -1,0 +1,1123 @@
+# Made by tools/worldgen.py from seed 1. Do not edit.
+seed: 1
+gods:
+- id: god_01
+  name: {en: Balen, ru: Бален}
+  female: false
+  budget: 2.44
+  spent: 2.35
+  audience: 0.47
+  esoteric: false
+  profile: human
+  aspects: [names, no_return, fleeting_crush, lost_letters, belief_in_other_gods]
+- id: god_02
+  name: {en: Orvima, ru: Орвима}
+  female: true
+  budget: 1.98
+  spent: 1.8
+  audience: 0.9
+  esoteric: false
+  profile: classical
+  aspects: [nature, knowledge]
+- id: god_03
+  name: {en: Vornan, ru: Ворнан}
+  female: false
+  budget: 3.04
+  spent: 2.8
+  audience: 0.7
+  esoteric: false
+  profile: classical
+  aspects: [time, contradictions, memory_of_objects, useful_emptiness]
+- id: god_04
+  name: {en: Galia, ru: Галия}
+  female: true
+  budget: 1.24
+  spent: 1.05
+  audience: 0.525
+  esoteric: false
+  profile: mixed
+  aspects: [secrets, relief_after_dream]
+- id: god_05
+  name: {en: Ostar, ru: Остар}
+  female: false
+  budget: 2.7
+  spent: 2.5
+  audience: 0.357
+  esoteric: false
+  profile: human
+  aspects: [borders, forgotten_grudge, gossip, bad_ideas_that_worked, coincidences, echo_without_source, late_causes]
+- id: god_06
+  name: {en: Galena, ru: Галена}
+  female: true
+  budget: 2.15
+  spent: 1.95
+  audience: 0.487
+  esoteric: false
+  profile: human
+  aspects: [no_return, anger, petty_revenge, forgotten_grudge]
+- id: god_07
+  name: {en: Balolim, ru: Балолим}
+  female: false
+  budget: 2.99
+  spent: 2.95
+  audience: 0.421
+  esoteric: false
+  profile: human
+  aspects: [shame, hope, forgotten_grudge, five_more_minutes, debt, gossip, coincidences]
+- id: god_08
+  name: {en: Narela, ru: Нарела}
+  female: true
+  budget: 2.4
+  spent: 2.2
+  audience: 0.733
+  esoteric: false
+  profile: classical
+  aspects: [fertility, revenge, useful_emptiness]
+- id: god_09
+  name: {en: Telion, ru: Телион}
+  female: false
+  budget: 3.01
+  spent: 2.8
+  audience: 0.7
+  esoteric: false
+  profile: classical
+  aspects: [craft, memory, endings, exceptions]
+- id: god_10
+  name: {en: Zarim, ru: Зарим}
+  female: false
+  budget: 1.87
+  spent: 1.6
+  audience: 0.8
+  esoteric: false
+  profile: classical
+  aspects: [fertility, riddles]
+- id: god_11
+  name: {en: Orvuna, ru: Орвуна}
+  female: true
+  budget: 3.09
+  spent: 2.8
+  audience: 0.933
+  esoteric: false
+  profile: mighty
+  aspects: [death, time, dreams]
+- id: god_12
+  name: {en: Velkudika, ru: Велькудика}
+  female: true
+  budget: 2.82
+  spent: 2.75
+  audience: 0.344
+  esoteric: false
+  profile: strange
+  aspects: [useful_emptiness, hope, uninvited_guests, bad_ideas_that_worked, maps_of_future_places, sourceless_shadows, last_who_remembers,
+    late_causes]
+- id: god_13
+  name: {en: Namilia, ru: Намилия}
+  female: true
+  budget: 2.27
+  spent: 2.15
+  audience: 0.43
+  esoteric: false
+  profile: human
+  aspects: [transformations, useful_emptiness, unfinished_works, wrong_question, exists_unseen]
+- id: god_14
+  name: {en: Azhira, ru: Ажира}
+  female: true
+  budget: 2.42
+  spent: 2.35
+  audience: 0.47
+  esoteric: false
+  profile: mixed
+  aspects: [peace, borders, five_more_minutes, overcomplicated_conspiracies, bad_ideas_that_worked]
+ties:
+- kind: betrayal
+  gods: [god_03, god_01]
+  value: -40
+- kind: allies in aspect
+  gods: [god_01, god_06]
+  aspects: [no_return]
+  value: 40
+- kind: parent
+  gods: [god_01, god_07]
+  value: 26
+- kind: betrayal
+  gods: [god_02, god_07]
+  value: -37
+- kind: parent
+  gods: [god_02, god_09]
+  value: 40
+- kind: former spouses
+  gods: [god_02, god_11]
+  value: -33
+- kind: parent
+  gods: [god_03, god_06]
+  value: 31
+- kind: rivals in aspect
+  gods: [god_03, god_08]
+  aspects: [useful_emptiness]
+  value: -40
+- kind: rivals in aspect
+  gods: [god_03, god_11]
+  aspects: [time]
+  value: -40
+- kind: rivals in aspect
+  gods: [god_03, god_12]
+  aspects: [useful_emptiness]
+  value: -40
+- kind: spouses
+  gods: [god_03, god_13]
+  value: 40
+- kind: rivals in aspect
+  gods: [god_03, god_13]
+  aspects: [useful_emptiness]
+  value: -40
+- kind: rivals in aspect
+  gods: [god_05, god_06]
+  aspects: [forgotten_grudge]
+  value: -40
+- kind: rivals in aspect
+  gods: [god_05, god_07]
+  aspects: [forgotten_grudge, gossip, coincidences]
+  value: -40
+- kind: betrayal
+  gods: [god_05, god_11]
+  value: -29
+- kind: rivals in aspect
+  gods: [god_05, god_12]
+  aspects: [bad_ideas_that_worked, late_causes]
+  value: -40
+- kind: rivals in aspect
+  gods: [god_05, god_14]
+  aspects: [borders, bad_ideas_that_worked]
+  value: -40
+- kind: allies in aspect
+  gods: [god_06, god_07]
+  aspects: [forgotten_grudge]
+  value: 40
+- kind: unlikely friends
+  gods: [god_06, god_10]
+  value: 46
+- kind: allies in aspect
+  gods: [god_07, god_12]
+  aspects: [hope]
+  value: 40
+- kind: allies in aspect
+  gods: [god_07, god_14]
+  aspects: [five_more_minutes]
+  value: 40
+- kind: rivals in aspect
+  gods: [god_08, god_10]
+  aspects: [fertility]
+  value: -40
+- kind: unlikely friends
+  gods: [god_08, god_11]
+  value: 30
+- kind: allies in aspect
+  gods: [god_08, god_12]
+  aspects: [useful_emptiness]
+  value: 40
+- kind: rivals in aspect
+  gods: [god_08, god_13]
+  aspects: [useful_emptiness]
+  value: -40
+- kind: parent
+  gods: [god_08, god_14]
+  value: 34
+- kind: rivals in aspect
+  gods: [god_12, god_13]
+  aspects: [useful_emptiness]
+  value: -40
+- kind: rivals in aspect
+  gods: [god_12, god_14]
+  aspects: [bad_ideas_that_worked]
+  value: -40
+relations:
+  god_01: {god_02: 10, god_03: -28, god_04: -6, god_05: 9, god_06: 33, god_07: 36, god_08: -5, god_09: 11, god_10: 25, god_11: 7,
+    god_12: 5, god_13: -9, god_14: 1}
+  god_02: {god_01: 5, god_03: 9, god_04: -53, god_05: 6, god_06: 10, god_07: -5, god_08: -4, god_09: 51, god_10: 37, god_11: -18,
+    god_12: 15, god_13: 2, god_14: -13}
+  god_03: {god_01: 15, god_02: 3, god_04: 17, god_05: 18, god_06: 47, god_07: 22, god_08: -54, god_09: -4, god_10: -6, god_11: -60,
+    god_12: -20, god_13: 18, god_14: 10}
+  god_04: {god_01: -23, god_02: -50, god_03: -2, god_05: -1, god_06: 24, god_07: -8, god_08: 14, god_09: -6, god_10: 17, god_11: 22,
+    god_12: -10, god_13: -2, god_14: 16}
+  god_05: {god_01: 0, god_02: 14, god_03: -2, god_04: -15, god_06: -5, god_07: -9, god_08: 5, god_09: 16, god_10: -15, god_11: 13,
+    god_12: -28, god_13: 16, god_14: -38}
+  god_06: {god_01: 28, god_02: 17, god_03: 44, god_04: 20, god_05: -21, god_07: 53, god_08: -5, god_09: 16, god_10: 31, god_11: 11,
+    god_12: 18, god_13: -1, god_14: -11}
+  god_07: {god_01: 20, god_02: -40, god_03: -1, god_04: -7, god_05: -9, god_06: 63, god_08: 3, god_09: -13, god_10: -10, god_11: 15,
+    god_12: 44, god_13: 10, god_14: 63}
+  god_08: {god_01: 2, god_02: -3, god_03: -53, god_04: 16, god_05: 15, god_06: 10, god_07: 15, god_09: 14, god_10: -34, god_11: 32,
+    god_12: 60, god_13: -35, god_14: 34}
+  god_09: {god_01: 6, god_02: 44, god_03: 1, god_04: -23, god_05: -3, god_06: 0, god_07: -4, god_08: 3, god_10: 7, god_11: 6,
+    god_12: 4, god_13: -7, god_14: -2}
+  god_10: {god_01: 33, god_02: 13, god_03: -8, god_04: 16, god_05: -6, god_06: 52, god_07: 2, god_08: -52, god_09: -12, god_11: -48,
+    god_12: 5, god_13: 9, god_14: -6}
+  god_11: {god_01: -9, god_02: -11, god_03: -56, god_04: -1, god_05: -14, god_06: 21, god_07: 19, god_08: 35, god_09: 9, god_10: -28,
+    god_12: 10, god_13: -29, god_14: 7}
+  god_12: {god_01: -3, god_02: 11, god_03: -33, god_04: 5, god_05: -26, god_06: 8, god_07: 44, god_08: 58, god_09: -5, god_10: -9,
+    god_11: 16, god_13: -19, god_14: -27}
+  god_13: {god_01: 6, god_02: -1, god_03: -5, god_04: -19, god_05: 16, god_06: 10, god_07: 3, god_08: -20, god_09: -6, god_10: 16,
+    god_11: 1, god_12: -36, god_14: -13}
+  god_14: {god_01: 16, god_02: -26, god_03: 8, god_04: 3, god_05: -28, god_06: 2, god_07: 65, god_08: 25, god_09: 11, god_10: -18,
+    god_11: -11, god_12: -25, god_13: 14}
+pantheons:
+- id: pantheon_01
+  head: god_10
+  gods: [god_10, god_01]
+  rift: [god_01, god_10]
+- id: pantheon_02
+  head: god_02
+  gods: [god_02, god_09]
+  rift: [god_02, god_09]
+- id: pantheon_03
+  head: god_03
+  gods: [god_03, god_06]
+  rift: [god_03, god_06]
+- id: pantheon_04
+  head: god_04
+  gods: [god_04]
+  rift: []
+- id: pantheon_05
+  head: god_05
+  gods: [god_05]
+  rift: []
+- id: pantheon_06
+  head: god_14
+  gods: [god_14, god_07]
+  rift: [god_07, god_14]
+- id: pantheon_07
+  head: god_11
+  gods: [god_11, god_08, god_12]
+  rift: [god_11, god_12]
+- id: pantheon_08
+  head: god_13
+  gods: [god_13]
+  rift: []
+faiths:
+- id: faith_01
+  kind: active
+  parent: null
+  pantheon: pantheon_01
+  head: god_10
+  gods: [god_10, god_01]
+  lifestyle: temple
+  heresy: null
+  name: {en: Candle of Zarim, ru: Свеча Зарима}
+- id: faith_02
+  kind: active
+  parent: null
+  pantheon: pantheon_01
+  head: god_10
+  gods: [god_10, god_01]
+  lifestyle: farmers
+  heresy: null
+  name: {en: Sheaf of Zarim, ru: Сноп Зарима}
+- id: faith_03
+  kind: active
+  parent: null
+  pantheon: pantheon_01
+  head: god_10
+  gods: [god_10, god_01]
+  lifestyle: artisans
+  heresy: null
+  name: {en: Forge of Zarim, ru: Горн Зарима}
+- id: faith_04
+  kind: active
+  parent: null
+  pantheon: pantheon_02
+  head: god_02
+  gods: [god_02, god_09]
+  lifestyle: traders
+  heresy: null
+  name: {en: Coin of Orvima, ru: Монета Орвимы}
+- id: faith_05
+  kind: active
+  parent: null
+  pantheon: pantheon_02
+  head: god_02
+  gods: [god_02, god_09]
+  lifestyle: farmers
+  heresy: null
+  name: {en: Granary of Orvima, ru: Житница Орвимы}
+- id: faith_06
+  kind: active
+  parent: null
+  pantheon: pantheon_02
+  head: god_02
+  gods: [god_02, god_09]
+  lifestyle: artisans
+  heresy: null
+  name: {en: Loom of Orvima, ru: Станок Орвимы}
+- id: faith_07
+  kind: active
+  parent: null
+  pantheon: pantheon_03
+  head: god_03
+  gods: [god_03, god_06]
+  lifestyle: traders
+  heresy: null
+  name: {en: Caravan of Vornan, ru: Караван Ворнана}
+- id: faith_08
+  kind: active
+  parent: null
+  pantheon: pantheon_03
+  head: god_03
+  gods: [god_03, god_06]
+  lifestyle: horde
+  heresy: null
+  name: {en: Campfire of Vornan, ru: Костёр Ворнана}
+- id: faith_09
+  kind: active
+  parent: null
+  pantheon: pantheon_03
+  head: god_03
+  gods: [god_03, god_06]
+  lifestyle: farmers
+  heresy: null
+  name: {en: Orchard of Vornan, ru: Сад Ворнана}
+- id: faith_10
+  kind: active
+  parent: null
+  pantheon: pantheon_04
+  head: god_04
+  gods: [god_04]
+  lifestyle: traders
+  heresy: null
+  name: {en: Coin of Galia, ru: Монета Галии}
+- id: faith_11
+  kind: active
+  parent: null
+  pantheon: pantheon_04
+  head: god_04
+  gods: [god_04]
+  lifestyle: temple
+  heresy: null
+  name: {en: Bell of Galia, ru: Колокол Галии}
+- id: faith_12
+  kind: active
+  parent: null
+  pantheon: pantheon_05
+  head: god_05
+  gods: [god_05]
+  lifestyle: traders
+  heresy: null
+  name: {en: Caravan of Ostar, ru: Караван Остара}
+- id: faith_13
+  kind: active
+  parent: null
+  pantheon: pantheon_05
+  head: god_05
+  gods: [god_05]
+  lifestyle: horde
+  heresy: null
+  name: {en: Banner of Ostar, ru: Стяг Остара}
+- id: faith_14
+  kind: active
+  parent: null
+  pantheon: pantheon_05
+  head: god_05
+  gods: [god_05]
+  lifestyle: temple
+  heresy: null
+  name: {en: Vigil of Ostar, ru: Бдение Остара}
+- id: faith_15
+  kind: active
+  parent: null
+  pantheon: pantheon_06
+  head: god_14
+  gods: [god_14, god_07]
+  lifestyle: farmers
+  heresy: null
+  name: {en: Granary of Azhira, ru: Житница Ажиры}
+- id: faith_16
+  kind: active
+  parent: null
+  pantheon: pantheon_06
+  head: god_14
+  gods: [god_14, god_07]
+  lifestyle: traders
+  heresy: null
+  name: {en: Scales of Azhira, ru: Весы Ажиры}
+- id: faith_17
+  kind: active
+  parent: null
+  pantheon: pantheon_06
+  head: god_14
+  gods: [god_14, god_07]
+  lifestyle: horde
+  heresy: null
+  name: {en: Hoof of Azhira, ru: Копыто Ажиры}
+- id: faith_18
+  kind: active
+  parent: null
+  pantheon: pantheon_07
+  head: god_11
+  gods: [god_11, god_08, god_12]
+  lifestyle: temple
+  heresy: null
+  name: {en: Vigil of Orvuna, ru: Бдение Орвуны}
+- id: faith_19
+  kind: active
+  parent: null
+  pantheon: pantheon_07
+  head: god_11
+  gods: [god_11, god_08, god_12]
+  lifestyle: artisans
+  heresy: null
+  name: {en: Loom of Orvuna, ru: Станок Орвуны}
+- id: faith_20
+  kind: active
+  parent: null
+  pantheon: pantheon_07
+  head: god_11
+  gods: [god_11, god_08, god_12]
+  lifestyle: horde
+  heresy: null
+  name: {en: Hoof of Orvuna, ru: Копыто Орвуны}
+- id: faith_21
+  kind: active
+  parent: null
+  pantheon: pantheon_08
+  head: god_13
+  gods: [god_13]
+  lifestyle: artisans
+  heresy: null
+  name: {en: Chisel of Namilia, ru: Резец Намилии}
+- id: faith_22
+  kind: active
+  parent: null
+  pantheon: pantheon_08
+  head: god_13
+  gods: [god_13]
+  lifestyle: traders
+  heresy: null
+  name: {en: Scales of Namilia, ru: Весы Намилии}
+- id: faith_23
+  kind: active
+  parent: null
+  pantheon: pantheon_08
+  head: god_13
+  gods: [god_13]
+  lifestyle: temple
+  heresy: null
+  name: {en: Bell of Namilia, ru: Колокол Намилии}
+- id: faith_01_a
+  kind: successor
+  parent: faith_01
+  pantheon: pantheon_01
+  head: god_10
+  gods: [god_10]
+  lifestyle: temple
+  heresy: null
+  name: {en: Vigil of Zarim, ru: Бдение Зарима}
+- id: faith_01_b
+  kind: successor
+  parent: faith_01
+  pantheon: pantheon_01
+  head: god_01
+  gods: [god_01]
+  lifestyle: temple
+  heresy: null
+  name: {en: Candle of Balen, ru: Свеча Балена}
+- id: faith_01_h
+  kind: heresy
+  parent: faith_01
+  pantheon: pantheon_01
+  head: god_10
+  gods: [god_10, god_01]
+  lifestyle: temple
+  heresy: empty_beyond
+  name: {en: Unlit Shore of Zarim, ru: Тёмный берег Зарима}
+- id: faith_02_a
+  kind: successor
+  parent: faith_02
+  pantheon: pantheon_01
+  head: god_10
+  gods: [god_10]
+  lifestyle: farmers
+  heresy: null
+  name: {en: Granary of Zarim, ru: Житница Зарима}
+- id: faith_02_b
+  kind: successor
+  parent: faith_02
+  pantheon: pantheon_01
+  head: god_01
+  gods: [god_01]
+  lifestyle: farmers
+  heresy: null
+  name: {en: Orchard of Balen, ru: Сад Балена}
+- id: faith_02_h
+  kind: heresy
+  parent: faith_02
+  pantheon: pantheon_01
+  head: god_10
+  gods: [god_10, god_01]
+  lifestyle: farmers
+  heresy: no_priests
+  name: {en: Silent Prayer of Zarim, ru: Тихая молитва Зарима}
+- id: faith_03_a
+  kind: successor
+  parent: faith_03
+  pantheon: pantheon_01
+  head: god_10
+  gods: [god_10]
+  lifestyle: artisans
+  heresy: null
+  name: {en: Loom of Zarim, ru: Станок Зарима}
+- id: faith_03_b
+  kind: successor
+  parent: faith_03
+  pantheon: pantheon_01
+  head: god_01
+  gods: [god_01]
+  lifestyle: artisans
+  heresy: null
+  name: {en: Loom of Balen, ru: Станок Балена}
+- id: faith_03_h
+  kind: heresy
+  parent: faith_03
+  pantheon: pantheon_01
+  head: god_10
+  gods: [god_10, god_01]
+  lifestyle: artisans
+  heresy: open_question
+  name: {en: Question of Zarim, ru: Вопрос Зарима}
+- id: faith_04_a
+  kind: successor
+  parent: faith_04
+  pantheon: pantheon_02
+  head: god_02
+  gods: [god_02]
+  lifestyle: traders
+  heresy: null
+  name: {en: Caravan of Orvima, ru: Караван Орвимы}
+- id: faith_04_b
+  kind: successor
+  parent: faith_04
+  pantheon: pantheon_02
+  head: god_09
+  gods: [god_09]
+  lifestyle: traders
+  heresy: null
+  name: {en: Lantern of Telion, ru: Фонарь Телиона}
+- id: faith_04_h
+  kind: heresy
+  parent: faith_04
+  pantheon: pantheon_02
+  head: god_02
+  gods: [god_02, god_09]
+  lifestyle: traders
+  heresy: old_letter
+  name: {en: Old Letter of Orvima, ru: Старая буква Орвимы}
+- id: faith_05_a
+  kind: successor
+  parent: faith_05
+  pantheon: pantheon_02
+  head: god_02
+  gods: [god_02]
+  lifestyle: farmers
+  heresy: null
+  name: {en: Furrow of Orvima, ru: Борозда Орвимы}
+- id: faith_05_b
+  kind: successor
+  parent: faith_05
+  pantheon: pantheon_02
+  head: god_09
+  gods: [god_09]
+  lifestyle: farmers
+  heresy: null
+  name: {en: Furrow of Telion, ru: Борозда Телиона}
+- id: faith_05_h
+  kind: heresy
+  parent: faith_05
+  pantheon: pantheon_02
+  head: god_02
+  gods: [god_02, god_09]
+  lifestyle: farmers
+  heresy: equal_share
+  name: {en: Equal Share of Orvima, ru: Равная доля Орвимы}
+- id: faith_06_a
+  kind: successor
+  parent: faith_06
+  pantheon: pantheon_02
+  head: god_02
+  gods: [god_02]
+  lifestyle: artisans
+  heresy: null
+  name: {en: Workshop of Orvima, ru: Мастерская Орвимы}
+- id: faith_06_b
+  kind: successor
+  parent: faith_06
+  pantheon: pantheon_02
+  head: god_09
+  gods: [god_09]
+  lifestyle: artisans
+  heresy: null
+  name: {en: Chisel of Telion, ru: Резец Телиона}
+- id: faith_06_h
+  kind: heresy
+  parent: faith_06
+  pantheon: pantheon_02
+  head: god_02
+  gods: [god_02, god_09]
+  lifestyle: artisans
+  heresy: open_question
+  name: {en: Question of Orvima, ru: Вопрос Орвимы}
+- id: faith_07_a
+  kind: successor
+  parent: faith_07
+  pantheon: pantheon_03
+  head: god_03
+  gods: [god_03]
+  lifestyle: traders
+  heresy: null
+  name: {en: Scales of Vornan, ru: Весы Ворнана}
+- id: faith_07_b
+  kind: successor
+  parent: faith_07
+  pantheon: pantheon_03
+  head: god_06
+  gods: [god_06]
+  lifestyle: traders
+  heresy: null
+  name: {en: Lantern of Galena, ru: Фонарь Галены}
+- id: faith_07_h
+  kind: heresy
+  parent: faith_07
+  pantheon: pantheon_03
+  head: god_03
+  gods: [god_03, god_06]
+  lifestyle: traders
+  heresy: no_priests
+  name: {en: Silent Prayer of Vornan, ru: Тихая молитва Ворнана}
+- id: faith_08_a
+  kind: successor
+  parent: faith_08
+  pantheon: pantheon_03
+  head: god_03
+  gods: [god_03]
+  lifestyle: horde
+  heresy: null
+  name: {en: Herd of Vornan, ru: Табун Ворнана}
+- id: faith_08_b
+  kind: successor
+  parent: faith_08
+  pantheon: pantheon_03
+  head: god_06
+  gods: [god_06]
+  lifestyle: horde
+  heresy: null
+  name: {en: Whip of Galena, ru: Плеть Галены}
+- id: faith_08_h
+  kind: heresy
+  parent: faith_08
+  pantheon: pantheon_03
+  head: god_03
+  gods: [god_03, god_06]
+  lifestyle: horde
+  heresy: open_question
+  name: {en: Question of Vornan, ru: Вопрос Ворнана}
+- id: faith_09_a
+  kind: successor
+  parent: faith_09
+  pantheon: pantheon_03
+  head: god_03
+  gods: [god_03]
+  lifestyle: farmers
+  heresy: null
+  name: {en: Sheaf of Vornan, ru: Сноп Ворнана}
+- id: faith_09_b
+  kind: successor
+  parent: faith_09
+  pantheon: pantheon_03
+  head: god_06
+  gods: [god_06]
+  lifestyle: farmers
+  heresy: null
+  name: {en: Sheaf of Galena, ru: Сноп Галены}
+- id: faith_09_h
+  kind: heresy
+  parent: faith_09
+  pantheon: pantheon_03
+  head: god_03
+  gods: [god_03, god_06]
+  lifestyle: farmers
+  heresy: empty_beyond
+  name: {en: Unlit Shore of Vornan, ru: Тёмный берег Ворнана}
+- id: faith_10_a
+  kind: successor
+  parent: faith_10
+  pantheon: pantheon_04
+  head: god_04
+  gods: [god_04]
+  lifestyle: temple
+  heresy: null
+  name: {en: Altar of Galia, ru: Алтарь Галии}
+- id: faith_10_b
+  kind: successor
+  parent: faith_10
+  pantheon: pantheon_04
+  head: god_04
+  gods: [god_04]
+  lifestyle: warriors
+  heresy: null
+  name: {en: Tower of Galia, ru: Башня Галии}
+- id: faith_10_h
+  kind: heresy
+  parent: faith_10
+  pantheon: pantheon_04
+  head: god_04
+  gods: [god_04]
+  lifestyle: traders
+  heresy: old_letter
+  name: {en: Old Letter of Galia, ru: Старая буква Галии}
+- id: faith_11_a
+  kind: successor
+  parent: faith_11
+  pantheon: pantheon_04
+  head: god_04
+  gods: [god_04]
+  lifestyle: traders
+  heresy: null
+  name: {en: Lantern of Galia, ru: Фонарь Галии}
+- id: faith_11_b
+  kind: successor
+  parent: faith_11
+  pantheon: pantheon_04
+  head: god_04
+  gods: [god_04]
+  lifestyle: warriors
+  heresy: null
+  name: {en: Crown of Galia, ru: Венец Галии}
+- id: faith_11_h
+  kind: heresy
+  parent: faith_11
+  pantheon: pantheon_04
+  head: god_04
+  gods: [god_04]
+  lifestyle: temple
+  heresy: empty_beyond
+  name: {en: Unlit Shore of Galia, ru: Тёмный берег Галии}
+- id: faith_12_a
+  kind: successor
+  parent: faith_12
+  pantheon: pantheon_05
+  head: god_05
+  gods: [god_05]
+  lifestyle: farmers
+  heresy: null
+  name: {en: Orchard of Ostar, ru: Сад Остара}
+- id: faith_12_b
+  kind: successor
+  parent: faith_12
+  pantheon: pantheon_05
+  head: god_05
+  gods: [god_05]
+  lifestyle: artisans
+  heresy: null
+  name: {en: Loom of Ostar, ru: Станок Остара}
+- id: faith_12_h
+  kind: heresy
+  parent: faith_12
+  pantheon: pantheon_05
+  head: god_05
+  gods: [god_05]
+  lifestyle: traders
+  heresy: empty_beyond
+  name: {en: Unlit Shore of Ostar, ru: Тёмный берег Остара}
+- id: faith_13_a
+  kind: successor
+  parent: faith_13
+  pantheon: pantheon_05
+  head: god_05
+  gods: [god_05]
+  lifestyle: warriors
+  heresy: null
+  name: {en: Shield of Ostar, ru: Щит Остара}
+- id: faith_13_b
+  kind: successor
+  parent: faith_13
+  pantheon: pantheon_05
+  head: god_05
+  gods: [god_05]
+  lifestyle: traders
+  heresy: null
+  name: {en: Lantern of Ostar, ru: Фонарь Остара}
+- id: faith_13_h
+  kind: heresy
+  parent: faith_13
+  pantheon: pantheon_05
+  head: god_05
+  gods: [god_05]
+  lifestyle: horde
+  heresy: no_priests
+  name: {en: Silent Prayer of Ostar, ru: Тихая молитва Остара}
+- id: faith_14_a
+  kind: successor
+  parent: faith_14
+  pantheon: pantheon_05
+  head: god_05
+  gods: [god_05]
+  lifestyle: warriors
+  heresy: null
+  name: {en: Tower of Ostar, ru: Башня Остара}
+- id: faith_14_b
+  kind: successor
+  parent: faith_14
+  pantheon: pantheon_05
+  head: god_05
+  gods: [god_05]
+  lifestyle: artisans
+  heresy: null
+  name: {en: Chisel of Ostar, ru: Резец Остара}
+- id: faith_14_h
+  kind: heresy
+  parent: faith_14
+  pantheon: pantheon_05
+  head: god_05
+  gods: [god_05]
+  lifestyle: temple
+  heresy: open_question
+  name: {en: Question of Ostar, ru: Вопрос Остара}
+- id: faith_15_a
+  kind: successor
+  parent: faith_15
+  pantheon: pantheon_06
+  head: god_14
+  gods: [god_14]
+  lifestyle: farmers
+  heresy: null
+  name: {en: Harvest of Azhira, ru: Жатва Ажиры}
+- id: faith_15_b
+  kind: successor
+  parent: faith_15
+  pantheon: pantheon_06
+  head: god_07
+  gods: [god_07]
+  lifestyle: farmers
+  heresy: null
+  name: {en: Sheaf of Balolim, ru: Сноп Балолима}
+- id: faith_15_h
+  kind: heresy
+  parent: faith_15
+  pantheon: pantheon_06
+  head: god_14
+  gods: [god_14, god_07]
+  lifestyle: farmers
+  heresy: open_question
+  name: {en: Question of Azhira, ru: Вопрос Ажиры}
+- id: faith_16_a
+  kind: successor
+  parent: faith_16
+  pantheon: pantheon_06
+  head: god_14
+  gods: [god_14]
+  lifestyle: traders
+  heresy: null
+  name: {en: Lantern of Azhira, ru: Фонарь Ажиры}
+- id: faith_16_b
+  kind: successor
+  parent: faith_16
+  pantheon: pantheon_06
+  head: god_07
+  gods: [god_07]
+  lifestyle: traders
+  heresy: null
+  name: {en: Coin of Balolim, ru: Монета Балолима}
+- id: faith_16_h
+  kind: heresy
+  parent: faith_16
+  pantheon: pantheon_06
+  head: god_14
+  gods: [god_14, god_07]
+  lifestyle: traders
+  heresy: mortal_cradle
+  name: {en: Cradle of Azhira, ru: Колыбель Ажиры}
+- id: faith_17_a
+  kind: successor
+  parent: faith_17
+  pantheon: pantheon_06
+  head: god_14
+  gods: [god_14]
+  lifestyle: horde
+  heresy: null
+  name: {en: Whip of Azhira, ru: Плеть Ажиры}
+- id: faith_17_b
+  kind: successor
+  parent: faith_17
+  pantheon: pantheon_06
+  head: god_07
+  gods: [god_07]
+  lifestyle: horde
+  heresy: null
+  name: {en: Banner of Balolim, ru: Стяг Балолима}
+- id: faith_17_h
+  kind: heresy
+  parent: faith_17
+  pantheon: pantheon_06
+  head: god_14
+  gods: [god_14, god_07]
+  lifestyle: horde
+  heresy: old_letter
+  name: {en: Old Letter of Azhira, ru: Старая буква Ажиры}
+- id: faith_18_a
+  kind: successor
+  parent: faith_18
+  pantheon: pantheon_07
+  head: god_11
+  gods: [god_11]
+  lifestyle: temple
+  heresy: null
+  name: {en: Covenant of Orvuna, ru: Завет Орвуны}
+- id: faith_18_b
+  kind: successor
+  parent: faith_18
+  pantheon: pantheon_07
+  head: god_12
+  gods: [god_12, god_08]
+  lifestyle: temple
+  heresy: null
+  name: {en: Bell of Velkudika, ru: Колокол Велькудики}
+- id: faith_18_h
+  kind: heresy
+  parent: faith_18
+  pantheon: pantheon_07
+  head: god_11
+  gods: [god_11, god_08, god_12]
+  lifestyle: temple
+  heresy: mortal_cradle
+  name: {en: Cradle of Orvuna, ru: Колыбель Орвуны}
+- id: faith_19_a
+  kind: successor
+  parent: faith_19
+  pantheon: pantheon_07
+  head: god_11
+  gods: [god_11]
+  lifestyle: artisans
+  heresy: null
+  name: {en: Forge of Orvuna, ru: Горн Орвуны}
+- id: faith_19_b
+  kind: successor
+  parent: faith_19
+  pantheon: pantheon_07
+  head: god_12
+  gods: [god_12, god_08]
+  lifestyle: artisans
+  heresy: null
+  name: {en: Forge of Velkudika, ru: Горн Велькудики}
+- id: faith_19_h
+  kind: heresy
+  parent: faith_19
+  pantheon: pantheon_07
+  head: god_11
+  gods: [god_11, god_08, god_12]
+  lifestyle: artisans
+  heresy: old_letter
+  name: {en: Old Letter of Orvuna, ru: Старая буква Орвуны}
+- id: faith_20_a
+  kind: successor
+  parent: faith_20
+  pantheon: pantheon_07
+  head: god_11
+  gods: [god_11]
+  lifestyle: horde
+  heresy: null
+  name: {en: Whip of Orvuna, ru: Плеть Орвуны}
+- id: faith_20_b
+  kind: successor
+  parent: faith_20
+  pantheon: pantheon_07
+  head: god_12
+  gods: [god_12, god_08]
+  lifestyle: horde
+  heresy: null
+  name: {en: Hoof of Velkudika, ru: Копыто Велькудики}
+- id: faith_20_h
+  kind: heresy
+  parent: faith_20
+  pantheon: pantheon_07
+  head: god_11
+  gods: [god_11, god_08, god_12]
+  lifestyle: horde
+  heresy: no_priests
+  name: {en: Silent Prayer of Orvuna, ru: Тихая молитва Орвуны}
+- id: faith_21_a
+  kind: successor
+  parent: faith_21
+  pantheon: pantheon_08
+  head: god_13
+  gods: [god_13]
+  lifestyle: horde
+  heresy: null
+  name: {en: Banner of Namilia, ru: Стяг Намилии}
+- id: faith_21_b
+  kind: successor
+  parent: faith_21
+  pantheon: pantheon_08
+  head: god_13
+  gods: [god_13]
+  lifestyle: temple
+  heresy: null
+  name: {en: Vigil of Namilia, ru: Бдение Намилии}
+- id: faith_21_h
+  kind: heresy
+  parent: faith_21
+  pantheon: pantheon_08
+  head: god_13
+  gods: [god_13]
+  lifestyle: artisans
+  heresy: old_letter
+  name: {en: Old Letter of Namilia, ru: Старая буква Намилии}
+- id: faith_22_a
+  kind: successor
+  parent: faith_22
+  pantheon: pantheon_08
+  head: god_13
+  gods: [god_13]
+  lifestyle: artisans
+  heresy: null
+  name: {en: Forge of Namilia, ru: Горн Намилии}
+- id: faith_22_b
+  kind: successor
+  parent: faith_22
+  pantheon: pantheon_08
+  head: god_13
+  gods: [god_13]
+  lifestyle: farmers
+  heresy: null
+  name: {en: Furrow of Namilia, ru: Борозда Намилии}
+- id: faith_22_h
+  kind: heresy
+  parent: faith_22
+  pantheon: pantheon_08
+  head: god_13
+  gods: [god_13]
+  lifestyle: traders
+  heresy: no_priests
+  name: {en: Silent Prayer of Namilia, ru: Тихая молитва Намилии}
+- id: faith_23_a
+  kind: successor
+  parent: faith_23
+  pantheon: pantheon_08
+  head: god_13
+  gods: [god_13]
+  lifestyle: artisans
+  heresy: null
+  name: {en: Loom of Namilia, ru: Станок Намилии}
+- id: faith_23_b
+  kind: successor
+  parent: faith_23
+  pantheon: pantheon_08
+  head: god_13
+  gods: [god_13]
+  lifestyle: traders
+  heresy: null
+  name: {en: Caravan of Namilia, ru: Караван Намилии}
+- id: faith_23_h
+  kind: heresy
+  parent: faith_23
+  pantheon: pantheon_08
+  head: god_13
+  gods: [god_13]
+  lifestyle: temple
+  heresy: empty_beyond
+  name: {en: Unlit Shore of Namilia, ru: Тёмный берег Намилии}
