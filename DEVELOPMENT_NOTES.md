@@ -52,7 +52,17 @@ python tools/segment.py NAME --mods fu_probe --months 301 --saves "2|26" --optio
 
 - `debug_log = "FU|[GetDateString]|TYPE|..."` writes a line to `debug.log`. The date looks like `1 January, 1`.
 - To change a value in a global variable map, remove the key and add it again.
-- Variables work on a country and on a religion, but not on a god.
+- Variables work on a country and on a religion, but not on a god. For gods use a global map with the god as the key.
+- **Text in `debug_log` sees `THIS` and global variables, but neither `ROOT` nor saved scopes** (they give empty text without an error, or a data error). Put the sides of an event into global variables first: `[GetGlobalVariable('fu_who').GetCountry.GetTag]`.
+- Keys in text: `Country.GetTag`, `Location.GetTag` (its `GetKey` is only a number, and so is that of a religion). A flag in a variable prints with `GetFlagName`, but is translated if the texts have a key with the same name: `flag:fu_faith_01` became "Loom of Namilia", so our ids go without `fu_`.
+- `$argument$` of a scripted effect next to a bar is misread. `"global_variable_map($map$|$key$)"` loses the key, and in a text with bars a `$` stays behind the argument; `eventlog.py` drops it.
+- An `if` inside the value of `chance` did not work, though the same formula in `set_variable` did. Write two branches with a plain chance.
+- Ranks of locations: `change_location_rank` changes it, `construct_location_rank` starts a construction (from the game's own list, not tried yet). A town needs 5 thousand people, a city 30, and the country must know `city_building_advance`.
+- Saved scopes live on after a failed search. Use `clear_saved_scope` before choosing and `exists = scope:x` after.
+- Terrain is `topography = mountains`, but population is `pop_type = pop_type:peasants`.
+- `weather_monthly_pulse` runs once a month for the whole world; with `current_month = 1` it is a yearly hook without a country.
+- `change_institution_progress = { type = institution:x value = 100 }` works at once, and the country embraces the institution within two months.
+- `python tools/script_docs.py` writes the game's own lists of effects, triggers and text functions to `.run/docs`.
 - `religious_influence` and `purity` stop at their limits by themselves; script does not have to check.
 - A faith's modifier protects only its own followers. A minority that converts to its ruler's faith gets the modifier of the new faith, so **every** faith must block assimilation.
 
@@ -108,6 +118,34 @@ python tools/validate.py setup fu_sim
 - A law that a country may not have is removed at the start with a message in `government.cpp`. Theocracies need `celibacy` and `heir_special_succession`.
 - A culture whose `tags` have no match for the sound of its people gives an error in `audio_culturetype.cpp`. Copy a whole set of tags from a vanilla culture.
 - Every religion group needs texts for `_ADJ` and `_desc` as well.
+
+## History simulation
+
+```
+python tools/segment.py quick --mods fu_quick --months 301 --saves "2|11|26"
+python tools/segment.py trial --mods fu_sim --months 1201 --saves "2|26|51|76|101" --option=-seed --option=1
+python tools/eventlog.py quick SCHISM
+python tools/accept.py SAVE
+python tools/validate.py events EXPAND
+python tools/validate.py accept --trend
+```
+
+- The rules are in `mod_src/sim`, the numbers in `data/simulation.yaml`, and what depends on the world comes from `tools/simscript.py`.
+- `events` and `outcasts` look at the run `quick`, `tech` and `accept --trend` at `trial`, `accept --seed 1` at `world_1`; another run with `--name`.
+- To try something once, put a file into `../fu_quick/in_game/common/on_action/` after the build. The next build removes it.
+- `num_locations > 1` is false for everyone at the start: all countries have one location.
+- Research goes at a steady pace, so its cost can be set from a century: at the vanilla cost of 25 the probe world learned 22 advances in 50 years and all of them by 200.
+- `owner = { abandon_location = prev }` from a location makes it ownerless. A country that loses its last location is gone; if it was at war, the game's own hook complains about `scope:winner`. `errorlog.py` expects that message.
+- **A run clears the folder of its name in `.run/results`.** Copy a save elsewhere before reusing a name. The saves in `world_1` (years 2–76) were made with older rules of growth, disasters and faith opinions: start the full run from year 1, do not continue it from them.
+- Build `fu_sim` before a run, and not while the game is loading it or somebody is playing it. Run one game at a time: all runs use the same user folder.
+- The full run (3.11): `python tools/segment.py world_1 --mods fu_sim --months 16033 --saves "2|26|51|...|1326|1337" --limit 10 --option=-seed --option=1` with every 25th year in `--saves`. An interrupted run goes on with `--load SAVE`; do not load a save of another build.
+- Change one number at a time in `data/simulation.yaml` and look at `quick` first (6 minutes), then `trial` (15 minutes). `quick` shows that a rule works, not how often it will at real rates.
+- Settling is quick at first and then steady: 960 `EXPAND` in the first 25 years, then 330–480 in each following 25. By year 101 countries own 2774 of 20,893 locations, with a median of 4 and at most 23.
+- `accept.py` can be run on any save. Before 1337 it fails on people, technology, empty land and necromancers; that is expected. Use `accept --trend` there.
+- A settlement of 1–5 thousand people grows by about 2% a year, a full location (10 thousand and more) by 0.2%. Without great cataclysms a model of the settlement gives only about 10% empty land in 1337.
+- The game has its own replay, the Campaign Timeline (button in the right panel). By its description it shows how borders and rankings changed; every save keeps data for it in `timeline_manager`. Not yet seen working on our saves.
+- To play from a save of a run: `-loadsave NAME` with our `-userdir`, without `-handsoff` and `-nographics`.
+- A vanilla country knows 62 advances in 1337, not the 17 that `starting_technology_level` suggests.
 
 ## Removing vanilla content
 

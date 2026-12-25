@@ -104,39 +104,40 @@ Based on [SPEC.md](SPEC.md) version 0.5. Approved 25.12.2026.
 
 World acceptance needs necromancers, gods and schisms, so their basic versions are built here (3.7–3.9) and completed in M5 and M6.
 
-- [ ] **3.1 Event log format**
+- [x] **3.1 Event log format**
   - Result: all 13 types parse; duplicates are removed.
   - Verify: `python -m pytest tests/test_log.py -q`
-- [ ] **3.2 Acceptance checker**
+- [x] **3.2 Acceptance checker**
   - Result: every limit in SPEC 9.5 has passing and failing tests.
   - Verify: `python -m pytest tests/test_accept.py -q`
-- [ ] **3.3 🎮 Settlement**
+- [x] **3.3 🎮 Settlement**
   - Result: countries expand into empty neighbouring locations.
   - Verify: `python tools/validate.py events EXPAND`
-- [ ] **3.4 🎮 Technology pace**
+- [x] **3.4 🎮 Technology pace**
   - Result: the projected 1337 level is near vanilla; later ages are locked.
   - Verify: `python tools/validate.py tech`
-- [ ] **3.5 🎮 Collapses and civil wars**
+- [x] **3.5 🎮 Collapses and civil wars**
   - Result: large countries break up more often.
   - Verify: `python tools/validate.py events COLLAPSE CIVIL_WAR`
-- [ ] **3.6 🎮 Disasters**
+- [x] **3.6 🎮 Disasters**
   - Result: they occur without wiping out the world.
   - Verify: `python tools/validate.py events DISASTER`
-- [ ] **3.7 🎮 Simplified gods**
+- [x] **3.7 🎮 Simplified gods**
   - Result: pools, relations and miracles change over time.
   - Verify: `python tools/validate.py events GOD_REL MIRACLE`
-- [ ] **3.8 🎮 Schisms and heresies**
+- [x] **3.8 🎮 Schisms and heresies**
   - Result: dormant faiths activate; at least half stay in reserve.
   - Verify: `python tools/validate.py events SCHISM HERESY`
-- [ ] **3.9 🎮 Basic necromancers and vampires**
+- [x] **3.9 🎮 Basic necromancers and vampires**
   - Result: 5 republics appear; the last 2 are protected.
   - Verify: `python tools/validate.py outcasts`
-- [ ] **3.10 🎮 100-year trial**
+- [x] **3.10 🎮 100-year trial**
   - Result: no crash; trends are heading towards the 9.5 limits; speed is measured again on the real world.
   - Verify: `python tools/validate.py accept --trend`
 - [ ] **3.11 🎮 Full run to 1337**
   - Result: the world passes acceptance.
   - Verify: `python tools/validate.py accept --seed 1`
+  - **Postponed by the author on 25.12.2026; M3 is closed without it.** M4 can be built on a save of the 100-year trial, but its checks with `--seed 1` need this run. See the first rows of KNOWN_ISSUES.md.
 
 ## M4. Export
 

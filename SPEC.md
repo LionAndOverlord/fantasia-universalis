@@ -221,7 +221,7 @@ The relation `R(a→b)` ranges from −100 to 100 and may be one-sided **[D]**.
 
 With a 10% chance, antagonistic gods (compatibility −10 or lower) are friends anyway: negative compatibility is not applied and they get the bonus of friends.
 
-During a game, `R` changes because of what the followers do: wars and persecution worsen it, alliances improve it **[D]**. Relations between faiths (`enemy`, `negative`, `neutral`, `positive`, `kindred`) are derived from the `R` of the pantheon heads using the thresholds −60, −20, 20, 60.
+During a game, `R` changes because of what the followers do: wars and persecution worsen it, alliances improve it **[D]**. Relations between faiths (`enemy`, `negative`, `neutral`, `positive`, `kindred`) are derived from the `R` of the pantheon heads using the thresholds −60, −20, 20, 60. The two sides of a schism are never better than `negative` to each other, whatever their gods thought in year 1 **[P]**.
 
 ### 4.4. Pantheons and faiths
 
@@ -424,13 +424,21 @@ seed + data/*.yaml
 | Rule | Description |
 |---|---|
 | Period | The first experiment is a full run from year 1 to 1337 **[D]**. Counting starts at year 1 because the first age begins then in the game files. A comfortable length will be determined in practice **[D]**; if the run takes too long, the fallback is to start at 837, for 500 years |
-| Technology | Starts from zero. Research speed is tuned so that by 1337 countries know the same as vanilla countries do at the start **[D]**. Later ages are locked |
+| Technology | Starts from zero. Research speed is tuned so that by 1337 countries know the same as vanilla countries do at the start **[D]**: 62 advances, measured in the unmodified game (`data/start_advances.yaml`). Advances that vanilla countries learn later are closed, and so are later ages |
+| Institutions | Feudalism and legalism pass from neighbour to neighbour by script, because a third of those 62 advances needs them and the game spreads them too slowly **[P]** |
 | Settlement | Script: a country with surplus population takes a neighbouring empty location. Vanilla colonisation is not designed for this **[P]** |
-| Against giants | The larger the country, the higher the chance of civil war and collapse |
-| Disasters | Pestilence, famine, eruptions, magical cataclysms |
+| New countries | Some settlers found a country of their own with the race, faith and government of the old one; a coastal country can do it across the sea **[P]** |
+| Crowding | The more people per location, the slower they multiply, otherwise their number has no limit **[P]** |
+| Against giants | The larger the country, the higher the chance of civil war and collapse. A fallen country breaks up by areas |
+| Governments | When fewer than 18% or more than 22% of countries are non-monarchies, one country a year changes its government to one that suits its faith **[P]** |
+| Growth | People multiply 0.3% a year faster than in the game, and disasters take it back **[D]** |
+| Disasters | Pestilence, famine, eruptions, magical cataclysms. A location with fewer than a thousand people left loses its owner and stays empty for 50 years **[P]** |
+| Great cataclysms | Empty about 85% of a whole subcontinent for 100–300 years **[D]**, a few times in the history. More likely while less than 30% of the land is empty **[P]** |
 | Schisms and heresies | Enable dormant faiths. They use no more than half of the reserve; the rest is left for the player |
 | Gods | The pool and favour work in a simplified form; demands are resolved automatically |
-| Necromancers | If only 2 republics are left alive, they receive hidden protection |
+| Necromancers | Five republics appear from year 60 on. If only 2 are left alive, they receive hidden protection: a war against them ends at once. If fewer than 2 are left all the same, the teaching comes out of hiding in another country **[P]** |
+
+The numbers of these rules are in `data/simulation.yaml`. The build `fu_quick` uses larger ones, so that everything happens within 25 years and can be checked in minutes.
 
 ### 9.3. Log
 
@@ -439,6 +447,9 @@ Each event is written as one line through `debug_log`:
 `FU|<date>|<type>|<who>|<whom>|<where>|<details>`
 
 Types in v1: `SPAWN`, `EXPAND`, `WAR_START`, `WAR_END`, `COLLAPSE`, `CIVIL_WAR`, `SCHISM`, `HERESY`, `CONVERT`, `MIRACLE`, `DISASTER`, `GOD_REL`, `RACE_EXTINCT`.
+
+- Countries are written by tag, locations by their key, gods, faiths and races by their id in `data/` and `world.yaml`.
+- `SPAWN` has the reason in the details: `start`, `daughter`, `overseas` or `collapse`. `CONVERT` has the old faith there, `SCHISM` the faith that split, `DISASTER` its kind.
 
 **Risk of losing history.** The game cuts `error.log` into parts of about 1 MB and keeps only five old ones. `debug.log`, where our lines go, was not cut at 28.8 MB, and the whole of 1–1337 gave only 7.8 MB in the probe world. Its limit is unknown, so the copy stays as insurance:
 
@@ -469,6 +480,7 @@ A world that fails the check is discarded or reworked.
 | Necromancer republics | At least 2, no more than 15% of the population |
 | World population | 50–120% of vanilla |
 | Technology | Median within 10% of the vanilla start |
+| Empty land | 20–45% of ownable locations have no owner, so that there is something to colonise (35% in vanilla) |
 
 ### 9.6. Reproducibility
 
@@ -490,10 +502,11 @@ fantasia universalis/
 ├─ DEVELOPMENT_NOTES.md  how things work in practice
 ├─ KNOWN_ISSUES.md       open problems and unchecked assumptions
 ├─ Фиксированные точки сеттинга.txt
-├─ data/            races, aspects, aspect_pairs, spheres, lifestyles, heresies, outcasts, names (YAML)
+├─ data/            races, aspects, aspect_pairs, spheres, lifestyles, heresies, outcasts, names, simulation, start_advances (YAML)
 ├─ mod_src/
 │  ├─ common/       shared by both builds
 │  ├─ sim/          simulation only
+│  ├─ quick/        simulation where everything happens within decades, for tests
 │  └─ play/         game only: events, crisis, interface
 ├─ tools/           worldgen, build, logcopy, export, validate (Python)
 ├─ worlds/<seed>/   world.yaml (seed, gods, faiths), countries.yaml, report.md, saves, log, acceptance report

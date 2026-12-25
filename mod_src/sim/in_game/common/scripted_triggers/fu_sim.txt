@@ -1,0 +1,6 @@
+# this = location. Nobody goes back to ruined land for generations.
+fu_is_free_land = {
+	has_owner = no
+	is_ownable = yes
+	NOT = { has_variable = fu_ruined }
+}

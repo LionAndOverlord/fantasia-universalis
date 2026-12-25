@@ -1,0 +1,85 @@
+# What vanilla countries know at the start of the game (SPEC 9.2, 9.5). Measured in the unmodified game
+# on 1 January 1338: tools/segment.py vanilla_start --months 13 --saves 2, 1588 countries.
+# Only these advances can be researched before 1337.
+
+median: 62                      # advances a country knows
+everyone:                       # known by at least half of the countries
+  - advanced_mining
+  - agriculture_advance
+  - alchemy_advance
+  - apothecary_advance
+  - bronze_working
+  - castle_advance
+  - chancery_advance
+  - city_building_advance
+  - codified_laws
+  - colonies
+  - cultural_acceptance_advance
+  - cultural_traditions_law_advance
+  - distribution_of_power_advance
+  - faster_levy_recruitment
+  - feudal_de_jure_law_advance
+  - feudalism_advance
+  - fine_metals_mining
+  - fort_limit_1_advance
+  - horse_riding_advance
+  - hospital_advance
+  - industry_promotion_advance
+  - iron_working
+  - legalism_advance
+  - library_advance
+  - local_smelters_advance
+  - mapmaking
+  - medieval_administration
+  - metallurgy
+  - mining_advance
+  - mining_law_advance
+  - monarchy_reform_traditions_advance
+  - monarchy_royal_court_advance
+  - more_merchants_age_of_trad
+  - noble_knights
+  - paper_guild_advance
+  - paper_guild_fiber_pulp_maintenance_advance
+  - partition_inheritance_advance
+  - pest_house_advance
+  - ranching
+  - republican_assembly_advance
+  - road_building
+  - royal_court_advance
+  - salic_law_advance
+  - scriptorium_advance
+  - semi_salic_law_advance
+  - serfdom
+  - ship_building_advance
+  - state_administration_advance
+  - subjects_advance
+  - taxation_advance
+  - trade_advance_age_of_trad
+  - unlock_archers_advance
+  - unlock_armored_horsemen_advance
+  - unlock_cog_advance
+  - unlock_feudal_levy_advance
+  - unlock_footmen_advance
+  - unlock_horsemen_advance
+  - unlock_traditional_galley_advance
+  - weapon_guild_advance
+  - windmills_advance
+  - written_alphabet
+by_government:                  # known by at least half of the countries with that government
+  republic:
+    - republic_reform_traditions_advance
+    - republican_foundation_law_advance
+  steppe_horde:
+    - beyond_the_sun
+    - borjigin_blood
+    - caravanserai_advance
+    - horse_lords
+    - kurultai_advance
+    - steppe_slave_raiding
+    - turco_mongol_tradition
+    - yams_of_the_great_khan
+  theocracy:
+    - state_of_clerics
+    - theocracy_divine_cause_law_advance
+  tribe:
+    - tribal_religious_values_law_advance

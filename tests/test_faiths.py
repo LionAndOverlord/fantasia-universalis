@@ -5,6 +5,7 @@ import pytest
 import checks
 import spawns
 import world_report
+import worldfiles
 import worldgen
 
 SEEDS = range(1, 101)
@@ -40,6 +41,36 @@ def test_lifestyle_follows_the_aspects():
     assert best("chaos", "wind") == "horde"
     assert best("craft", "order") == "artisans"
     assert best("belief_in_other_gods", "dreams", "memory") == "temple"
+
+
+def test_the_sides_of_a_schism_are_not_friends(worlds):
+    """SPEC 8, phase 3: they go to war. The other faiths of a pantheon keep their opinions."""
+    seen = set()
+    for w in worlds:
+        for one in w["faiths"]:
+            for other in w["faiths"]:
+                if one is other or one["pantheon"] != other["pantheon"]:
+                    continue
+                kinds, same_head = {one["kind"], other["kind"]}, one["head"] == other["head"]
+                result = worldfiles.opinion(one, other, w["relations"])
+                if kinds == {"successor"} and not same_head:
+                    enemies = w["relations"][one["head"]][other["head"]] <= -60
+                    assert result == ("enemy" if enemies else "negative"), (w["seed"], one["id"], other["id"])
+                    seen.add("sides")
+                else:
+                    assert result == ("negative" if "heresy" in kinds else "kindred"), (w["seed"], one["id"], other["id"])
+                    seen.add("one head" if kinds == {"successor"} else "others")
+        for p in w["pantheons"]:
+            heads = {f["head"] for f in w["faiths"] if f["pantheon"] == p["id"] and f["kind"] == "successor"}
+            assert heads == set(p["rift"]) if p.get("rift") else len(heads) <= 1, (w["seed"], p["id"])
+    assert seen == {"sides", "one head", "others"}
+
+
+def test_opinions_of_the_sides_follow_their_gods():
+    a, b = ({"kind": "successor", "pantheon": "p", "head": h} for h in "ab")
+    relations = {"a": {"b": -80}, "b": {"a": 30}}               # relations may be one-sided (SPEC 4.3)
+    assert worldfiles.opinion(a, b, relations) == "enemy"
+    assert worldfiles.opinion(b, a, relations) == "negative"
 
 
 def test_mistakes_are_caught(worlds):

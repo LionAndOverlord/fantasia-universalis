@@ -1,0 +1,17 @@
+# At size 1 the country has fu_room people per location (data/simulation.yaml).
+fu_crowding = {
+	game_data = { category = country }
+	global_population_growth = -0.005
+}
+# Hidden protection of the last necromancer republics (SPEC 9.2).
+fu_hidden_shield = {
+	game_data = { category = country }
+	global_defensive = 1
+	discipline = 0.25
+	global_levy_size_modifier = 1
+}
+# At size 1 people multiply by 0.1% a year faster (fu_growth_bonus in data/simulation.yaml).
+fu_growth = {
+	game_data = { category = country }
+	global_population_growth = 0.001
+}

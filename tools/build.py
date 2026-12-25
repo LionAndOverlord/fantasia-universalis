@@ -10,6 +10,7 @@ from pathlib import Path
 
 import fast_ticks
 import probe_world
+import simscript
 import simworld
 import vanilla
 from paths import MOD_DIR, MOD_SRC
@@ -27,10 +28,11 @@ BUILDS = {
     "fu_fast": ["probe", "fast"],          # the same world with frame drawing during ticks switched off
     "fu_dense": ["dense"],                 # 600 neighbouring countries, for diplomacy
     "fu_sim": ["common", "sim"],           # a generated world in year 1, for the simulation
+    "fu_quick": ["common", "sim", "quick"],     # the same, but centuries of events happen within decades, for tests
 }
-WORLDS = {"fu_sim"}                        # builds made from worlds/<seed>
+WORLDS = {"fu_sim", "fu_quick"}                        # builds made from worlds/<seed>
 SEEDED = {"sim"}                           # layers that need the seed of a world
-GENERATED = {"sim": simworld.generate,
+GENERATED = {"sim": simworld.generate, "quick": simscript.generate_quick,
              "probe": probe_world.generate, "strip": probe_world.generate_strip,
              "flood": probe_world.generate_flood,
              "fast": fast_ticks.generate,

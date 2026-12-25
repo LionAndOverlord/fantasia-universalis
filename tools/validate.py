@@ -15,6 +15,7 @@ import build as builder
 import checks
 import content
 import errorlog
+import history
 import mapdata
 import removal
 import simworld
@@ -249,6 +250,11 @@ def check_run(name, until):
                     f"{summary.get('total_s')} s")
 
 
+def with_errors(name, found):
+    """A check of a run, together with what is wrong with the run itself."""
+    return run_errors(name)[0] + found[0], found[1]
+
+
 def main(argv=None):
     p = argparse.ArgumentParser()
     sub = p.add_subparsers(dest="cmd", required=True)
@@ -270,11 +276,25 @@ def main(argv=None):
     r = sub.add_parser("run")
     r.add_argument("--until", type=int, required=True, help="year that the run had to reach")
     r.add_argument("--name", default="ten_years", help="run in .run/results")
+    ev = sub.add_parser("events")
+    ev.add_argument("types", nargs="+", choices=history.eventlog.TYPES)
+    ev.add_argument("--name", default=history.QUICK, help="run in .run/results")
+    for cmd, run in [("tech", history.TRIAL), ("outcasts", history.QUICK)]:
+        sub.add_parser(cmd).add_argument("--name", default=run)
+    ac = sub.add_parser("accept")
+    ac.add_argument("--trend", action="store_true", help="judge a run of a century by where it is heading")
+    ac.add_argument("--seed", type=int, default=1)
+    ac.add_argument("--name", help="run in .run/results")
     a = p.parse_args(argv)
     errors, summary = {"build": lambda: check_build(a.name), "m0": check_m0, "data": lambda: data[a.name](),
                        "seeds": lambda: check_seeds(a.count), "map": checks.check_map,
                        "spawns": lambda: check_spawns(a.seed), "setup": lambda: check_setup(a.name, a.seed),
-                       "errorlog": check_errorlog, "run": lambda: check_run(a.name, a.until)}[a.cmd]()
+                       "errorlog": check_errorlog, "run": lambda: check_run(a.name, a.until),
+                       "events": lambda: with_errors(a.name, history.check_events(a.name, a.types)),
+                       "tech": lambda: history.check_tech(a.name),
+                       "outcasts": lambda: history.check_outcasts(a.name),
+                       "accept": lambda: with_errors(a.name or history.TRIAL, history.check_trend(a.name or history.TRIAL))
+                       if a.trend else history.check_world(a.name or f"world_{a.seed}")}[a.cmd]()
     for e in errors:
         print("FAIL", e)
     print("FAILED" if errors else "OK", summary)

@@ -10,12 +10,12 @@ COMMAND = "GameStateTick.RenderFrameIfNeeded"
 ANCHOR = '\ttype topbar = widget {\n\t\tname = "HUD TopBar"\n'
 
 
-def generate():
+def generate(command=COMMAND):
     rel = "in_game/gui/hud_topbar.gui"
     text = (GAME_DIR / rel).read_text(encoding="utf-8-sig").replace("\r\n", "\n")
     if text.count(ANCHOR) != 1:
         raise SystemExit(f"{rel} has changed; fix ANCHOR in tools/fast_ticks.py")
-    actions = f"\t\t\t\ton_start = \"[ExecuteConsoleCommand('{COMMAND}')]\""
+    actions = f"\t\t\t\ton_start = \"[ExecuteConsoleCommand('{command}')]\""
     widget = f"""
 		widget = {{
 			name = "fu_fast_ticks"

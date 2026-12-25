@@ -34,7 +34,7 @@ def block(name, *lines):
 
 
 def modifiers(name, values):
-    return block(name, *(f"{k} = {v}" for k, v in values.items())) if values else ""
+    return block(name, *(f"{k} = {'yes' if v is True else v}" for k, v in values.items())) if values else ""
 
 
 def join(blocks):
@@ -85,12 +85,21 @@ def race_files():
 # --- faiths and gods ----------------------------------------------------------------------------
 
 def opinion(one, other, relations):
-    """What one faith thinks of another (SPEC 4.3)."""
+    """What one faith thinks of another (SPEC 4.3). The other may answer differently: relations can be one-sided."""
     if one["pantheon"] == other["pantheon"]:
+        if one["kind"] == other["kind"] == "successor" and one["head"] != other["head"]:
+            # Sides of a schism (SPEC 8). Their gods have quarrelled by then, whatever they thought in year 1.
+            return "enemy" if attitude(relations[one["head"]][other["head"]]) == "enemy" else "negative"
         return "negative" if "heresy" in (one["kind"], other["kind"]) else "kindred"
     if one["head"] == other["head"]:
         return "kindred"
     return attitude(relations[one["head"]][other["head"]])
+
+
+def main_sphere(god):
+    """The sphere of the god's dearest aspect."""
+    aspects = content.aspects()
+    return aspects[max(god["aspects"], key=lambda a: aspects[a]["price"])]["sphere"]
 
 
 def faith_files(world):
@@ -134,9 +143,8 @@ def faith_files(world):
 
     scripts = []
     for g in gods.values():
-        dearest = max(g["aspects"], key=lambda a: aspects[a]["price"])
         scripts.append(block(
-            f"fu_{g['id']}", f"icon = god_folk_{ICONS[aspects[dearest]['sphere']]}", "is_female = yes" if g["female"] else "",
+            f"fu_{g['id']}", f"icon = god_folk_{ICONS[main_sphere(g)]}", "is_female = yes" if g["female"] else "",
             *(f"religion = {{ religion = fu_{f['id']} name_key = fu_{g['id']} }}" for f in faiths if g["id"] in f["gods"])))
         texts[f"fu_{g['id']}"] = g["name"]
         texts[f"fu_{g['id']}_desc"] = {lang: ". ".join(aspects[a]["name"][lang].strip("«»\"") for a in g["aspects"]) + "."

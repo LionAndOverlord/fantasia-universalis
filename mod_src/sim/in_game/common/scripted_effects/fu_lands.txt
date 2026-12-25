@@ -1,0 +1,416 @@
+# Settlement, crowding, collapses and disasters (SPEC 9.2). People are in thousands.
+
+# --- settlement: root = country ---
+
+# People multiply faster than in the game, which makes up for the disasters. Growth slows down as a country fills up;
+# otherwise people would grow without limit.
+fu_crowding_effect = {
+	add_country_modifier = { modifier = fu_growth years = 2 mode = replace size = fu_growth_bonus }
+	set_local_variable = {
+		name = fu_density
+		value = { value = total_population divide = num_locations divide = fu_room max = 5 }
+	}
+	add_country_modifier = {
+		modifier = fu_crowding
+		years = 2
+		mode = replace
+		size = { value = local_var:fu_density multiply = local_var:fu_density }
+	}
+}
+
+fu_settle = {
+	if = {
+		limit = { total_population >= { value = num_locations multiply = fu_settle_density } }
+		set_local_variable = { name = fu_tries value = { value = num_locations divide = 20 ceiling = yes max = 6 } }
+		while = {
+			limit = { local_var:fu_tries > 0 }
+			change_local_variable = { name = fu_tries subtract = 1 }
+			random = {
+				chance = fu_settle_chance
+				clear_saved_scope = fu_land
+				random_owned_location = {
+					limit = {
+						population >= fu_settle_people
+						any_neighbor_location = { fu_is_free_land = yes }
+					}
+					save_scope_as = fu_home
+					random_neighbor_location = {
+						limit = { fu_is_free_land = yes }
+						save_scope_as = fu_land
+					}
+					fu_settle_land = yes
+				}
+			}
+		}
+		random = {
+			chance = fu_overseas_chance
+			clear_saved_scope = fu_land
+			capital = {
+				if = {
+					limit = { is_coastal = yes }
+					save_scope_as = fu_home
+					region = {
+						random_location_in_region = {
+							limit = { fu_is_free_land = yes is_coastal = yes }
+							save_scope_as = fu_land
+						}
+					}
+					if = {
+						limit = { exists = scope:fu_land scope:fu_land = { has_owner = no } }
+						fu_settle_land = yes
+						if = {
+							limit = { global_var:fu_countries < fu_max_countries }
+							scope:fu_land = { fu_found_country = { why = overseas } }
+						}
+					}
+				}
+			}
+		}
+	}
+}
+
+# From scope:fu_home to scope:fu_land. root = the country.
+fu_settle_land = {
+	if = {
+		limit = { exists = scope:fu_land scope:fu_land = { has_owner = no } }
+		scope:fu_land = {
+			change_location_owner = root
+			add_core = root
+			change_integration_level = core
+		}
+		scope:fu_home = {
+			every_pop = {
+				limit = { pop_type = pop_type:peasants pop_size > 0.5 }
+				split_pop = { fraction = fu_settle_share location = scope:fu_land }
+			}
+		}
+		set_global_variable = { name = fu_who value = root }
+		set_global_variable = { name = fu_where value = scope:fu_land }
+		debug_log = "FU|[GetDateString]|EXPAND|[GetGlobalVariable('fu_who').GetCountry.GetTag]||[GetGlobalVariable('fu_where').GetLocation.GetTag]|"
+		random = {
+			chance = fu_daughter_chance
+			if = {
+				limit = { root = { num_locations > 2 } global_var:fu_countries < fu_max_countries }
+				scope:fu_land = { fu_found_country = { why = daughter } }
+			}
+		}
+	}
+}
+
+# This location, owned by root, becomes a country with the way of life of root. Leaves scope:fu_heir.
+fu_found_country = {
+	save_scope_as = fu_seat
+	create_country_from_location = {
+		save_scope_as = fu_heir
+		set_capital = scope:fu_seat
+		change_religion = root.religion
+		change_government_type = root.government_type
+		change_country_color = root.country_color
+		fu_choose_patron = yes
+	}
+	change_global_variable = { name = fu_countries add = 1 }
+	set_global_variable = { name = fu_who value = scope:fu_heir }
+	set_global_variable = { name = fu_whom value = root }
+	set_global_variable = { name = fu_where value = scope:fu_seat }
+	debug_log = "FU|[GetDateString]|SPAWN|[GetGlobalVariable('fu_who').GetCountry.GetTag]|[GetGlobalVariable('fu_whom').GetCountry.GetTag]|[GetGlobalVariable('fu_where').GetLocation.GetTag]| $why$"
+}
+
+# --- collapses and civil wars: root = country ---
+
+fu_break_up = {
+	if = {
+		limit = { num_locations >= fu_collapse_from is_subject = no global_var:fu_countries < fu_max_countries }
+		random = {
+			chance = { value = num_locations subtract = fu_collapse_from multiply = fu_collapse_per_location max = 25 }
+			fu_collapse = yes
+		}
+	}
+	if = {
+		limit = { num_locations >= fu_civil_war_from in_civil_war = no }
+		random = {
+			chance = { value = num_locations subtract = fu_civil_war_from multiply = fu_civil_war_per_location max = 10 }
+			fu_start_civil_war = yes
+		}
+	}
+}
+
+# Every area but the one of the capital may go its own way. A country of one area falls apart by provinces.
+fu_collapse = {
+	set_global_variable = { name = fu_who value = root }
+	set_global_variable = { name = fu_where value = root.capital }
+	debug_log = "FU|[GetDateString]|COLLAPSE|[GetGlobalVariable('fu_who').GetCountry.GetTag]||[GetGlobalVariable('fu_where').GetLocation.GetTag]|"
+	set_local_variable = { name = fu_parts value = 0 }
+	capital = {
+		area = { save_scope_as = fu_core_area }
+		province_definition = { save_scope_as = fu_core_province }
+	}
+	every_area_with_owned_province = {
+		limit = { NOT = { this = scope:fu_core_area } }
+		save_scope_as = fu_part
+		random = {
+			chance = fu_heir_chance
+			ordered_location_in_area = {
+				limit = { owner ?= root }
+				order_by = population
+				max = 1
+				check_range_bounds = no
+				fu_found_country = { why = collapse }
+			}
+			every_location_in_area = {
+				limit = { owner ?= root }
+				fu_give_to_heir = yes
+			}
+			change_local_variable = { name = fu_parts add = 1 }
+		}
+	}
+	if = {
+		limit = { local_var:fu_parts = 0 }
+		every_owned_location = {
+			limit = { NOT = { province_definition = scope:fu_core_province } }
+			if = {
+				limit = { owner ?= root }				# an earlier part may have taken it
+				random = {
+					chance = fu_heir_chance
+					province_definition = { save_scope_as = fu_part }
+					fu_found_country = { why = collapse }
+					scope:fu_part = {
+						every_location_in_province_definition = {
+							limit = { owner ?= root }
+							fu_give_to_heir = yes
+						}
+					}
+				}
+			}
+		}
+	}
+}
+
+fu_give_to_heir = {
+	change_location_owner = scope:fu_heir
+	add_core = scope:fu_heir
+	change_integration_level = core
+}
+
+fu_start_civil_war = {
+	capital = { area = { save_scope_as = fu_core_area } }
+	create_rebel = { category = pretender save_scope_as = fu_rebel }
+	every_owned_location = {
+		limit = { is_capital = no }
+		random = {
+			chance = 60
+			every_pop = { change_pop_allegiance = scope:fu_rebel }
+		}
+	}
+	scope:fu_rebel = {
+		start_civil_war = { raise_all_levies = { type = army instant = yes } }
+	}
+}
+
+# --- institutions: root = country ---
+
+# The game spreads them far too slowly over 600 small countries, and a third of the first advances needs them.
+# So a country learns from a neighbour; a remote one gets there by itself later.
+fu_learn = {
+	fu_learn_institution = { institution = feudalism }
+	fu_learn_institution = { institution = legalism }
+}
+
+fu_learn_institution = {
+	if = {
+		limit = { NOT = { has_embraced_institution = institution:$institution$ } }
+		if = {
+			limit = { any_neighbor_country = { has_embraced_institution = institution:$institution$ } }
+			random = {
+				chance = fu_institution_chance
+				every_owned_location = { change_institution_progress = { type = institution:$institution$ value = 100 } }
+			}
+		}
+		else_if = {
+			limit = { current_year >= fu_institution_year }
+			random = {
+				chance = fu_institution_alone
+				every_owned_location = { change_institution_progress = { type = institution:$institution$ value = 100 } }
+			}
+		}
+	}
+}
+
+# --- governments: once a year for the world ---
+
+# Monarchies grow in number by themselves: theocracies turn into them. A faith has in fu_government the other
+# government that suits its way of life (data/lifestyles.yaml); some have none.
+fu_governments = {
+	set_global_variable = { name = fu_free value = 0 }
+	every_country = {
+		limit = { is_real_country = yes num_locations > 0 NOT = { government_type = government_type:monarchy } }
+		change_global_variable = { name = fu_free add = 1 }
+	}
+	set_global_variable = {
+		name = fu_free
+		value = { value = global_var:fu_free multiply = 100 divide = { value = global_var:fu_countries min = 1 } }
+	}
+	if = {
+		limit = { global_var:fu_free < fu_free_low }
+		random_country = {
+			limit = {
+				is_real_country = yes
+				num_locations > 0
+				is_rebel_country = no
+				government_type = government_type:monarchy
+				religion = { has_variable = fu_government }
+			}
+			change_government_type = religion.var:fu_government
+		}
+	}
+	else_if = {
+		limit = { global_var:fu_free > fu_free_high }
+		random_country = {
+			limit = {
+				is_real_country = yes
+				num_locations > 0
+				is_rebel_country = no
+				NOT = { government_type = government_type:monarchy }
+				NOT = { religion = religion:fu_faith_apostate }
+			}
+			change_government_type = government_type:monarchy
+		}
+	}
+}
+
+# --- disasters: once a year for the world ---
+
+fu_disasters = {
+	random = {
+		chance = fu_plague_chance
+		fu_choose_site = yes
+		scope:fu_site.region = {
+			every_location_in_region = { limit = { has_owner = yes } fu_kill = { from = 0.1 to = 0.4 } }
+		}
+		set_global_variable = { name = fu_where value = scope:fu_site }
+		debug_log = "FU|[GetDateString]|DISASTER|||[GetGlobalVariable('fu_where').GetLocation.GetTag]|plague"
+	}
+	random = {
+		chance = fu_pandemic_chance
+		fu_choose_site = yes
+		scope:fu_site.continent = {
+			every_location_in_continent = { limit = { has_owner = yes } fu_kill = { from = 0.2 to = 0.6 } }
+		}
+		set_global_variable = { name = fu_where value = scope:fu_site }
+		debug_log = "FU|[GetDateString]|DISASTER|||[GetGlobalVariable('fu_where').GetLocation.GetTag]|pandemic"
+	}
+	random = {
+		chance = fu_famine_chance
+		fu_choose_site = yes
+		scope:fu_site.area = {
+			every_location_in_area = { limit = { has_owner = yes } fu_kill = { from = 0.05 to = 0.25 } }
+		}
+		set_global_variable = { name = fu_where value = scope:fu_site }
+		debug_log = "FU|[GetDateString]|DISASTER|||[GetGlobalVariable('fu_where').GetLocation.GetTag]|famine"
+	}
+	random = {
+		chance = fu_eruption_chance
+		clear_saved_scope = fu_mountain
+		random_country = {
+			limit = { is_real_country = yes any_owned_location = { topography = mountains } }
+			random_owned_location = { limit = { topography = mountains } save_scope_as = fu_mountain }
+		}
+		if = {
+			limit = { exists = scope:fu_mountain }
+			scope:fu_mountain = {
+				fu_kill = { from = 0.3 to = 0.8 }
+				every_neighbor_location = { limit = { has_owner = yes } fu_kill = { from = 0.05 to = 0.3 } }
+			}
+			set_global_variable = { name = fu_where value = scope:fu_mountain }
+			debug_log = "FU|[GetDateString]|DISASTER|||[GetGlobalVariable('fu_where').GetLocation.GetTag]|eruption"
+		}
+	}
+	random = {
+		chance = fu_cataclysm_chance
+		fu_choose_site = yes
+		scope:fu_site.province_definition = {
+			every_location_in_province_definition = { limit = { has_owner = yes } fu_kill = { from = 0.3 to = 0.8 } }
+		}
+		set_global_variable = { name = fu_where value = scope:fu_site }
+		debug_log = "FU|[GetDateString]|DISASTER|||[GetGlobalVariable('fu_where').GetLocation.GetTag]|cataclysm"
+	}
+	fu_doom = yes
+}
+
+# A great cataclysm empties a whole subcontinent for generations. More likely while little land is empty: the player
+# should find some to settle, as in the vanilla game.
+fu_doom = {
+	set_global_variable = {
+		name = fu_empty
+		value = { value = global_var:fu_land_total subtract = global_var:fu_owned multiply = 100 divide = global_var:fu_land_total }
+	}
+	if = {
+		limit = { current_year >= fu_doom_year global_var:fu_empty < fu_doom_goal }
+		random = { chance = fu_doom_chance_full fu_start_doom = yes }
+	}
+	else = { random = { chance = fu_doom_chance fu_start_doom = yes } }
+}
+
+fu_start_doom = {
+	fu_choose_site = yes
+	set_global_variable = { name = fu_where value = scope:fu_site }
+	debug_log = "FU|[GetDateString]|DISASTER|||[GetGlobalVariable('fu_where').GetLocation.GetTag]|doom"
+	scope:fu_site.sub_continent = {
+		every_location_in_sub_continent = {
+			limit = { is_ownable = yes }
+			every_pop = {
+				limit = { pop_size > 0.05 }
+				add_pop_size = { value = pop_size multiply = { 0.8 0.95 } multiply = -1 }
+			}
+			random = {
+				chance = 85
+				fu_ruin = yes
+				random_list = {
+					1 = { set_variable = { name = fu_ruined value = yes years = 100 } }
+					1 = { set_variable = { name = fu_ruined value = yes years = 170 } }
+					1 = { set_variable = { name = fu_ruined value = yes years = 230 } }
+					1 = { set_variable = { name = fu_ruined value = yes years = 300 } }
+				}
+			}
+		}
+	}
+}
+
+# this = location. Its owner leaves it; a country without land is gone.
+fu_ruin = {
+	if = {
+		limit = { has_owner = yes }
+		owner = { abandon_location = prev }
+	}
+}
+
+fu_choose_site = {
+	random_country = {
+		limit = { is_real_country = yes num_locations > 0 }
+		random_owned_location = { save_scope_as = fu_site }
+	}
+}
+
+# this = location
+fu_kill = {
+	every_pop = {
+		limit = { pop_size > 0.05 }
+		add_pop_size = { value = pop_size multiply = { $from$ $to$ } multiply = -1 }
+	}
+	if = {									# too few are left to stay
+		limit = { population < fu_ruin_people is_capital = no }
+		fu_ruin = yes
+		set_variable = { name = fu_ruined value = yes years = 50 }
+	}
+}
+
+# --- counting: once a year for the world ---
+
+fu_count_countries = {
+	set_global_variable = { name = fu_countries value = 0 }
+	set_global_variable = { name = fu_owned value = 0 }
+	every_country = {
+		limit = { is_real_country = yes num_locations > 0 }
+		change_global_variable = { name = fu_countries add = 1 }
+		change_global_variable = { name = fu_owned add = num_locations }
+	}
+}

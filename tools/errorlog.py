@@ -5,6 +5,7 @@
 """
 import argparse
 import re
+import sys
 from collections import Counter, defaultdict
 
 from paths import RESULTS
@@ -52,7 +53,10 @@ def group(run):
 
 
 # Notices about our keys that are right as they are.
-EXPECTED = ["Culture has no pops in the setup: fu_undead"]      # the dead rise later
+EXPECTED = ["Culture has no pops in the setup: fu_undead",      # the dead rise later
+            "'var:schismatic_clergy_rebel'",                    # a vanilla hook reads its variable before it exists
+            # a vanilla hook at the end of a war; our own checks that both sides still exist
+            "'scope:winner' returned an invalid object Script location: common/on_action/_hardcoded.txt"]
 
 
 def own(run):
@@ -80,4 +84,5 @@ def main():
 
 
 if __name__ == "__main__":
+    sys.stdout.reconfigure(encoding="utf-8")
     main()

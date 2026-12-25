@@ -9,6 +9,7 @@ import yaml
 
 import content
 import mapdata
+import simscript
 import worldfiles
 from paths import GAME_DIR, ROOT
 from worldfiles import block, join, rgb, shade
@@ -153,7 +154,7 @@ def generate(seed=1):
     world, countries = load(seed)
     styles = style_of(world)
     areas = known_areas(countries)
-    f = {**worldfiles.race_files(), **worldfiles.faith_files(world)}
+    f = {**worldfiles.race_files(), **worldfiles.faith_files(world), **simscript.generate(world)}
 
     f["in_game/setup/countries/_default.txt"] = (       # pirates, mercenaries, dummy
         GAME_DIR / "in_game/setup/countries/_default.txt").read_text(encoding="utf-8-sig")
@@ -179,7 +180,9 @@ def generate(seed=1):
     f[RULES_FILE] = game_rules()
     f["in_game/map_data/location_templates.txt"] = wild_people(countries)
     # Dates of laws and the like are counted from this define, not from the bookmark (M0).
-    f["loading_screen/common/defines/fu_defines.txt"] = 'NGame = {\n\tSTART_DATE = "1.1.1"\n}\n'
+    f["loading_screen/common/defines/fu_defines.txt"] = (
+        'NGame = {\n\tSTART_DATE = "1.1.1"\n}\n'
+        f"NCountry = {{\n\tBASE_RESEARCH_COST = {simscript.RESEARCH_COST}\n}}\n")
     f["main_menu/common/bookmarks/00_bookmarks.txt"] = (
         "# Same name as the vanilla file, so it replaces the 1337 bookmark.\n"
         + block("fu_bookmark_sim", "start_date = 1.1.1", "end_date = 1337.4.1", 'setup_folder = "setup/fu_sim"') + "\n")

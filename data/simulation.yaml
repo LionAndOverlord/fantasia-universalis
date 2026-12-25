@@ -1,0 +1,80 @@
+# Numbers of the history simulation (SPEC 9.2). Each becomes the script value fu_<name>.
+# rates: used for real runs. quick: replaces some of them in the build fu_quick, where everything happens
+#   within a few decades, so that each rule can be checked in minutes.
+# Chances are per cent. People are in thousands.
+
+rates:
+  room: 18                      # people per location at which crowding costs 0.5% of growth a year
+  settle_density: 10            # people per location from which a country looks for new land
+  settle_people: 5              # people a location needs before anyone leaves it
+  settle_chance: 20             # a year, for each try; a country has one try per 20 locations
+  settle_share: 0.1             # part of the peasants who leave
+  daughter_chance: 2            # that settlers found a country of their own
+  overseas_chance: 1            # a year, for a coastal capital
+  collapse_from: 14             # locations; smaller countries do not collapse
+  collapse_per_location: 0.006  # chance a year for each location above that
+  civil_war_from: 8
+  civil_war_per_location: 0.008
+  heir_chance: 65               # that a part of a fallen country goes its own way
+  growth_bonus: 3               # each point is 0.1% of growth a year for everyone
+  max_countries: 1200           # no new countries above this
+  institution_chance: 6         # a year, that a country learns an institution from a neighbour
+  institution_alone: 1          # the same without such a neighbour
+  institution_year: 300         # and from which year on
+  free_low: 18                  # % of non-monarchies below which a country changes its government, one a year
+  free_high: 22                 # the same upwards
+  plague_chance: 5              # a year, in the whole world
+  pandemic_chance: 0.3
+  famine_chance: 12
+  eruption_chance: 6
+  cataclysm_chance: 3
+  ruin_people: 1                # a location with fewer people after a disaster loses its owner
+  doom_chance: 0.5              # a year, of a great cataclysm that empties a subcontinent
+  doom_chance_full: 3           # the same while less than doom_goal % of the land is empty
+  doom_goal: 30
+  doom_year: 200                # and from which year on
+  quarrel_chance: 60            # a year, that two gods quarrel or make peace
+  pool_scale: 1                 # power for a million believers
+  favour_gain: 3                # a year
+  miracle_favour: 60            # favour at which a country asks
+  schism_year: 25
+  schism_chance: 20             # a year, when a pantheon is torn
+  schism_pause: 40              # years between two schisms
+  crowded_faith: 0.12           # part of the world at which a faith without a rival god can split
+  crowded_chance: 1
+  heresy_chance: 1.2
+  necromancer_year: 60
+  necromancer_chance: 5
+  necromancer_last: 250         # year from which a missing republic appears at once
+  necromancer_size: 3           # locations a country needs
+quick:
+  institution_chance: 60
+  institution_alone: 10
+  institution_year: 5
+  settle_density: 0
+  settle_people: 2
+  settle_chance: 60
+  daughter_chance: 15
+  overseas_chance: 5
+  collapse_from: 5
+  collapse_per_location: 2
+  civil_war_from: 4
+  civil_war_per_location: 2
+  plague_chance: 40
+  pandemic_chance: 10
+  famine_chance: 60
+  eruption_chance: 60
+  cataclysm_chance: 50
+  doom_chance: 12
+  quarrel_chance: 100
+  pool_scale: 100
+  favour_gain: 20
+  schism_year: 5
+  schism_chance: 50
+  schism_pause: 3
+  crowded_faith: 0.02
+  crowded_chance: 30
+  heresy_chance: 100
+  necromancer_year: 4
+  necromancer_chance: 60
+  necromancer_last: 10

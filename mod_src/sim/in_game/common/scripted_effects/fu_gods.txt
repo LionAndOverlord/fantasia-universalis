@@ -1,0 +1,340 @@
+# Simplified gods (SPEC 5), schisms and heresies (SPEC 8), necromancers (SPEC 7).
+# Global maps with a god as the key: fu_power, fu_income, fu_audience (A in per cent), fu_opinion_<n> (what god n thinks).
+# fu_ids (its id, for the log). Variables of a faith: fu_id (the same), fu_successor_a, fu_successor_b, fu_heresy. Variable of a country: fu_patron.
+
+# For the god in scope:fu_god. The name of a map cannot be an argument: "$map$|" is not read correctly.
+fu_add_power = {
+	set_local_variable = { name = fu_new value = { value = "global_variable_map(fu_power|scope:fu_god)" add = $amount$ min = 0 } }
+	remove_from_global_variable_map = { name = fu_power key = scope:fu_god }
+	add_to_global_variable_map = { name = fu_power key = scope:fu_god value = local_var:fu_new }
+}
+
+fu_add_income = {
+	set_local_variable = { name = fu_new value = { value = "global_variable_map(fu_income|scope:fu_god)" add = $amount$ } }
+	remove_from_global_variable_map = { name = fu_income key = scope:fu_god }
+	add_to_global_variable_map = { name = fu_income key = scope:fu_god value = local_var:fu_new }
+}
+
+# --- countries: root = country, this = country ---
+
+fu_choose_patron = {
+	remove_variable = fu_patron
+	religion = {
+		random_god_in_religion = {
+			limit = { NOT = { is_target_in_global_variable_list = { name = fu_esoteric target = this } } }
+			save_scope_as = fu_god
+		}
+	}
+	if = {
+		limit = { religion = { any_god_in_religion = { this = scope:fu_god } } }
+		set_variable = { name = fu_patron value = scope:fu_god }
+	}
+}
+
+fu_check_faith = {
+	if = {
+		limit = { religion = { any_god_in_religion = { always = yes } } }
+		if = {
+			limit = {
+				OR = {
+					NOT = { has_variable = fu_patron }
+					NOT = { religion = { any_god_in_religion = { this = root.var:fu_patron } } }
+				}
+			}
+			fu_choose_patron = yes
+		}
+		add_religious_influence = fu_favour_gain
+	}
+	else_if = {
+		limit = { has_variable = fu_patron }
+		remove_variable = fu_patron
+	}
+}
+
+# believers in millions x A x share of the god (SPEC 5.1). The patron takes half, the others divide the rest.
+fu_feed_gods = {
+	if = {
+		limit = { has_variable = fu_patron }
+		set_local_variable = {
+			name = fu_gift
+			value = { value = "religion_population_in_country(root.religion)" divide = 1000 multiply = fu_pool_scale }
+		}
+		set_local_variable = { name = fu_others value = -1 }
+		religion = {
+			every_god_in_religion = { change_local_variable = { name = fu_others add = 1 } }
+			every_god_in_religion = {
+				save_scope_as = fu_god
+				set_local_variable = {
+					name = fu_part
+					value = { value = "global_variable_map(fu_audience|scope:fu_god)" divide = 100 multiply = local_var:fu_gift }
+				}
+				if = {
+					limit = { local_var:fu_others > 0 }
+					change_local_variable = { name = fu_part multiply = 0.5 }
+					if = {
+						limit = { NOT = { this = root.var:fu_patron } }
+						change_local_variable = { name = fu_part divide = local_var:fu_others }
+					}
+				}
+				fu_add_power = { amount = local_var:fu_part }
+				fu_add_income = { amount = local_var:fu_part }
+			}
+		}
+	}
+}
+
+# A refusal returns 75% of the favour (SPEC 5.3).
+fu_ask_for_miracle = {
+	if = {
+		limit = { has_variable = fu_patron religious_influence >= fu_miracle_favour }
+		random = {
+			chance = 50
+			var:fu_patron = { save_scope_as = fu_god }
+			if = {
+				limit = { religious_influence >= 90 "global_variable_map(fu_power|scope:fu_god)" >= 150 }
+				add_religious_influence = -80
+				fu_add_power = { amount = -150 }
+				fu_grant_miracle = { tier = great size = 3 }
+			}
+			else_if = {
+				limit = { "global_variable_map(fu_power|scope:fu_god)" >= 40 }
+				add_religious_influence = -40
+				fu_add_power = { amount = -40 }
+				fu_grant_miracle = { tier = medium size = 1 }
+			}
+			else_if = {
+				limit = { "global_variable_map(fu_power|scope:fu_god)" >= 10 }
+				add_religious_influence = -20
+				fu_add_power = { amount = -10 }
+				fu_grant_miracle = { tier = minor size = 0.5 }
+			}
+			else = { add_religious_influence = -10 }
+		}
+	}
+}
+
+# --- gods among themselves: fu_change_opinion (fu_world.txt) changes what scope:fu_first thinks of scope:fu_second ---
+
+# Followers of two gods go to war: the attacked god minds more.
+fu_gods_of_war = {
+	if = {
+		limit = {
+			scope:actor = { has_variable = fu_patron }
+			scope:recipient = { has_variable = fu_patron }
+			NOT = { scope:actor.var:fu_patron = scope:recipient.var:fu_patron }
+		}
+		scope:actor.var:fu_patron = { save_scope_as = fu_first }
+		scope:recipient.var:fu_patron = { save_scope_as = fu_second }
+		fu_change_opinion = { amount = -1 }
+		scope:actor.var:fu_patron = { save_scope_as = fu_second }
+		scope:recipient.var:fu_patron = { save_scope_as = fu_first }
+		fu_change_opinion = { amount = -2 }
+	}
+}
+
+# Once a year for the world: two gods quarrel or make peace.
+fu_quarrels = {
+	random = {
+		chance = fu_quarrel_chance
+		random_in_global_list = { variable = fu_gods save_scope_as = fu_first }
+		random_in_global_list = {
+			variable = fu_gods
+			limit = { NOT = { this = scope:fu_first } }
+			save_scope_as = fu_second
+		}
+		set_global_variable = { name = fu_who value = "global_variable_map(fu_ids|scope:fu_first)" }
+		set_global_variable = { name = fu_whom value = "global_variable_map(fu_ids|scope:fu_second)" }
+		random_list = {
+			55 = {
+				fu_change_opinion = { amount = { -30 -10 } }
+				debug_log = "FU|[GetDateString]|GOD_REL|[GetGlobalVariable('fu_who').GetFlagName]|[GetGlobalVariable('fu_whom').GetFlagName]||quarrel"
+			}
+			45 = {
+				fu_change_opinion = { amount = { 10 30 } }
+				debug_log = "FU|[GetDateString]|GOD_REL|[GetGlobalVariable('fu_who').GetFlagName]|[GetGlobalVariable('fu_whom').GetFlagName]||peace"
+			}
+		}
+	}
+}
+
+# The pool holds ten years of income (SPEC 5.1). Runs before the countries give the new year's power.
+fu_limit_pools = {
+	every_in_global_list = {
+		variable = fu_gods
+		save_scope_as = fu_god
+		set_local_variable = {
+			name = fu_new
+			value = {
+				value = "global_variable_map(fu_power|scope:fu_god)"
+				max = { value = "global_variable_map(fu_income|scope:fu_god)" multiply = 10 min = 100 }
+				min = 0
+			}
+		}
+		remove_from_global_variable_map = { name = fu_power key = scope:fu_god }
+		add_to_global_variable_map = { name = fu_power key = scope:fu_god value = local_var:fu_new }
+		remove_from_global_variable_map = { name = fu_income key = scope:fu_god }
+		add_to_global_variable_map = { name = fu_income key = scope:fu_god value = 0 }
+	}
+}
+
+# --- schisms and heresies: once a year for the world ---
+
+fu_schisms = {
+	if = {
+		limit = {
+			current_year >= fu_schism_year
+			NOT = { has_global_variable = fu_schism_goes_on }
+			global_var:fu_awake < global_var:fu_awake_limit		# at least half of the reserve sleeps on
+		}
+		fu_find_torn_faiths = yes				# fills the list fu_torn
+		random = {
+			chance = fu_schism_chance
+			clear_saved_scope = fu_old
+			random_in_list = { list = fu_torn save_scope_as = fu_old }
+			if = { limit = { exists = scope:fu_old } fu_split_faith = yes }
+		}
+		if = {
+			limit = { NOT = { has_global_variable = fu_schism_goes_on } }
+			random = {
+				chance = fu_heresy_chance
+				clear_saved_scope = fu_old
+				random_religion = {
+					limit = {
+						has_variable = fu_heresy
+						is_religion_enabled = yes
+						num_countries_in_religion >= 5
+						var:fu_heresy = { is_religion_enabled = no }
+					}
+					save_scope_as = fu_old
+				}
+				if = { limit = { exists = scope:fu_old } fu_start_heresy = yes }
+			}
+		}
+	}
+}
+
+fu_split_faith = {
+	scope:fu_old = {
+		var:fu_successor_a = { enable_religion = yes save_scope_as = fu_side_a }
+		var:fu_successor_b = { enable_religion = yes save_scope_as = fu_side_b }
+	}
+	change_global_variable = { name = fu_awake add = 2 }
+	set_global_variable = { name = fu_schism_goes_on value = yes years = fu_schism_pause }
+	set_global_variable = { name = fu_who value = scope:fu_side_a }
+	set_global_variable = { name = fu_whom value = scope:fu_side_b }
+	set_global_variable = { name = fu_from value = scope:fu_old }
+	debug_log = "FU|[GetDateString]|SCHISM|[GetGlobalVariable('fu_who').GetVariable('fu_id').GetFlagName]|[GetGlobalVariable('fu_whom').GetVariable('fu_id').GetFlagName]||[GetGlobalVariable('fu_from').GetVariable('fu_id').GetFlagName]"
+	scope:fu_old = {
+		random_country_in_religion = { fu_convert_country = { to = scope:fu_side_a } }
+		random_country_in_religion = { fu_convert_country = { to = scope:fu_side_b } }
+		every_country_in_religion = {
+			random_list = {
+				36 = { fu_convert_country = { to = scope:fu_side_a } }
+				36 = { fu_convert_country = { to = scope:fu_side_b } }
+				28 = { }
+			}
+		}
+	}
+	fu_calm_rivals = yes						# the quarrel has had its outcome
+}
+
+fu_start_heresy = {
+	scope:fu_old = { var:fu_heresy = { enable_religion = yes save_scope_as = fu_side_a } }
+	change_global_variable = { name = fu_awake add = 1 }
+	set_global_variable = { name = fu_who value = scope:fu_side_a }
+	set_global_variable = { name = fu_whom value = scope:fu_old }
+	debug_log = "FU|[GetDateString]|HERESY|[GetGlobalVariable('fu_who').GetVariable('fu_id').GetFlagName]|[GetGlobalVariable('fu_whom').GetVariable('fu_id').GetFlagName]||"
+	scope:fu_old = {
+		random_country_in_religion = { fu_convert_country = { to = scope:fu_side_a } }
+		every_country_in_religion = {
+			random = { chance = 20 fu_convert_country = { to = scope:fu_side_a } }
+		}
+	}
+}
+
+# this = country. Most of the people of the old faith follow their ruler, the rest later or never.
+fu_convert_country = {
+	save_scope_as = fu_convert
+	religion = { save_scope_as = fu_left }
+	every_owned_location = {
+		every_pop = {
+			limit = { religion = scope:fu_left pop_size > 0.05 }
+			split_pop = { fraction = 0.7 religion = $to$ }
+		}
+	}
+	change_religion = $to$
+	fu_choose_patron = yes
+	set_global_variable = { name = fu_who value = scope:fu_convert }
+	set_global_variable = { name = fu_whom value = $to$ }
+	set_global_variable = { name = fu_where value = scope:fu_convert.capital }
+	set_global_variable = { name = fu_from value = scope:fu_left }
+	debug_log = "FU|[GetDateString]|CONVERT|[GetGlobalVariable('fu_who').GetCountry.GetTag]|[GetGlobalVariable('fu_whom').GetVariable('fu_id').GetFlagName]|[GetGlobalVariable('fu_where').GetLocation.GetTag]|[GetGlobalVariable('fu_from').GetVariable('fu_id').GetFlagName]"
+}
+
+# --- necromancers: once a year for the world ---
+
+fu_necromancers = {
+	set_global_variable = { name = fu_republics value = 0 }
+	every_country = {
+		limit = { religion = religion:fu_faith_apostate num_locations > 0 is_rebel_country = no }
+		change_global_variable = { name = fu_republics add = 1 }
+		if = {									# elections do not bring kings back
+			limit = { NOT = { government_type = government_type:republic } }
+			change_government_type = government_type:republic
+		}
+	}
+	# Five appear in the first centuries.
+	if = {
+		limit = { global_var:fu_republics_made < 5 current_year >= fu_necromancer_year }
+		if = {
+			limit = { current_year >= fu_necromancer_last }
+			fu_make_republic = yes
+		}
+		else = { random = { chance = fu_necromancer_chance fu_make_republic = yes } }
+	}
+	# The last two are protected; if they fall all the same, the teaching comes out of hiding elsewhere.
+	else_if = {
+		limit = { global_var:fu_republics_made >= 5 global_var:fu_republics < 2 }
+		fu_make_republic = yes
+	}
+	every_country = {
+		limit = { religion = religion:fu_faith_apostate num_locations > 0 }
+		if = {
+			limit = { global_var:fu_republics <= 2 }
+			add_country_modifier = { modifier = fu_hidden_shield years = 2 mode = replace }
+		}
+	}
+}
+
+fu_make_republic = {
+	clear_saved_scope = fu_convert
+	random_country = {
+		limit = {
+			is_real_country = yes
+			is_rebel_country = no
+			is_subject = no
+			at_war = no
+			num_locations >= fu_necromancer_size
+			num_locations <= 60
+			has_variable = fu_patron						# godless countries have none
+			NOT = { any_neighbor_country = { religion = religion:fu_faith_apostate } }
+		}
+		save_scope_as = fu_convert
+	}
+	if = {
+		limit = { exists = scope:fu_convert }
+		religion:fu_faith_apostate = { enable_religion = yes save_scope_as = fu_side_a }
+		change_global_variable = { name = fu_republics_made add = 1 }
+		change_global_variable = { name = fu_republics add = 1 }
+		scope:fu_convert = {
+			fu_convert_country = { to = religion:fu_faith_apostate }
+			change_government_type = government_type:republic
+			capital = {
+				every_pop = {
+					limit = { pop_type = pop_type:peasants }
+					split_pop = { fraction = 0.2 culture = culture:fu_undead religion = religion:fu_faith_apostate }
+				}
+			}
+		}
+	}
+}

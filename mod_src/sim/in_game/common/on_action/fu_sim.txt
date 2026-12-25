@@ -1,0 +1,89 @@
+# Hooks of the history simulation. The effects are in common/scripted_effects/fu_*.txt,
+# the numbers in data/simulation.yaml, the gods and faiths of the world in fu_world.txt (generated).
+# Text in debug_log sees THIS and global variables, but neither ROOT nor saved scopes. So every event first puts
+# its sides into fu_who, fu_whom and fu_where. A faith carries its id in the variable fu_id, the ids of gods are in the map fu_ids.
+
+on_game_start = { on_actions = { fu_on_start } }
+yearly_country_pulse = { on_actions = { fu_yearly_country } }
+weather_monthly_pulse = { on_actions = { fu_yearly_world } }		# once a month for the whole world
+on_war_declared = { on_actions = { fu_on_war_declared } }
+on_ending_war = { on_actions = { fu_on_ending_war } }
+on_civil_war_start = { on_actions = { fu_on_civil_war } }
+
+fu_on_start = {
+	effect = {
+		fu_prepare_world = yes
+		every_country = {
+			limit = { is_real_country = yes num_locations > 0 }
+			fu_choose_patron = yes
+			debug_log = "FU|[GetDateString]|SPAWN|[THIS.GetCountry.GetTag]||[THIS.GetCountry.GetCapital.GetTag]|start"
+		}
+	}
+}
+
+fu_yearly_country = {
+	trigger = { is_real_country = yes num_locations > 0 is_rebel_country = no }
+	effect = {
+		fu_check_faith = yes
+		fu_crowding_effect = yes
+		fu_settle = yes
+		fu_break_up = yes
+		fu_learn = yes
+		fu_feed_gods = yes
+		fu_ask_for_miracle = yes
+	}
+}
+
+fu_yearly_world = {
+	trigger = { current_month = 1 }
+	effect = {
+		fu_count_countries = yes
+		fu_governments = yes
+		fu_disasters = yes
+		fu_quarrels = yes
+		fu_limit_pools = yes
+		fu_schisms = yes
+		fu_necromancers = yes
+		fu_count_races = yes
+	}
+}
+
+# root = country, scope:actor = who declares, scope:recipient = on whom
+fu_on_war_declared = {
+	effect = {
+		if = {
+			limit = { root = scope:actor }
+			set_global_variable = { name = fu_who value = root }
+			set_global_variable = { name = fu_whom value = scope:recipient }
+			set_global_variable = { name = fu_where value = scope:recipient.capital }
+			debug_log = "FU|[GetDateString]|WAR_START|[GetGlobalVariable('fu_who').GetCountry.GetTag]|[GetGlobalVariable('fu_whom').GetCountry.GetTag]|[GetGlobalVariable('fu_where').GetLocation.GetTag]|"
+			fu_gods_of_war = yes
+		}
+		if = {
+			limit = { root = scope:actor scope:recipient = { has_country_modifier = fu_hidden_shield } }
+			white_peace = scope:war
+		}
+	}
+}
+
+# Called for both sides; the two equal lines become one event in tools/eventlog.py.
+fu_on_ending_war = {
+	effect = {
+		if = {
+			limit = { exists = scope:winner exists = scope:loser }
+			set_global_variable = { name = fu_who value = scope:winner }
+			set_global_variable = { name = fu_whom value = scope:loser }
+			debug_log = "FU|[GetDateString]|WAR_END|[GetGlobalVariable('fu_who').GetCountry.GetTag]|[GetGlobalVariable('fu_whom').GetCountry.GetTag]||"
+		}
+	}
+}
+
+# root = the country, scope:target = the rebels
+fu_on_civil_war = {
+	effect = {
+		set_global_variable = { name = fu_who value = root }
+		set_global_variable = { name = fu_whom value = scope:target }
+		set_global_variable = { name = fu_where value = root.capital }
+		debug_log = "FU|[GetDateString]|CIVIL_WAR|[GetGlobalVariable('fu_who').GetCountry.GetTag]|[GetGlobalVariable('fu_whom').GetCountry.GetTag]|[GetGlobalVariable('fu_where').GetLocation.GetTag]|"
+	}
+}
