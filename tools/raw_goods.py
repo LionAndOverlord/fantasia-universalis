@@ -13,24 +13,38 @@ from rng import Rng
 FIELDS = ("topography", "vegetation", "climate")
 
 
-def weight(rule, place):
-    """Zero means forbidden. Otherwise the four preferences multiply."""
-    for field, values in rule.get("only", {}).items():
-        if place[field] not in values:
-            return 0
-    for field, values in rule.get("exclude", {}).items():
-        if place[field] in values:
-            return 0
-    w = rule["coast"] if place["coast"] else 1
+def weight(rule, place, penalty):
+    """Multiply terrain preferences, reserving zero for impossible habitats."""
+    if any(place[k] not in vs for k, vs in rule.get("only", {}).items()):
+        return 0
+    if any(place[k] in vs for k, vs in rule.get("exclude", {}).items()):
+        return 0
+    misses = sum(place[k] not in vs for k, vs in rule.get("prefer", {}).items())
+    misses += sum(place[k] in vs for k, vs in rule.get("avoid", {}).items())
+    w = penalty ** misses
+    if place["coast"]:
+        w *= rule["coast"]
     for field in FIELDS:
         w *= rule[field].get(place[field], 1)
     if not 0 < w < math.inf:
-        raise ValueError("use positive raw goods weights and only/exclude for limits")
+        raise ValueError("use positive base weights and only/exclude for limits")
     return w
 
 
-def _targets(land, data):
-    rules = data["goods"]
+def _scores(data, place, goods):
+    scores = {g: weight(data["goods"][g], place, data["outside_weight"]) for g in goods}
+    for province in data["province_types"].values():
+        if all(place[k] in vs for k, vs in province["where"].items()):
+            for g, factor in province["goods"].items():
+                if g not in data["goods"] or not 0 <= factor < math.inf:
+                    raise ValueError(f"invalid province multiplier for {g}")
+                if g in scores:
+                    scores[g] *= factor
+    return scores
+
+
+def _vanilla_targets(land, data):
+    rules = {g: r for g, r in data["goods"].items() if not r.get("new")}
     vanilla = Counter(p["goods"] for p in land.values())
     unknown = vanilla.keys() - rules.keys()
     if unknown:
@@ -49,6 +63,26 @@ def _targets(land, data):
     for g in sorted(targets, key=lambda g: targets[g] - shares[g])[:left]:
         targets[g] += 1
     return +Counter(targets)
+
+
+def _targets(land, data, include_new):
+    counts = _vanilla_targets(land, data)
+    if include_new:
+        for good, rule in data["goods"].items():
+            if not rule.get("new"):
+                continue
+            # On a small map there may be fewer suitable places than requested.
+            room = sum(rule["take_from"].values())
+            if len(land) != data["reference_size"]:
+                room = sum(_scores(data, p, [good])[good] > 0 for p in land.values())
+            for source, n in rule["take_from"].items():
+                if data["goods"][source].get("new") or not isinstance(n, int) or n < 0:
+                    raise ValueError(f"invalid transfer from {source} to {good}")
+                moved = min(counts[source], n, room)
+                room -= moved
+                counts[source] -= moved
+                counts[good] += moved
+    return +counts
 
 
 def _make_room(good, weights, out, seen):
@@ -154,19 +188,21 @@ def _feed_regions(rng, land, weights, out, food):
             raise ValueError(f"cannot meet food floor in {region} with legal swaps")
 
 
-def assign(seed, land):
-    """Return {location: good} for ownable land only. No writes to land or disk."""
+def assign(seed, land, *, include_new=False):
+    """Return {location: good} from vanilla land without changing the input.
+
+    Set include_new only when the mod defines the optional goods in the YAML.
+    """
     data = content.load("raw_goods")
-    rules = data["goods"]
     rng = Rng(seed, "raw goods")
-    counts = _targets(land, data)
+    counts = _targets(land, data, include_new)
     # The same terrain occurs many times. Share its score table between locations.
     scores, weights = {}, {}
     for name in sorted(land):
         p = land[name]
         key = (p["topography"], p["vegetation"], p["climate"], p["coast"])
         if key not in scores:
-            scores[key] = {g: weight(rules[g], p) for g in counts}
+            scores[key] = _scores(data, p, counts)
         weights[name] = scores[key]
     out = _place(rng, counts, weights)
     _mix(rng, land, weights, out, data["neighbour_bonus"])
@@ -177,6 +213,9 @@ def assign(seed, land):
 def report(land, made, *, all_goods=False):
     """Show the leading goods plus gold and wool, as shares of each terrain or climate."""
     lines = ["Shares in % (generated / vanilla)" + ("" if all_goods else ", top three plus gold and wool")]
+    fauna = ("ivory", "elephants", "mammoths")
+    totals = Counter(made.values())
+    lines.append("Locations: " + "  ".join(f"{g} {totals[g]}" for g in fauna))
     for field in ("topography", "climate"):
         lines.append(field.upper())
         groups = defaultdict(list)
@@ -192,6 +231,8 @@ def report(land, made, *, all_goods=False):
                 goods = [g for g, _ in after.most_common(3)]
                 goods += [g for g in ("goods_gold", "wool") if g not in goods]
             row = "  ".join(f"{g} {100*after[g]/n:.1f}/{100*before[g]/n:.1f}" for g in goods)
+            if field == "climate" and not all_goods:
+                row += "  | counts: " + "  ".join(f"{g} {after[g]}" for g in fauna)
             lines.append(f"  {value} ({n})  {row}")
     return "\n".join(lines)
 
@@ -201,6 +242,8 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--seed", type=int, required=True)
     parser.add_argument("--all", action="store_true", help="compare every good in each group")
+    parser.add_argument("--include-new", action="store_true", help="include optional goods such as mammoths")
     args = parser.parse_args()
     land = mapdata.locations()
-    print(report(land, assign(args.seed, land), all_goods=args.all))
+    made = assign(args.seed, land, include_new=args.include_new)
+    print(report(land, made, all_goods=args.all))
