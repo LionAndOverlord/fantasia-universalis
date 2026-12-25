@@ -1,0 +1,355 @@
+# What each of the 114 aspects demands of a ruler (SPEC 5.4), one text per aspect.
+# The ids and their order come from aspects.yaml. A text has at most 200 characters in each language.
+
+demands:
+  # I. Fundamental
+  life:
+    en: "Put two fingers to your neck. Hear it knocking? I want that in every empty house you have. Hand them out to young couples, and no complaining about the noise at night."
+    ru: "Приложи два пальца к шее. Стучит? Хочу такой же стук в каждом пустующем доме страны. Раздай эти дома молодым парам и не жалуйся на шум по ночам."
+  death:
+    en: "Have paupers buried as deep as princes. I go down to every one of them myself, and in a shallow grave I always bump my head."
+    ru: "Пусть нищих хоронят так же глубоко, как князей. Я спускаюсь к каждому, а в мелкой могиле вечно бьюсь головой."
+  light:
+    en: "When chroniclers are ashamed, their handwriting shrinks. Have every such passage copied out large enough to read from the doorway."
+    ru: "Летописцы, когда им стыдно, пишут мельче. Пусть перепишут все такие места крупно, чтобы читалось с порога."
+  darkness:
+    en: "Give your spies no candles. Send them into a foreign palace to learn it by touch, from the cold banister to the warm cheek of whoever sleeps in the royal bed."
+    ru: "Свечей лазутчикам не давай. Отправь их в чужой дворец, пусть выучат его на ощупь, от холодных перил до тёплой щеки спящего хозяина."
+  nature:
+    en: "Forbid the felling of old forests. Everyone in there eats somebody and is somebody's supper; only the axe just eats and eats. So do you, come to think of it."
+    ru: "Запрети рубить старые леса. Там каждый кого-то ест и сам кому-то ужин, и только топор всё ест и ест. Ты, кстати, тоже."
+  fire:
+    en: "Let no one build in the wild lands. Every night out there I sit over one dry twig and hold myself back. Put a house beside it and I'll slip."
+    ru: "Не давай никому строиться в диких землях. Там я каждую ночь сижу над сухой веткой и держусь. Поставят рядом дом, и я сорвусь."
+  water:
+    en: "Build a ship and launch it. I remember every hull that ever lay on me, the way a bed remembers a back. One hollow has gone quite cold."
+    ru: "Построй корабль и спусти на воду. Я помню каждое днище, как перина помнит спину. Одна вмятина совсем остыла."
+  earth:
+    en: "Move no stone in the places of power. Somebody once shifted one by a hand's width. I have been pushing it back for four hundred years."
+    ru: "Не трогай ни камня в местах силы. Один как-то сдвинули на ладонь. Четвёртую сотню лет возвращаю его на место."
+  wind:
+    en: "Word is the wild lands are going under the plough. Never mind whose word, the geese are upset. Forbid it, loudly, and I'll pass it on."
+    ru: "Ходит слух, что дикие земли пустят под плуг. От кого слух, неважно, но гуси уже нервничают. Запрети там пахать, да погромче: я разнесу."
+  thunderstorms:
+    en: "Settle no one in the wild lands; I need somewhere to shout. Afterwards I'm always gentle, the air is lovely, and still the dog won't come out from under the bench."
+    ru: "Не заселяй дикие земли: мне нужно где-то орать. Потом я всегда говорю тихо, и воздух чистый, а собака всё равно не вылезает из-под лавки."
+  time:
+    en: "Old people run out faster than names do. Ask them for their dead and write down everyone they remember. Start with the one who has been dozing off the most."
+    ru: "Старики кончаются быстрее, чем имена. Расспроси их об умерших предках и запиши всех, кого они помнят. Начни с того, кто чаще других дремлет."
+  space:
+    en: "Empty your largest hall and receive your guests at the far end of it. The walk should be long enough for them to forget how their speech began."
+    ru: "Вынеси всё из самого большого зала и принимай гостей в дальнем его конце. Пусть идут к тебе так долго, чтобы забыть начало своей речи."
+  order:
+    en: "From now on your realm has one measure of length: your foot. Burn all the other measuring sticks. Children who grew up by the old ones must be measured again."
+    ru: "Отныне в стране одна мера длины: твоя ступня. Прочие линейки сожги. Детей, выросших по старым, перемерь заново."
+  chaos:
+    en: "Drop your decrees down the stairs, and whatever reaches the bottom is law until you drop them again. Drop them often, herring, drop them often."
+    ru: "Урони свои указы с лестницы, и что долетит донизу, то и закон, пока не уронишь снова. Роняй часто, сельдь, роняй часто."
+  fate:
+    en: "Pull the loose thread on your cuff and keep pulling, even if it costs you the sleeve. Whichever way the end falls, send people out that way. If they ask why, tell them it is how the cloth was woven."
+    ru: "Потяни нитку на своём рукаве и не обрезай, пусть хоть весь рукав распустится. Куда ляжет её конец, туда и отправь людей в путь. Если спросят зачем, отвечай, что так соткано."
+
+  # II. Classical
+  war:
+    en: "Start a war with the one your generals fear. I want them arguing all night until their voices crack, and then, near dawn, the quiet one at the end saying: \"What if we went through the marsh?\""
+    ru: "Начни войну с тем, кого боятся твои генералы. Хочу, чтобы они спорили всю ночь до хрипоты, пока самый молчаливый не скажет под утро: «А если через болото?»"
+  peace:
+    en: "Take your finger off that map. Borders sleep as lightly as babies, and I am worn out with rocking them. Start no wars."
+    ru: "Убери палец с карты. Границы спят чутко, как младенцы, и я с ног валюсь, пока их укачаю. Не начинай войны."
+  love:
+    en: "Keep a promise that brings you nothing and somebody else everything. Then stand outside the door and listen to them laugh. Don't go in."
+    ru: "Исполни обещание, от которого тебе никакой радости, а кому-то вся. Потом постой за дверью и послушай, как там смеются. Не входи."
+  knowledge:
+    en: "Open a school for the servants who carry your letters. You will know the clever ones at once: they will start closing doors more softly."
+    ru: "Открой школу для слуг, которые носят твои письма. Самых умных узнаешь сразу: они начнут тише прикрывать двери."
+  fertility:
+    en: "You eat from my fields every day. When did the fields last eat? Cart the dung from every stable in town out to the ploughland, and start with your own."
+    ru: "Ты ешь с моего поля каждый день, а поле когда ело? Вывези на пашню навоз со всех городских конюшен. Начни со своей."
+  craft:
+    en: "Only ore sleeps in silence. Put a smithy under your bedroom window. For a week you'll curse the hammer, then one night it will stop, and you'll sit up in terror."
+    ru: "В тишине спит только руда. Поставь кузницу у себя под окнами: неделю будешь проклинать молот, а потом он однажды ночью смолкнет, и ты вскочишь в ужасе."
+  trade:
+    en: "Open ten markets to foreign merchants, all right, seven, five, and I'm robbing myself! Wait, don't walk off. One, then, but on your biggest square."
+    ru: "Открой чужим купцам десять рынков, ну семь, ну пять, себе в убыток отдаю! Постой, не уходи. Хорошо, один, но на самой большой площади."
+  justice:
+    en: "Where the law says \"hang\" and forgets to say whom, anyone will do for me. Reread all your laws and write in what is missing."
+    ru: "Где закон говорит «повесить» и забывает сказать кого, мне подойдёт любой. Перечитай все свои законы и допиши недостающее."
+  deceit:
+    en: "Invent your spy a better childhood than the real one, with a swing and a red-haired aunt. Send him to a foreign court once he starts to miss her."
+    ru: "Придумай шпиону детство лучше настоящего, с качелями и рыжей тёткой. Засылай его к чужому двору, когда он начнёт по ней скучать."
+  roads:
+    en: "Leave home on foot and keep walking until nobody knows your face. There, ask for a bed for the night."
+    ru: "Выйди из дома пешком и иди, пока тебя не перестанут узнавать. Там попросись на ночлег."
+  hearth:
+    en: "Whoever has dried their boots at your stove is family. Betray no ally who has sat at your table. And eat something, you look dreadful."
+    ru: "Кто сушил сапоги у твоей печи, тот уже не чужой. Не предавай союзника, который сидел за твоим столом. И поешь, на тебе лица нет."
+  luck:
+    en: "Flip a coin with a servant for your own bed. One throw, and make it a high one! I adore the bit where the bed is nobody's and you are both eyeing the pillow."
+    ru: "Сыграй со слугой в монетку на собственную кровать. Один бросок, и повыше! Обожаю, когда кровать ещё ничья, а вы оба уже коситесь на подушку."
+  revenge:
+    en: "I have kept your grudge in salt and turned it every night. It has put on weight. March on whoever wronged you and give it all back, bone included."
+    ru: "Твою обиду я держу в соли и переворачиваю по ночам. Она прибавила в весе. Пойди войной на обидчика и верни ему всё, вместе с костью."
+  diseases:
+    en: "I do love a big family, all that hugging and sneezing. Make it law: at a wake, the kin drink to their ancestors from one cup, passed round, and nobody wipes the rim."
+    ru: "Обожаю большие семьи: все обнимаются, все чихают. Издай закон: на поминках родня пьёт за предков из одной чаши, по кругу, и края не вытирает."
+  intoxication:
+    en: "Throw a feast till dawn! At night your guests will march out to fight the moon. By morning they'll sit on the steps, weeping for fish, who have never once seen the sea from outside."
+    ru: "Закати пир до рассвета! Вечером гости пойдут бить луну, а к утру сядут на крыльце жалеть рыб: живут в море и ни разу не видели его снаружи."
+  dreams:
+    en: "Tell your court a dream of yours, all of it: the staircase, the teeth in the cradle, and the part where you usually say, \"I don't remember the rest.\""
+    ru: "Расскажи двору свой сон целиком: и лестницу, и зубы в колыбели, и то место, где ты обычно говоришь: «Дальше не помню»."
+  riddles:
+    en: "Set the schools a riddle with three right answers. Tell the teachers there is one. Tell the pupils there are four."
+    ru: "Задай школам загадку, у которой три верных ответа. Учителям скажи, что ответ один. Ученикам скажи, что их четыре."
+  oaths:
+    en: "Think of what you once swore when drunk or furious, and do it. The bone has set crooked. You will walk on it all the same."
+    ru: "Вспомни, в чём тебе случилось поклясться со злости или спьяну. Исполни. Кость срослась криво, но ходить тебе на ней."
+  memory:
+    en: "A knee remembers all its life the step that split it open. Write the vanished houses into your chronicle: who lived there, which floorboard creaked."
+    ru: "Колено до старости помнит ступеньку, о которую его разбили. Впиши в летопись дома, которых больше нет: кто там жил, где скрипел пол."
+
+  # III. Metaphysical
+  oblivion:
+    en: "Let no one puzzle out the worn names on old stones. It has taken the stones so many years to get out of the habit of being somebody."
+    ru: "Стёртые надписи на старых камнях запрети разбирать. Камни столько лет отвыкали быть кем-то и почти отвыкли."
+  opportunities:
+    en: "Tomorrow, say yes to everyone who walks in with an offer: the envoy, the cobbler, the man with the wet sack. With the sack, say yes first and ask what is in it afterwards."
+    ru: "Завтра говори «да» каждому, кто войдёт с предложением: послу, сапожнику, человеку с мокрым мешком. Про мешок сначала скажи «да», а потом уже спрашивай, что в нём."
+  borders:
+    en: "Build a fortress on the border with a gate so low that everyone must bow to pass. The merchant, the envoy, and you on your way home."
+    ru: "На границе нужна крепость, а в ней ворота, такие низкие, чтобы кланялся каждый: и купец, и посол. И ты по дороге домой."
+  contradictions:
+    en: "Rewrite the law on lawsuits: when two people sue over one cow, both are right, and each leads the whole cow home. The cow will manage."
+    ru: "Перепиши закон о тяжбах: если двое судятся из-за коровы, правы оба, и каждый уводит её домой целиком. Корова справится."
+  names:
+    en: "Nobody can be picked up by the words \"and others\"; they are smooth as an egg. Have your chroniclers strike them out and write in every single name."
+    ru: "За слово «прочие» никого не поднять: оно гладкое, как яйцо. Пусть летописцы вычеркнут его и впишут каждого по имени."
+  secrets:
+    en: "Steal a secret from a foreign court and tell nobody, me included. Bring it to my temple and keep quiet about it. Closer. Right by my ear."
+    ru: "Выведай тайну чужого двора и не говори её никому, даже мне. Приходи с ней в храм и помолчи. Поближе."
+  transformations:
+    en: "Inside the cocoon a caterpillar turns to soup first, eyes and all. Take your oldest office and begin reforming it. While it is still runny, don't poke."
+    ru: "Гусеница в коконе сперва растекается в кашу, вся, вместе с глазами. Возьми самое старое своё ведомство и начни в нём реформу. Пока течёт, пальцем не тыкай."
+  inevitability:
+    en: "Light a candle and say aloud the thing you dare not do. When the flame dies, begin, whatever the danger. If you blow it out early, that is also a sign."
+    ru: "Зажги свечу и назови вслух дело, на которое не решаешься. Когда она погаснет, начинай, чем бы это ни грозило. Если задуешь её раньше, это тоже знак."
+  rust:
+    en: "Don't fret, I only take crumbs. Lift your ancestor's sword off the wall, lay it on its owner's grave and leave it there. No sheath. No oil."
+    ru: "Не бойся, я ем по крошке. Сними со стены меч предка, отнеси хозяину на могилу и оставь там. Без ножен. Без масла."
+  symmetry:
+    en: "Sign sentences with your right hand and pardons with your left. See that both grow equally tired."
+    ru: "Приговоры подписывай правой рукой, помилования левой. Следи, чтобы обе уставали одинаково."
+  no_return:
+    en: "Write to a foreign court the one thing you could never take back, and give it to your fastest rider. When the hoofbeats fade, you will want to send another after him. Stay where you are."
+    ru: "Напиши чужому двору то, чего уже не взять назад, и отдай самому быстрому гонцу. Когда копыта стихнут, тебе захочется послать вдогонку второго. Стой, где стоишь."
+  endings:
+    en: "Make it the custom: before a burial, the family finishes one thing the dead left half done. The sock, the letter, the jar of jam. Then they may close the lid."
+    ru: "Введи обычай: перед похоронами родные доделывают за умершего одно начатое дело. Довязывают носок, дописывают письмо, доедают варенье. Потом пусть закрывают гроб."
+  distance_between_people:
+    en: "Invite the one you cross the courtyard to avoid. Sit close enough to hear them swallow, then ask the thing you have never asked."
+    ru: "Пригласи того, кого обходишь стороной. Сядь так близко, чтобы слышать, как он глотает, и задай тот самый вопрос."
+  memory_of_objects:
+    en: "A worn knife is glad of any hand at first, and then it notices the hand is wrong. Forbid your craftsmen to replace old handles when a thing is brought in for mending."
+    ru: "Старый нож сперва радуется любой ладони, а потом понимает, что она не та. Запрети мастерам менять стёртые рукояти, когда им приносят вещь в починку."
+  useful_emptiness:
+    en: "The potter is paid for his clay, yet the soup goes into me. Have craftsmen paid for the hollow inside as well, and the roomier it is, the better the pay."
+    ru: "Гончару платят за глину, а суп наливают в меня. Назначь мастерам плату и за пустое место внутри: чем оно просторнее, тем щедрее."
+  exceptions:
+    en: "Take your strictest law and add at the bottom: \"except on Tuesdays\". The rest is perfect, don't touch a word. Well, maybe Wednesday until noon, and that really is all."
+    ru: "Возьми свой самый строгий закон и допиши внизу: «кроме вторников». Остальное прекрасно, ни слова не трогай. Ну разве что ещё среду до обеда, и это уже точно всё."
+
+  # IV. Human experiences
+  first_love:
+    en: "Promise another ruler a visit, and keep your word the way one does at fifteen: come an hour early, walk round the palace three times, knock, and forget everything you meant to say."
+    ru: "Пообещай другому правителю приехать и сдержи слово, как держат его в пятнадцать лет: явись на час раньше, трижды обойди дворец, постучи и забудь всё, что хотелось сказать."
+  fleeting_crush:
+    en: "Make an alliance with a country whose envoy has a sweet sneeze, and honour it even after you forget the nose. I'm forgetting it already: a baker just went by, flour to the elbows."
+    ru: "Заключи союз со страной, чей посол мило чихает, и храни этот союз, даже когда забудешь, какой там был нос. Я вот уже забываю: мимо прошёл булочник, весь в муке."
+  casual_dislike:
+    en: "Replace the adviser who sits on your right. Capable, polite, ears where they should be, nothing to complain about. Just... meh."
+    ru: "Смени советника, который сидит справа. Дельный, вежливый, уши на месте, придраться не к чему. Но как-то... ну такое."
+  false_nostalgia:
+    en: "Bring back the Feast of Little Boats, just as it used to be. The chroniclers say there never was one. Then why do you remember the wet sleeves?"
+    ru: "Верни праздник маленьких лодок, пусть будет как раньше. Летописцы говорят, что его никогда не было. Тогда откуда ты помнишь мокрые рукава?"
+  anger:
+    en: "Whoever insults you, answer that very minute, dripping soap from the bath or bawling across a coffin! Don't leave it till morning. By morning you'll start to see their point."
+    ru: "Кто бы тебя ни оскорбил, отвечай в ту же минуту, хоть из бани в мыле, хоть над гробом на похоронах! До утра не тяни: утром ты начнёшь понимать обидчика."
+  shame:
+    en: "Keep your voice down, people are looking. I have nowhere to lower my eyes here, even the floor shines back. Strip the gilt and the mirrors from your palace and keep a plain court."
+    ru: "Тише, на нас смотрят. Мне у тебя некуда опустить глаза, даже пол блестит. Сними во дворце позолоту и зеркала, пусть двор живёт скромно."
+  secondhand_embarrassment:
+    en: "Hold a feast and let your treasurer read out all his love poems, with gestures, and with the nightingale, which he performs himself. Lock the doors until the last verse."
+    ru: "Устрой праздник и дай казначею прочесть все его стихи о любви, с жестами и с соловьём, которого он изображает сам. Двери запри до последней строфы."
+  causeless_anxiety:
+    en: "Nothing is wrong, I have been checking since dawn. Hold a feast, and at its merriest stop the music so that everyone can listen. If they hear nothing, have them listen longer."
+    ru: "Ничего не случилось, я с утра проверяю. Устрой праздник и в самый разгар останови музыку, чтобы все прислушались. Если ничего не слышно, пусть слушают дольше."
+  hope:
+    en: "Take up the work your whole court has given up on and begin it again. If the shovels are gone, dig with a spoon. I've been digging from the other side with mine."
+    ru: "Возьми дело, на которое весь двор махнул рукой, и начни его заново. Если лопат не осталось, копай ложкой. Я своей давно копаю с другой стороны."
+  despair:
+    en: "Hold a rite where nobody asks for anything: no harvest, no sons, no pardon. Let them come empty-handed and stand there until it goes quiet. Don't bother with candles."
+    ru: "Проведи обряд, на котором ни о чём не просят: ни об урожае, ни о сыновьях, ни о прощении. Пусть придут с пустыми руками и стоят, пока не стихнет. Свечи не нужны."
+  curiosity:
+    en: "Put a cupboard in every school, strictly forbid anyone to open it, and leave the key in the lock. Put something that bites inside, or it isn't fair."
+    ru: "Поставь в каждой школе шкаф, строго запрети его открывать и оставь ключ в замке. Внутрь посади что-нибудь кусачее, иначе нечестно."
+  petty_revenge:
+    en: "That noble who keeps interrupting you: have one leg of his chair shaved down. A fingernail's width, no more. Then at every council ask him, ever so kindly, if he is comfortable."
+    ru: "Вельможе, который тебя перебивает, подпили одну ножку стула. На толщину ногтя, не больше. И на каждом совете заботливо спрашивай, удобно ли ему."
+  awkward_silence:
+    en: "So. Yes. Well. When the table goes quiet and you can hear the clock, make no promise just to fill the gap. You would have to keep it. Look at the butter."
+    ru: "М-да. Так вот. Когда за столом станет слышно часы, не давай обещаний, просто чтобы не молчать. Их придётся исполнять. Смотри на масло."
+  wish_to_be_understood:
+    en: "Keep the promise people have stopped reminding you about. If you don't know which one, then never mind. It's just that someone has laid the table for two again, and swears it was an accident."
+    ru: "Исполни обещание, о котором тебе перестали напоминать. Если не знаешь какое, то и говорить не о чем. Просто кто-то опять накрыл стол на двоих и уверяет, что случайно."
+  relief_after_dream:
+    en: "Tell everyone what you will never become now, and throw a feast for it, with dancing. Oh, hear how your back unlocked, and look at all this time we have."
+    ru: "Объяви при всех, кем тебе уже не стать, и закати по этому случаю пир с плясками. Ох, как спина-то хрустнула, и времени теперь уйма."
+  forgotten_grudge:
+    en: "Forbid the feuding families to make peace. The cause was dreadful. And don't look at me as if nobody ever told you what it was."
+    ru: "Запрети враждующим родам мириться. Причина там была страшная. И не делай вид, будто тебе её не рассказывали."
+  undeserved_confidence:
+    en: "Pick the most bearded man at court and shave him yourself, in front of everyone. You hold the razor by the end that doesn't cut. The rest you'll pick up from his face."
+    ru: "Выбери самого бородатого из придворных и побрей его своей рукой, при всех. Бритву держат за тот конец, который не режет. Остальное поймёшь по его лицу."
+  late_reply:
+    en: "In the hall your answers are passable. Twenty steps down, they are murder. Seat a chronicler on the stairs and let history have that version."
+    ru: "В зале ты отвечаешь сносно, а гениально ступенек через двадцать. Посади на лестнице летописца, и пусть в хроники идёт то, что сказано там."
+  five_more_minutes:
+    en: "Mmf, found a dawn rite: the bell-ringer takes hold of the rope, yawns and goes back to bed. Only for five minutes. Then for the other five."
+    ru: "Ммм, учреди утренний обряд: звонарь берётся за верёвку, зевает и ложится обратно. Всего на пять минут. Потом ещё на пять."
+  unspoken_words:
+    en: "Have your spies at foreign courts write down only the pauses. Who drew a breath, looked at his wife, and asked her to pass the salt."
+    ru: "Пусть твои шпионы при чужих дворах записывают одни паузы. Кто набрал воздуха, посмотрел на жену и попросил передать соль."
+  words_to_wrong_person:
+    en: "Send abroad a spy who, from behind, could be anyone's dearest friend. He may turn round only when they have finished telling him everything."
+    ru: "Зашли за границу шпиона, которого со спины любой примет за своего. Оборачиваться ему можно, только когда уже всё сказали."
+  lost_letters:
+    en: "Find the letters stranded along the roads and deliver every last one. If the girl they were written to is a great-grandmother by now, have the courier read loudly."
+    ru: "Отыщи письма, застрявшие в дороге, и доставь все до единого. Если девушка, которой писали, уже прабабушка, пусть гонец читает погромче."
+  white_lies:
+    en: "Tell your spies' mothers that their children sell buttons in a quiet little town. And do send buttons, so there is something to show the neighbours."
+    ru: "Матерям своих шпионов говори, что дети торгуют пуговицами в тихом городке. И присылай от них пуговицы, чтобы было что показать соседкам."
+  second_chance:
+    en: "When the rope breaks under a condemned man, send him home to his supper. No second rope. And don't ask who keeps selling you such rotten ones."
+    ru: "Если под осуждённым оборвалась верёвка, отпусти его домой ужинать. Вторую не неси. И не спрашивай, кто продаёт тебе такие гнилые."
+  bitter_victory:
+    en: "Win another ruler's crown in war. They always pinch, and there is always a grey hair in the lining. Put it on without shaking it out."
+    ru: "Добудь войной чужую корону. Они всегда жмут, и на подкладке всегда чей-то седой волос. Надень, не вытряхивая."
+  silence_after_battle:
+    en: "Start a war. I want one minute of it, just after the battle, when everyone can hear a riderless horse cropping the grass."
+    ru: "Начни войну. Мне нужна из неё одна минута, сразу после боя, когда всем слышно, как лошадь без седока щиплет траву."
+  respect_for_enemy:
+    en: "Declare war on a worthy enemy, and send a whetstone with the letter. It is shameful to kill a man whose sword is blunt."
+    ru: "Объяви войну достойному врагу и приложи к письму точильный камень. Стыдно убивать человека, у которого тупой меч."
+  inappropriate_laughter:
+    en: "Oh, I can't, wait, wait. At your most mournful rite, stand two old friends face to face and strictly forbid them to laugh. Keep the priest unfed beforehand, so his stomach joins in."
+    ru: "Ой, не могу, сейчас, сейчас. На самом скорбном обряде поставь двух старых друзей лицом к лицу и строго запрети им смеяться. Жреца с утра не корми, пусть урчит."
+  last_warm_day:
+    en: "Pick a day and call everyone off the fields mid-furrow. Let them lie in the grass with whoever they like. If they ask what the holiday is, just shrug. Nobody ever knows me at the time."
+    ru: "Выбери день и посреди работы отпусти всех с полей. Пусть валяются в траве с кем хотят. Если спросят, что за праздник, пожми плечами. Меня никогда не узнают сразу."
+  almost:
+    en: "Stand against the target and have your best archer put an arrow one finger from your ear. I want your hand still wandering up to check on it when you are old."
+    ru: "Встань к мишени, и пусть твой лучший лучник положит стрелу в палец от твоего уха. Хочу, чтобы и в старости рука сама тянулась его потрогать."
+  second_to_last:
+    en: "The last one in gets clapped out of pity. The one just ahead of him goes to look for his coat. Hold a race, catch him by the coats and give him a post at court."
+    ru: "Последнему хлопают из жалости. Предпоследний отдышится и молча пойдёт искать свою куртку. Устрой забег, догони его у вешалки и дай ему должность при дворе."
+  debt:
+    en: "When you repay what you owe, begin with the smallest lender. The fearsome ones will remind you. This one sees you coming and crosses the street, to spare you the embarrassment."
+    ru: "Раздавая долги, начинай с самого мелкого заимодавца. Грозный напомнит о себе сам. А этот, завидев тебя, перейдёт на другую сторону улицы, чтобы тебе не было неловко."
+  gossip:
+    en: "Bribe the laundresses at a foreign court, all of them, and start with the one who supposedly never talks! The stories about those sheets, and you sit there doing taxes!"
+    ru: "Подкупи прачек при чужом дворе, всех, а ту, которая якобы не болтает, первой! Про эти простыни уже такое рассказывают, а ты всё про налоги!"
+  queues:
+    en: "Step, and stand, step, and stand... Let no one jump a queue, not the nobles, not your kin, not you. Watch the back of the head in front, how calm it is, step, and stand..."
+    ru: "Шаг, стоим, шаг, стоим... Пусть никто не проходит без очереди, ни знать, ни родня твоя, ни ты. Смотри в затылок впереди, какой он спокойный, шаг, стоим..."
+  uninvited_guests:
+    en: "The next person to turn up at the worst possible moment gets your chair and your supper. You may not ask how long they are staying."
+    ru: "Следующего, кто явится не вовремя, усади на своё место и накорми своим ужином. Спрашивать, надолго ли он, нельзя."
+  lost_things:
+    en: "Set up a market stall where lost things are handed back for free. I'll slip in a single glove, and by noon three people will have recognised it, all of them in tears."
+    ru: "Поставь на рынке прилавок, где потерянное отдают даром. Я подкину туда одну перчатку, и к полудню её узнают трое, все со слезами."
+  unfinished_works:
+    en: "Found a workshop, and leave its last stone lying by the wall. When they ask how long, smile and say: in spring. I have never heard a lovelier word than..."
+    ru: "Заложи мастерскую и оставь последний камень лежать у стены. Спросят, когда достроишь, а ты улыбнись и скажи: весной. Красивее слова я ещё не..."
+
+  # V. Strange and esoteric
+  overcomplicated_conspiracies:
+    en: "A foreign minister must one day put on green stockings. Weave a plot for it: forty people, a cipher, a sham wedding. Tell the plotters it is about the throne."
+    ru: "Чужой министр должен однажды надеть зелёные чулки. Сплети ради этого заговор на сорок человек, с шифром и подложной свадьбой. Заговорщикам скажи, что дело в престоле."
+  bad_ideas_that_worked:
+    en: "It worked once, and the reply came quicker than usual. Send your next letter to the neighbours by catapult. Do wrap the stone in a blanket, we're not savages."
+    ru: "Один раз это уже сработало, даже ответ пришёл быстрее обычного. Отправь следующее письмо соседям катапультой. Только камень оберни одеялом: мы же не звери."
+  suspiciously_good_deals:
+    en: "Trade with anyone who asks half the price, and never ask why. Take these horses: calm, well fed, nearly free. At night they all face the same way, but there's no charge for that."
+    ru: "Торгуй с любым, кто просит полцены, и не спрашивай почему. Вот, скажем, кони: смирные, сытые, почти даром. Ночью все смотрят в одну сторону, но за это я не беру."
+  secrets_everyone_knows:
+    en: "The cooks know. The envoys know. The groom knows, which is why he is so gentle with you. Set your spies to find out what the whole capital stops saying when you walk in."
+    ru: "Повара знают. Послы знают. Конюх знает и поэтому так ласков с тобой. Поручи шпионам выведать, о чём вся столица замолкает, стоит тебе войти."
+  unopened_doors:
+    en: "Search your lands for a door that nobody remembers seeing open. Leave the handle alone. Post guards, and have them face the door."
+    ru: "Обойди свои владения и найди дверь, которую никто не помнит открытой. Ручку не трогай. Поставь стражу лицом к двери."
+  coincidences:
+    en: "They will fit, and it won't mean a thing. Swap shoes with someone born on the same day as you, and walk about in theirs until dark."
+    ru: "Размер подойдёт, и это ничего не значит. Поменяйся обувью с кем-нибудь, кто родился в один день с тобой, и ходи в чужой до вечера."
+  places_only_on_maps:
+    en: "Build a road to the town that exists only on maps. Where it ought to be, put up a tollgate and charge two coppers a cart, as stated in the margin."
+    ru: "Проложи дорогу к городу, который есть только на картах. На пустом месте поставь заставу и бери два гроша с телеги: так указано в примечании."
+  maps_of_future_places:
+    en: "On my plan there is a nursery in the middle of an empty field. Run a road across that field and bend it around the nursery. Cart wheels are loud."
+    ru: "На моём чертеже посреди пустого поля стоит детская. Проложи через поле дорогу и сделай вокруг детской крюк. Колёса гремят."
+  moment_of_waking:
+    en: "Ceiling, light, a hand, warm, probably yours. Make it a rite: when you wake, no one may say your name until you have remembered it unaided."
+    ru: "Потолок, свет, чья-то рука, тёплая, наверное, твоя. Заведи обряд: когда проснёшься, никто не смеет назвать тебя по имени, пока не вспомнишь его без подсказки."
+  what_never_came_to_be:
+    en: "Have your portrait painted from the life where someone else got to rule, and hang it in the council hall. Don't let them skimp on the lines round the eyes. You laugh a lot there."
+    ru: "Закажи свой портрет из той жизни, где власть досталась не тебе, и повесь его в зале совета. Морщинок у глаз пусть не жалеют: там ты часто смеёшься."
+  doubts_of_gods:
+    en: "At night I pray. To whom, it is too early for you to know. Let everyone argue aloud whether the gods exist, and punish no one who concludes that we don't."
+    ru: "По ночам я молюсь, а кому, тебе знать рано. Разреши всем спорить вслух, есть ли боги, и не наказывай тех, у кого выйдет, что нет."
+  vacant_aspect:
+    en: "There is no one here. Put up an altar with no name and let in people of any faith. If one of them is answered, don't turn round."
+    ru: "Здесь никого нет. Поставь алтарь без имени и пускай к нему людей любой веры. Если кому-то ответят, не оборачивайся."
+  weariness_of_infinity:
+    en: "I know your hymns by heart, down to the cough in the third row. Let sages of every faith debate openly whether a god can die. Seat the ones who say yes closest to me."
+    ru: "Твои гимны я знаю наизусть, вместе с кашлем в третьем ряду. Пусть мудрецы всех вер открыто поспорят, может ли бог умереть. Тех, кто скажет «да», посади поближе ко мне."
+  false_memories:
+    en: "Choose a foreign ruler. As children you two shared a pear, juice down to the elbows. It never happened. Have your spies murmur it around that court until the ruler remembers the taste."
+    ru: "Выбери чужеземного государя. Детьми вы ели одну грушу на двоих, сок тёк до локтей. Этого не было, но пусть твои шпионы шепчут об этом при его дворе, пока он не вспомнит вкус."
+  symmetry_of_mistakes:
+    en: "Start a war, and in it repeat your enemy's stupidest mistake. If their wagons sink in the mud, drive yours in beside them. I want to hear both sides' drivers swearing the very same oaths."
+    ru: "Начни войну и повтори в ней глупейшую ошибку врага. Если его обоз увязнет в грязи, загоняй туда же свой. Хочу слышать, как возчики с обеих сторон ругаются одними и теми же словами."
+  echo_without_source:
+    en: "Yes, I forgive you. Now go and bow at a place of power, and say aloud what for."
+    ru: "Да, прощаю. Теперь иди с поклоном к месту силы и скажи вслух, за что."
+  translation_losses:
+    en: "What I said was \"pray\". What got written down was \"bray\", and they bray so sincerely. Do not correct those who get the gods wrong: let them argue with the learned as equals."
+    ru: "Сказано было «молитесь», записали «мылитесь», и до чего же искренне они мылятся. Не исправляй тех, кто понял богов неправильно: пусть спорят с учёными на равных."
+  blank_pages:
+    en: "Bind one clean sheet into the chronicle of your reign, with no note and no explanation. It is for the thing you haven't yet had the nerve to do."
+    ru: "Вшей в летопись своего правления чистый лист, без пометок и объяснений. Он для того, на что тебе пока не хватает духу."
+  lightning_interval:
+    en: "One, two... Have everyone in the places of power keep silent from the flash until the thunder. It is all I have, and people spend it finding a hand in the dark."
+    ru: "Раз, два... Прикажи, чтобы в местах силы молчали от молнии до грома. Больше у меня ничего нет, а люди за это время успевают найти в темноте чью-то руку."
+  wrong_question:
+    en: "They asked me whether the ferry was running, and it was. Nobody asked about the hole in it. Open a school that teaches people how to ask."
+    ru: "Меня спросили, ходит ли паром, и я говорю: ходит. Про дыру в днище вопроса не было. Открой школу, где учат спрашивать."
+  sourceless_shadows:
+    en: "Put a shadow on your secret payroll. There is no person attached. Leave its wages on the bare courtyard stones at noon, and step away before your own shadow gets talking to it."
+    ru: "Зачисли в тайную службу одну тень. Человека к ней не прилагается. Жалованье клади в полдень на голые камни двора и сразу отходи, чтобы твоя собственная тень с ней не разговорилась."
+  exists_unseen:
+    en: "Keep your eyes on these words. I am just behind your shoulder, and it is getting cramped. From now on, have your spies meet only in total darkness, where none of them can see another."
+    ru: "Не поднимай глаз от этих строк. Я у тебя за плечом, и мне здесь уже тесно. Пусть твои шпионы отныне встречаются только в полной темноте, чтобы никто никого не видел."
+  names_before_given:
+    en: "Have every school call out one name at roll that nobody has been given yet. They are standing in line here, whispering \"Present!\" for practice."
+    ru: "Прикажи школам на каждой перекличке выкликать одно имя, которого ещё ни у кого нет. Они тут стоят в очереди и шёпотом репетируют «я!»."
+  last_who_remembers:
+    en: "One vanished town called its cats home with \"tirra-tirra\", and only I still know it. Have your schools teach the call. Some cat might turn its head."
+    ru: "В одном исчезнувшем городе кошек подзывали «мурысь-мурысь», и, кроме меня, этого уже никто не знает. Введи этот зов в школах. Вдруг хоть одна обернётся."
+  late_causes:
+    en: "The file is bound and sealed. Only page one is missing, the one that says what you did. Pick one of your subjects and pay them damages today."
+    ru: "Дело уже подшито, недостаёт только первой страницы, где сказано, в чём твоя вина. Выбери кого-нибудь из подданных и сегодня же заплати ему за обиду."
+  number_seven:
+    en: "Seat seven at your council. If one more turns up, take away the chair. If he sits on the floor, take away the floor."
+    ru: "Пусть в твоём совете сидят семеро. Если придёт ещё один, убери стул. Если он сядет на пол, убери пол."
+  belief_in_other_gods:
+    en: "Be so kind as to have my priests walk any lost stranger of another faith to their own temple, however far. Not a word about me on the way, even if they ask who sent them."
+    ru: "Сделай милость, прикажи моим жрецам провожать заблудившихся иноверцев до их храма, как бы далеко он ни был. Обо мне по дороге ни слова, даже если спросят, кто послал."
