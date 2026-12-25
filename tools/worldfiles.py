@@ -87,7 +87,9 @@ def race_files():
 def opinion(one, other, relations):
     """What one faith thinks of another (SPEC 4.3)."""
     if one["pantheon"] == other["pantheon"]:
-        return "negative" if "heresy" in (one["kind"], other["kind"]) else "kindred"
+        # Successors of two leaders exist only after a schism, and R was -40 or lower then (SPEC 8).
+        rivals = one["kind"] == other["kind"] == "successor" and one["head"] != other["head"]
+        return "negative" if rivals or "heresy" in (one["kind"], other["kind"]) else "kindred"
     if one["head"] == other["head"]:
         return "kindred"
     return attitude(relations[one["head"]][other["head"]])

@@ -1,10 +1,12 @@
 from copy import deepcopy
+from itertools import permutations
 
 import pytest
 
 import checks
 import spawns
 import world_report
+import worldfiles
 import worldgen
 
 SEEDS = range(1, 101)
@@ -52,6 +54,18 @@ def test_mistakes_are_caught(worlds):
     assert broken(lambda faiths: faiths[1].update(name=faiths[0]["name"]))
     assert broken(lambda faiths: faiths[0].update(head="god_01" if faiths[0]["head"] != "god_01" else "god_02"))
     assert broken(lambda faiths: next(f for f in faiths if f["kind"] == "successor").update(gods=[]))
+
+
+def test_sides_of_a_schism_are_not_friends(worlds):
+    seen = set()
+    for w in worlds:
+        for one, other in permutations(w["faiths"], 2):
+            if one["pantheon"] != other["pantheon"] or "heresy" in (one["kind"], other["kind"]):
+                continue
+            rivals = one["kind"] == other["kind"] == "successor" and one["head"] != other["head"]
+            assert worldfiles.opinion(one, other, w["relations"]) == ("negative" if rivals else "kindred"), w["seed"]
+            seen.add(rivals)
+    assert seen == {True, False}
 
 
 def test_the_same_seed_gives_the_same_files(worlds):
