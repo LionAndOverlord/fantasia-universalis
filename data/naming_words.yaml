@@ -148,7 +148,7 @@ teachings:
     - {en: Scribe's Error, ru: Ошибка Переписчика, gender: f}
     - {en: Elder Text, ru: Древний Текст, gender: m}
 
-# Names of aspects that are a phrase and not a thing. They never change by case, and one of a pantheon is enough.
+# Names of aspects that are a phrase and not a thing. They never change by case. How many a pantheon may have: phrases_per_pantheon.
 phrases: [Без Исключений, Всё На Виду, Перед Рассветом, Кто Кого Ест, Дров Всегда Мало, Всегда Мимоходом, После Грозы, Дальше Дали,
   Все По Росту, Всё Уже Решено, Дважды Проверено, Если Погода Позволит, Всё Переделать, Обе Стороны Довольны, Сойдёмся В Цене,
   По Заслугам, Под Одной Крышей, С Процентами, Передай Дальше, На Посошок, Много Верных Ответов, Угадай Ещё Раз, Сказано Сгоряча,
