@@ -439,6 +439,13 @@ Decided by the author on 25.12.2026: the history runs from year 1 to 1337, and c
   - For the first version (author, 26.12.2026): written by a language model for each world, after the author's samples. Rules: `TODO.md`.
   - Result: every god of the world has a description in both languages; the author reads them and approves.
   - Verify: `python tools/validate.py gods --seed 1`
+- [ ] **6.6c 🎮 Events of the spheres**
+  - Agreed with the author on 27.12.2026. The faiths of a world are new each time, so the events belong to the 14 spheres and not to a faith, as the game does with its religious aspects. A country gets those of the gods of its pantheon; its patron's come more often **[P]**.
+  - 5 or 6 events for each sphere, 70 to 85 in all, usually with two answers. A pantheon of 4 or 5 spheres then has 20 to 30 of its own.
+  - The measure is the game itself (1.4.10, counted in its files): 767 of 8155 events are religious. A large religion has about 35 to 55 of its own, the Catholics 89 with the Western Schism; 250 of the 254 folk religions have none that names them. Demands, miracles, deeds of the gods and the schism bring our faiths to the level of a large one.
+  - An event is not a demand (6.6) and not a deed of a god (6.6a): it is daily life among the believers. It follows from the commandment of the sphere and moves favour, estates or societal values **[P]**.
+  - Result: each sphere has its events in both languages; in a test run each of them can happen, and a country sees none of a sphere that its pantheon lacks.
+  - Verify: `python tools/validate.py events --spheres`
 - [ ] **6.7 🎮 AI**
   - Result: follows SPEC 5.5; at most one request a year.
   - Verify: `python tools/validate.py ai`
