@@ -155,7 +155,7 @@ races:
     bad: {topography: [mountains, wetlands], vegetation: [jungle, forest]}
     lifestyles: {horde: 4, warriors: 2, artisans: 0.5}
     people: 14
-    look: [mongol_gfx, turkic_gfx, central_asian_gfx]
+    look: [mongol_gfx, central_asian_gfx, east_asian_gfx, afrasian_gfx]
     modifiers: {army_movement_speed: 0.1, army_light_cavalry_power: 0.1, global_defensive: -0.1}
   minotaur:
     share: 1.75
@@ -227,7 +227,7 @@ races:
     bad: {vegetation: [desert, sparse], climate: [arctic, subpolar]}
     lifestyles: {artisans: 4, temple: 2, horde: 0.2}
     people: 13
-    look: [indochina_gfx, austronesian_gfx]
+    look: [indochina_gfx, indian_gfx]
     modifiers: {global_silk_output_modifier: 0.2, global_construction_speed: 0.1, global_migration_attraction: -0.1}
   catfolk:
     share: 1.1
@@ -247,7 +247,7 @@ races:
     bad: {topography: [wetlands], vegetation: [jungle, forest]}
     lifestyles: {horde: 4, warriors: 2, artisans: 0.5}
     people: 15
-    look: [amazigh_gfx, maghrebi_gfx, afrasian_gfx]
+    look: [amazigh_gfx, maghrebi_gfx, african_gfx, afrasian_gfx]
     modifiers: {army_movement_speed: 0.1, amount_looted_modifier: 0.1, army_heavy_cavalry_power: -0.15}
   bearfolk:
     share: 1.1
@@ -329,7 +329,7 @@ races:
     bad: {topography: [mountains, plateau], vegetation: [desert]}
     lifestyles: {traders: 3, farmers: 2, horde: 0.1}
     people: 15
-    look: [polynesian_gfx, austronesian_gfx]
+    look: [polynesian_gfx, austronesian_gfx, indian_gfx]
     modifiers: {global_sailors_modifier: 0.2, global_fish_output_modifier: 0.2, army_heavy_cavalry_power: -0.2}
   crabfolk:
     share: 1
@@ -360,7 +360,7 @@ races:
     bad: {climate: [arctic, subpolar, continental, cold_arid]}
     lifestyles: {warriors: 3, temple: 2, artisans: 0.5}
     people: 15
-    look: [papuan_gfx, austronesian_gfx]
+    look: [papuan_gfx, aboriginal_gfx, indian_gfx, afrasian_gfx]
     modifiers: {army_light_infantry_power: 0.1, global_disease_resistance: 0.05, stability_cost_efficiency: -0.1}
   otter:
     share: 1
@@ -421,7 +421,7 @@ races:
     bad: {vegetation: [desert, sparse], climate: [arid, hot_semi_arid, cold_arid]}
     lifestyles: {temple: 3, farmers: 3, horde: 0.1}
     people: 13
-    look: [amazonian_gfx, american_gfx]
+    look: [amazonian_gfx, south_american_gfx, american_gfx]
     modifiers: {cultural_tradition_modifier: 0.15, global_pop_food_consumption: -0.1, army_movement_speed: -0.1}
   gardener:
     share: 0.75
@@ -481,7 +481,7 @@ races:
     bad: {vegetation: [desert, sparse], climate: [arid, cold_arid, arctic]}
     lifestyles: {temple: 2, farmers: 2, warriors: 0.5}
     people: 12
-    look: [negrito_gfx, papuan_gfx]
+    look: [negrito_gfx, indian_gfx, afrasian_gfx]
     modifiers: {global_integration_speed_modifier: 0.15, global_disease_resistance: 0.1, discipline: -0.05}
   shellfolk:
     share: 0.6
@@ -491,7 +491,7 @@ races:
     bad: {topography: [mountains, plateau], climate: [arctic, subpolar]}
     lifestyles: {traders: 3, artisans: 2, horde: 0.1}
     people: 12
-    look: [malagasy_gfx, austronesian_gfx]
+    look: [malagasy_gfx, austronesian_gfx, african_gfx]
     modifiers: {global_jewelry_output_modifier: 0.1, global_defensive: 0.1, army_movement_speed: -0.1}
   crawler:
     share: 0.6
