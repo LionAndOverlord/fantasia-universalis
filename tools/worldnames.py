@@ -12,7 +12,7 @@ from pathlib import Path
 
 import content
 import naming
-from paths import GAME_DIR
+import vanilla
 from worldfiles import block, join
 
 GRAMMAR = "in_game/common/customizable_localization/ru_EU5_custom_loc.txt"
@@ -84,7 +84,7 @@ def grammar(names):
     """{path: text}: the file of the game with cases and endings for our countries instead of its own.
 
     names: {tag: name} in the order of the file with the countries, because CL_tt is the number of a country."""
-    text = (GAME_DIR / GRAMMAR).read_text(encoding="utf-8-sig")
+    text = vanilla.generate()["files"][GRAMMAR]             # without what the mod removes; pirates and mercenaries stay
     rows, out = [], []
     for part in re.split(r"^(?=\w+ = \{)", text, flags=re.M):
         kind = part.split(" ", 1)[0]
@@ -94,7 +94,8 @@ def grammar(names):
         if kind != "CL_tt" and kind not in forms(next(iter(names.values()))):
             raise ValueError(f"{GRAMMAR} has a new block {kind}")
         default = re.search(r"localization_key = (\w+) fallback = yes", part)[1]
-        out.append(block(kind, "type = country", "log_loc_errors = no",
+        kept = re.findall(r"text = \{ localization_key = \w+ trigger = \{ tag = \w+ \} \}", part)
+        out.append(block(kind, "type = country", "log_loc_errors = no", *kept,
                          *(f"text = {{ localization_key = {tag}_FU_{kind} trigger = {{ tag = {tag} }} }}" for tag in names),
                          f"text = {{ localization_key = {default} fallback = yes }}", "if_invalid_loc = return_empty") + "\n")
     for i, (tag, name) in enumerate(names.items()):

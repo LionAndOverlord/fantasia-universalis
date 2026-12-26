@@ -42,6 +42,8 @@ def test_the_file_of_the_game_gets_our_countries():
     script, texts = files[worldnames.GRAMMAR], files[worldnames.FORMS]
     assert script.count("trigger = { tag = A2B }") == 5 + 1 + 8 + 4     # cases, number, endings, prepositions
     assert "tag = SWE" not in script and "default_RU_GEN_CL fallback = yes" in script
+    assert "trigger = { tag = PIR }" in script                          # pirates are in the game too
+    assert "organization:hre" not in script and "type:coalition" in script      # only what the mod keeps
     assert "LR_GEN = {" in script and "IO_wntt_PREP = {" in script      # what is not about countries stays
     assert script.count("{") == script.count("}")
     assert ' A2B_FU_CL_tt: "3"\n' in texts and ' A3J_FU_CL_tt: "4"\n' in texts

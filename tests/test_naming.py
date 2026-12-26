@@ -161,7 +161,8 @@ def test_an_heir_counts(facts, marks):
 def test_command_line(facts, tmp_path):
     source = tmp_path / "facts.json"
     source.write_text(json.dumps(facts, ensure_ascii=False), encoding="utf-8")
-    run = subprocess.run([sys.executable, naming.__file__, source, "--out", tmp_path / "n.json", "--report", tmp_path / "n.md"], capture_output=True, text=True)
+    run = subprocess.run([sys.executable, naming.__file__, source, "--out", tmp_path / "n.json", "--report", tmp_path / "n.md"],
+                         stdin=subprocess.DEVNULL, capture_output=True, text=True)
     assert run.returncode == 0, run.stdout + run.stderr
     assert len(json.loads((tmp_path / "n.json").read_text(encoding="utf-8"))["countries"]) > 40
     assert "## Kinds of country names" in (tmp_path / "n.md").read_text(encoding="utf-8")
