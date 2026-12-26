@@ -53,12 +53,23 @@ def loc_file(name, texts):
 
 # --- races --------------------------------------------------------------------------------------
 
-def race_files(called=None):
+def name_lists(lists):
+    return [block(f"{kind}_names", " ".join(lists[kind])) for kind in NAMES] + [block("lowborn", " ".join(lists["dynasty"][:40]))]
+
+
+def dialect_names(dialect, lists):
+    """A distinct half of each race list, shared by both builds so the names in saves still work."""
+    rng = Rng("names of", dialect)
+    return {kind: sorted(pool, key=lambda _: rng.random())[:len(pool) // 2] for kind, pool in lists.items()}
+
+
+def race_files(called=None, locations=None):
     """called: {slot of a people, such as orc_2: (name, why it is called so)} after a history (worldnames.cultures); without
     it a people has the name of its race and a number. In Russian the game adds the ending itself: Гномск + ая культура."""
     races, generators = content.load("races")["races"], content.load("names")["races"]
     stems = {key: r["stem"][0].upper() + r["stem"][1:] for key, r in content.load("naming_words")["races"].items()}
     texts, languages, cultures, groups = {}, [], [], []
+    bonuses = peoples.specialties(locations) if locations else {}
     for i, (key, race) in enumerate(races.items()):
         rng, lists = Rng("names of", key), {}
         for kind, count in NAMES.items():
@@ -70,17 +81,22 @@ def race_files(called=None):
             lists[kind] = [prefix + n.lower() for n in taken]
             texts.update({prefix + n.lower(): v for n, v in taken.items()})
         color = rgb(shade(i, len(races)))
-        languages.append(block(f"fu_{key}_language", f"color = {color}",
-                               *(block(f"{kind}_names", " ".join(lists[kind])) for kind in NAMES),
-                               block("lowborn", " ".join(lists["dynasty"][:40]))))
+        dialects = []
         groups.append(block(peoples.group(key), modifiers("country_modifier", race["modifiers"])))
         for n in range(1, peoples.slots()[key] + 1):
-            cultures.append(block(peoples.key(key, n), f"language = fu_{key}_language",
+            culture = peoples.key(key, n)
+            dialect = f"{culture}_dialect"
+            dialects.append(block(dialect, *name_lists(dialect_names(dialect, lists))))
+            cultures.append(block(culture, f"language = {dialect}",
                                   f"color = {rgb(shade(i + 1 + len(races) * n, sum(peoples.slots().values())))}",
-                                  f"tags = {{ {' '.join(race['look'])} }}", f"culture_groups = {{ {peoples.group(key)} }}"))
-            name, why = (called or {}).get(f"{key}_{n}") or ({lang: f"{race['name'][lang]} {n}" for lang in content.LANGUAGES}, None)
-            texts.update({peoples.key(key, n): name, f"{peoples.key(key, n)}_desc": {
+                                  f"tags = {{ {' '.join(race['look'])} }}", f"culture_groups = {{ {peoples.group(key)} }}",
+                                  modifiers("location_modifier", bonuses.get(culture))))
+            given = (called or {}).get(f"{key}_{n}")
+            name, why = given or ({lang: f"{race['name'][lang]} {n}" for lang in content.LANGUAGES}, None)
+            texts[dialect] = {"en": name["en"] + " dialect", "ru": name["ru"] + "ий говор" if given else f"{stems[key]}ий говор {n}"}
+            texts.update({culture: name, f"{culture}_desc": {
                 lang: f"{race['desc'][lang]} {why[lang]}" if why else race["desc"][lang] for lang in content.LANGUAGES}})
+        languages.append(block(f"fu_{key}_language", f"color = {color}", *name_lists(lists), block("dialects", *dialects)))
         texts.update({f"fu_{key}_language": {**race["name"], "ru": stems[key] + "ий"}, peoples.group(key): {**race["name"], "ru": stems[key]},
                       f"{peoples.group(key)}_desc": race["desc"]})
     return {"in_game/common/languages/fu_languages.txt": join(languages),

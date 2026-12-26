@@ -4,6 +4,7 @@ Cultures cannot be made in a running game, so each race gets a number of slots, 
 ones live in year 1, each around a home of its own; the others wait for peoples that are born in the history.
 """
 import re
+from collections import Counter, defaultdict
 from functools import cache
 
 import content
@@ -83,6 +84,37 @@ def first_homes(countries):
         places.setdefault(of[c["tag"]], []).append(c["location"])
     return {culture: min(sorted(mine), key=lambda p: sum(mapdata.distance(land[p], land[q]) for q in mine))
             for culture, mine in sorted(places.items())}
+
+
+def specialties(locations):
+    """One raw good per living people, from the places where its members live at export. Prefer places where the
+    people is largest: the game applies a culture’s location_modifier only there. A minority still keeps a trade."""
+    here, dominant = defaultdict(Counter), defaultdict(Counter)
+    steppe = content.load("raw_goods")["province_types"]["steppe"]["where"]
+    land = mapdata.locations()
+    for place in sorted(locations):
+        loc = locations[place]
+        good = loc["good"]
+        if not good or not loc["pops"]:
+            continue
+        size = Counter()
+        for _, people, race, _, _, n in loc["pops"]:
+            size[key(race, n)] += people
+        terrain = land[place]
+        favoured = (good == "iron" and terrain["topography"] == "mountains" or
+                    good == "horses" and all(terrain[k] in values for k, values in steppe.items()))
+        largest = max(size.values())
+        for culture, count in size.items():
+            weight = count * (2 if favoured else 1)
+            here[culture][good] += weight
+            if count == largest:
+                dominant[culture][good] += weight
+    out = {}
+    for culture, goods in here.items():
+        scores = dominant.get(culture, goods)
+        best = max(sorted(scores), key=scores.get)
+        out[culture] = {f"local_{best}_output_modifier": 0.1}
+    return out
 
 
 def start_effects(countries):

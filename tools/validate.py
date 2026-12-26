@@ -92,10 +92,14 @@ def check_script(target):
     ours = {}
     for f in target.glob(f"{common}/*/fu_*.txt"):
         folder = f.parent.name
-        keys = top_keys(script(target, f.relative_to(target)))
+        text = script(target, f.relative_to(target))
+        keys = top_keys(text)
+        if folder == "languages":
+            keys.extend(re.findall(r"^\t\t(\w+_dialect) = \{", text, re.M))
         ours.setdefault(folder, []).extend(keys)
         if folder != "on_action":                       # vanilla hooks are extended under their own names
-            errors += [f"{folder}: key {k} does not begin with fu_" for k in keys if not k.startswith("fu_")]
+            errors += [f"{folder}: key {k} does not begin with fu_" for k in keys if not k.startswith("fu_")
+                       and not (folder == "government_types" and k.startswith("INJECT:"))]
     for folder, keys in ours.items():
         errors += [f"{folder}: {k} twice" for k, n in Counter(keys).items() if n > 1 and folder != "on_action"]
     cultures, religions, gods = (script(target, f"{common}/{x}/fu_{x}.txt") for x in ["cultures", "religions", "gods"])
@@ -107,8 +111,9 @@ def check_script(target):
         if not found or found - set(ours.get(folder, [])):
             errors.append(f"{folder}: unknown {sorted(found - set(ours.get(folder, [])))[:5]}, or none is used")
     known = set()
-    for f in (GAME_DIR / "main_menu/common/modifier_type_definitions").glob("*.txt"):
-        known.update(re.findall(r"^(\w+)\s*=", f.read_text(encoding="utf-8-sig"), re.M))
+    for root in (GAME_DIR, target):
+        for f in (root / "main_menu/common/modifier_type_definitions").glob("*.txt"):
+            known.update(re.findall(r"^(\w+)\s*=", f.read_text(encoding="utf-8-sig"), re.M))
     for text in [cultures, religions]:
         for body in re.findall(r"_modifier = \{([^}]*)\}", text):
             errors += [f"unknown modifier {m}" for m in re.findall(r"(\w+) =", body) if m not in known]
@@ -121,7 +126,8 @@ def check_script(target):
     vanilla = " ".join(f.read_text(encoding="utf-8-sig") for f in (GAME_DIR / common / "cultures").glob("*.txt"))
     errors += [f"unknown look {x}" for x in looks if x not in vanilla]
     texts = {lang: set(re.findall(r"^ ([\w.]+):", " ".join(f"\n{f.read_text(encoding='utf-8-sig')}" for f in (
-        target / "main_menu/localization" / lang).glob("*.yml")), re.M)) for lang in ["english", "russian"]}
+        target / "main_menu/localization" / lang).glob("fu_*.yml") if f != target / worldnames.FORMS), re.M))
+             for lang in ["english", "russian"]}
     if texts["english"] != texts["russian"]:
         errors.append(f"texts in one language only: {sorted(texts['english'] ^ texts['russian'])[:5]}")
     wanted = {k for x in ["cultures", "religions", "gods", "religion_groups", "languages"] for k in ours.get(x, [])}
