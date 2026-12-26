@@ -57,8 +57,7 @@ def race_files(called=None, locations=None, views=None):
                                   f"color = {rgb(shade(i + 1 + len(races) * n, sum(peoples.slots().values())))}",
                                   f"tags = {{ {' '.join(race['look'])} }}", f"culture_groups = {{ {peoples.group(key)} }}",
                                   modifiers("location_modifier", bonuses.get(culture)),
-                                  modifiers("opinions", {f"fu_{k}": v for k, v in (views or {}).get(f"{key}_{n}", {}).items()}),
-                                  "suppress_no_pops_error = yes"))
+                                  modifiers("opinions", {f"fu_{k}": v for k, v in (views or {}).get(f"{key}_{n}", {}).items()})))
             given = (called or {}).get(f"{key}_{n}")
             name, why = given or ({lang: f"{race['name'][lang]} {n}" for lang in content.LANGUAGES}, None)
             texts[dialect] = {"en": name["en"] + " dialect", "ru": name["ru"] + "ий говор" if given else f"{stems[key]}ий говор {n}"}

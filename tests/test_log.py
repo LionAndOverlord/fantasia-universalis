@@ -78,3 +78,9 @@ def test_parts_of_a_long_run_join_without_doubles(tmp_path, monkeypatch):
     assert [e.year for e in eventlog.of_run("w")[0]] == [3, 6, 9]
     assert [history.year_of(f) for f in history.saves("w")] == [6, 11]
     assert summary["parts"] == 2 and summary["months"] == 120 and summary["peak_private_mb"] == 2
+
+
+def test_script_in_a_message_of_the_game_is_no_event():
+    text = "Tried to localize! Key: \"FU|[GetDateString]|PRIMARY|[x]||[y]\nFU|1 May, 5|PERSECUTION|AAA|orc_1|x|2\nFU|1 May, 5|MARKET|AAA||x|"
+    events, bad = eventlog.parse(text)
+    assert [e.type for e in events] == ["MARKET"] and not bad
