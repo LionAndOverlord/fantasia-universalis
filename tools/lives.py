@@ -34,6 +34,37 @@ def living(lives):
     return {v["tag"]: n for n, v in lives.items() if "ended" not in v}
 
 
+def number(country):
+    """The number that a country of a save carries, None before its first yearly pulse."""
+    for x in (country.get("variables") or {}).get("data", []):
+        if x["flag"] == "fu_life":
+            return int(x["data"]["identity"]) // 100000
+    return None
+
+
+def settle(lives, saved, date):
+    """{tag: number} of the countries in a save, {tag: (number, people, faith, capital)}. A revolt that wins gets another tag
+    without a word in the log, so the number decides. A country that the game made in the last year has none: it gets its life here."""
+    now = {}
+    for tag, (n, people, faith, capital) in saved.items():
+        if n is None or n in now.values():              # a revolt can carry the number of its country
+            n = max(lives, default=0) + 1
+            lives[n] = {"born": date, "why": "other", "parent": None, "people": people, "faith": faith, "capitals": [[date, capital]]}
+        if n in lives:
+            lives[n]["tag"] = tag
+            now[tag] = n
+    for n in set(living(lives).values()) - set(now.values()):       # one in some thousands goes without any hook of the game
+        one = lives[n]
+        lives[n] |= {"ended": date, "how": "landless", "by": None, "last_people": one["people"],
+                     "last_capital": one["capitals"][-1][1], "most": 1}
+    return now
+
+
+def until(events, date):
+    """The events up to the day of a save. The game goes on for some days after the last one. date: (year, month, day)"""
+    return [e for e in events if tuple(e.date) <= tuple(date)]
+
+
 def peoples(events, homes, start=(1, 1, 1)):
     """homes: {slot: place} of year 1. parent and into are places in the list."""
     out = [{"slot": s, "born": list(start), "parent": None, "home": place} for s, place in sorted(homes.items())]

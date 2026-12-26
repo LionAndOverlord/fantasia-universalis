@@ -261,7 +261,7 @@ class Extract:
         capital = v["capital"] if v["capital"] in self.owned[c] else max(self.owned[c], key=self.people_in)
         rank = (v.get("country_rank_history") or [{}])[-1].get("country_rank")
         return {
-            "old_tag": str(self.world.tags[c]), "founded_at": self.place(v.get("game_start_capital", capital)),
+            "old_tag": str(self.world.tags[c]), "life": lives.number(v), "founded_at": self.place(v.get("game_start_capital", capital)),
             "capital": self.place(capital), "race": self.race(v["primary_culture"]),
             "people": self.people_of(v["primary_culture"]), "faith": self.faith(v["primary_religion"]),
             "patron": bare(patron), "rank": rank, "color": v[None][0] if v.get(None) else None,
@@ -430,12 +430,16 @@ def extract(seed, name=None):
     events, bad = history.eventlog.of_run(run_of(name))
     if bad:
         raise SystemExit(f"{len(bad)} lines of the log cannot be read, the first: {bad[0]}")
+    day = [int(x) for x in data["save_date"].split(".")][:3]
+    events = lives.until(events, day)
     data["events"] = [[*e.date, e.type, e.who, e.whom, e.where, e.details] for e in events]
     data["lives"] = lives.countries(events)
-    living = lives.living(data["lives"])
-    for c in data["countries"].values():
-        if c["old_tag"] in living:
-            c["life"] = living[c["old_tag"]]
+    if data["lives"]:
+        saved = {c["old_tag"]: (c.pop("life"), f"{c['race']}_{c['people']}", c["faith"], c["capital"]) for c in data["countries"].values()}
+        living = lives.settle(data["lives"], saved, day)
+        for c in data["countries"].values():
+            if c["old_tag"] in living:
+                c["life"] = living[c["old_tag"]]
     homes = {f"{peoples.race_of(k)}_{peoples.number_of(k)}": v for k, v in peoples.first_homes(simworld.load(seed)[1]).items()}
     data["peoples"] = lives.peoples(events, homes)
     return data
@@ -477,6 +481,7 @@ def check_extract(seed, data):
     if data["lives"]:                               # a log from before the numbers has none
         without = [t for t, c in countries.items() if "life" not in c]
         need(not without, f"{len(without)} countries without a life in the log: {without[:5]}")
+        need(len({c.get("life") for c in countries.values()}) == len(countries), "two countries have one life")
         gone = set(lives.living(data["lives"])) - {c["old_tag"] for c in countries.values()}
         need(not gone, f"{len(gone)} countries live in the log and not in the save: {sorted(gone)[:5]}")
     starts = {c["tag"] for c in simworld.load(seed)[1]}

@@ -67,11 +67,16 @@ def check_events(name, types):
         facts.append(f"{large:.0%} of the larger half collapsed, {small:.0%} of the smaller")
         facts.append(f"{sum(born.values())} countries born in collapses")
     if "END" in types:
-        found = lives.countries(events)
-        now = lives.living(found)
-        real = {last.tags[c] for c in last.owned() if last.countries[c].get("country_type") == "Real"}
-        errors += [f"{len(real - set(now))} countries of the save have no life in the log: {sorted(real - set(now))[:5]}"] if real - set(now) else []
-        errors += [f"{len(set(now) - real)} countries live only in the log: {sorted(set(now) - real)[:5]}"] if set(now) - real else []
+        found = lives.countries(lives.until(events, [int(x) for x in last.date.split(".")][:3]))
+        now = set(lives.living(found).values())
+        real = {last.tags[c]: lives.number(last.countries[c]) for c in last.owned() if last.countries[c].get("country_type") == "Real"}
+        lost = sorted(tag for tag, n in real.items() if n is not None and n not in now)
+        errors += [f"{len(lost)} countries of the save have no life in the log: {lost[:5]}"] if lost else []
+        gone = sorted(now - set(real.values()))
+        errors += [f"{len(gone)} countries live only in the log: {[found[n]['tag'] for n in gone[:5]]}"] if len(gone) > 0.005 * len(real) else []
+        fresh = sum(n is None for n in real.values())
+        errors += [f"{fresh} of {len(real)} countries have no number"] if fresh > 0.05 * len(real) else []
+        facts.append(f"{fresh} countries of the last year without a number")
         facts.append(f"births {dict(Counter(v['why'] for v in found.values()))}")
         facts.append(f"ends {dict(Counter(v['how'] for v in found.values() if 'ended' in v))}")
     if "DISASTER" in types:
