@@ -362,7 +362,7 @@ Decided by the author on 25.12.2026: the history lasts 1000 years, and countries
     - a name is given once. The name of a schism or its description shows from whom it parted;
     - the strangest aspect gives the name, not the strongest: "Useful emptiness" is better than "Death";
     - no two faiths of a world share a name in either language;
-    - any number of names that are a whole phrase (author, 26.12.2026): `phrases_per_pantheon` in `data/naming_rules.yaml` is still 1 and becomes `null`;
+    - any number of names that are a whole phrase (author, 26.12.2026): `phrases_per_pantheon` in `data/naming_rules.yaml` is `null`;
     - no name after the god for goddesses called Sharia or Maria **[P]**;
     - names are given after the history, when the world is exported, like those of countries. Then it is known which faith is the largest. The spare faiths that may still wake up in play get names too **[P]**.
   - **Russian.** Every faith and pantheon needs the stem of an adjective, because the game adds the ending (292 of 293 vanilla faiths have a stem on -к). Now it is the bare name, which gives "Сноп Заримаой". The stem of a name of several words is short and written by hand.

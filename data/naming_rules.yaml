@@ -71,7 +71,7 @@ peoples:
 faiths:
   objects: 0.2                             # of the faiths that are neither a god's largest nor a side nor a heresy
   longest: 24
-  phrases_per_pantheon: 1                  # names that are a whole phrase, like "It Suits You"; null: any number
+  phrases_per_pantheon: null               # names that are a whole phrase, like "It Suits You"; null: any number (author, 26.12.2026)
   gods_without_a_faith: [Sharia, Maria]    # no name after these gods; []: every god can have one
   # From the strangest group of aspects to the plainest. Inside a group the aspects of `odd` come first.
   groups: [5, 4, 3, 2, 1]
