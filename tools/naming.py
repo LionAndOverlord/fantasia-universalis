@@ -1247,7 +1247,7 @@ def reason_slots(world, all_names, domain, key, name):
         faith = world.faiths[key]
         if "god" in why:
             god = all_names.god(why["god"])
-            for case, form in zip(CASES, noun_cases(god["ru"], "f" if god["ru"][-1] in "ая" else "m")):
+            for case, form in zip(CASES, [god["ru"]] * 6 if god["ru"].endswith("о") else noun_cases(god["ru"], "f" if god["ru"][-1] in "ая" else "m")):
                 put("god" + case, god["en"], form)
         if "aspect" in why:
             put("aspect", *(content.aspects()[why["aspect"]]["name"][lang] for lang in LANGUAGES))

@@ -10,6 +10,7 @@ gods:
   esoteric: false
   profile: human
   aspects: [names, no_return, fleeting_crush, lost_letters, belief_in_other_gods]
+  form: human
 - id: god_02
   name: {en: Orvima, ru: Орвима}
   female: true
@@ -19,8 +20,9 @@ gods:
   esoteric: false
   profile: classical
   aspects: [nature, knowledge]
+  form: human
 - id: god_03
-  name: {en: Vornan, ru: Ворнан}
+  name: {en: Vorno, ru: Ворно}
   female: false
   budget: 3.04
   spent: 2.8
@@ -28,6 +30,8 @@ gods:
   esoteric: false
   profile: classical
   aspects: [time, contradictions, memory_of_objects, useful_emptiness]
+  form: bodiless
+  look: {en: a ticking in a house without clocks, ru: 'тиканье в доме, где нет часов'}
 - id: god_04
   name: {en: Galia, ru: Галия}
   female: true
@@ -37,6 +41,7 @@ gods:
   esoteric: false
   profile: mixed
   aspects: [secrets, relief_after_dream]
+  form: human
 - id: god_05
   name: {en: Ostar, ru: Остар}
   female: false
@@ -46,6 +51,7 @@ gods:
   esoteric: false
   profile: human
   aspects: [borders, forgotten_grudge, gossip, bad_ideas_that_worked, coincidences, echo_without_source, late_causes]
+  form: human
 - id: god_06
   name: {en: Galena, ru: Галена}
   female: true
@@ -55,6 +61,7 @@ gods:
   esoteric: false
   profile: human
   aspects: [no_return, anger, petty_revenge, forgotten_grudge]
+  form: human
 - id: god_07
   name: {en: Balolim, ru: Балолим}
   female: false
@@ -64,6 +71,7 @@ gods:
   esoteric: false
   profile: human
   aspects: [shame, hope, forgotten_grudge, five_more_minutes, debt, gossip, coincidences]
+  form: human
 - id: god_08
   name: {en: Narela, ru: Нарела}
   female: true
@@ -73,6 +81,7 @@ gods:
   esoteric: false
   profile: classical
   aspects: [fertility, revenge, useful_emptiness]
+  form: human
 - id: god_09
   name: {en: Telion, ru: Телион}
   female: false
@@ -82,6 +91,8 @@ gods:
   esoteric: false
   profile: classical
   aspects: [craft, memory, endings, exceptions]
+  form: beast
+  look: {en: a tortoise with a tally on its shell, ru: черепаха с зарубками на панцире}
 - id: god_10
   name: {en: Zarim, ru: Зарим}
   female: false
@@ -91,6 +102,7 @@ gods:
   esoteric: false
   profile: classical
   aspects: [fertility, riddles]
+  form: human
 - id: god_11
   name: {en: Orvuna, ru: Орвуна}
   female: true
@@ -100,6 +112,7 @@ gods:
   esoteric: false
   profile: mighty
   aspects: [death, time, dreams]
+  form: human
 - id: god_12
   name: {en: Velkudika, ru: Велькудика}
   female: true
@@ -110,6 +123,7 @@ gods:
   profile: strange
   aspects: [useful_emptiness, hope, uninvited_guests, bad_ideas_that_worked, maps_of_future_places, sourceless_shadows, last_who_remembers,
     late_causes]
+  form: human
 - id: god_13
   name: {en: Namilia, ru: Намилия}
   female: true
@@ -119,6 +133,7 @@ gods:
   esoteric: false
   profile: human
   aspects: [transformations, useful_emptiness, unfinished_works, wrong_question, exists_unseen]
+  form: human
 - id: god_14
   name: {en: Azhira, ru: Ажира}
   female: true
@@ -128,6 +143,7 @@ gods:
   esoteric: false
   profile: mixed
   aspects: [peace, borders, five_more_minutes, overcomplicated_conspiracies, bad_ideas_that_worked]
+  form: human
 ties:
 - kind: betrayal
   gods: [god_03, god_01]
@@ -355,7 +371,7 @@ faiths:
   gods: [god_03, god_06]
   lifestyle: traders
   heresy: null
-  name: {en: Caravan of Vornan, ru: Караван Ворнана}
+  name: {en: Caravan of Vorno, ru: Караван Ворно}
 - id: faith_08
   kind: active
   parent: null
@@ -364,7 +380,7 @@ faiths:
   gods: [god_03, god_06]
   lifestyle: horde
   heresy: null
-  name: {en: Campfire of Vornan, ru: Костёр Ворнана}
+  name: {en: Campfire of Vorno, ru: Костёр Ворно}
 - id: faith_09
   kind: active
   parent: null
@@ -373,7 +389,7 @@ faiths:
   gods: [god_03, god_06]
   lifestyle: farmers
   heresy: null
-  name: {en: Orchard of Vornan, ru: Сад Ворнана}
+  name: {en: Orchard of Vorno, ru: Сад Ворно}
 - id: faith_10
   kind: active
   parent: null
@@ -670,7 +686,7 @@ faiths:
   gods: [god_03]
   lifestyle: traders
   heresy: null
-  name: {en: Scales of Vornan, ru: Весы Ворнана}
+  name: {en: Scales of Vorno, ru: Весы Ворно}
 - id: faith_07_b
   kind: successor
   parent: faith_07
@@ -688,7 +704,7 @@ faiths:
   gods: [god_03, god_06]
   lifestyle: traders
   heresy: no_priests
-  name: {en: Silent Prayer of Vornan, ru: Тихая молитва Ворнана}
+  name: {en: Silent Prayer of Vorno, ru: Тихая молитва Ворно}
 - id: faith_08_a
   kind: successor
   parent: faith_08
@@ -697,7 +713,7 @@ faiths:
   gods: [god_03]
   lifestyle: horde
   heresy: null
-  name: {en: Herd of Vornan, ru: Табун Ворнана}
+  name: {en: Herd of Vorno, ru: Табун Ворно}
 - id: faith_08_b
   kind: successor
   parent: faith_08
@@ -715,7 +731,7 @@ faiths:
   gods: [god_03, god_06]
   lifestyle: horde
   heresy: open_question
-  name: {en: Question of Vornan, ru: Вопрос Ворнана}
+  name: {en: Question of Vorno, ru: Вопрос Ворно}
 - id: faith_09_a
   kind: successor
   parent: faith_09
@@ -724,7 +740,7 @@ faiths:
   gods: [god_03]
   lifestyle: farmers
   heresy: null
-  name: {en: Sheaf of Vornan, ru: Сноп Ворнана}
+  name: {en: Sheaf of Vorno, ru: Сноп Ворно}
 - id: faith_09_b
   kind: successor
   parent: faith_09
@@ -742,7 +758,7 @@ faiths:
   gods: [god_03, god_06]
   lifestyle: farmers
   heresy: empty_beyond
-  name: {en: Unlit Shore of Vornan, ru: Тёмный берег Ворнана}
+  name: {en: Unlit Shore of Vorno, ru: Тёмный берег Ворно}
 - id: faith_10_a
   kind: successor
   parent: faith_10

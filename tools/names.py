@@ -48,6 +48,8 @@ def cyrillic(name):
 
 def genitive(name):
     """Russian "of whom": Варун -> Варуна, Мелика -> Мелики. Only for names of the gods' pattern."""
+    if name.endswith("о"):
+        return name                             # Велькудо: a bodiless god
     if name.endswith("я"):
         return name[:-1] + "и"
     if name.endswith("а"):

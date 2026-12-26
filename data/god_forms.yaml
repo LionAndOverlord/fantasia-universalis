@@ -1,0 +1,59 @@
+# How the gods look (SPEC 4.1). Nine gods in ten are like people. `others` gods of each world are not: one of each form
+# below, chosen by its aspects, and the look comes from one of them. A bodiless god is "it" and has a name on -o.
+others: 2
+
+beast:
+  nature: {en: an old stag, ru: старый олень}
+  water: {en: a pike as old as its lake, ru: "щука, ровесница своего озера"}
+  earth: {en: a mole the size of a hill, ru: крот величиной с холм}
+  wind: {en: a swift that never lands, ru: "стриж, который никогда не садится"}
+  war: {en: a wolf without a pack, ru: волк без стаи}
+  knowledge: {en: an old owl, ru: старая сова}
+  fertility: {en: a hare from the last sheaf, ru: заяц из последнего снопа}
+  deceit: {en: a cuckoo in the nest of another, ru: кукушка в чужом гнезде}
+  roads: {en: a wild goose at the head of its flock, ru: дикий гусь во главе клина}
+  hearth: {en: a cat that came by itself, ru: "кошка, которая пришла сама"}
+  revenge: {en: a snake that remembers who stepped on it, ru: "змея, которая помнит, кто на неё наступил"}
+  diseases: {en: a rat that the others follow, ru: "крыса, за которой идут остальные"}
+  dreams: {en: a moth by a candle that has gone out, ru: мотылёк у погасшей свечи}
+  riddles: {en: a fox that answers with a question, ru: "лиса, которая отвечает вопросом"}
+  oaths: {en: a dog still waiting for its master, ru: "пёс, который всё ещё ждёт хозяина"}
+  memory: {en: a tortoise with a tally on its shell, ru: черепаха с зарубками на панцире}
+  anger: {en: a boar that does not turn aside, ru: "кабан, который не сворачивает"}
+  curiosity: {en: a crow with something shiny, ru: ворона с чем-то блестящим}
+  undeserved_confidence: {en: a rooster for whom the sun rises, ru: "петух, ради которого встаёт солнце"}
+  five_more_minutes: {en: a bear woken too early, ru: "медведь, которого разбудили слишком рано"}
+  second_chance: {en: a lizard with a new tail, ru: ящерица с новым хвостом}
+  gossip: {en: "a flock of magpies: one begins a sentence, another ends it", ru: "стая сорок: одна начинает фразу, другая заканчивает"}
+  queues: {en: an ant that lets others go first, ru: "муравей, который пропускает вперёд"}
+  uninvited_guests: {en: a mouse that has lived here longer than the owners, ru: "мышь, которая живёт здесь дольше хозяев"}
+  coincidences: {en: a black cat that crossed its own path, ru: "чёрная кошка, перебежавшая дорогу самой себе"}
+  last_who_remembers: {en: a raven that knows the old name of the city, ru: "ворон, который знает прежнее имя города"}
+
+bodiless:
+  light: {en: a light in the window of an empty house, ru: свет в окне пустого дома}
+  darkness: {en: the dark behind a closed door, ru: темнота за закрытой дверью}
+  fire: {en: a flame that needs no wood, ru: "пламя, которому не нужны дрова"}
+  time: {en: a ticking in a house without clocks, ru: "тиканье в доме, где нет часов"}
+  space: {en: a distance that does not shrink, ru: "расстояние, которое не сокращается"}
+  oblivion: {en: a gap in a row of portraits, ru: пустое место в ряду портретов}
+  borders: {en: a door in the middle of a field, ru: дверь посреди поля}
+  names: {en: a name that cannot be said twice, ru: "имя, которое не удаётся повторить"}
+  secrets: {en: a whisper that only one can hear, ru: "шёпот, который слышит только один"}
+  transformations: {en: something that every witness describes in another way, ru: "нечто, что каждый свидетель описывает по-своему"}
+  inevitability: {en: footsteps coming closer, ru: "шаги, которые приближаются"}
+  symmetry: {en: a reflection with nobody before the mirror, ru: "отражение, перед которым никого нет"}
+  memory_of_objects: {en: a hollow in a chair where nobody sits, ru: "вмятина в кресле, где никто не сидит"}
+  useful_emptiness: {en: an emptiness in the shape of a bowl, ru: пустота в форме чаши}
+  causeless_anxiety: {en: a feeling that somebody stands behind you, ru: "чувство, что кто-то стоит за спиной"}
+  awkward_silence: {en: a silence in the middle of a talk, ru: тишина посреди разговора}
+  unopened_doors: {en: a knock from inside a locked room, ru: стук изнутри запертой комнаты}
+  vacant_aspect: {en: an empty throne that answers prayers, ru: "пустой трон, который отвечает на молитвы"}
+  false_memories: {en: a face that all remember and nobody has seen, ru: "лицо, которое все помнят и никто не видел"}
+  echo_without_source: {en: an echo that answers before the call, ru: "эхо, которое отвечает раньше, чем его позвали"}
+  blank_pages: {en: a handwriting that is gone by morning, ru: "почерк, который к утру исчезает со страницы"}
+  lightning_interval: {en: the pause before the thunder, ru: пауза перед громом}
+  sourceless_shadows: {en: a shadow that nothing casts, ru: "тень, которую ничто не отбрасывает"}
+  exists_unseen: {en: something seen only from the corner of the eye, ru: "нечто, что видно только краем глаза"}
+  late_causes: {en: footprints that appear before the steps, ru: "следы, которые появляются раньше шагов"}
+  number_seven: {en: seven lights in a row, ru: семь огней в ряд}

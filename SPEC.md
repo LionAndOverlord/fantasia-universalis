@@ -144,6 +144,8 @@ The price depends on the aspect's group and falls from 1 to 0.25 **[D]**. The ex
 
 Algorithm: take the budget, choose the god's "strangeness profile", and pick random aspects weighted by the profile while there are enough points. One god will get 2–3 strong aspects, another a dozen strange ones. Only some of the 114 aspects occur in any one world, so worlds differ from each other.
 
+**Forms of the gods.** About 90% of the gods look like people, men or women **[D]** (author, 26.12.2026). In each world two do not: one looks like a beast and one has no body **[P]**. A god is chosen by its aspects, and one of them gives the look (`data/god_forms.yaml`). A beast is "he" or "she"; a bodiless god is "it", with a name on -o that Russian does not decline. The form changes no rule of the game.
+
 **Audience coefficient `A`** is the average price of a god's aspects, from 0.25 to 1. It shows how wide a range of emotions feeds the god.
 
 An **esoteric god** is one that spent more than half of its budget on group V **[P]**. It can only be a junior member of a pantheon, never its head or a country's patron **[D]**. A world has at most 4 of them out of 14 **[P]**.

@@ -36,7 +36,7 @@ def test_russian_spelling(latin, russian):
 
 
 @pytest.mark.parametrize("name, whose", [
-    ("Варун", "Варуна"), ("Мелика", "Мелики"), ("Ариша", "Ариши"), ("Галена", "Галены"), ("Карения", "Карении")])
+    ("Варун", "Варуна"), ("Мелика", "Мелики"), ("Ариша", "Ариши"), ("Галена", "Галены"), ("Карения", "Карении"), ("Велькудо", "Велькудо")])
 def test_genitive(name, whose):
     assert names.genitive(name) == whose
 
