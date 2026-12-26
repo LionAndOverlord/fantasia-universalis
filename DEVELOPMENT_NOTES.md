@@ -255,6 +255,7 @@ python tools/export.py compare --seed 1                 the first day in the gam
 - `validate.py setup fu_play` writes the mod folder anew. Started together with the game, it made the game load half of vanilla and crash (26.12.2026).
 - The world of year 233, the first one with peoples, passes `compare` in full: race off by 0.26%, all 669 marriages.
 - The Russian name of a culture is a stem, and the texts of the game add the ending. 20 or so interface files and a few texts forget it, in vanilla as well ("Шведск"). `tools/endings.py` adds "ая" there, through a text that is empty in English.
+- World 1 was made anew with 50 races and 800 countries (5.5a, 26.12.2026). Saves and exports from before belong to the old world: the export of year 233 is built with the code of commit 636bc33, not with today's.
 - `segment.py` does not build. After a change of `mod_src`, `data` or a generator run `validate.py setup fu_sim` first; since 26.12.2026 it stops when the build is older. Before that, 30 years were run on old rules for nothing.
 - An institution opens its advances at once when the game starts, also those that the history kept closed. So only the subcontinent of its birthplace starts with Meritocracy (`home_only` in `data/play.yaml`); checked in the game: 99.8% of the advances agree with the export.
 - Do not run `export.py build`, `validate.py setup fu_play` or `validate.py build fu_play` while the game is reading the build.
