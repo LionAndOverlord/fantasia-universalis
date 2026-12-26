@@ -435,11 +435,11 @@ def extract(seed, name=None):
     data["events"] = [[*e.date, e.type, e.who, e.whom, e.where, e.details] for e in events]
     data["lives"] = lives.countries(events)
     if data["lives"]:
-        saved = {c["old_tag"]: (c.pop("life"), f"{c['race']}_{c['people']}", c["faith"], c["capital"]) for c in data["countries"].values()}
+        saved = {t: (c.pop("life"), c["old_tag"], f"{c['race']}_{c['people']}", c["faith"], c["capital"])
+                 for t, c in data["countries"].items()}
         living = lives.settle(data["lives"], saved, day)
-        for c in data["countries"].values():
-            if c["old_tag"] in living:
-                c["life"] = living[c["old_tag"]]
+        for t, n in living.items():
+            data["countries"][t]["life"] = n
     homes = {f"{peoples.race_of(k)}_{peoples.number_of(k)}": v for k, v in peoples.first_homes(simworld.load(seed)[1]).items()}
     data["peoples"] = lives.peoples(events, homes)
     return data

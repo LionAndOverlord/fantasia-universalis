@@ -30,13 +30,13 @@ def test_a_tag_used_again_is_another_country():
 def test_the_number_in_the_save_decides():
     """A revolt that wins changes its tag, and a country of the last months has no number yet."""
     found = lives.countries(LOG[:5])
-    saved = {"BBB": (3, "orc_2", "faith_b", "hill"), "CCC": (2, "orc_1", "faith_a", "ford"), "DDD": (None, "elf_4", "faith_a", "bay")}
-    assert lives.settle(found, saved, [100, 1, 1]) == {"BBB": 3, "CCC": 2, "DDD": 4}
-    assert found[3]["tag"] == "BBB" and found[4]["why"] == "other" and found[4]["capitals"] == [[[100, 1, 1], "bay"]]
-    copied = lives.countries(LOG[:5])
-    assert lives.settle(copied, {t: (2, "orc_1", "faith_a", "ford") for t in ("BBB", "CCC")}, [100, 1, 1]) == {"BBB": 2, "CCC": 4}
+    saved = {"X1": (3, "BBB", "orc_2", "faith_b", "hill"), "X2": (2, "BBB", "orc_1", "faith_a", "ford"),
+             "X3": (None, "DDD", "elf_4", "faith_a", "bay")}
+    assert lives.settle(found, saved, [100, 1, 1]) == {"X1": 3, "X2": 2, "X3": 4}
+    assert found[3]["tag"] == found[2]["tag"] == "BBB"
+    assert found[4]["tag"] == "DDD" and found[4]["why"] == "other" and found[4]["capitals"] == [[[100, 1, 1], "bay"]]
     left = lives.countries(LOG[:5])
-    assert lives.settle(left, {"AAA": (3, "orc_2", "faith_b", "hill")}, [100, 1, 1]) == {"AAA": 3}
+    assert lives.settle(left, {"X1": (3, "AAA", "orc_2", "faith_b", "hill")}, [100, 1, 1]) == {"X1": 3}
     assert left[2]["ended"] == [100, 1, 1] and left[2]["last_capital"] == "ford"
     assert [e.details for e in lives.until(LOG, (90, 1, 1))] == [e.details for e in LOG[:4]]
     assert lives.number({"variables": {"data": [{"flag": "fu_life", "data": {"type": "value", "identity": 1200000}}]}}) == 12

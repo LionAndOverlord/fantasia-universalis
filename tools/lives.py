@@ -43,17 +43,17 @@ def number(country):
 
 
 def settle(lives, saved, date):
-    """{tag: number} of the countries in a save, {tag: (number, people, faith, capital)}. A revolt that wins gets another tag
-    without a word in the log, so the number decides. A country that the game made in the last year has none: it gets its life here."""
+    """{key: number} of the countries in a save, {key: (number, tag, people, faith, capital)}. A revolt that wins gets another tag
+    without a word in the log, even one that is in use, so the number decides. A country that the game made in the last year has none: it gets its life here."""
     now = {}
-    for tag, (n, people, faith, capital) in saved.items():
-        if n is None or n in now.values():              # a revolt can carry the number of its country
+    for key, (n, tag, people, faith, capital) in saved.items():
+        if n is None:
             n = max(lives, default=0) + 1
             lives[n] = {"born": date, "why": "other", "parent": None, "people": people, "faith": faith, "capitals": [[date, capital]]}
         if n in lives:
             lives[n]["tag"] = tag
-            now[tag] = n
-    for n in set(living(lives).values()) - set(now.values()):       # one in some thousands goes without any hook of the game
+            now[key] = n
+    for n in {n for n, v in lives.items() if "ended" not in v} - set(now.values()):       # one in some thousands goes without any hook of the game
         one = lives[n]
         lives[n] |= {"ended": date, "how": "landless", "by": None, "last_people": one["people"],
                      "last_capital": one["capitals"][-1][1], "most": 1}
