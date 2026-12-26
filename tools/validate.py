@@ -22,8 +22,10 @@ import history
 import mapdata
 import placenames
 import playworld
+import places
 import raw_goods
 import removal
+import simscript
 import simworld
 import spawns
 import vanilla
@@ -165,7 +167,7 @@ def check_setup(name, seed):
     if foreign:
         errors.append(f"wild people of vanilla races or faiths: {sorted(set(foreign))[:5]}")
     bookmark = script(target, "main_menu/common/bookmarks/00_bookmarks.txt")
-    if "start_date = 1.1.1" not in bookmark or folder.removeprefix("main_menu/") not in bookmark:
+    if f"start_date = {simscript.calendar()[0]}.1.1" not in bookmark or folder.removeprefix("main_menu/") not in bookmark:
         errors.append("the bookmark does not lead to this world")
     found = script(target, f"{folder}/03_markets.txt").count("add_market")
     if not 40 <= found <= 100:
@@ -335,7 +337,51 @@ def check_run(name, until):
                     f"{summary.get('total_s')} s")
 
 
-def check_goods(seed, name):
+def buildings(world):
+    """{building type: Counter of the raw goods where it stands}, in levels"""
+    out, rows = {}, world.save["building_manager"]["database"]
+    for b in rows.values():
+        if isinstance(b, dict) and "type" in b:
+            place = world.locations.get(str(b["location"]), world.locations.get(b["location"], {}))
+            out.setdefault(b["type"], Counter())[place.get("raw_material")] += b.get("level", 1)
+    return out
+
+
+def check_special(seed, first, last):
+    """Our own goods and the anomalies are there and somebody lives with them. Countries build little in their first
+    centuries, so whether our buildings stand and work is seen in the run of the test build, which starts with one of each."""
+    goods, marked, land = raw_goods.of_world(seed), raw_goods.anomalies_of(seed), mapdata.locations()
+    errors, count = [], Counter(goods.values())
+    errors += [] if 1 <= len(marked) <= 2 else [f"{len(marked)} anomalies"]
+    owned = {last.keys[int(i) - 1] for locs in last.owned().values() for i in locs}
+    homes = {first.keys[int(i) - 1] for locs in first.owned().values() for i in locs}
+    text = last.save.raw("locations")
+    for loc in marked:
+        errors += [f"{loc}: {goods[loc]} in {land[loc]['climate']}"] if goods[loc] != "rice" else []
+        errors += [] if homes & set(spawns.around(loc, spawns.NEAR + 1)) else [f"{loc}: no country starts nearby"]
+    found = len(re.findall(r"\bfu_winter_rice\b", text))
+    errors += [f"the modifier is in {found} locations of {len(marked)}"] if found != len(marked) else []
+    ours = {k: g for k, g in goods.items() if g.startswith("fu_")}
+    errors += [f"nobody owns a location with {g}" for g in sorted(set(ours.values()))
+               if not any(k in owned for k in ours if ours[k] == g)]
+    errors += [f"{k} is still free" for k in marked if k not in owned]
+    works, built = set(), {}
+    for world in map(history.World, history.saves("quick")):        # disasters may take the place before the run ends
+        built |= {k: built.get(k, Counter()) | v for k, v in buildings(world).items()}
+        works |= {b["type"] for b in world.save["building_manager"]["database"].values() if isinstance(b, dict) and "type" in b
+                  if any(isinstance(v, dict) and "missing" in v and v.get("input", 1) for v in b.values())}
+    stands = {k: sum(built.get(f"fu_{k}", {}).values()) for k in content.load("goods")["buildings"]}
+    errors += [f"{k} does not stand in the run quick" for k, n in stands.items() if not n]
+    errors += [f"{k} has no input in the run quick" for k, n in stands.items() if n and f"fu_{k}" not in works]
+    wrong = set(built.get("fu_mammoth_hunting_grounds", {})) - {"fu_mammoths"}
+    errors += [f"mammoths are hunted where there are none: {wrong}"] if wrong else []
+    return errors, ", ".join([
+        *(f"{g} {count[g]} ({sum(k in owned for k in ours if ours[k] == g)} owned)" for g in sorted(set(ours.values()))),
+        "winter rice in " + " and ".join(f"{k} ({'owned' if k in owned else 'free'})" for k in marked),
+        *(f"{k} {n}" for k, n in stands.items())])
+
+
+def check_goods(seed, name, special=False):
     """The build and the saves of a run have the goods of tools/raw_goods.py, and no populated region starved."""
     target, wanted = builder.build("fu_sim", seed=seed), raw_goods.of_world(seed)
     text = script(target, "in_game/map_data/location_templates.txt")
@@ -355,8 +401,23 @@ def check_goods(seed, name):
     change = {r: after.get(r, 0) / n for r, n in before.items() if n >= 100}
     errors += [f"{r}: only {v:.0%} of the people are left" for r, v in change.items() if v < 0.5]
     worst = sorted(change, key=change.get)[:3]
+    if special:
+        more, facts = check_special(seed, first, last)
+        return errors + more, facts
     return errors, (f"{len(wanted)} locations, {len(set(wanted.values()))} goods, {first.date} to {last.date}, "
                     "slowest regions: " + ", ".join(f"{r} {change[r]:.0%}" for r in worst))
+
+
+def check_places(seed, name="quick"):
+    """Every unique place and deposit is in the saves of a run, with its modifier; the texts are in the build."""
+    wanted = Counter(k for keys in places.of_locations(seed).values() for k in keys)
+    made, _ = places.of_world(seed)
+    errors, _ = run_errors(name)
+    text = history.ends(name)[1].save.raw("locations")
+    found = Counter(re.findall(r"\bfu_(?:place|near|deposit)_\w+", text))
+    errors += [f"{k}: in {found[k]} locations of {n}" for k, n in wanted.items() if found[k] != n]
+    errors += [f"{k} is missing" for k in content.load("places")["places"] if k not in made]
+    return errors, f"{len(made)} unique places, {sum(n for k, n in wanted.items() if 'deposit' in k)} rich deposits"
 
 
 def with_errors(name, found):
@@ -387,6 +448,8 @@ def main(argv=None):
     g = sub.add_parser("goods")
     g.add_argument("--seed", type=int, default=1)
     g.add_argument("--name", default="goods", help="run of fu_sim in .run/results")
+    g.add_argument("--special", action="store_true", help="look at our own goods and the anomalies")
+    sub.add_parser("places").add_argument("--seed", type=int, default=1)
     r = sub.add_parser("run")
     r.add_argument("--until", type=int, required=True, help="year that the run had to reach")
     r.add_argument("--name", default="ten_years", help="run in .run/results")
@@ -405,7 +468,8 @@ def main(argv=None):
                        "spawns": lambda: check_spawns(a.seed), "names": lambda: check_names(a.seed),
                        "chronicle": lambda: check_chronicle(a.seed),
                        "setup": lambda: (check_play if a.name == "fu_play" else check_setup)(a.name, a.seed),
-                       "goods": lambda: check_goods(a.seed, a.name),
+                       "goods": lambda: check_goods(a.seed, a.name, a.special),
+                       "places": lambda: check_places(a.seed),
                        "errorlog": check_errorlog, "run": lambda: check_run(a.name, a.until),
                        "events": lambda: with_errors(a.name, history.check_events(a.name, a.types)),
                        "tech": lambda: history.check_tech(a.name),

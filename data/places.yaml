@@ -1,0 +1,108 @@
+# Land that is better than the rest: rich deposits (SPEC 4) and eleven places that exist once in a world.
+# tools/places.py draws them from the seed. All numbers are first guesses.
+
+# A location draws a number from a normal distribution. Above so many standard deviations it gets this bonus to its raw good.
+deposits:
+  - {above: 2, bonus: 0.25, name: {en: Good Ground, ru: Добрая земля}, desc: {en: "It gives a little more than was asked of it. The neighbours have noticed.", ru: "Даёт чуть больше, чем просили. Соседи заметили."}}
+  - {above: 2.5, bonus: 0.5, name: {en: Rich Deposit, ru: Богатая залежь}, desc: {en: "Half as much again, year after year. Three families remember three different ancestors who found it.", ru: "В полтора раза больше, год за годом. Три семьи помнят трёх разных предков, которые её нашли."}}
+  - {above: 3, bonus: 1, name: {en: Famous Deposit, ru: Знаменитая залежь}, desc: {en: "Merchants know the name of this place before they know who rules it.", ru: "Купцы знают название этого места раньше, чем имя его правителя."}}
+  - {above: 3.5, bonus: 2, name: {en: Bottomless Deposit, ru: Бездонная залежь}, desc: {en: "Nobody has reached the end of it. Several rulers have reached theirs here.", ru: "До её конца не дошёл никто. Несколько правителей дошли здесь до своего."}}
+
+# No two places are nearer to each other than so many steps from neighbour to neighbour.
+gap: 10
+
+# size: how many locations side by side. where, good: what every one of them must have; coast and links (number of
+# neighbours) likewise. near: other locations that feel the place too: which neighbours, and what they get.
+places:
+  king_at_knee_height:
+    name: {en: The King at Knee Height, ru: Король по колено}
+    desc: {en: "The pass is so low that everybody goes through it on their knees, the king too. Whoever sits on the far side sees armies arrive one bald spot at a time.", ru: "Проход так низок, что через него все идут на коленях, и король тоже. Кто сидит с той стороны, видит, как войско приходит по одной макушке."}
+    size: [1, 1]
+    where: {topography: [mountains]}
+    links: [2, 3]
+    effects: {local_defensive: 0.5, movement_cost: 1}
+  headcount_wood:
+    name: {en: The Headcount Wood, ru: Счётный лес}
+    desc: {en: "The wood keeps count. A tree felled today stands again by morning, and so does every tree that was cleared for a street.", ru: "Лес ведёт счёт. Дерево, срубленное сегодня, к утру стоит снова. И то, что убрали ради улицы, тоже."}
+    size: [3, 5]
+    where: {vegetation: [forest, woods]}
+    good: [lumber]
+    effects: {local_raw_material_output: 1, local_monthly_development_modifier: -0.5}
+  deaf_forest:
+    name: {en: The Deaf Forest, ru: Глухой лес}
+    desc: {en: "Here an order dies three steps from the mouth. The gods are said to have the same trouble.", ru: "Приказ здесь глохнет в трёх шагах от рта. Говорят, у богов та же беда."}
+    size: [6, 10]
+    where: {vegetation: [forest, woods, jungle]}
+    effects: {local_defensive: 0.25, hostile_movement_cost: 0.5}
+  evening_pasture:
+    name: {en: The Evening Pasture, ru: Вечерний выпас}
+    desc: {en: "The herds graze at home all day, and in the evening their shadows go east and eat there too.", ru: "Днём стада пасутся дома, а вечером их тени уходят на восток и едят ещё и там."}
+    size: [1, 1]
+    good: [livestock]
+    effects: {local_raw_material_output: 0.5}
+    near:
+      side: east
+      good: [wheat, millet, maize, rice, legumes, potato, fiber_crops, cotton, fruit]
+      name: {en: Grazed by Shadows, ru: Потрава тенями}
+      desc: {en: "The crop stands untouched and weighs a quarter less.", ru: "Урожай стоит нетронутый и весит на четверть меньше."}
+      effects: {local_raw_material_output: -0.25}
+  downhill_road:
+    name: {en: The Downhill Road, ru: Дорога под гору}
+    desc: {en: "It goes downhill in both directions. Merchants love it. So do armies.", ru: "Идёт под гору в обе стороны. Купцы её любят. Войска тоже."}
+    size: [1, 1]
+    where: {topography: [flatland, hills, plateau]}
+    links: [4, 99]
+    effects: {local_merchant_capacity_modifier: 0.3, local_merchant_power: 0.3, local_defensive: -0.25}
+  lake_of_magic_fish:
+    name: {en: The Lake of Magic Fish, ru: Озеро волшебных рыб}
+    desc: {en: "The fish grant one wish each. So far everybody has wished for more fish.", ru: "Каждая рыба исполняет одно желание. Пока что все желали побольше рыбы."}
+    size: [1, 1]
+    good: [fish]
+    effects: {local_raw_material_output: 2}
+    near:
+      good: [fish]
+      name: {en: Cousins of the Magic Fish, ru: Родня волшебных рыб}
+      desc: {en: "They grant nothing, but there are many of them.", ru: "Желаний не исполняют, зато их много."}
+      effects: {local_raw_material_output: 0.25}
+  mill_of_a_thousand_axles:
+    name: {en: The Mill of a Thousand Axles, ru: Мельница тысячи осей}
+    desc: {en: "One wind turns it all. The wind has to come from somewhere, and the neighbours know from where.", ru: "Один ветер вертит всё. Ветер откуда-то берётся, и соседи знают откуда."}
+    size: [1, 1]
+    where: {topography: [flatland]}
+    good: [wheat, millet, maize]
+    effects: {local_raw_material_output: 1}
+    near:
+      name: {en: Becalmed by the Mill, ru: Безветрие от мельницы}
+      desc: {en: "Not a leaf stirs here when the great mill is at work.", ru: "Когда большая мельница работает, здесь не шелохнётся и лист."}
+      effects: {local_raw_material_output: -0.1}
+  returning_shore:
+    name: {en: The Returning Shore, ru: Возвратный берег}
+    desc: {en: "The sea gives back whatever it took: nets, fish, wrecks. It does not ask in which condition.", ru: "Море возвращает всё, что взяло: сети, рыбу, корабли. В каком виде, не уточняет."}
+    size: [1, 1]
+    good: [fish]
+    coast: true
+    effects: {local_raw_material_output: 0.5, local_navy_attrition: 5}
+  hill_of_seconds:
+    name: {en: The Hill of Seconds, ru: Холм добавки}
+    desc: {en: "Whoever can see the hill gets a second helping. The hill cannot see itself.", ru: "Кому виден холм, тому достаётся добавка. Себя холм не видит."}
+    size: [1, 1]
+    where: {topography: [hills]}
+    links: [5, 99]
+    effects: {local_raw_material_output: -0.25}
+    near:
+      name: {en: In Sight of the Hill, ru: На виду у холма}
+      desc: {en: "Every heap is a little larger than when it was counted.", ru: "Каждая куча чуть больше, чем когда её считали."}
+      effects: {local_raw_material_output: 0.15}
+  unseen_fortress:
+    name: {en: The Unseen Fortress, ru: Невидимая крепость}
+    desc: {en: "An empty field that has never been taken. The town cannot grow: there is always a wall in the way.", ru: "Пустое поле, которое ни разу не взяли. Город не растёт: вечно мешает стена."}
+    size: [1, 1]
+    where: {topography: [flatland], vegetation: [grasslands, sparse, farmland]}
+    effects: {fort_level: 1, local_monthly_development_modifier: -0.5}
+  warm_lake:
+    name: {en: The Warm Lake, ru: Тёплое озеро}
+    desc: {en: "Snow falls all around it and thinks better of it above the shore. The southern merchants have asked whose idea this was.", ru: "Снег идёт вокруг, а над берегом передумывает. Южные купцы уже спрашивали, чья это была мысль."}
+    size: [3, 3]
+    where: {climate: [arctic, subpolar]}
+    gives: [cotton, sugar, tea, cocoa]        # a warm good takes the place of what grew here
+    effects: {local_raw_material_output: 0.5}

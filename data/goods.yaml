@@ -1,0 +1,189 @@
+# Goods of our own (PLAN 5.3). tools/goods.py turns them into script; every key gets the prefix fu_ in the game.
+# Where the raw ones lie is decided by data/raw_goods.yaml, under the same names.
+# define: the fields of in_game/common/goods/readme.txt. Prices and demand are first guesses.
+# icon: the vanilla good whose pictures are borrowed until we have our own.
+# need: how much the pops want it, times demand_add. Leave it out when only buildings use the good.
+
+goods:
+  mammoths:
+    name: {en: Mammoths, ru: Мамонты}
+    desc: {en: "Ordinary beasts of the cold, rare but known to everybody. A herd is worth a small town and eats like a large one.", ru: "Обычные звери холодных краёв, редкие, но всем известные. Стадо стоит как городок, а ест как город."}
+    icon: elephants
+    color: [118, 78, 52]
+    define:
+      method: hunting
+      category: raw_material
+      default_market_price: 5
+      transport_cost: 5
+      food: 3.5                     # as wild game, whose place they take
+      demand_add: {nobles: 0.05}
+      wealth_impact_threshold: {nobles: 2}
+    need: 1
+  grief_silk:
+    name: {en: Grief Silk, ru: Скорбный шёлк}
+    desc: {en: "These moths spin where people weep. After a plague the silk is at its finest, and the treasury knows it.", ru: "Эти мотыльки прядут там, где плачут. После мора шёлк особенно хорош, и казна об этом знает."}
+    icon: silk
+    color: [88, 98, 122]
+    define:
+      method: farming
+      category: raw_material
+      default_market_price: 5
+      transport_cost: 0.5
+      ai_rgo_size_importance: 3
+      demand_add: {nobles: 0.05, clergy: 0.02}
+      wealth_impact_threshold: {all: 1.1}
+    need: 1
+  gaitwood:
+    name: {en: Gaitwood, ru: Ходовая ольха}
+    desc: {en: "The timber yard keeps a strip of mud by the gate. Buyers like to see the foreman's footprints.", ru: "На лесном дворе платят за ходьбу. Деду с его больной ногой впервые в жизни предложили двойную ставку."}
+    icon: lumber
+    color: [150, 84, 60]
+    define:
+      method: forestry
+      category: raw_material
+      default_market_price: 2.5
+      transport_cost: 1
+      ai_rgo_size_importance: 3
+  repair_set:
+    name: {en: Citizen's Repair Set, ru: Гражданский ремкомплект}
+    desc: {en: "The manifest says corsets. Thirty crates of them, all with kneecaps. The customs officer is a married man and has questions.", ru: "В накладной сказано: корсеты. Тридцать ящиков, все на разные колени. Таможенник женат и потому задумался."}
+    icon: tools
+    color: [70, 110, 100]
+    define:
+      category: produced
+      default_market_price: 5
+      transport_cost: 0.5
+      demand_add: {all: 0.002}
+    need: fu_repair_need            # the undead; among the living only a few noblewomen
+
+# value of a pop scope: what the undead need instead of food (SPEC 7.2)
+needs:
+  fu_repair_need: {undead: 1, nobles: 0.1}
+
+# The game reports a recipe whose profit at base prices is not 20% (19 to 21).
+# icon: a vanilla building whose picture is borrowed
+buildings:
+  mammoth_hunting_grounds:          # as elephant_hunting_grounds of the game: ivory comes from both worlds
+    name: {en: Mammoth Hunting Grounds, ru: Угодья мамонтовой охоты}
+    desc: {en: "Nobody breeds mammoths. One fences off a valley, waits, and hopes that the fence was not a suggestion.", ru: "Мамонтов не разводят. Огораживают долину, ждут и надеются, что мамонты отнесутся к ограде всерьёз."}
+    icon: elephant_hunting_grounds
+    script: |
+      audio_tier = 1
+      is_foreign = no
+      max_levels = rural_building_cap
+      startup_ramp_target = rural_startup_ramp_target
+      pop_type = peasants
+      category = rgo_building_category
+      employment_size = elephant_hunting_grounds_employment
+      rural_settlement = yes
+      country_potential = { produced_in_country:fu_mammoths > 0 }
+      location_potential = { raw_material = goods:fu_mammoths }
+      build_time = rural_build_time
+      unique_production_methods = {
+        fu_mammoth_hunting_grounds_maintenance = {
+          icon_type = building_type
+          icon = fu_mammoth_hunting_grounds
+          produced = ivory
+          output = 1
+          tools = 0.208
+          weaponry = 0.208
+          fu_mammoths = 0.417
+          debug_max_profit = rural_profit_margin
+          category = guild_input
+        }
+      }
+      modifier = { local_monthly_food_modifier = monthly_food_productivity_weak_penalty }
+      raw_modifier = { local_nobles_desired_pop = 0.010 }
+      construction_demand = village_construction
+  treadle_pumps:                    # why mines bid against the republics for the same wood
+    name: {en: Treadle Pumps, ru: Ножные насосы}
+    desc: {en: "The wood remembers a walk, and the pump keeps it. Flooded seams go dry to the step of somebody who limped.", ru: "Дерево помнит походку, а насос её держит. Затопленные пласты осушают шагом того, кто хромал."}
+    icon: local_smelters
+    script: |
+      audio_tier = 1
+      audio_category = industry
+      is_foreign = no
+      pop_type = laborers
+      max_levels = 1
+      employment_size = rural_peasant_enhance_employment
+      category = rgo_enhancement_category
+      rural_settlement = yes
+      location_potential = { raw_material = { goods_method = mining } }
+      build_time = rural_build_time
+      unique_production_methods = {
+        fu_treadle_pumps_maintenance = {
+          icon_type = building_type
+          icon = fu_treadle_pumps
+          fu_gaitwood = 0.1
+          tools = 0.025
+          category = building_maintenance
+        }
+      }
+      modifier = { local_max_rgo_size = 1 }
+      construction_demand = farm_constructions
+  repair_workshop:                  # open in the republics, quiet in foreign ports
+    name: {en: Repair Workshop, ru: Ремонтная мастерская}
+    desc: {en: "Knees in pairs, sleeves that whine before they fail, thread that holds. The size is stamped on the rim, so a citizen need not undress at the counter.", ru: "Колени парами, втулки, которые скрипят перед поломкой, нитки, которые держат. Размер выбит на ободе, раздеваться у прилавка не нужно."}
+    icon: tools_guild
+    script: |
+      audio_tier = 1
+      is_foreign = no
+      pop_type = burghers
+      max_levels = guild_max_level
+      startup_ramp_target = guild_startup_ramp_target
+      category = basic_industry_category
+      employment_size = guild_employment
+      rural_settlement = yes
+      town = yes
+      city = yes
+      megalopolis = yes
+      location_potential = {
+        OR = {
+          owner ?= { religion = religion:fu_faith_apostate }
+          is_coastal = yes
+        }
+      }
+      build_time = guild_build_time
+      graphical_tags = { factory_small }
+      unique_production_methods = {
+        fu_repair_set_of_gaitwood = {
+          icon_type = goods
+          icon = fu_gaitwood
+          fu_gaitwood = 0.5
+          iron = 0.3
+          fu_grief_silk = 0.4
+          produced = fu_repair_set
+          output = 1
+          debug_max_profit = guild_profit_margin
+          category = guild_input
+        }
+        fu_repair_set_of_lumber = {
+          icon_type = goods
+          icon = lumber
+          lumber = 0.8
+          iron = 0.3
+          cloth = 0.41
+          produced = fu_repair_set
+          output = 0.8
+          debug_max_profit = guild_profit_margin
+          category = guild_input
+        }
+      }
+      construction_demand = guild_construction
+
+methods:                            # names of the recipes above
+  fu_mammoth_hunting_grounds_maintenance: {en: Mammoth Hunt, ru: Мамонтовая охота}
+  fu_treadle_pumps_maintenance: {en: Pump Upkeep, ru: Содержание насосов}
+  fu_repair_set_of_gaitwood: {en: Knees with a Gait, ru: Колени с походкой}
+  fu_repair_set_of_lumber: {en: Plain Knees, ru: Простые колени}
+
+# Modifiers of a location. An anomaly of data/raw_goods.yaml has the modifier of its name for ever.
+modifiers:
+  winter_rice:
+    name: {en: Winter Paddies, ru: Зимние чеки}
+    desc: {en: "Rice grows here through the snow, and grows well. Priests of three faiths have each explained it differently, and the farmers thanked all three.", ru: "Рис растёт здесь прямо из-под снега, и растёт хорошо. Жрецы трёх вер объяснили это по-разному, и крестьяне поблагодарили всех троих."}
+    effects: {local_rice_output_modifier: 1}
+  grief:                            # for ten years after a disaster or a lost siege
+    name: {en: A Good Year for Moths, ru: Хороший год для мотыльков}
+    desc: {en: "There was much weeping here. The cocoons came in thick, with a sheen like wet slate.", ru: "Здесь много плакали. Коконы уродились толстые, с блеском мокрого сланца."}
+    effects: {local_fu_grief_silk_output_modifier: 0.5}

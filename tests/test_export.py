@@ -3,6 +3,7 @@ the tests of the whole world need worlds/1/export/world.json, which `python tool
 import copy
 import re
 from collections import Counter
+from types import SimpleNamespace
 
 import pytest
 
@@ -13,6 +14,7 @@ import mapdata
 import placenames
 import playworld
 import worldfiles
+from paths import MOD_SRC
 
 EXPORTED = (export.folder(1) / "world.json").exists()
 whole = pytest.mark.skipif(not EXPORTED, reason="no export of world 1")
@@ -75,6 +77,26 @@ def test_buildings_that_a_village_cannot_have():
     assert "rural_settlement" not in playworld.unfit()["market_village"]
 
 
+def test_gods_keep_their_enemies():
+    """A save writes a number below zero as 2**64 minus it, times 100,000."""
+    def variables(name, **values):
+        return {"name": name, "list": [{"key": {"object": f"fu_{k}"}, "value": {"type": "value", "identity": v}}
+                                       for k, v in values.items()]}
+    save = {"variables": {"map_data": [
+        variables("fu_power", god_01=855665, god_02=0), variables("fu_income", god_01=344),
+        variables("fu_opinion_01", god_02=2**64 - 4000000), variables("fu_opinion_02", god_01=3100000)]}}
+    assert export.Extract.gods(SimpleNamespace(save=save)) == {
+        "god_01": {"power": 8.55665, "income": 0.00344, "relations": {"god_02": -40}},
+        "god_02": {"power": 0, "income": 0, "relations": {"god_01": 31}}}
+
+
+@whole
+def test_opinions_of_gods_stay_in_their_range(data):
+    opinions = [r for g in data["gods"].values() for r in g["relations"].values()]
+    assert all(-100 <= r <= 100 for r in opinions)
+    assert min(opinions) < 0 < max(opinions)
+
+
 def test_faiths_that_woke_are_there_from_the_first_day():
     import simworld
     world = simworld.load(1)[0]
@@ -88,6 +110,8 @@ def test_every_kind_of_event_has_its_sentences():
     kinds = set(chronicle.FOUNDING.values()) | set(chronicle.SIMPLE.values())
     kinds |= {"rebels", "settled", "ruler", "size", "convert", "apostate", "quarrel", "peace"}
     kinds |= {"plague", "pandemic", "famine", "eruption", "cataclysm", "doom"}
+    kinds |= {f"up_{k}" for k in re.findall(r"fu_(?:upheaval_line|region_food) = \{ kind = (\w+)", (
+        MOD_SRC / "sim/in_game/common/scripted_effects/fu_upheavals.txt").read_text(encoding="utf-8"))}
     kinds |= {f"miracle_{t}" for t in ("minor", "medium", "great")}
     assert kinds == set(s)
     for kind, e in s.items():
@@ -155,3 +179,31 @@ def test_compare_sees_what_differs(data):
     assert export.compare(data, now | {"owner": lost})[0]
     assert export.compare(data, now | {"faith": Counter({(k, "faith_01"): n for (k, _), n in faith.items()})})[0]
     assert export.compare(data, now | {"wars": 1})[0]
+
+
+def test_reigns_follow_one_another():
+    def term(n, start, end):
+        return {"character": f"fu_c_{n}", "start": start, "end": end, "number": None}
+    held = [term(1, "849.3.1", "873.8.10"), term(2, "854.2.24", "849.3.1"), term(3, "873.8.11", "894.12.29"),
+            term(4, "890.1.1", "900.1.1"), term(5, "900.1.1", "900.1.1"), term(6, "900.1.1", None)]
+    text = "\n".join(playworld.terms({"terms": held, "ruler": "fu_c_6"}))
+    assert re.findall(r"character = fu_c_(\d)", text) == ["1", "3", "4", "6"]
+    assert re.findall(r"end_date = (\S+)", text) == ["873.8.10", "890.1.1", "900.1.1"]
+
+
+def test_what_the_game_could_not_read_is_found(tmp_path):
+    line = 'Error: "Unexpected token: name, near line: 251285" in file: "{}/05_characters.txt" near line: 251285\n'
+    (tmp_path / "debug.log").write_text(line.format("setup/fu_1") + line.format("common/cultures"), encoding="utf-8")
+    assert export.unread(tmp_path) == [("Unexpected token: name, near line: 251285", "setup/fu_1/05_characters.txt")]
+
+
+def test_some_institutions_stay_at_home():
+    tree = mapdata.hierarchy()
+    home = next(k for k, v in tree.items() if v[2] == "crescent_region")
+    near = next(k for k, v in tree.items() if v[1] == "middle_east" and v[2] != "crescent_region")
+    far = next(k for k, v in tree.items() if v[1] != "middle_east")
+    full = {"institutions": {"feudalism": 100, "meritocracy": 100}}
+    text = playworld.institutions({"institutions": {"feudalism": far, "meritocracy": home},
+                                   "locations": {home: full, near: full, far: full}})
+    known = {loc: set(re.findall(r"(\w+) = yes", body)) for loc, body in re.findall(r"(\w+) = \{ ([^{}]*) \}", text)}
+    assert known[home] == known[near] == {"feudalism", "meritocracy"} and known[far] == {"feudalism"}

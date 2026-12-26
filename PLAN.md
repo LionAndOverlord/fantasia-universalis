@@ -176,9 +176,9 @@ Decided by the author on 25.12.2026: the history lasts 1000 years, and countries
 
 **Why not the rebels of the game (checked on 25.12.2026).** Nationalist rebels always belong to another race than the country, religious ones to another faith. But 89% of the people have the race and the faith of their country, and in 485 of 607 countries other races are under 5%. Weak control only speeds up rebels that exist. A new category of rebels is impossible, the list is fixed in the game. Nationalists of the country's own race can be made by script, but they are weak: of 15 such revolts 14 were over within a year. When the same kind of land became a country directly, 23 of 37 new countries were alive after 10 years and 18 after 20.
 
-**Not changed:** research and institutions, quarrels of the gods, schisms and heresies (their reserve of faiths would run out), necromancers, wars, and the lives of people. Assimilation stays blocked, or races would merge.
+**Not changed:** research and institutions, quarrels of the gods, schisms and heresies (their reserve of faiths would run out), necromancers, wars, and the lives of people. Assimilation stays blocked until stage 5.7b, which switches it on, slower between races.
 
-**Calendar.** Years 337 to 1337, so that no date has to be converted. A start in a year other than 1 has not been tried with our world; if it fails, run years 1 to 1001 and shift the dates by 336 at export. At the pace of the trial 1000 years take about 2.3 hours, probably more with 10 times as many events.
+**Calendar.** Changed by the author on 25.12.2026, after the first tests: the history runs from year 1 to 1337, not 1000 years. `calendar` in `data/simulation.yaml` holds both years. The first plan was: years 337 to 1337, so that no date has to be converted. A start in a year other than 1 has not been tried with our world; if it fails, run years 1 to 1001 and shift the dates by 336 at export. At the pace of the trial 1000 years take about 2.3 hours, probably more with 10 times as many events.
 
 - [x] **5.1 Raw goods generator**
   - Result: `data/raw_goods.yaml`, `tools/raw_goods.py` and their tests are in `main`; no warm goods in cold land except the anomalies.
@@ -186,25 +186,187 @@ Decided by the author on 25.12.2026: the history lasts 1000 years, and countries
 - [x] **5.2 🎮 Raw goods in the build**
   - Result: goods are chosen before the starting countries are placed; a save has the generated good in every location; no region loses half of its people in 25 years.
   - Verify: `python tools/validate.py goods --seed 1`
-- [ ] **5.3 🎮 Anomalies and mammoths**
+- [x] **5.3 🎮 Anomalies and mammoths**
   - Result: 1–2 cold locations per world grow magical rice, with a modifier that explains it and raises its output, and a country starts nearby; mammoths are a good of the cold, and a building makes ivory from them. Goods from the brainstorm that the author chooses are added the same way.
+  - Done: anomalies (both settled), four goods, three buildings, chosen by the author on 25.12.2026: Grief Silk, Gaitwood, Citizen's Repair Set. The hunters stood idle until they had a market: herds live where no market reaches. In the history the rule for new markets gives them one, in the test build the build itself.
   - Verify: `python tools/validate.py goods --seed 1 --special`
-- [ ] **5.4 Mixing**
+- [ ] **5.3a 🎮 Rich deposits**
+  - Decided by the author on 26.12.2026: some locations simply give more of their raw good, whatever it is. Many bonuses are small and a few are very large, along a normal distribution. The numbers are first guesses **[P]**:
+
+    | Bonus to the raw good | Above, in standard deviations | Locations of 20,893 |
+    |---|---|---|
+    | +25% | 2 | about 345 |
+    | +50% | 2.5 | about 100 |
+    | +100% | 3 | about 23 |
+    | +200% | 3.5 | about 5 |
+
+  - Vanilla has 41 such bonuses in `location_historical_base_values.txt`, from +10% to +500%, most often +25%. A bonus of +10% is what an ordinary building gives, so the scale starts higher.
+  - How **[P]**: four location modifiers with `local_raw_material_output`, drawn from the seed when the world is made. They have to be there before the history of 5.9 starts, so that countries grow around them. An anomaly of 5.3 gets no second bonus.
+  - To check in the game: that the modifier raises the output of every kind of raw good, and whether it raises food too.
+  - Result: a save has the drawn bonus in every chosen location; the same seed gives the same places.
+  - Verify: `python tools/validate.py goods --seed 1`
+- [x] **5.3b 🎮 Eleven unique places**
+  - Accepted by the author on 26.12.2026: plain and clear places, each once in a world, with a fixed bonus and a price, without counters, events or buildings. They take about 23 locations, 0.1% of the map. The numbers are first guesses **[P]**.
+
+    | Place | Where | Bonus | Price |
+    |---|---|---|---|
+    | The King at Knee Height | 1 mountain pass | Defence +50% | Everybody takes twice as long to cross, the owner too |
+    | The Headcount Wood | 3–5 forest locations side by side, with lumber | Lumber +100% | Development grows half as fast: a felled tree stands again by morning |
+    | The Deaf Forest | 6–10 forest locations side by side | Defence +25%, hostile armies move more slowly | No miracle works there, the owner's neither (from M6) |
+    | The Evening Pasture | 1 location with livestock, with fields to the east | Livestock +50% | Raw goods of these fields -25%, also across a border |
+    | The Downhill Road | 1 location | Trade +30% | Defence -25% |
+    | The Lake of Magic Fish | 1 location with fish | Fish +200%; neighbours with fish +25% | None: it is worth a war |
+    | The Mill of a Thousand Axles | 1 plain with grain | Grain +100% | Raw goods of the neighbours -10% |
+    | The Returning Shore | 1 ocean coast with fish | Raw goods +50% | Ships wear out near the shore |
+    | The Hill of Seconds | 1 hill with five or more neighbours | Raw goods of all neighbours +15% | Its own -25% |
+    | The Unseen Fortress | 1 open, flat location | A fort without a building | Development grows half as fast: the site is taken |
+    | The Warm Lake | 3 cold locations | A warm good, as winter rice in 5.3, +50% | None: it is worth a war |
+
+  - A bonus goes to the good that the location really has, and a price touches something that is really there. A forest needs several locations, or an army walks around it.
+  - How **[P]**: chosen from the seed after the raw goods, together with the neighbours, before the history of 5.9; at least 10 locations between two places; no second bonus from 5.3a. The modifiers are `local_raw_material_output`, `local_defensive`, `movement_cost`, `hostile_movement_cost`, `local_monthly_development_modifier`, `fort_level` and `local_navy_attrition`. The map data has no lakes, so the two lakes are only names on coast or land. No effect changes a climate, so the Warm Lake only gets a warm good.
+  - To check in the game: which modifier gives trade to a single location, and whether `fort_level` works without a building.
+  - Result: a save has all eleven places with their names, descriptions and modifiers; the same seed gives the same places.
+  - Verify: `python tools/validate.py places --seed 1`
+- [x] **5.4 Mixing**
   - Result: `mixing` drives the table above; with `mixing: 1` the build is the same as before; the bookmark, `accept`, `tech` and `--trend` take the first and the last year from one place.
   - Verify: `python -m pytest tests/test_simscript.py tests/test_history.py -q`
-- [ ] **5.5 🎮 Traits of the races**
+- **5.5–5.7a may start:** the brainstorming is complete, and the author chose on 26.12.2026. They have to be ready before the full run of 5.9, like 5.3a and 5.3b.
+- [x] **5.5 🎮 Traits of the races**
+  - Decided by the author on 26.12.2026:
+    - more room for a race on its home land (22 people per location instead of 18), less on bad land (14), and settlers choose home land twice as often;
+    - no race has a bonus or a penalty to growth: with `mixing: 10` it changes almost nothing;
+    - four races get a mechanic of their own first. Werebeasts: every 10 years the country chooses a shape, for crafts, for raids or for food and defence. Vampires: a blood tax on subjects of other races, at three levels. Undead: living citizens ask to be changed, one leaves for each one who joins. Humans: a craft learned from a friendly neighbour of another race.
   - Result: the traits that the author chooses after the brainstorm are in `data/races.yaml`, for a country, a location and a character; bonuses on a kind of land come from script, by the main race of a location. A run shows whether `location_modifier` and `character_modifier` of a culture work. No race fills the world in 100 years.
+  - Done with country modifiers and script (`data/race_traits.yaml`, `fu_races.txt`). The room on home and bad land is a location modifier of ±0.5, about a fifth: the game counts it together with climate and development. The two culture modifiers for locations and characters are not used, so not tried.
   - Verify: `python tools/validate.py data races`
-- [ ] **5.6 🎮 New catastrophes and uneven times**
-  - Result: the plain `cataclysm` and `doom` get causes and characters from the brainstorm, as chosen by the author; each kind has its own line in the log. Short and strong bonuses strike random countries, regions, kinds of land or goods, so that regions specialise; they exist only in the history, not in play. Spread between regions (people, towns, buildings, development) is measured with and without them.
+- [ ] **5.6 🎮 Upheavals**
+  - Decided by the author on 25.12.2026: stories and upheavals are two different things. An upheaval exists only in the history, has no story, choice or explanation, and may be crude. It is there to make unusual borders and empty regions and to give the AI something to play with, because at a normal pace little happens. The player looks at the map and thinks: something happened here. Catastrophes with a story are for the game after 1337, see the to-do list.
+  - Kinds, the author's first, the numbers are guesses **[P]**:
+    - a country grows about 10 times faster for some decades;
+    - everybody in a region dies, not only in a province or a subcontinent as now;
+    - food in a region is halved for some decades; the reverse too;
+    - a country falls apart into areas, provinces or single locations;
+    - **[P]** a country gets a much stronger army for a generation, and falls apart when that ends;
+    - **[P]** a people leaves its land and founds its country anew in empty land far away;
+    - **[P]** the borderland between two countries is emptied, or an area of small countries becomes one.
+  - Accepted by the author on 26.12.2026, the numbers are guesses **[P]**:
+    - the conqueror: a poor country of 1–5 locations gets a very strong army for 16 years;
+    - the idle throne: a huge country grows rich in the middle and poor at the edge, and the edge breaks away as small warlike countries;
+    - the empty march: the land between two enemies dies out;
+    - the age of iron: for some decades war is cheap on one continent and dear on another;
+    - the league of the small: tiny countries hold together against a big one;
+    - the slow country: collapses and disasters spare one country for 200 years.
+  - More kinds may come from the brainstorm of random events. Each kind has its own line in the log. The chronicle tells what happened, not why.
+  - Result: with and without upheavals, one run each of the same length: number and size of countries, the largest empty areas, enclaves, differences between regions in people, towns and development. No kind wipes out the world or lets one country take it.
   - Verify: `python tools/validate.py events DISASTER`
-- [ ] **5.7 🎮 Weather**
+- [x] **5.7 🎮 Good and bad years, weather**
+  - Decided by the author on 26.12.2026: the history needs a plain set of events first, such as a good and a bad harvest, and all of them are written to the log. Content for single countries is made from it later (see the to-do list). Magical weather with names and choices is for play.
+  - The log has to be ready before the full run: what it does not record is lost. A `DISASTER` line has only the place, and the chronicle gives it to the country that owns the place at the end. The country of that time has to be in the line too, and good years, crafts and trade need lines of their own **[P]**.
   - Result: weather brings good harvests, floods and magical storms, in the history and in play. The game has `start_weather_system` (fronts, cyclones, tornadoes along a route) and calls `on_storm_reached_location` for every location that is reached; vanilla leaves that hook empty. Our effects go there, with `add_extended_winter` for long winters. First check what the game's own monsoons cost in time per year.
+  - Done: ten kinds of good and bad years in `data/years.yaml`. The monsoons cost nothing measurable. Floods and harvests are modifiers; only storms use the weather of the game.
   - Verify: `python tools/validate.py events WEATHER`
+- [x] **5.7a 🎮 Gods quarrel when their followers fight**
+  - Decided by the author on 26.12.2026: as on earth, so in heaven. Now `fu_quarrels` picks two gods at random once a year.
+  - How **[P]**: a quarrel takes a pair whose followers were at war with each other in that year, and peace between gods a pair whose followers were not. Keep the number of quarrels as it is: with far fewer of them almost no gods are enemies, and schisms disappear. Without a fitting pair the old random choice stays.
+  - Result: most quarrels of a century have a war behind them; the numbers of quarrels and of schisms stay about the same.
+  - Verify: `python tools/validate.py events GOD_REL`
+- [ ] **5.7b 🎮 Peoples inside the races**
+  - Decided by the author on 26.12.2026: "race = culture" leaves no room for relations between groups of one race. A race becomes a culture group, and a culture becomes a people of that race.
+  - **Slots.** Each race has a number of prepared cultures (`fu_orc_1`, `fu_orc_2`, ...), because the generator has to write them before the game starts. About 60 are in use in year 1, more for the numerous races, one for the undead; the rest are spare **[P]**. A race has one language, and each people has a dialect of it with names of its own **[P]**.
+  - **A new people** appears in the history by an event. The reason is distance: a part of a people that lives far from the rest of it takes a free slot of its race. The distance and the smallest size have to be measured **[P]**.
+  - **A small people disappears.** When few of its members are left, a script turns them into the nearest other people, of the same race if there is one **[P]**, and the slot is free again. Before it is used again, the old views and the lists of accepted, tolerated and discriminated peoples are cleared **[P]**.
+  - **Log.** The birth and the end of a people have a line each, with the slot, the date, the place and the parent. One slot can hold several peoples in a history, so the story belongs to the life of a people and not to the slot.
+  - **Relations between peoples** change by a script of their own: living in peace side by side, wars, religion and chance. The game has five steps, from enemy to kindred (`change_cultural_view`).
+  - **Assimilation is switched on**, between races too: an elf can become an orc in the second generation. This agrees with the canon, where a child inherits the race of one of its ancestors.
+    - Between races it is slower. Checked in the files on 26.12.2026, not in the game: there is no separate speed for other groups, but a shared group has a bonus of its own, `ASSIMILATION_SHARED_CULTURE_GROUPS_MODIFIER` (0.3), and a shared language another, `ASSIMILATION_SAME_LANGUAGE_MODIFIER` (0.5). The game lists all bonuses as percentages of one sum. So `global_pop_assimilation_speed_modifier` of the faiths goes from -10 to about -0.9, and the bonus of a shared group up to about 1.2 **[P]**: before the other bonuses about 10% of the usual speed between races and 180% inside one.
+    - Being discriminated adds 0.5 and views up to 0.6 more, so the real difference is smaller. A test has to measure it.
+    - Exceptions **[P]**: nobody becomes a vampire or an undead this way, so their faiths keep -10; otherwise the subjects who pay the blood tax would turn into vampires. Undead in other countries do not come back to life: try `culture_locked` on their faith.
+    - The main people of a country may change too, by the action of the game `change_primary_culture`; for now to a people of the same race only **[P]**.
+  - **Persecution.** When the state assimilates a people that is on bad terms with it, people do not simply change: some die, some flee to a country that accepts them, and the land goes to settlers of the peoples in favour. The shares are to be chosen **[P]**.
+  - **Names** are given after the history, by the generator, from what happened to the people:
+    - a random word or a nickname: Battle Orcs;
+    - the town or land where they began: orcs of such a town;
+    - the kind of land: Mountain Orcs;
+    - the way of life: Sly Orcs, if they lived in towns and traded.
+  - **Bonuses.** The race gives the first one and the people the second: orcs are strong and get more raw goods; steppe orcs also breed horses well, mountain orcs also mine ore well.
+    - By its description (`00_culture_groups.info`) a group takes `country_modifier`, `location_modifier` and `character_modifier`, like a culture. Vanilla uses it almost only for the demand for goods, so test it. If it does not work, each people carries both bonuses.
+    - The modifiers of single goods, such as `local_horses_output_modifier` and `local_iron_output_modifier`, belong to a location, so they need `location_modifier`.
+    - Bonuses are written in the files before the game starts, and during the history nobody knows yet who will live in the mountains. So in the history only the bonus of the race works, and a people gets its own at the export **[P]**.
+  - To change in the mod: everything that asks for the culture of a race (home land, crafts, blood tax, undead, settlers) asks for its culture group; the export and the checks count races by group. The build for the history and the build for play use the same slots.
+  - Result: a run of 100 years has births, ends and a reused slot in the log; peoples of one race are on different terms; people change inside a race several times faster than between races; no race disappears because of it, and there are still at least 10 living ones.
+  - Verify: `python tools/validate.py events PEOPLE`
+- [ ] **5.7c 🎮 Names of countries and peoples**
+  - Decided by the author on 26.12.2026. Now every country is called like a town. One generator with one dictionary names both the peoples of 5.7b and the countries, after the history, when the world is exported.
+  - **Order of work.** The log lines below have to be ready before the full run of 5.9: what the log does not record is lost. The names themselves may be made later.
+  - **Log, for M5, before the full run of 5.9.** Checked on 26.12.2026 on the logs of world 1; the hooks were only read in the files, not tried. The lines `PEOPLE`, `SCHISM`, `HERESY` and `CONVERT` are enough as they are.
+    1. **A number for the life of a country.** The game gives the tag of a dead country to a new one: in the long run about 3 of 4 tags were used again, some 20 times. A counter gives every country a number at its birth; it is kept in a variable of the country, stands in the lines of its birth and end, and goes into `world.json`.
+    2. **Every birth has a line.** 12 of the 607 countries of year 101 have none, because the game made them and not our script, and 6 more have a first ruler much younger than their line, so the tag seems to have changed hands. The yearly pulse can give a number and a `SPAWN` line with the reason "other" to each country without one.
+    3. **People and faith of the country** in the line of its birth.
+    4. **The end of a country:** number, people, last capital, who took it, how, and the largest number of locations it ever had. The last one is a variable that the yearly pulse raises. Hook: `on_annex`, which comes before the annexation (`scope:target` is the victim); to check whether it also comes for a civil war and for a country without land.
+    5. **Moves of the capital:** `on_capital_moved`, with the old and the new place.
+    6. **The ruling house** needs no line: the save of 1337 still has the first ruler, also of countries from year 1. Checked on 26.12.2026: for 1,598 of 1,803 countries the first ruler begins on the day of the birth line. The other 205 have no line of their own (9) or took over the tag of a dead country without a line (196: the first ruler is younger and the country began in another place). That is point 2. About 4% of the first rulers have no house.
+    7. **Great battles and sieges,** for the works of art (see the ideas at the end): date, place, winner, loser, both commanders and the losses. Hooks: `on_great_battle_won` (scopes `actor` and `target` are the two armies, with the killed and the lost) and `on_siege_won` (country, place, leading general). Only read in the files. To check: how many lines 1,336 years give; if too many, only the battles above a number of dead and only the sieges of capitals **[P]**.
+    8. **New towns and the terms of peace,** also for the works of art. A line when a village becomes a town or a town a city (`on_location_changed_rank`). `WAR_END` has only the winner and the loser: add how many places changed hands and one of them, the largest **[P]** (`on_took_location_in_peace_treaty`: root = winner, `scope:location`, `scope:loser`). Only read in the files.
+    9. **Subjects** (author, 26.12.2026): a country becomes the subject of another, with the kind of subject; it gets a new overlord, or is free again. Hooks: `on_dependency_gained` (root = the subject, `scope:overlord`) and `on_transfer_subject`. No hook for freedom was found, so the yearly pulse has to notice it **[P]**. The destruction of a country is the line `END` of point 4. Only read in the files.
+  - **Rules:**
+    - peoples are named first, then countries, from the oldest to the youngest, also those that are gone, because heirs need their names;
+    - a name is given once, from facts dated up to the founding, and the reason is stored as one sentence;
+    - a fact gives a name only when the neighbours do not share it;
+    - a country never has the bare name of a town (the kind "Capital" below makes an adjective of it), and made-up country words have endings that towns cannot have;
+    - a name survives a new capital, dynasty, race, faith and rank. Two exceptions: a necromancer revolution renames the country, and one nickname or name after the capital may replace the first name before 1337.
+  - **Kinds of the first step:**
+
+    | Kind | Example | Who |
+    |---|---|---|
+    | Land | Salt Ford / Солебродье | Everybody |
+    | Made-up word | Orremar / Орремар, from the syllables of its people | Everybody |
+    | Family | First Field founds Sea Field / Первополье, Мореполье | Daughter countries and colonies |
+    | Old name | Third Orremar / Третий Орремар; Undergimmar / Подгиммарье | Heirs of a dead country; a new race in its ruins |
+    | People | Grukans / Груканы | A country where almost everybody is of one people; hordes more often |
+    | Capital | Saltford Empire / Солебродская Империя, like the Roman Empire: the adjective of the city and the word of the state | A state that grew out of one city, or a large one whose capital stands far above its other towns; for the second this replaces the first name **[P]** |
+
+  - Later, when the map of the first step is clear: names from the faith, from the ruling house (vampires), office words of the necromancers, events, nicknames of countries and dry clauses in long names.
+  - **A rare fact nearly always wins** (author, 26.12.2026; the principle is from Stellaris). Every kind has a weight, and a special fact, such as a republic of necromancers, the rule of vampires or the ruins of a foreign capital, weighs many times more than the usual kinds. The limits on shares do not apply to it **[P]**.
+  - **Word of the state** (author, 26.12.2026). The long name gets a word by the way of life and the government: Trade League / Торговая Лига for traders, Cloister / Обитель for a temple, Grukan Horde / Груканская Орда for a horde. The words are examples **[P]**. The name of the country stays when the word changes.
+    - The game has this already: `customizable_localization/country_ranks.txt` picks the word by rank, government, reform, culture and religion, `country_name_construction.txt` the order of the words. Each word needs its Russian gender and cases.
+    - Check first, in the game: whether a mod can add its own words without replacing the whole file, and whether the word changes after a change of government.
+    - Not taken from Stellaris: descriptions such as Great or United, which say nothing.
+  - **Names after the capital** (author, 26.12.2026). Such a name also stays when the city is lost: a Saltford Empire without Saltford is a story of its own. The game needs a short name too, for texts without the word of the state; which one is open.
+  - The shares of the kinds are upper limits, not targets **[P]**: in world 1 only 46 of 607 countries have a known parent, so what is missing goes to land and made-up words.
+  - **Russian.** The long name keeps the name in the nominative, as the game does. The adjective is a stem on -ск, to which the game adds the ending; now it is the bare name. The build writes the gender and the cases of every country, or the game says "Первополье объявила".
+  - **Rude syllables stay** (author, 26.12.2026): they add flavour. `data/names.yaml` is not changed, and the generator does not reject a name because it sounds rude.
+  - **How it is built.** `tools/facts.py` turns the world, the log and the map into one file of facts: lives of countries, peoples, faiths, places. `tools/naming.py` turns the facts into names and never reads a save, the log or the files of the game, so it can be written and tested without the game. It names peoples, countries and faiths (5.7d) in one go, and the same seed gives the same names.
+  - The dictionary in both languages is ordered: landforms, front words, words for peoples, endings of country words.
+  - Result: no country has the bare name of a town; no two names are the same in either language; every name has a stored reason, an adjective, a gender and all Russian cases. Every way of life has its own word of the state. The author looks at the map of a world and approves it.
+  - Verify: `python tools/validate.py names --seed 1`
+- [ ] **5.7d 🎮 Names of faiths**
+  - Decided by the author on 26.12.2026. Now all faiths follow one pattern, "<object> of <god>" (Sheaf of Zarim, Forge of Zarim), so they look alike and do not show what is special about the god.
+  - **Kinds:**
+
+    | Kind | Which faith | Example |
+    |---|---|---|
+    | By the god | The largest faith of a god | Ostarianism / Остарианство |
+    | By an aspect of the god | The other faiths of the god | Forgotten Grudge / Забытая Обида; Five More Minutes / Ещё Пять Минут |
+    | By an object, as now | Some faiths, for variety | Campfire of Vornan / Костёр Ворнана |
+    | By the quarrel | The sides of a schism | True Ostarianism, Other Ostarianism / Истинное Остарианство, Иное Остарианство |
+    | By the teaching | Heresies | Silent Prayer / Тихая Молитва, without the name of the god |
+
+  - **Rules:**
+    - a name is given once. The name of a schism or its description shows from whom it parted;
+    - the strangest aspect gives the name, not the strongest: "Useful emptiness" is better than "Death";
+    - no two faiths of a world share a name in either language;
+    - at most one name that is a whole phrase for each pantheon, and no name after the god for goddesses called Sharia or Maria **[P]**;
+    - names are given after the history, when the world is exported, like those of countries. Then it is known which faith is the largest. The spare faiths that may still wake up in play get names too **[P]**.
+  - **Russian.** Every faith and pantheon needs the stem of an adjective, because the game adds the ending (292 of 293 vanilla faiths have a stem on -к). Now it is the bare name, which gives "Сноп Заримаой". The stem of a name of several words is short and written by hand.
+  - The dictionary is ordered: two names for each of the 114 aspects, the rule for a faith named after a god, words for the sides of a schism, stems for the heresies and the outcasts. The phrases for the aspects may also help with the descriptions of the gods (`TODO.md`).
+  - Result: every faith, pantheon, heresy and outcast faith of a world has a name of its own and an adjective stem in Russian; the author reads the list of world 1 and approves it.
+  - Verify: `python tools/validate.py names --seed 1`
 - [ ] **5.8 🎮 Tuning, 100 years**
-  - Result: people and land are on the way to the limits of SPEC 9.5; disasters are frequent and do not wipe out the world; land changes hands about 10 times as often as in the trial, and races and faiths are more mixed. Technology is on the way to 62 advances in 1000 years; if not, only `RESEARCH_COST` changes. Change one number at a time.
+  - Result: people and land are on the way to the limits of SPEC 9.5; disasters are frequent and do not wipe out the world; land changes hands about 10 times as often as in the trial, and races and faiths are more mixed. Technology is on the way to 62 advances in 1337; if not, only `RESEARCH_COST` changes. Change one number at a time.
+  - So far: measured on the long run instead of a century. Land changes hands 2 to 3 times as often as in the trial, not 10. Still to tune: the number of countries, the swings of people and empty land, the cost of research. Numbers in KNOWN_ISSUES.
   - Verify: `python tools/validate.py accept --trend --name mixing`
-- [ ] **5.9 🎮 The history, 1000 years**
+- [ ] **5.9 🎮 The history to 1337**
+  - First run, 25–26.12.2026: years 1 to 1101 in 7 hours, without 5.5–5.7. Stopped there by the author's decision; the last 236 years were left out. Year 1101 passes every limit of SPEC 9.5, after the author raised the one for countries from 1500 to 1800. Not exported.
   - Result: the world passes acceptance, with towns, at least 10 living races, 2 necromancer republics and at least one schism; the run time is measured. The world is exported again with the commands of M4. SPEC 9.2, KNOWN_ISSUES and DEVELOPMENT_NOTES describe this run.
   - Verify: `python tools/validate.py accept --seed 1`
 
@@ -232,7 +394,7 @@ Decided by the author on 25.12.2026: the history lasts 1000 years, and countries
   - Result: follows SPEC 5.5; at most one request a year.
   - Verify: `python tools/validate.py ai`
 - [ ] **6.8 🎮 Full necromancers**
-  - Result: conversion, purity, shield and both movements work.
+  - Result: conversion works; nine movements with their bonuses, the limit of 300 points, the shield, elections and movements of characters work as in SPEC 7.3 and are shown in a window of their own.
   - Verify: `python tools/validate.py necromancers`
 - [ ] **6.9 🎮 Full vampires**
   - Result: blood tax and outcast penalties work.
@@ -264,3 +426,34 @@ Decided by the author on 25.12.2026: the history lasts 1000 years, and countries
 - [ ] **7.7 Release**
   - Result: the package is complete; it is published only after the author approves.
   - Verify: `python tools/validate.py release`
+
+---
+
+## To do: ideas not yet in a stage
+
+Collected on 25.12.2026 from the author's draft of the setting. Nothing here is scheduled. An idea moves into a stage when the author chooses it.
+
+**Being worked out**
+
+- [ ] Events between gods (for M7), such as a god who leaves its pantheon: see `TODO.md`. Quarrels over the wars of their followers are stage 5.7a.
+- [ ] Content for a country from its own history (author, 26.12.2026). Example: famines struck a country in the history, so it learned to farm better and has an advance of its own with +10% food. The same for wars, crafts, trade and so on. The game has advances for single countries (`country_*.txt`), so the export can write them **[P]**.
+- [ ] More unique places, with counters, buildings, goods and decisions of their own, from the list of ideas. The first eleven plain ones are stage 5.3b.
+
+- [ ] **Art that remembers** (author, 26.12.2026). Paintings, statues and chronicles show what happened in the history: "our army at A beats the army of B in the year C". Such facts are mixed with the general texts of the game.
+  - Not only battles (author, 26.12.2026): the founding of a country or a town, a cataclysm, a peace treaty and so on.
+  - Before 1337: the game places works of art at the start from `main_menu/setup/1337/11_art.txt` (type, place, origin, quality, date, key), so the export can give each one a name and a description of its own **[P]**. In play a work made by script (`create_art`) takes a key too; whether its text can name a country or a place is to be checked **[?]**.
+  - Needs the battles and sieges in the log: stage 5.7c.
+  - The log has the names of commanders in English only. The Russian name comes from the lists of names; one that is not there is transliterated by the script (author, 26.12.2026).
+- [ ] **Special bonuses** by race, people, language, faith, customs and history, strong rituals for favour, and larger mechanics (author, 26.12.2026). Being collected; nothing is chosen yet.
+
+**For the first version**
+
+- [ ] Names, descriptions and small twists of miracles for the 89 aspects that use the template of their sphere.
+- [ ] Voices of the gods: answers to a fulfilled, bargained, refused or pretended demand.
+
+**Later**
+
+- [ ] Rules of intuitive magic: which rumours come true, and how priests dilute them.
+- [ ] Demigods, secret cults, international orders, small antitheist heresies.
+- [ ] Great crises: man-made plague, necromantic revolution, public apotheosis.
+- [ ] Races of groups 2–10.

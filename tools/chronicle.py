@@ -16,7 +16,8 @@ from worldfiles import join, loc_file
 
 DATE = slice(0, 3)
 TIRED = 0.96                   # each further event of the same kind counts a little less
-FOUNDING = {"start": "founded", "daughter": "daughter", "overseas": "overseas", "collapse": "heir"}
+FOUNDING = {"start": "founded", "daughter": "daughter", "overseas": "overseas", "collapse": "heir",
+            "control": "heir"}
 SIMPLE = {"WAR_START": "war", "WAR_END": "victory", "CIVIL_WAR": "revolt", "COLLAPSE": "collapse", "SCHISM": "schism",
           "HERESY": "heresy", "RACE_EXTINCT": "extinct"}
 ROMAN = ["", "", "II", "III", "IV", "V", "VI", "VII", "VIII", "IX", "X", "XI", "XII", "XIII", "XIV", "XV", "XVI"]
@@ -107,7 +108,15 @@ class Teller:
             tree = mapdata.hierarchy().get(where)
             wide = {"pandemic": 2, "doom": 1}.get(details)          # a region, a subcontinent
             name = self.places[tree[wide]] if wide is not None and tree else place
-            return self.entry(date, details, (self.data["locations"].get(where, {}).get("owner"),), where=name)
+            now = self.data["locations"].get(where, {}).get("owner")
+            then = self.country(who, date)[1] if who else now       # older logs have no country here
+            return self.entry(date, details, (then,), where=name)
+        if kind == "UPHEAVAL":
+            tree = mapdata.hierarchy().get(where)
+            wide = {"silence": 2, "hunger": 2, "plenty": 2, "iron": 0, "ledger": 0}.get(details)      # a region, a continent
+            a, x = self.country(who, date)
+            name = self.places[tree[wide]] if wide is not None and tree else place
+            return self.entry(date, f"up_{details}", (x,), where=name, **({} if wide is not None else {"who": a}))
         if kind == "GOD_REL":
             return self.entry(date, details, who=self.gods[who], whom=self.gods[whom])
         if kind == "RACE_EXTINCT":
@@ -149,7 +158,7 @@ class Teller:
             out.append(self.entry(settled[-1], "settled", (tag,), who=name, n=len(settled)))
         for t in terms:
             who = self.person(t["character"])
-            if who and back(t["start"]) > (1, 1, 1):
+            if who and back(t["start"]) > back(self.data["history_from"]):
                 number = t["number"] or 0
                 title = {lang: v.replace(" ", f" {ROMAN[number]} ", 1) if 1 < number < len(ROMAN) and " " in v else v
                          for lang, v in who.items()}

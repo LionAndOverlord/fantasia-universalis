@@ -31,6 +31,7 @@ python tools/segment.py NAME --mods fu_probe --months 301 --saves "2|26" --optio
 
 - 600 countries without graphics: 4–5.4 GB. With graphics: 12–13.4 GB. The computer has 16 GB.
 - `segment.py` stops its own game when less than 5 GB can still be promised to programs, counting the growth of the page file.
+- The page file grows on the disk, and the game itself makes it grow by 13–14 GB. So the free disk counts: with 20 GB kept free the guard ended two runs for nothing (26.12.2026); now it is 12 GB. `compact.exe /c "/s:<folder>" /exe:xpress16k /q /i` makes saves about 3 times smaller, and all tools still read them.
 
 ## Files and setup
 
@@ -52,6 +53,7 @@ python tools/segment.py NAME --mods fu_probe --months 301 --saves "2|26" --optio
 
 - `debug_log = "FU|[GetDateString]|TYPE|..."` writes a line to `debug.log`. The date looks like `1 January, 1`.
 - To change a value in a global variable map, remove the key and add it again.
+- A save keeps the numbers of a variable map times 100,000, and one below zero as 2**64 minus it. `fixed` in `tools/export.py` reads both; before 26.12.2026 the export turned every dislike between gods into a huge liking.
 - Variables work on a country and on a religion, but not on a god. For gods use a global map with the god as the key.
 - **Text in `debug_log` sees `THIS` and global variables, but neither `ROOT` nor saved scopes** (they give empty text without an error, or a data error). Put the sides of an event into global variables first: `[GetGlobalVariable('fu_who').GetCountry.GetTag]`.
 - Keys in text: `Country.GetTag`, `Location.GetTag` (its `GetKey` is only a number, and so is that of a religion). A flag in a variable prints with `GetFlagName`, but is translated if the texts have a key with the same name: `flag:fu_faith_01` became "Loom of Namilia", so our ids go without `fu_`.
@@ -116,42 +118,96 @@ python tools/validate.py setup fu_sim
 - `tools/mapdata.py` reads neighbours, coasts and distances from the map picture (about 10 seconds) and keeps them in `.run/cache/map.json`.
 - `tools/spawns.py` places the countries. The quota of a place goes by subcontinent: by continent alone the tropics stayed almost empty.
 - `countries.yaml` lists tag, name, location, race, faith and government. Like `world.yaml`, it is the source for a played world.
-- `python tools/raw_goods.py --seed 1` compares the raw goods of a world with vanilla. `raw_goods.of_world(seed)` is what the build uses: without mammoths and anomalies until they have script of their own. `python tools/validate.py goods` compares the build and the saves of the run `goods` with it.
+- `python tools/raw_goods.py --seed 1` compares the raw goods of a world with vanilla. `raw_goods.of_world(seed)` is what the build uses. `python tools/validate.py goods` compares the build and the saves of the run `goods` with it.
 - The game accepts a good in a place where its `location_potential` is false: after 25 years all 20,893 locations still had ours, and there was no new message in the logs.
 - After a change of `data/raw_goods.yaml` make the worlds again (`tools/worldgen.py`): the faiths of the countries depend on the goods.
 - A law that a country may not have is removed at the start with a message in `government.cpp`. Theocracies need `celibacy` and `heir_special_succession`.
 - A culture whose `tags` have no match for the sound of its people gives an error in `audio_culturetype.cpp`. Copy a whole set of tags from a vanilla culture.
 - Every religion group needs texts for `_ADJ` and `_desc` as well.
 
+- An error of a vanilla hook can depend on the world: `location:venice = { owner = ROOT }` gave 30,000 errors in 25 years as soon as nobody lived in Venice. Such hooks go to `disable` in `mod_src/common/vanilla.yaml`.
+
+## Goods of our own
+
+```
+python -m pytest tests/test_goods.py -q
+python tools/validate.py goods --seed 1 --special
+```
+
+- `data/goods.yaml` describes a good, its buildings and who wants it; `tools/goods.py` writes everything the game needs: the good, demand of the pops, ten modifier types with icons, buildings, texts. A raw good also needs an entry of the same name in `data/raw_goods.yaml`, which takes its locations from vanilla goods.
+- The vanilla file `pop_demands.txt` is replaced as a whole, because the demand for a good can only be written there.
+- Pictures are copied from the game into the build, never into git.
+- The game checks the profit of each recipe at base prices and reports it when it is not 20%, give or take one. A test does the same before the build.
+- Countries build little in their first century (about 800 buildings on 6000 locations), so a missing building proves nothing. The build `fu_quick` starts with three of each of our buildings and feeds their markets; `goods --special` reads the run `quick` for them.
+- Inputs that are missing leave a building standing with `input=0` in the save. Nobody makes tools at first, so vanilla farming villages stand idle too.
+- While loading, the game lists the recipes of every building through `production_methods.cpp`. Those lines are not errors; `errorlog.py` knows them.
+- A country that starts beside an anomaly is placed before all others, so any change there moves the other countries too.
+- A place in harsh land cannot feed the usual number of people: in 25 years subpolar and arctic starts lost half of them, arid ones a quarter. `HARSH` in `tools/simworld.py` starts them with fewer.
+
 ## History simulation
 
 ```
-python tools/segment.py quick --mods fu_quick --months 301 --saves "2|11|26"
-python tools/segment.py trial --mods fu_sim --months 1201 --saves "2|26|51|76|101" --option=-seed --option=1
+python tools/segment.py quick --mods fu_quick --months 301 --saves "2|6|11|26"
+python tools/segment.py mixing --mods fu_sim --months 1201 --saves "2|26|51|76|101" --option=-seed --option=1
 python tools/eventlog.py quick SCHISM
 python tools/accept.py SAVE
 python tools/validate.py events EXPAND
-python tools/validate.py accept --trend
+python tools/validate.py accept --trend --name mixing
 ```
 
 - The rules are in `mod_src/sim`, the numbers in `data/simulation.yaml`, and what depends on the world comes from `tools/simscript.py`.
 - `events` and `outcasts` look at the run `quick`, `tech` and `accept --trend` at `trial`, `accept --seed 1` at `world_1`; another run with `--name`.
 - `create_rebel` accepts only the game's own categories: an unknown one gives `Failed to read enum! Type: "ERebelCategory"`. With `category = nationalist` it takes the country's own culture too.
 - A run with `--load` can end with the state `crashed` in `summary.json` although all saves were made: no `gametimer` file appears after a loaded save. Look for the last save and a new folder in `.run/userdir/crashes`.
+- `calendar` in `data/simulation.yaml` holds the first and the last year. Saves are asked for by these years: `--saves "2|26|51|76|101"` for a century (1201 months end in January 101). Years of rules, such as `schism_year`, are counted from the start of the history.
+- `mixing` runs settling, new countries, collapses, civil wars and disasters in so many months of a year (`fu_mixing.txt`, made by `tools/simscript.py`). `per_step` and `shorter` say how the rates follow it. With 1 the build has the old rates; `fu_quick` always uses 1.
+- **The game makes a whole per cent of every chance.** It cuts the fraction off a plain number (0.9 never happened in 10,000 rolls, 1.8 happened as often as 1) and rounds a computed one to the nearest. `random_list` takes whole weights only. Up to M5 this silently switched off pandemics, collapses, our civil wars and one rule of the great cataclysms at real rates. `ROUNDING` in `tools/simscript.py` adds a random fraction, after which 0.3, 0.9 and 1.8 happened 29, 92 and 184 times in 10,000. A test refuses any other fraction of a chance.
+- A country made by `create_country_from_location` on newly settled land gets the race that the map files give to that land, not the race of the settlers. `fu_found_country` sets it, and brings some people of the ruling race when all settlers are of a minority.
+- `change_country_color` takes only a named colour (`main_menu/common/named_colors`). Given another country's colour it paints the country magenta (255 0 255), the sign of a missing colour: so it was with all new countries up to the first long run. `fu_new_color` picks one of 240 names of ours; after 25 quick years no colour had more than 12 countries, dead ones included.
+- Raw goods: `rgo_level` is the built levels (`max_raw_material_workers` in the save, lowered by `change_max_raw_material_workers = -1`), `rgo_workers` the workers in thousands. `max_rgo_workers` is what a place could have, at least 1 everywhere, also in the sea.
+- Without market access a location has no tax base. Look at the tax base and the number of markets as well as at people and land.
+- A timed modifier in a save keeps its size. When its definition changes, give it a new key, or old saves apply the new effects at the old size (25.5 times here).
+- The game's own population limit is far above any history: people use 18% of the capacity of owned land in 1101 and 27% in vanilla in 1338 (`.run/cap.py`, rivers left out). Above it growth is capped at zero, near it growth loses 0.5% a year. Food does not limit either: 2% of provinces had an empty store.
+- A test that reads the script catches `|$name$` in a log line; it did so three times in one day. Write `| $name$`, or write the word out.
+- An argument of a scripted effect cannot be a block: `fu_x = { amount = { -30 -10 } }` fails with "failed for unknown arguments" in `error.log`, and the call is dropped. Until 26.12.2026 the quarrels of the gods were logged but changed no opinion. Put the number into a local variable first.
+- The monsoons of the game cost no measurable time: months with them take 2.2 to 2.6 s in year 1165, the others the same.
+- Script can be measured in a minute: a loop of 10,000 rolls in a file of its own in `../fu_quick`, one `debug_log`, and `segment.py --months 2`.
 - To try something once, put a file into `../fu_quick/in_game/common/on_action/` after the build. The next build removes it.
 - `num_locations > 1` is false for everyone at the start: all countries have one location.
 - Research goes at a steady pace, so its cost can be set from a century: at the vanilla cost of 25 the probe world learned 22 advances in 50 years and all of them by 200.
 - `owner = { abandon_location = prev }` from a location makes it ownerless. A country that loses its last location is gone; if it was at war, the game's own hook complains about `scope:winner`. `errorlog.py` expects that message.
 - **A run clears the folder of its name in `.run/results`.** Copy a save elsewhere before reusing a name. The saves in `world_1` (years 2–76) were made with older rules of growth, disasters and faith opinions: start the full run from year 1, do not continue it from them.
 - Build `fu_sim` before a run, and not while the game is loading it or somebody is playing it. Run one game at a time: all runs use the same user folder.
-- The full run (3.11): `python tools/segment.py world_1 --mods fu_sim --months 16033 --saves "2|26|51|...|1326|1337" --limit 10 --option=-seed --option=1` with every 25th year in `--saves`. An interrupted run goes on with `--load SAVE`; do not load a save of another build.
-- Change one number at a time in `data/simulation.yaml` and look at `quick` first (6 minutes), then `trial` (15 minutes). `quick` shows that a rule works, not how often it will at real rates.
+- The full run: `python tools/long_run.py world_1 --mods fu_sim --last 1337 --step 200 --saves "2|26|51|101|151|...|1301|1337" --option=-seed --option=1`. It closes the game every 200 years and goes on from the last save, which frees memory; `--resume` goes on after an interrupted run. Do not build `fu_sim` until it ends: every part loads the build again, and `validate.py goods` builds it too.
+- While a game of a late century runs, do not read a large save: the memory guard stops the game (it happened twice).
+- What it needs: 9.7 seconds a year in the first century, 18 in the second, 25 to 27 from year 500 on, 7.0 hours to year 1101. Saves grow from 32 to 565 MB. Have 40 GB of disk free and close other programs.
+- **Without internet a run goes on, but a new start does not:** Steam opens a window about cloud saves and waits for a click. A script that restarts the game after a stop cannot get past it.
+- `debug.log` has one line `FU_STATE` a year, the quickest look at a long run. It counts the people inside countries; `accept` counts everybody, about 10% more.
+- Reading a save of 500 MB takes about 2 minutes and several GB of memory. Read them one after another; `accept --trend` holds three at once.
+- The world of the long run (seed 1, `mixing: 10`):
+
+| Year | 101 | 301 | 501 | 701 | 901 | 1101 |
+|---|---|---|---|---|---|---|
+| Countries | 1033 | 1804 | 1725 | 1563 | 1698 | 1743 |
+| People, millions | 71 | 146 | 202 | 106 | 139 | 208 |
+| Empty land, % | 66 | 45 | 44 | 62 | 54 | 39 |
+| Advances, median | 4 | 18 | 32 | 48 | 62 | 63 |
+| Towns and cities | 0 | 0 | 25 | 76 | 221 | 405 |
+| People of another race than their country, % | 17 | 32 | 37 | 42 | 44 | 47 |
+| Of another faith, % | 8 | 18 | 21 | 14 | 13 | 10 |
+
+- All 12 races were alive at the end, the smallest are vampires (0.4%) and trolls (1.0%). No country had more than 1.3% of the people. In all 1125 years: 1223 collapses, 47 great cataclysms, 36 pandemics, 15 schisms.
+- Land with a new owner in 25 years: 18% in 51–76 and 25% in 76–101; in the trial without mixing it was 7.8%.
+- Change one number at a time in `data/simulation.yaml` and look at `quick` first (7 minutes), then a century (18 minutes). `quick` shows that a rule works, not how often it will at real rates.
 - Settling is quick at first and then steady: 960 `EXPAND` in the first 25 years, then 330–480 in each following 25. By year 101 countries own 2774 of 20,893 locations, with a median of 4 and at most 23.
 - `accept.py` can be run on any save. Before 1337 it fails on people, technology, empty land and necromancers; that is expected. Use `accept --trend` there.
 - A settlement of 1–5 thousand people grows by about 2% a year, a full location (10 thousand and more) by 0.2%. Without great cataclysms a model of the settlement gives only about 10% empty land in 1337.
 - The game has its own replay, the Campaign Timeline (button in the right panel). By its description it shows how borders and rankings changed; every save keeps data for it in `timeline_manager`. Not yet seen working on our saves.
 - To play from a save of a run: `-loadsave NAME` with our `-userdir`, without `-handsoff` and `-nographics`.
 - A vanilla country knows 62 advances in 1337, not the 17 that `starting_technology_level` suggests.
+
+- **Results of 26.12.2026.** The full run 1–1337 took 10 hours in 8 parts and ended with 780 million people and 2305 cities, because the discounts of the young world let cities snowball. The years 1201–1337 again with disease growing with the population, shrinking towns and fading discounts: 421 million people, 684 cities, 951 towns, 75,329 building levels, tax base 34,336 (vanilla in 1338: 355 million, 265, 751, 49,404 and 12,671). No further tuning before the peoples of 5.7b (author).
+- `location_rank = location_rank:town` is also true or an error for seas and wasteland, which have no rank. The first rule for shrinking towns made 7700 of them into towns. Ask `is_ownable = yes` first.
 
 ## Export to 1337
 
@@ -178,6 +234,11 @@ python tools/export.py compare --seed 1                 the first day in the gam
 - Every country needs `marriage_law` and `heir_religion_law`; rebels that became countries do not have them in the save.
 - A town that shrank keeps buildings that a village cannot have. The setup refuses them, so the export drops them (9 hospitals).
 - Countries that were born during the history get tags of our own, because the game uses `AAA..` again in play.
+- **A world of 1337 is much larger than the trial:** `world.json` 75 MB, 62,444 persons, 1803 countries. Extraction takes 2 minutes (one of them for reading the save), the build 80 seconds, the start of the game 70 seconds and 4.9 GB.
+- What only the large world showed: land status `colonized` (our `colony`); reigns in the save that end before they begin; a crash from the subject type `colonial_nation` in `12_diplomacy.txt`; and one person of 62,444, `fu_c_167799481`, whose key the game took for a word of its own (`Unexpected token: name` at the next line, and the person is lost). `compare` reports such places, the number goes into `unlucky_persons` of `data/play.yaml`.
+- To find what crashes a start: empty the files of `setup/fu_<seed>` one after another (`diplomacy_manager = { }`). One start is about a minute. The log ends too early to help, because the last lines are not written out at a crash.
+- **Power in 1337 against vanilla in 1338:** the largest country has 1.3% of the people (China 23.3%), the ten largest 9.8% (45.8%), the hundred largest 45.9% (72.1%). Tax base: 3.1% (4.6%), 15.1% (16.9%), 65.1% (51.8%). 5 countries have 100 locations or more (15).
+- An institution opens its advances at once when the game starts, also those that the history kept closed.
 - Do not run `export.py build`, `validate.py setup fu_play` or `validate.py build fu_play` while the game is reading the build.
 
 ## Removing vanilla content

@@ -1,0 +1,138 @@
+# Traits of the races (SPEC 6.1). The modifiers come from data/race_traits.yaml through tools/races.py.
+# A line CUSTOM in the log tells which way a country has chosen.
+
+# this = location. More room on the land that its largest race likes, less where it does not.
+fu_check_land = {
+	if = {
+		limit = { fu_on_home_land = yes }
+		if = {
+			limit = { NOT = { has_location_modifier = fu_home_land } }
+			remove_location_modifier = fu_bad_land
+			add_location_modifier = { modifier = fu_home_land years = -1 mode = replace }
+		}
+	}
+	else_if = {
+		limit = { fu_on_bad_land = yes }
+		if = {
+			limit = { NOT = { has_location_modifier = fu_bad_land } }
+			remove_location_modifier = fu_home_land
+			add_location_modifier = { modifier = fu_bad_land years = -1 mode = replace }
+		}
+	}
+	else = {
+		if = {
+			limit = { has_location_modifier = fu_home_land }
+			remove_location_modifier = fu_home_land
+		}
+		if = {
+			limit = { has_location_modifier = fu_bad_land }
+			remove_location_modifier = fu_bad_land
+		}
+	}
+}
+
+fu_log_custom = {
+	set_global_variable = { name = fu_who value = root }
+	debug_log = "FU|[GetDateString]|CUSTOM|[GetGlobalVariable('fu_who').GetCountry.GetTag]||| $what$"
+}
+
+# Werebeasts: every ten years the assembly chooses the shape of the whole country. After a famine they sleep it off in the
+# den, beside a much weaker neighbour they grow paws, otherwise they work with their hands.
+fu_choose_shape = {
+	if = {
+		limit = {
+			NOT = { has_country_modifier = fu_shape_hand }
+			NOT = { has_country_modifier = fu_shape_paw }
+			NOT = { has_country_modifier = fu_shape_den }
+		}
+		if = {
+			limit = { has_variable = fu_after_famine }
+			add_country_modifier = { modifier = fu_shape_den years = 10 mode = replace }
+			fu_log_custom = { what = shape_den }
+		}
+		else_if = {
+			limit = { any_neighbor_country = { total_population < { value = root.total_population multiply = 0.5 } } }
+			add_country_modifier = { modifier = fu_shape_paw years = 10 mode = replace }
+			fu_log_custom = { what = shape_paw }
+		}
+		else = {
+			add_country_modifier = { modifier = fu_shape_hand years = 10 mode = replace }
+			fu_log_custom = { what = shape_hand }
+		}
+	}
+}
+
+# Vampires: much blood in a war, little after a plague, when every subject is precious. At the high tax subjects of other
+# races flee over the border.
+fu_blood_tax = {
+	if = {
+		limit = { has_variable = fu_after_plague }
+		fu_set_blood_tax = { level = low other = middle another = high }
+	}
+	else_if = {
+		limit = { at_war = yes }
+		fu_set_blood_tax = { level = high other = middle another = low }
+		random = {
+			chance = 20
+			clear_saved_scope = fu_refuge
+			random_neighbor_country = {
+				limit = { is_real_country = yes num_locations > 0 }
+				random_owned_location = { save_scope_as = fu_refuge }
+			}
+			if = {
+				limit = { exists = scope:fu_refuge }
+				random_owned_location = {
+					every_pop = {
+						limit = { pop_size > 0.5 NOT = { culture = root.culture } }
+						split_pop = { fraction = 0.05 location = scope:fu_refuge }
+					}
+				}
+			}
+		}
+	}
+	else = { fu_set_blood_tax = { level = middle other = low another = high } }
+}
+
+fu_set_blood_tax = {
+	if = {
+		limit = { NOT = { has_country_modifier = fu_blood_$level$ } }
+		remove_country_modifier = fu_blood_$other$
+		remove_country_modifier = fu_blood_$another$
+		add_country_modifier = { modifier = fu_blood_$level$ years = -1 mode = replace }
+		fu_log_custom = { what = blood_$level$ }
+	}
+}
+
+# The undead: each year some living citizens ask to be changed. One leaves the count of the living for each one who joins.
+fu_petition = {
+	random_owned_location = {
+		limit = { any_pop = { NOT = { culture = culture:fu_undead } pop_size > 0.5 } }
+		random_pop = {
+			limit = { NOT = { culture = culture:fu_undead } pop_size > 0.5 }
+			split_pop = { fraction = 0.05 culture = culture:fu_undead religion = religion:fu_faith_apostate }
+		}
+	}
+}
+
+# Humans: apprentices bring home a craft of a friendly neighbour of another race. It lasts for thirty years.
+fu_apprentices = {
+	if = {
+		limit = { NOT = { has_variable = fu_apprenticed } }
+		clear_saved_scope = fu_teacher
+		random_neighbor_country = {
+			limit = {
+				is_real_country = yes
+				num_locations > 0
+				NOT = { culture = root.culture }
+				NOT = { is_at_war_with = root }
+				opinion = { target = root value >= 0 }
+			}
+			save_scope_as = fu_teacher
+		}
+		if = {
+			limit = { exists = scope:fu_teacher }
+			set_variable = { name = fu_apprenticed value = yes years = 30 }
+			fu_learn_craft = yes
+		}
+	}
+}

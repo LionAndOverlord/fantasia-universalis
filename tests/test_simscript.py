@@ -5,8 +5,11 @@ import pytest
 
 import accept
 import content
+import goods
+import races
 import simscript
 import simworld
+import years
 from paths import GAME_DIR, MOD_SRC
 
 SIM = MOD_SRC / "sim"
@@ -20,20 +23,21 @@ def made():
 @pytest.fixture(scope="module")
 def script(made):
     """All script of ours: written by hand and generated."""
-    by_hand = [f.read_text(encoding="utf-8") for f in sorted(SIM.rglob("*.txt"))]
-    text = "\n".join(by_hand + [t for f, t in made.items() if "/fu_" in f and f.endswith(".txt")])
+    by_hand = [f.read_text(encoding="utf-8") for part in ("sim", "common") for f in sorted((MOD_SRC / part).rglob("*.txt"))]
+    shared = [t for f, t in (races.generate() | years.generate()).items() if f.endswith(".txt")]
+    text = "\n".join(by_hand + shared + [t for f, t in made.items() if "/fu_" in f and f.endswith(".txt")])
     return re.sub(r"#[^\n]*", "", text)
 
 
 def test_numbers_are_defined_and_used(script):
     data = content.load("simulation")
     assert set(data["quick"]) <= set(data["rates"])
-    for name in data["rates"]:
+    for name in set(data["rates"]) - {"growth_bonus"}:                  # this one is in the modifier fu_young_world
         assert len(re.findall(rf"\bfu_{name}\b", script)) >= 2, name
 
 
 def test_effects_exist(script):
-    defined = set(re.findall(r"^(fu_\w+) = \{", script, re.M))
+    defined = set(re.findall(r"^(fu_\w+) = \{", script + goods.MOURN, re.M))
     called = set(re.findall(r"^\s+(?:.*\{ )?(fu_\w+) = (?:yes|\{)", script, re.M))
     assert called and called <= defined, called - defined
 
@@ -43,16 +47,29 @@ def test_modifiers_exist(script, made):
     for f in (GAME_DIR / "main_menu/common/modifier_type_definitions").glob("*.txt"):
         keys.update(re.findall(r"^(\w+)\s*=", f.read_text(encoding="utf-8-sig"), re.M))
     assert {m for effects in simscript.SPHERES.values() for m in effects} <= keys
-    static = made["main_menu/common/static_modifiers/fu_miracles.txt"] + (
+    assert set(content.load("simulation")["young_world"]) <= keys
+    shared = races.generate() | years.generate()
+    static = made["main_menu/common/static_modifiers/fu_miracles.txt"] + made[
+        "main_menu/common/static_modifiers/fu_young_world.txt"] + shared["main_menu/common/static_modifiers/fu_races.txt"] + shared[
+        "main_menu/common/static_modifiers/fu_years.txt"] + made["main_menu/common/static_modifiers/fu_upheavals.txt"] + (
         SIM / "main_menu/common/static_modifiers/fu_sim.txt").read_text(encoding="utf-8")
-    texts = made["main_menu/localization/english/fu_sim_l_english.yml"]
-    for name in set(re.findall(r"\bmodifier = (fu_\w+)", script)) | set(re.findall(r"^(fu_\w+) = \{", static, re.M)):
+    texts = made["main_menu/localization/english/fu_sim_l_english.yml"] + shared[
+        "main_menu/localization/english/fu_race_traits_l_english.yml"] + shared[
+        "main_menu/localization/english/fu_years_l_english.yml"] + made["main_menu/localization/english/fu_upheavals_l_english.yml"]
+    for name in set(re.findall(r"\bmodifier = (fu_\w+)(?![\w$])", script)) | set(re.findall(r"^(fu_\w+) = \{", static, re.M)):
         assert f"{name} = {{" in static and f"STATIC_MODIFIER_NAME_{name}:" in texts
 
 
 def test_a_parameter_never_touches_a_bar(script):
     """The game reads "map|$key$" wrongly: the argument is lost."""
     assert not re.search(r"\$\||\|\$\w+\$[^|\"]*\)", re.sub(r'"FU\|[^"]*"', "", script))
+
+
+def test_an_argument_is_never_a_block(script):
+    """The game does not pass "{ -30 -10 }" to an effect of ours; it drops the whole call."""
+    calls = re.findall(r"\bfu_\w+ = \{((?:[^{}]|\{[^{}]*\})*)\}", re.sub(r"^fu_\w+ = \{", "", script, flags=re.M))
+    assert not [c for c in calls if re.fullmatch(r"(?:\s*\w+ = (?:[^\s{}]+|\{[^{}]*\}))*\s*", c) and re.search(r"= \{", c)
+                and re.search(r"\bamount = \{|\bfrom = \{", c)]
 
 
 def test_at_least_half_of_the_reserve_sleeps_on(made):
@@ -68,7 +85,7 @@ def test_log_lines_follow_the_format(script):
     assert len(lines) >= 13
     seen = set()
     for line in lines:
-        flat = re.sub(r"\[[^\]]*\]", "x", line).replace("$tier$", "x").replace("$why$", "x")
+        flat = re.sub(r"\[[^\]]*\]", "x", line).replace("$tier$", "x").replace("$why$", "x").replace("$kind$", "x").replace("$what$", "x")
         parts = flat.split("|")
         assert len(parts) == 6 and parts[1] in eventlog.TYPES, line
         assert "SCOPE" not in line and "ROOT" not in line and "|$" not in line     # the game loses these
@@ -81,3 +98,112 @@ def test_only_advances_of_the_vanilla_start_are_open(made):
     for name, body in re.findall(r"^(\w+) = \{(.*?)^\}", text, re.M | re.S):
         if accept.advances()[name] == "age_1_traditions":
             assert ("always = no" in body) != (name in simscript.open_advances()), name
+
+
+def test_mixing_of_one_changes_nothing():
+    """The history of the first trial can be made again."""
+    data, first = content.load("simulation"), simscript.calendar()[0]
+    before = {k: v + first - 1 if k in simscript.YEARS else v for k, v in data["rates"].items()}
+    assert simscript.rates(mixing=1) == before
+    assert before["refugee_chance"] == before["breakaway_chance"] == 0
+    assert "yearly_country_pulse = { on_actions = { fu_mixing_country } }" in simscript.pulses(1)
+    assert "current_month <= 1 " in simscript.pulses(1)
+
+
+def test_mixing_drives_everything_together():
+    one, ten = simscript.rates(mixing=1), simscript.rates(mixing=10)
+    data = content.load("simulation")
+    assert {k for k in one if one[k] != ten[k]} == set(data["per_step"]) | set(data["shorter"])
+    assert all(ten[k] == one[k] / 10 for k in data["shorter"])
+    assert all(ten[k] > one[k] for k in data["per_step"])
+    assert "monthly_country_pulse = {" in simscript.pulses(10) and simscript.pulses(10).count("current_month <= 10") == 2
+    assert all(v <= 100 for k, v in ten.items() if k.endswith("_chance"))
+    for bad in (0, 13, 2.5):
+        with pytest.raises(ValueError):
+            simscript.rates(mixing=bad)
+
+
+def test_years_come_from_the_calendar(made):
+    first, last = simscript.calendar()
+    assert 0 < first < last
+    assert f"fu_schism_year = {first + 24}\n" in made["in_game/common/script_values/fu_rates.txt"]
+    files = simworld.generate(1)
+    assert f"start_date = {first}.1.1\n" in files["main_menu/common/bookmarks/00_bookmarks.txt"]
+    assert f'START_DATE = "{first}.1.1"' in files["loading_screen/common/defines/fu_defines.txt"]
+
+
+def test_no_chance_is_rounded_down():
+    """The game drops the fraction of a chance: 0.9 never happened in 10,000 rolls, 1.8 happened as often as 1."""
+    text = simscript.numbers(False)["in_game/common/script_values/fu_rates.txt"]
+    for rate, number in simscript.rates().items():
+        if "chance" in rate or rate.endswith("_alone"):
+            assert (simscript.ROUNDING in simscript.script_value(rate, number)) == bool(number % 1), rate
+    assert f"fu_doom_chance = {{ value = 0.5 add = {simscript.ROUNDING} }}" in text
+    for f in MOD_SRC.rglob("*.txt"):
+        for chance in re.findall(r"\bchance = (\{.*\}|\S+)", f.read_text(encoding="utf-8-sig")):
+            assert re.fullmatch(r"\d+|fu_\w+|\$\w+\$", chance) or simscript.ROUNDING in chance, (f.name, chance)
+
+
+def test_sickness_grows_with_the_people_of_the_world():
+    """Cataclysms do not: they take countries and markets with them."""
+    rule = content.load("simulation")["crowding"]
+    text = simscript.numbers(False)["in_game/common/script_values/fu_rates.txt"]
+    grow = set(re.findall(r"^fu_(\w+) = .*fu_crowding", text, re.M))
+    assert grow == set(rule["rates"]) and not grow & {"cataclysm_chance", "doom_chance", "doom_chance_full"}
+    assert "fu_crowding = { value = global_var:fu_people subtract = 350000 divide = 125000 multiply = 2 add = 1 min = 1 max = 3 }" in text
+    for bad in ({"from": 400, "to": 400}, {"times": 0.5}):
+        with pytest.raises(ValueError):
+            simscript.crowding(rule | bad)
+
+
+def test_new_countries_get_named_colours(script, made):
+    """Another country as the source of a colour gave the magenta of a missing one to 1500 countries."""
+    named = re.findall(r"^\t(fu_map_\d+) = rgb \{ (\d+ \d+ \d+) \}", made["main_menu/common/named_colors/fu_map.txt"], re.M)
+    assert len({c for _, c in named}) > 200 and "255 0 255" not in {c for _, c in named}
+    assert set(re.findall(r"change_country_color = (\S+)", script)) == {n for n, _ in named}
+
+
+def test_the_young_world_helps_the_poor(made):
+    """Two modifiers: the size of the prices fades with the years, the growth of the people does not."""
+    text = made["main_menu/common/static_modifiers/fu_young_world.txt"]
+    assert "global_population_growth = 0.0255" in text and "create_market_cost_modifier = -0.75" in text
+    assert "price" not in text.split("fu_young_prices")[0] and "cost_modifier" not in text.split("fu_young_prices")[0]
+    rates = made["in_game/common/script_values/fu_rates.txt"]
+    assert "fu_young_share = { value = 900 subtract = current_year divide = 300 min = 0 max = 1 }" in rates
+    with pytest.raises(ValueError):
+        simscript.fading({"from": 900, "to": 900})
+
+
+def test_only_places_with_a_rank_shrink(script):
+    """Seas and wasteland have none: with a plain negation 7,700 of them became towns."""
+    rule = re.search(r"^fu_shrink_towns = \{(.*?)\n\t\tif = \{", script, re.M | re.S)[1]
+    assert "is_ownable = yes" in rule and rule.count("location_rank ?= ") == 3 and "NOT" not in rule
+    lower = re.search(r"^fu_lower_rank = \{(.*?)^\}", script, re.M | re.S)[1]
+    assert lower.count("limit = {") == lower.count("change_location_rank") == 3
+
+
+def test_a_shrunken_town_can_not_flip_back():
+    """The game founds a city at 30 thousand people and a town at 5; ours sink well below that, or without an owner."""
+    ranks = (GAME_DIR / "in_game/common/location_ranks/00_default.txt").read_text(encoding="utf-8-sig")
+    rates = content.load("simulation")["rates"]
+    for rank, least in (("city", rates["city_least"]), ("town", rates["town_least"])):
+        body = re.search(rf"^{rank} = \{{(.*?)^\}}", ranks, re.M | re.S)[1]
+        assert 2 * least == float(re.search(r"\bpopulation >= ([\d.]+)", body)[1]), rank
+
+
+def test_modifiers_of_years_and_upheavals_are_real():
+    known = set()
+    for f in (GAME_DIR / "main_menu/common/modifier_type_definitions").glob("*.txt"):
+        known.update(re.findall(r"^(\w+)\s*=", f.read_text(encoding="utf-8-sig"), re.M))
+    for name in ("years", "upheavals"):
+        for k, v in content.load(name).items():
+            assert set(v["effects"]) <= known, k
+            assert all(v[t][lang] for t in ("name", "desc") for lang in content.LANGUAGES), k
+
+
+def test_every_upheaval_is_drawn_and_told(script):
+    rules = (SIM / "in_game/common/scripted_effects/fu_upheavals.txt").read_text(encoding="utf-8")
+    kinds = set(re.findall(r"fu_(?:upheaval_line|region_food) = \{ kind = (\w+)", rules))
+    told = {k.removeprefix("up_") for k in content.load("chronicle")["events"] if k.startswith("up_")}
+    assert kinds == told and len(kinds) == 15
+    assert {f"fu_up_{k}" for k in content.load("upheavals")} == set(re.findall(r"fu_up_\w+", rules.replace("$kind$", "hunger"))) | {"fu_up_plenty"}

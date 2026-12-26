@@ -1,0 +1,450 @@
+# Upheavals (SPEC 9.2): crude things without a story that leave odd borders and empty land. Only in the history.
+# The world draws one now and then (fu_upheavals). What needs the country as root waits in a variable of the country until
+# its own yearly pulse (fu_fates). The modifiers come from data/upheavals.yaml, the numbers from data/simulation.yaml.
+
+# --- once a year for the world ---
+
+fu_upheavals = {
+	while = {
+		count = fu_upheaval_tries
+		if = {
+			limit = { current_year < fu_upheaval_year }
+			random = { chance = fu_upheaval_chance fu_upheaval = yes }
+		}
+		else = { random = { chance = fu_late_upheaval_chance fu_upheaval = yes } }
+	}
+}
+
+fu_upheaval = {
+	clear_saved_scope = fu_owner
+	clear_saved_scope = fu_site
+	clear_saved_scope = fu_enemy
+	random_list = {
+		10 = { fu_boom = yes }
+		4 = { fu_silence = yes }
+		8 = { fu_region_food = { kind = hunger } }
+		8 = { fu_region_food = { kind = plenty } }
+		10 = { fu_shatter = yes }
+		10 = { fu_conqueror = yes }
+		6 = { fu_warlord = yes }
+		8 = { fu_call_exodus = yes }
+		8 = { fu_empty_march = yes }
+		8 = { fu_union = yes }
+		8 = { fu_idle_throne = yes }
+		3 = { fu_iron_age = yes }
+		8 = { fu_league = yes }
+		4 = { fu_slow_country = yes }
+	}
+}
+
+fu_upheaval_line = {
+	set_global_variable = { name = fu_who value = scope:fu_owner }
+	set_global_variable = { name = fu_where value = scope:fu_site }
+	debug_log = "FU|[GetDateString]|UPHEAVAL|[GetGlobalVariable('fu_who').GetCountry.GetTag]||[GetGlobalVariable('fu_where').GetLocation.GetTag]| $kind$"
+}
+
+# A country of so many locations that no other upheaval has chosen. Leaves scope:fu_owner and scope:fu_site.
+fu_choose_country = {
+	random_country = {
+		limit = {
+			is_real_country = yes
+			is_rebel_country = no
+			is_subject = no
+			num_locations >= $from$
+			num_locations <= $to$
+			NOT = { has_variable = fu_chosen }
+		}
+		save_scope_as = fu_owner
+		capital = { save_scope_as = fu_site }
+	}
+	if = {
+		limit = { exists = scope:fu_owner }
+		scope:fu_owner = { set_variable = { name = fu_chosen value = yes years = 30 } }
+	}
+}
+
+# People multiply fast for a generation.
+fu_boom = {
+	fu_choose_country = { from = 2 to = 15 }
+	if = {
+		limit = { exists = scope:fu_owner }
+		scope:fu_owner = { add_country_modifier = { modifier = fu_up_boom years = 30 mode = replace } }
+		fu_upheaval_line = { kind = boom }
+	}
+}
+
+# A whole region dies out. Not while much of the world is empty anyway.
+fu_silence = {
+	if = {
+		limit = { current_year >= fu_doom_year global_var:fu_empty < fu_silence_limit }
+		fu_choose_site = yes
+		fu_upheaval_line = { kind = silence }
+		scope:fu_site.region = {
+			every_location_in_region = {
+				limit = { is_ownable = yes fu_is_spared = no }
+				fu_strike = { kind = silence }
+				every_pop = {
+					limit = { pop_size > 0.05 }
+					add_pop_size = { value = pop_size multiply = -0.95 }
+				}
+				random = {
+					chance = 90
+					fu_ruin = yes
+					set_variable = { name = fu_ruined value = yes years = fu_doom_years_1 }
+				}
+			}
+		}
+	}
+}
+
+fu_region_food = {
+	fu_choose_site = yes
+	fu_upheaval_line = { kind = $kind$ }
+	scope:fu_site.region = {
+		every_location_in_region = {
+			limit = { is_ownable = yes }
+			add_location_modifier = { modifier = fu_up_$kind$ years = 40 mode = replace }
+		}
+	}
+}
+
+fu_shatter = {
+	if = {
+		limit = { global_var:fu_countries < fu_max_countries }
+		fu_choose_country = { from = 6 to = 200 }
+		if = {
+			limit = { exists = scope:fu_owner }
+			scope:fu_owner = { set_variable = { name = fu_shatters value = yes } }
+			fu_upheaval_line = { kind = shatter }
+		}
+	}
+}
+
+# A poor country gets a very strong army for sixteen years and goes to war at once with a neighbour larger than itself.
+fu_conqueror = {
+	random_country = {
+		limit = {
+			is_real_country = yes
+			is_rebel_country = no
+			is_subject = no
+			at_war = no
+			num_locations >= 1
+			num_locations <= 5
+			any_neighbor_country = { is_real_country = yes num_locations >= { value = prev.num_locations multiply = 2 } }
+		}
+		save_scope_as = fu_owner
+		capital = { save_scope_as = fu_site }
+		random_neighbor_country = {
+			limit = { is_real_country = yes num_locations >= { value = scope:fu_owner.num_locations multiply = 2 } }
+			save_scope_as = fu_enemy
+		}
+	}
+	if = {
+		limit = { exists = scope:fu_enemy }
+		scope:fu_owner = {
+			add_country_modifier = { modifier = fu_up_conqueror years = 16 mode = replace }
+			declare_war = scope:fu_enemy
+		}
+		fu_upheaval_line = { kind = conqueror }
+	}
+}
+
+# A strong army for one generation; then the country falls apart (fu_fates).
+fu_warlord = {
+	fu_choose_country = { from = 6 to = 20 }
+	if = {
+		limit = { exists = scope:fu_owner }
+		scope:fu_owner = {
+			add_country_modifier = { modifier = fu_up_warlord years = 25 mode = replace }
+			set_variable = { name = fu_warlord value = yes }
+			set_variable = { name = fu_warlord_lives value = yes years = 25 }
+		}
+		fu_upheaval_line = { kind = warlord }
+	}
+}
+
+fu_call_exodus = {
+	fu_choose_country = { from = 1 to = 3 }
+	if = {
+		limit = { exists = scope:fu_owner }
+		scope:fu_owner = { set_variable = { name = fu_leaves value = yes } }
+	}
+}
+
+# The land between two countries is given up by both. Its people move to the capitals.
+fu_empty_march = {
+	random_country = {
+		limit = {
+			is_real_country = yes
+			num_locations >= 6
+			any_neighbor_country = { is_real_country = yes num_locations >= 6 }
+		}
+		save_scope_as = fu_owner
+		random_neighbor_country = {
+			limit = { is_real_country = yes num_locations >= 6 }
+			save_scope_as = fu_enemy
+		}
+	}
+	if = {
+		limit = { exists = scope:fu_enemy }
+		scope:fu_owner = {
+			random_owned_location = {
+				limit = { is_capital = no any_neighbor_location = { owner ?= scope:fu_enemy } }
+				save_scope_as = fu_site
+			}
+		}
+		if = {
+			limit = { exists = scope:fu_site }
+			fu_upheaval_line = { kind = march }
+			scope:fu_enemy = { fu_leave_border = { other = fu_owner } }
+			scope:fu_owner = { fu_leave_border = { other = fu_enemy } }
+		}
+	}
+}
+
+# this = country. The places are chosen first: once one is empty, the next would not touch the other country any more.
+fu_leave_border = {
+	every_owned_location = {
+		limit = {
+			is_capital = no
+			any_neighbor_location = { owner ?= scope:$other$ }
+		}
+		set_variable = { name = fu_march value = yes days = 1 }
+	}
+	save_scope_as = fu_leaver
+	every_owned_location = {
+		limit = { is_capital = no has_variable = fu_march }
+		every_pop = {
+			limit = { pop_size > 0.05 }
+			split_pop = { fraction = 0.8 location = scope:fu_leaver.capital }
+		}
+		fu_ruin = yes
+		set_variable = { name = fu_ruined value = yes years = fu_march_years }
+	}
+}
+
+# The small countries of an area become one.
+fu_union = {
+	fu_choose_site = yes
+	if = {
+		limit = {
+			scope:fu_site.area = {
+				any_location_in_area = {
+					count >= 3
+					is_capital = yes
+					owner ?= { num_locations <= 3 }
+				}
+			}
+		}
+		fu_upheaval_line = { kind = union }
+		scope:fu_site.area = {
+			every_location_in_area = {
+				limit = {
+					has_owner = yes
+					NOT = { owner = scope:fu_owner }
+					owner = { num_locations <= 3 }
+				}
+				change_location_owner = scope:fu_owner
+				add_core = scope:fu_owner
+				change_integration_level = core
+			}
+		}
+	}
+}
+
+# A huge country grows rich around the capital and rots at the edge. The edge leaves it piece by piece (fu_fates).
+fu_idle_throne = {
+	fu_choose_country = { from = 25 to = 100000 }
+	if = {
+		limit = { exists = scope:fu_owner }
+		scope:fu_owner = {
+			set_variable = { name = fu_throne value = yes years = 60 }
+			add_country_modifier = { modifier = fu_up_throne years = 60 mode = replace }
+			every_owned_location = {
+				if = {
+					limit = { area = scope:fu_site.area }
+					add_location_modifier = { modifier = fu_up_palace_side years = 60 mode = replace }
+				}
+				else = { add_location_modifier = { modifier = fu_up_far_side years = 60 mode = replace } }
+			}
+		}
+		fu_upheaval_line = { kind = throne }
+	}
+}
+
+# War is cheap on one continent and dear on another. The countries feel it in fu_fates.
+fu_iron_age = {
+	if = {
+		limit = { NOT = { has_global_variable = fu_iron_land } }
+		fu_choose_site = yes
+		set_global_variable = { name = fu_iron_land value = scope:fu_site.continent years = 60 }
+		fu_upheaval_line = { kind = iron }
+		fu_choose_site = yes
+		if = {
+			limit = { NOT = { scope:fu_site.continent = global_var:fu_iron_land } }
+			set_global_variable = { name = fu_ledger_land value = scope:fu_site.continent years = 60 }
+			fu_upheaval_line = { kind = ledger }
+		}
+	}
+}
+
+# Tiny countries of an area hold together. Whoever grows to six locations is out (fu_fates).
+fu_league = {
+	fu_choose_site = yes
+	if = {
+		limit = {
+			scope:fu_owner = { num_locations <= 3 }
+			scope:fu_site.area = {
+				any_location_in_area = {
+					count >= 4
+					is_capital = yes
+					owner ?= { num_locations <= 3 }
+				}
+			}
+		}
+		fu_upheaval_line = { kind = league }
+		scope:fu_site.area = {
+			every_location_in_area = {
+				limit = {
+					is_capital = yes
+					owner ?= { num_locations <= 3 }
+				}
+				owner = {
+					set_variable = { name = fu_league value = yes years = 80 }
+					add_country_modifier = { modifier = fu_up_league years = 80 mode = replace }
+					if = {
+						limit = { NOT = { this = scope:fu_owner } }
+						create_relation = { type = relation_type:alliance first = scope:fu_owner second = this }
+					}
+				}
+			}
+		}
+	}
+}
+
+# Collapses and disasters pass one country by for two hundred years (fu_is_spared). One on each continent.
+fu_slow_country = {
+	fu_choose_country = { from = 5 to = 20 }
+	if = {
+		limit = {
+			exists = scope:fu_owner
+			NOT = { any_country = { has_variable = fu_slow capital ?= { continent = scope:fu_site.continent } } }
+		}
+		scope:fu_owner = {
+			set_variable = { name = fu_slow value = yes years = 200 }
+			add_country_modifier = { modifier = fu_up_slow years = 200 mode = replace }
+		}
+		fu_upheaval_line = { kind = slow }
+	}
+}
+
+# --- once a year for a country: root = country ---
+
+fu_fates = {
+	if = {
+		limit = { has_variable = fu_shatters }
+		remove_variable = fu_shatters
+		fu_fall_apart = yes
+	}
+	if = {
+		limit = { has_variable = fu_warlord NOT = { has_variable = fu_warlord_lives } }
+		remove_variable = fu_warlord
+		fu_fall_apart = yes
+	}
+	if = {
+		limit = { has_variable = fu_leaves }
+		remove_variable = fu_leaves
+		fu_exodus = yes
+	}
+	if = {
+		limit = { has_variable = fu_throne num_locations >= 8 }
+		random = { chance = 8 fu_charter = yes }
+	}
+	if = {
+		limit = { has_variable = fu_league num_locations >= 6 }
+		remove_variable = fu_league
+		remove_country_modifier = fu_up_league
+	}
+	if = {
+		limit = { has_variable = fu_slow num_locations > 25 }
+		remove_variable = fu_slow
+		remove_country_modifier = fu_up_slow
+	}
+	if = {
+		limit = { has_global_variable = fu_iron_land capital ?= { continent = global_var:fu_iron_land } }
+		add_country_modifier = { modifier = fu_up_iron years = 2 mode = replace }
+	}
+	else_if = {
+		limit = { has_global_variable = fu_ledger_land capital ?= { continent = global_var:fu_ledger_land } }
+		add_country_modifier = { modifier = fu_up_ledger years = 2 mode = replace }
+	}
+}
+
+# Into areas, into provinces, or into single locations.
+fu_fall_apart = {
+	random_list = {
+		50 = { fu_collapse = yes }
+		50 = {
+			set_global_variable = { name = fu_who value = root }
+			set_global_variable = { name = fu_where value = root.capital }
+			debug_log = "FU|[GetDateString]|COLLAPSE|[GetGlobalVariable('fu_who').GetCountry.GetTag]||[GetGlobalVariable('fu_where').GetLocation.GetTag]|"
+			every_owned_location = {
+				limit = { is_capital = no }
+				random = {
+					chance = 70
+					fu_found_country = { why = collapse }
+				}
+			}
+		}
+	}
+}
+
+# A people leaves its land and founds its country anew in another region.
+fu_exodus = {
+	clear_saved_scope = fu_land
+	random_ownable_location = {
+		limit = { fu_is_free_land = yes NOT = { region = root.capital.region } }
+		save_scope_as = fu_land
+	}
+	if = {
+		limit = { exists = scope:fu_land num_locations <= 5 }
+		save_scope_as = fu_owner
+		capital = { save_scope_as = fu_site }
+		fu_upheaval_line = { kind = exodus }
+		scope:fu_land = {
+			change_location_owner = root
+			add_core = root
+			change_integration_level = core
+		}
+		every_owned_location = {
+			limit = { NOT = { this = scope:fu_land } }
+			every_pop = {
+				limit = { pop_size > 0.05 }
+				split_pop = { fraction = 0.8 location = scope:fu_land }
+			}
+		}
+		set_capital = scope:fu_land
+		every_owned_location = {
+			limit = { NOT = { this = scope:fu_land } }
+			fu_ruin = yes
+		}
+	}
+}
+
+# A place at the far edge gets its own lord.
+fu_charter = {
+	clear_saved_scope = fu_part
+	random_owned_location = {
+		limit = {
+			is_capital = no
+			NOT = { area = root.capital.area }
+			any_neighbor_location = { has_owner = yes NOT = { owner = root } }
+		}
+		save_scope_as = fu_part
+	}
+	if = {
+		limit = { exists = scope:fu_part }
+		scope:fu_part = { fu_found_country = { why = control } }
+		scope:fu_heir = { add_country_modifier = { modifier = fu_up_marcher years = 50 mode = replace } }
+	}
+}

@@ -17,6 +17,7 @@ COUNTRIES = 600
 MIN_PER_RACE = 5
 SPACING = 45                                    # pixels between two capitals ...
 HOPS = 3                                        # ... and steps from one to the other: two empty locations between
+NEAR = 1                                        # steps from an anomaly to the country that starts beside it
 ROOM = 5                                        # locations that can be reached by land or strait from the start
 ISLAND = 60                                     # a landmass of at most so many locations is a small island
 CANDIDATES = 40                                 # places compared for each country
@@ -88,8 +89,27 @@ def shuffled(rng, items):
     return [x for _, _, x in sorted((rng.random(), i, x) for i, x in enumerate(items))]
 
 
-def place_races(rng):
-    """[(location, race)]. A subcontinent that is behind its part of the land attracts more."""
+def beside(rng, sites, races):
+    """{location: race} for a country near each anomaly, or an anomaly would lie undiscovered for centuries."""
+    out = {}
+    for site in sites:
+        for hops in range(NEAR, 12):                                # the coast of an empty land may be far from any place
+            here = [k for k in around(site, hops) if k in places() and k != site and k not in out]
+            if here:
+                break
+        else:
+            continue
+        loc = max(here, key=lambda k: (places()[k]["climate"] != "arctic", rng.random()))
+        out[loc] = rng.weighted({r: 0.01 + fits(places()[loc], races[r]["prefers"]) ** 2
+                                 for r in races if races[r]["share"] and not races[r].get("outcast")})
+    return out
+
+
+def place_races(rng, first=None):
+    """[(location, race)]. A subcontinent that is behind its part of the land attracts more.
+
+    first: {location: race} of countries that are placed before all others.
+    """
     land, races = places(), content.load("races")["races"]
     part, started = Counter(p["subcontinent"] for p in land.values()), Counter()
     free, taken = list(land), []
@@ -101,7 +121,17 @@ def place_races(rng):
         return any(mapdata.distance(p, land[o]) < SPACING for dx in (-1, 0, 1) for dy in (-1, 0, 1)
                    for o in by_cell[(cx + dx) % columns, cy + dy])
 
-    for race in shuffled(rng, [r for r, n in race_counts().items() for _ in range(n)]):
+    def settle(name, race):
+        taken.append((name, race))
+        started[land[name]["subcontinent"]] += 1
+        blocked.update(around(name, HOPS - 1))
+        by_cell[land[name]["x"] // SPACING, land[name]["y"] // SPACING].append(name)
+
+    counts = race_counts()
+    for name, race in (first or {}).items():
+        counts[race] -= 1
+        settle(name, race)
+    for race in shuffled(rng, [r for r, n in counts.items() for _ in range(n)]):
         own = [land[loc] for loc, r in taken if r == race]
         found, tries = {}, 0
         while len(found) < CANDIDATES and tries < 20000:
@@ -118,11 +148,7 @@ def place_races(rng):
             found[name] = (fits(place, races[race]["prefers"]) ** 2 * (0.3 + kin) * harsh * behind) ** 2
         if not found:
             raise ValueError("no free place for another country")
-        name = rng.weighted(found)
-        taken.append((name, race))
-        started[land[name]["subcontinent"]] += 1
-        blocked.update(around(name, HOPS - 1))
-        by_cell[land[name]["x"] // SPACING, land[name]["y"] // SPACING].append(name)
+        settle(rng.weighted(found), race)
     order = {k: i for i, k in enumerate(land)}
     return sorted(taken, key=lambda t: order[t[0]])
 
@@ -193,7 +219,8 @@ def free_tags():
 def make_countries(world):
     seed = world["seed"]
     faiths = [f for f in world["faiths"] if f["kind"] == "active"]
-    spots = place_races(Rng(seed, "spawn points"))
+    first = beside(Rng(seed, "spawns beside anomalies"), raw_goods.anomalies_of(seed), content.load("races")["races"])
+    spots = place_races(Rng(seed, "spawn points"), first)
     faith_of = spread_faiths(Rng(seed, "spawn faiths"), faiths, spots, raw_goods.of_world(seed))
     government = choose_governments(Rng(seed, "spawn governments"), spots, faith_of, faiths)
     name_rng, generators = Rng(seed, "country names"), content.load("names")["races"]

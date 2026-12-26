@@ -17,7 +17,7 @@ import subprocess
 import sys
 import tempfile
 from collections import Counter, defaultdict
-from functools import cache
+from functools import cache, cached_property
 from pathlib import Path
 
 import content
@@ -30,7 +30,7 @@ from savefile import many
 from worldread import World
 
 UNSET = -999                                    # a societal value that the country does not have
-STATUS = {"core": "core", "integrated": "integrated", "conquered": "conquered", "colony": "colony"}
+STATUS = {"core": "core", "integrated": "integrated", "conquered": "conquered", "colonized": "colony"}
 PASSING = {"secessionists"}                     # subjects only while a civil war lasts
 PURE = "fu_"
 
@@ -42,6 +42,11 @@ def folder(seed):
 def bare(key):
     """Races, faiths and gods are written without fu_, as in data/ and world.yaml."""
     return key.removeprefix(PURE) if isinstance(key, str) else key
+
+
+def fixed(stored):
+    """A number of a variable map. The save keeps it times 100,000, and one below zero as 2**64 minus it."""
+    return (stored - 2**64 if stored >= 2**63 else stored) / 100000
 
 
 def shift_date(date, years):
@@ -214,10 +219,14 @@ class Extract:
 
     # --- countries ------------------------------------------------------------------------------
 
+    @cached_property
+    def alive(self):
+        return {k for k in self.home if "alive_data" in self.people[k]}
+
     def government(self, c):
         g, out = self.world.countries[c]["government"], {}
         out["type"], out["heir_selection"] = g["type"], g["heir_selection"]
-        alive = {k for k in self.home if "alive_data" in self.people[k]}
+        alive = self.alive
         for role in ("ruler", "consort", "heir"):
             if g.get(role) in alive:
                 out[role] = person(g[role])
@@ -339,7 +348,7 @@ class Extract:
 
     def gods(self):
         """Power, yearly income, and what each god thinks of the others by now."""
-        maps = {m["name"]: {bare(x["key"]["object"]): x["value"].get("identity", 0) / 100000 for x in m["list"]
+        maps = {m["name"]: {bare(x["key"]["object"]): fixed(x["value"].get("identity", 0)) for x in m["list"]
                             if x["value"].get("type") == "value"}
                 for m in self.save["variables"].get("map_data", [])}
         return {g: {"power": power, "income": maps["fu_income"].get(g, 0),
@@ -432,7 +441,10 @@ def load(seed):
     path = folder(seed) / "world.json"
     if not path.exists():
         raise SystemExit(f"no {path}; run: python tools/export.py extract --seed {seed}")
-    return json.loads(path.read_text(encoding="utf-8"))
+    text = path.read_text(encoding="utf-8")
+    for n in content.load("play")["unlucky_persons"]:
+        text = text.replace(f'"{person(n)}"', f'"fu_cx_{n}"')
+    return json.loads(text)
 
 
 # --- checks --------------------------------------------------------------------------------------
@@ -479,6 +491,8 @@ def check_extract(seed, data):
         seen.add(k)
     need(set(data["gods"]) == gods and all(len(g["relations"]) == len(gods) - 1 for g in data["gods"].values()),
          "gods or their relations are missing")
+    need(all(-100 <= r <= 100 for g in data["gods"].values() for r in g["relations"].values()),
+         "an opinion of a god is outside -100 to 100")
     start = order(str(content.load("play")["start"]))
     latest = max(order(p["born"]) for p in people.values())
     need(latest <= start, f"somebody is born on {latest}")
@@ -544,6 +558,13 @@ def first_save(name):
     if not saves:
         raise SystemExit(f"{RESULTS / name} has no save of the first days")
     return saves[0]
+
+
+def unread(run_folder):
+    """Places in our setup that the game could not read. With tens of thousands of persons a key can be taken for a word
+    of the game; its number then goes into unlucky_persons of data/play.yaml."""
+    text = "".join(f.read_text(encoding="utf-8", errors="replace") for f in run_folder.glob("debug*.log"))
+    return sorted(set(re.findall(r'"(Unexpected token: \w+, near line: \d+)" in file: "(setup/\S+)"', text)))
 
 
 def state(world):
@@ -634,6 +655,11 @@ def compare(data, now):
     same("country faith", {t: c["faith"] for t, c in countries.items()})
     same("ruler", {t: data["characters"][c["government"]["ruler"]]["name"] for t, c in countries.items()
                    if "ruler" in c["government"]}, 0.98)
+    # The game gives the advances of an institution at once, and the history kept those of a home_only one closed.
+    from playworld import at_home
+    for t, c in countries.items():
+        if t in now["advances"] and any(at_home(data, k, c["capital"]) for k in content.load("play")["home_only"]):
+            now["advances"][t] = now["advances"][t] & set(c["advances"])
     same("advances", {t: set(c["advances"]) for t, c in countries.items()}, 0.98)
     now["laws"] = {t: {k: v for k, v in laws.items() if k in countries.get(t, {}).get("government", {}).get("laws", {})}
                    for t, laws in now["laws"].items()}          # the build adds the laws that every country needs
@@ -680,6 +706,8 @@ def main(argv=None):
     if a.cmd == "compare":
         world = read(first_save(a.name or f"play_{a.seed}"))
         errors, facts = compare(load(a.seed), state(world))
+        from paths import RESULTS
+        errors += [f"{file}: {what}" for what, file in unread(RESULTS / (a.name or f"play_{a.seed}"))]
         return report(errors, f"{world.date}: {facts}")
     if a.cmd == "build":
         made = digests(*make(a.seed))

@@ -1,0 +1,41 @@
+# Modifiers of the upheavals (SPEC 9.2). An upheaval exists only in the history, so nobody reads these texts except in a
+# save of the simulation. The rules are in mod_src/sim/in_game/common/scripted_effects/fu_upheavals.txt. First guesses.
+boom:
+  {for: country, effects: {global_population_growth: 0.03, global_population_capacity_modifier: 1, global_monthly_food_modifier: 0.5, global_max_control: 0.2},
+   name: {en: Boom, ru: Расцвет}, desc: {en: "Everything grows, the bills too.", ru: "Растёт всё, и счета тоже."}}
+hunger:
+  {for: location, effects: {local_monthly_food_modifier: -0.5},
+   name: {en: Lean Years, ru: Тощие годы}, desc: {en: "The land gives half.", ru: "Земля отдаёт половину."}}
+plenty:
+  {for: location, effects: {local_monthly_food_modifier: 0.5, local_population_capacity_modifier: 0.5},
+   name: {en: Fat Years, ru: Тучные годы}, desc: {en: "The land gives half as much again.", ru: "Земля отдаёт в полтора раза больше."}}
+conqueror:
+  {for: country, effects: {global_levy_size_modifier: 2, land_morale_modifier: 1, discipline: 0.5, army_maintenance_efficiency: 0.8, antagonism_taking_land_giving_modifier: -0.8, war_no_cb_cost_modifier: -1},
+   name: {en: Conqueror, ru: Завоеватель}, desc: {en: "The army arrived with its furniture.", ru: "Войско приехало с мебелью."}}
+warlord:
+  {for: country, effects: {global_levy_size_modifier: 1, land_morale_modifier: 0.5, discipline: 0.25, army_maintenance_efficiency: 0.5, antagonism_taking_land_giving_modifier: -0.5, war_no_cb_cost_modifier: -1},
+   name: {en: One Great Generation, ru: Одно великое поколение}, desc: {en: "Nobody has thought about the next one.", ru: "О следующем никто не подумал."}}
+throne:
+  {for: country, effects: {army_maintenance_efficiency: -0.5, global_levy_size_modifier: -0.3},
+   name: {en: Idle Throne, ru: Праздный трон}, desc: {en: "The court has decided that everything worth having is inside the palace.", ru: "Двор решил, что всё стоящее уже внутри дворца."}}
+palace_side:
+  {for: location, effects: {local_monthly_development_modifier: 0.5, local_production_efficiency: 0.2, local_max_control: 0.1},
+   name: {en: In Sight of the Palace, ru: На виду у дворца}, desc: {en: "The lamps are lit at noon.", ru: "Фонари горят в полдень."}}
+far_side:
+  {for: location, effects: {local_max_control: -0.4, local_monthly_development_modifier: -0.5},
+   name: {en: Far from the Palace, ru: Вдали от дворца}, desc: {en: "The last tax collector married here.", ru: "Последний сборщик налогов здесь женился."}}
+marcher:
+  {for: country, effects: {land_morale_modifier: 0.25, army_maintenance_efficiency: 0.4, global_defensive: 0.3},
+   name: {en: Marcher Charter, ru: Пограничная хартия}, desc: {en: "The captains were paid in land that the throne could no longer reach.", ru: "Капитанам заплатили землёй, до которой трон уже не дотягивался."}}
+iron:
+  {for: country, effects: {war_no_cb_cost_modifier: -1, antagonism_taking_land_giving_modifier: -0.5, army_maintenance_efficiency: 0.3},
+   name: {en: Age of Iron, ru: Век железа}, desc: {en: "War is cheap on this continent.", ru: "На этом материке война дёшева."}}
+ledger:
+  {for: country, effects: {global_defensive: 0.5, army_maintenance_efficiency: -0.5, antagonism_taking_land_giving_modifier: 0.5},
+   name: {en: Age of Ledgers, ru: Век гроссбухов}, desc: {en: "War is dear on this continent, and the walls are paid for.", ru: "На этом материке война дорога, а стены уже оплачены."}}
+league:
+  {for: country, effects: {global_defensive: 0.5, land_morale_modifier: 0.3, army_maintenance_efficiency: 0.3},
+   name: {en: League of the Small, ru: Лига малых}, desc: {en: "One bell rings in every town.", ru: "Один колокол звонит во всех городах."}}
+slow:
+  {for: country, effects: {army_maintenance_efficiency: -0.5, global_merchant_capacity_modifier: -0.3},
+   name: {en: Slow Country, ru: Медленная страна}, desc: {en: "The news arrives here when it is already history.", ru: "Новости доходят сюда, когда они уже история."}}

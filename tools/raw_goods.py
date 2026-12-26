@@ -244,15 +244,45 @@ def assign(seed, land, *, include_new=False, anomalies=True):
 
 
 @cache
+def natural(seed):
+    """({location: good}, {location: anomaly id}) before the unique places change anything."""
+    return assign_with_anomalies(seed, mapdata.locations(), include_new=True)
+
+
+@cache
+def _world(seed):
+    import places
+    (goods, marked), land, data = natural(seed), mapdata.locations(), content.load("raw_goods")
+    out, food = dict(goods), set(data["food"])
+    for name, locs in places.of_world(seed)[0].items():
+        gives = content.load("places")["places"][name].get("gives")
+        if gives:                                   # one of these takes the place of what grew here
+            rng = Rng(seed, "goods of unique places", name)
+            wanted = rng.pick([g for g in gives if g not in food])
+            for loc in locs:                        # it comes from a warm location, if possible one fit for the old good
+                donors = [k for k in sorted(land) if out[k] == wanted and k not in locs]
+                fit = [k for k in donors if _scores(data, land[k], [out[loc]])[out[loc]]]
+                donor = rng.pick(fit or donors)
+                out[loc], out[donor] = out[donor], out[loc]
+    return out, marked
+
+
+@cache
 def of_world(seed):
-    """{location: good} as the mod builds it. Mammoths and anomalies need script of their own first (PLAN 5.3)."""
-    return assign(seed, mapdata.locations(), anomalies=False)
+    """{location: good} with the names of the game: our own goods (tools/goods.py) begin with fu_."""
+    rules = content.load("raw_goods")["goods"]
+    return {k: f"fu_{g}" if rules[g].get("new") else g for k, g in _world(seed)[0].items()}
+
+
+def anomalies_of(seed):
+    """{location: anomaly id}"""
+    return _world(seed)[1]
 
 
 def assign_with_anomalies(seed, land, *, include_new=False, anomalies=True):
     """Return ({location: good}, {exceptional location: anomaly id}).
 
-    Set include_new only when the mod defines the optional goods in the YAML.
+    include_new adds the goods marked "new" in the YAML. The mod defines them in data/goods.yaml.
     """
     data = content.load("raw_goods")
     rng = Rng(seed, "raw goods")

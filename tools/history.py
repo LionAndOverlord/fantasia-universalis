@@ -128,19 +128,20 @@ def check_outcasts(name):
 
 
 def check_tech(name):
-    """The advances known in 1337, continued from the pace of the second half of the run; nothing of later ages."""
+    """The advances known at the end, continued from the pace of the second half of the run; nothing of later ages."""
     facts = [accept.measure(World(f)) for f in saves(name)]
     if len(facts) < 3:
         return [f"{name}: the pace needs at least three saves"], name
     vanilla, reachable = content.load("start_advances")["median"], len(simscript.open_advances("monarchy"))
     middle, last = facts[(len(facts) - 1) // 2], facts[-1]
     pace = (last.tech - middle.tech) / (last.year - middle.year)
-    expected = last.tech if last.year >= 1337 else min(reachable, last.tech + pace * (1337 - last.year))
+    end = simscript.calendar()[1]
+    expected = last.tech if last.year >= end else min(reachable, last.tech + pace * (end - last.year))
     errors = [f"later ages: {last.late_tech[:5]}"] if last.late_tech else []
     if not 0.9 * vanilla <= expected <= 1.1 * vanilla:
-        errors.append(f"{expected:.1f} advances in 1337, a vanilla country starts with {vanilla}")
+        errors.append(f"{expected:.1f} advances in {end}, a vanilla country starts with {vanilla}")
     when = f", all of them in about {last.year + (reachable - last.tech) / pace:.0f}" if pace > 0 else ""
-    return errors, (f"median {middle.tech:g} in {middle.year}, {last.tech:g} in {last.year}, about {expected:.0f} in 1337 "
+    return errors, (f"median {middle.tech:g} in {middle.year}, {last.tech:g} in {last.year}, about {expected:.0f} in {end} "
                     f"(vanilla {vanilla}){when}")
 
 
@@ -150,9 +151,32 @@ def seconds_per_year(name):
     return (files[-1].stat().st_mtime - files[0].stat().st_mtime) / max(year_of(files[-1]) - year_of(files[0]), 1)
 
 
-def project(y0, v0, y1, v1, year=1337):
-    """Steady growth from (y0, v0) to (y1, v1), continued."""
+def project(y0, v0, y1, v1, year=None):
+    """Steady growth from (y0, v0) to (y1, v1), continued to the end of the history."""
+    year = simscript.calendar()[1] if year is None else year
     return v1 * (v1 / v0) ** ((year - y1) / (y1 - y0)) if v0 > 0 and v1 > 0 else 0.0
+
+
+def strangers(world):
+    """Shares of the people whose race, and whose faith, is not that of their country."""
+    total, race, faith = 1e-9, 0, 0
+    for c, locs in world.owned().items():
+        v = world.countries[c]
+        for loc in locs:
+            for p in world.location_pops(loc):
+                n = p.get("size", 0)
+                total += n
+                race += n * (p["culture"] != v.get("primary_culture"))
+                faith += n * (p["religion"] != v.get("primary_religion"))
+    return race / total, faith / total
+
+
+def turnover(before, after):
+    """Of the locations with an owner in both saves, the share that has another one, per 25 years."""
+    a, b = ({loc: c for c, locs in w.owned().items() for loc in locs} for w in (before, after))
+    both = a.keys() & b.keys()
+    years = int(after.date.split(".")[0]) - int(before.date.split(".")[0])
+    return 25 * sum(a[k] != b[k] for k in both) / max(len(both), 1) / max(years, 1)
 
 
 # Measures that may be out of the limits early in the history: they are judged by where they are heading.
@@ -160,7 +184,7 @@ LATER = {"necromancer republics", "people, millions", "technology, median advanc
 
 
 def check_trend(name):
-    """A run of about a century: what must hold already holds, and people and land grow fast enough for 1337."""
+    """A run of about a century: what must hold already holds, and people and land grow fast enough for the end."""
     files = saves(name)
     if len(files) < 2:
         return [f"{name}: a trend needs at least two saves"], name
@@ -174,16 +198,21 @@ def check_trend(name):
         errors.append(f"people grow too slowly: {middle.people:.1f} million in {middle.year}, {last.people:.1f} in {last.year}")
     if land[-1] <= land[0]:
         errors.append("countries do not take new land")
-    pace = seconds_per_year(name)
-    facts = [f"year {last.year}", f"{pace:.1f} s a year, {pace * 1336 / 3600:.1f} h to 1337",
+    pace, (start, end) = seconds_per_year(name), simscript.calendar()
+    facts = [f"year {last.year}", f"{pace:.1f} s a year, {pace * (end - start) / 3600:.1f} h for the whole history",
              f"countries {first.countries} to {last.countries}", f"locations {land[0]} to {land[-1]}",
              f"people {first.people:.1f} to {last.people:.1f} million", f"advances {last.tech:g}",
-             f"non-monarchies {100 * last.non_monarchies:.0f}%", f"living faiths {len(accept.living_faiths(last))}"]
+             f"non-monarchies {100 * last.non_monarchies:.0f}%", f"living faiths {len(accept.living_faiths(last))}",
+             "land with a new owner in 25 years {:.1%}, then {:.1%}".format(*map(turnover, worlds, worlds[1:])),
+             "people of another race than their country {:.1%} to {:.1%}, of another faith {:.1%} to {:.1%}".format(
+                 *(x for pair in zip(strangers(worlds[0]), strangers(worlds[-1])) for x in pair)),
+             "events a year: " + ", ".join(f"{k} {n / max(last.year - first.year, 1):.1f}"
+                                           for k, n in sorted(Counter(e.type for e in eventlog.of_run(name)[0]).items()))]
     return errors, ", ".join(facts)
 
 
 def check_world(name):
     """SPEC 9.5 for a finished world."""
     f = accept.measure(ends(name)[1])
-    errors = [f"the last save is of the year {f.year}"] if f.year < 1337 else []
+    errors = [f"the last save is of the year {f.year}"] if f.year < simscript.calendar()[1] else []
     return errors + accept.failures(f), "\n   ".join([f"year {f.year}", *(accept.describe(*row) for row in accept.limits(f))])

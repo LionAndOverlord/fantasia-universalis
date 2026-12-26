@@ -129,32 +129,88 @@ fu_gods_of_war = {
 		scope:actor.var:fu_patron = { save_scope_as = fu_second }
 		scope:recipient.var:fu_patron = { save_scope_as = fu_first }
 		fu_change_opinion = { amount = -2 }
+		# One war of the year is remembered for fu_quarrels, each with an equal chance to replace the one before.
+		change_global_variable = { name = fu_holy_wars add = 1 }
+		random = {
+			chance = { value = 100 divide = global_var:fu_holy_wars add = { -0.4999 0.4999 } }
+			set_global_variable = { name = fu_war_first value = scope:fu_first }
+			set_global_variable = { name = fu_war_second value = scope:fu_second }
+		}
 	}
 }
 
-# Once a year for the world: two gods quarrel or make peace.
+# Once a year for the world: two gods quarrel or make peace. As on earth, so in heaven: a quarrel takes a pair whose
+# followers went to war in that year, peace a pair whose followers are not fighting. Without such a pair any two will do.
 fu_quarrels = {
+	if = {									# saves from before this rule
+		limit = { NOT = { has_global_variable = fu_holy_wars } }
+		set_global_variable = { name = fu_holy_wars value = 0 }
+	}
 	random = {
 		chance = fu_quarrel_chance
-		random_in_global_list = { variable = fu_gods save_scope_as = fu_first }
-		random_in_global_list = {
-			variable = fu_gods
-			limit = { NOT = { this = scope:fu_first } }
-			save_scope_as = fu_second
-		}
-		set_global_variable = { name = fu_who value = "global_variable_map(fu_ids|scope:fu_first)" }
-		set_global_variable = { name = fu_whom value = "global_variable_map(fu_ids|scope:fu_second)" }
+		clear_saved_scope = fu_first
+		clear_saved_scope = fu_second
 		random_list = {
 			55 = {
-				fu_change_opinion = { amount = { -30 -10 } }
+				if = {
+					limit = { global_var:fu_holy_wars > 0 }
+					global_var:fu_war_first = { save_scope_as = fu_first }
+					global_var:fu_war_second = { save_scope_as = fu_second }
+					debug_log = "FU_QUARREL|[GetDateString]|over a war, one of [GetGlobalVariable('fu_holy_wars').GetValue]"
+				}
+				else = {
+					fu_any_two_gods = yes
+					debug_log = "FU_QUARREL|[GetDateString]|over nothing"
+				}
+				fu_name_gods = yes
+				set_local_variable = { name = fu_shift value = { -30 -10 } }		# an argument cannot be a block
+				fu_change_opinion = { amount = local_var:fu_shift }
 				debug_log = "FU|[GetDateString]|GOD_REL|[GetGlobalVariable('fu_who').GetFlagName]|[GetGlobalVariable('fu_whom').GetFlagName]||quarrel"
 			}
 			45 = {
-				fu_change_opinion = { amount = { 10 30 } }
+				random_in_global_list = { variable = fu_gods save_scope_as = fu_first }
+				random_in_global_list = {
+					variable = fu_gods
+					limit = {
+						NOT = { this = scope:fu_first }
+						save_temporary_scope_as = fu_other
+						NOT = {
+							any_country = {
+								has_variable = fu_patron
+								var:fu_patron = scope:fu_first
+								at_war = yes
+								any_country_at_war_with = { has_variable = fu_patron var:fu_patron = scope:fu_other }
+							}
+						}
+					}
+					save_scope_as = fu_second
+				}
+				if = {
+					limit = { NOT = { exists = scope:fu_second } }
+					fu_any_two_gods = yes
+				}
+				fu_name_gods = yes
+				set_local_variable = { name = fu_shift value = { 10 30 } }		# an argument cannot be a block
+				fu_change_opinion = { amount = local_var:fu_shift }
 				debug_log = "FU|[GetDateString]|GOD_REL|[GetGlobalVariable('fu_who').GetFlagName]|[GetGlobalVariable('fu_whom').GetFlagName]||peace"
 			}
 		}
 	}
+	set_global_variable = { name = fu_holy_wars value = 0 }
+}
+
+fu_any_two_gods = {
+	random_in_global_list = { variable = fu_gods save_scope_as = fu_first }
+	random_in_global_list = {
+		variable = fu_gods
+		limit = { NOT = { this = scope:fu_first } }
+		save_scope_as = fu_second
+	}
+}
+
+fu_name_gods = {
+	set_global_variable = { name = fu_who value = "global_variable_map(fu_ids|scope:fu_first)" }
+	set_global_variable = { name = fu_whom value = "global_variable_map(fu_ids|scope:fu_second)" }
 }
 
 # The pool holds ten years of income (SPEC 5.1). Runs before the countries give the new year's power.

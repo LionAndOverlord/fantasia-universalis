@@ -17,6 +17,7 @@ import worldfiles
 from paths import GAME_DIR
 from worldfiles import block, join, rgb, shade
 
+NO_COLOR = [255, 0, 255]                    # how the game shows that a colour is missing
 ROLES = ("ruler", "consort", "heir")
 
 
@@ -63,6 +64,10 @@ def dynasties(data):
         for k, d in data["dynasties"].items())) + "\n"
 
 
+# The game crashes while loading when the setup has a colonial nation (tried on 26.12.2026 with 8 of them).
+SETUP_KIND = {"colonial_nation": "vassal"}
+
+
 def characters(data):
     kinds, out = trait_kinds(), []
     for k, p in data["characters"].items():
@@ -81,11 +86,16 @@ def characters(data):
 
 def terms(g):
     """Everyone who ruled. Only the one who rules now has no end; reigns do not overlap."""
+    from export import order
     out, last = [], g["terms"][-1] if g["terms"] else None
-    for t, after in zip(g["terms"], [*g["terms"][1:], None]):
-        if t is not last and (t["start"] == t["end"] or t["start"] == after["start"]):
-            continue                                    # ruled for less than a day
+    # A save also has reigns that end before they begin, and some of less than a day.
+    held = [t for t in g["terms"] if t is last or t["end"] is None or order(t["start"]) < order(t["end"])]
+    for t, after in zip(held, [*held[1:], None]):
+        if t is not last and t["start"] == after["start"]:
+            continue
         end = t["end"]
+        if end is not None and after and order(end) > order(after["start"]):
+            end = after["start"]
         if end is None and t["character"] != g.get("ruler"):
             end = after["start"] if after else g["regency"]["start"] if "regency" in g else t["start"]
         out.append(row("ruler_term", character=t["character"], start_date=t["start"], end_date=end, regnal_number=t["number"]))
@@ -165,9 +175,19 @@ def unfit():
     return out
 
 
+def at_home(data, institution, loc):
+    """Whether a place may start with an institution: some stay around their birthplace (home_only in data/play.yaml)."""
+    level = content.load("play")["home_only"].get(institution)
+    if level is None or institution not in data["institutions"]:
+        return True
+    tree = mapdata.hierarchy()
+    return tree[loc][level] == tree[data["institutions"][institution]][level]
+
+
 def institutions(data):
     return block("locations", *(row(loc, **dict.fromkeys(known, "yes")) for loc, v in data["locations"].items()
-                                if (known := [k for k, x in v.get("institutions", {}).items() if x >= 100]))) + "\n"
+                                if (known := [k for k, x in v.get("institutions", {}).items()
+                                              if x >= 100 and at_home(data, k, loc)]))) + "\n"
 
 
 def core(data):
@@ -193,7 +213,7 @@ def diplomacy(data):
     r = data["relations"]
     return block(
         "diplomacy_manager",
-        *(row("dependency", first=a, second=b, subject_type=kind, start_date=since) for a, b, kind, since in r["subjects"]),
+        *(row("dependency", first=a, second=b, subject_type=SETUP_KIND.get(kind, kind), start_date=since) for a, b, kind, since in r["subjects"]),
         *(row("scripted_mutual", first=a, second=b, type=kind, start_date=since) for a, b, kind, since in r["mutual"]),
         *(row("scripted_oneway", first=a, second=b, type=kind, start_date=since) for a, b, kind, since in r["oneway"]),
         *(marriage(data, *m) for m in r["marriages"]),
@@ -242,7 +262,7 @@ def generate(seed=1):
         GAME_DIR / "in_game/setup/countries/_default.txt").read_text(encoding="utf-8-sig")
     number = {c["tag"]: i for i, c in enumerate(simworld.load(seed)[1])}
     f["in_game/setup/countries/fu_countries.txt"] = join(
-        block(tag, f"color = {rgb(c['color'] or shade(i, len(tags)))}",
+        block(tag, f"color = {rgb(c['color'] if c['color'] not in (None, NO_COLOR) else shade(i, len(tags)))}",
               f"color2 = {rgb(shade(number.get(tag, i) + 7, max(len(tags), len(number)), 5))}",
               f"culture_definition = fu_{c['race']}", f"religion_definition = fu_{c['faith']}")
         for i, (tag, c) in enumerate(data["countries"].items()))

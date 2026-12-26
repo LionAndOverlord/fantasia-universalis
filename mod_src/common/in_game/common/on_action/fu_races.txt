@@ -1,0 +1,26 @@
+# Traits of the races, in the history and in play. The effects are in common/scripted_effects/fu_races.txt.
+
+yearly_country_pulse = { on_actions = { fu_yearly_race } }
+
+fu_yearly_race = {
+	trigger = { is_real_country = yes num_locations > 0 is_rebel_country = no }
+	effect = {
+		every_owned_location = { fu_check_land = yes }
+		if = {
+			limit = { culture = culture:fu_werebeast }
+			fu_choose_shape = yes
+		}
+		else_if = {
+			limit = { culture = culture:fu_vampire }
+			fu_blood_tax = yes
+		}
+		else_if = {
+			limit = { culture = culture:fu_human }
+			fu_apprentices = yes
+		}
+		if = {
+			limit = { religion = religion:fu_faith_apostate }
+			fu_petition = yes
+		}
+	}
+}

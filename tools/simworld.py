@@ -8,6 +8,7 @@ from functools import cache
 import yaml
 
 import content
+import goods
 import mapdata
 import raw_goods
 import simscript
@@ -18,6 +19,9 @@ from worldfiles import block, join, rgb, shade
 SETUP = "main_menu/setup/fu_sim"
 MARKETS = 70                                    # the vanilla world of 1337 has 80
 PEOPLE = {"nobles": 0.015, "clergy": 0.015, "burghers": 0.03, "soldiers": 0.015, "laborers": 0.04}   # per peasant
+# What harsh land can feed. With the full number a place in subpolar land lost half of its people in 25 years.
+HARSH = {"arctic": 0.45, "subpolar": 0.5, "arid": 0.75, "cold_arid": 0.75}
+FEWEST = 5                                      # thousands of peasants, whatever the land
 BLOOD_TAX = 0.85                                # part of a vampire country's peasants who are of other races
 
 VALUES = {"centralization_vs_decentralization": 40, "traditionalist_vs_innovative": -50, "spiritualist_vs_humanist": -40,
@@ -78,6 +82,7 @@ def population(countries):
     neighbour = nearest(countries, [c["location"] for c in countries])
     for c in countries:
         size = races[c["race"]]["people"]
+        size = max(min(size, FEWEST), round(size * HARSH.get(mapdata.locations()[c["location"]]["climate"], 1), 1))
         pops = [(kind, round(size * part, 3), c["race"], c["faith"]) for kind, part in PEOPLE.items()]
         if races[c["race"]].get("outcast"):         # a thin ruling layer above people of another race
             near = neighbour[c["location"]]
@@ -152,6 +157,11 @@ def game_rules():
     return text
 
 
+def generate_quick(seed=1):
+    """What the test build adds: faster rules and a sample of each building of ours."""
+    return simscript.generate_quick() | goods.generate_trial(seed, [c["location"] for c in load(seed)[1]])
+
+
 def generate(seed=1):
     world, countries = load(seed)
     styles = style_of(world)
@@ -181,11 +191,12 @@ def generate(seed=1):
 
     f[RULES_FILE] = game_rules()
     f["in_game/map_data/location_templates.txt"] = location_templates(countries, raw_goods.of_world(seed))
+    first, last = simscript.calendar()
     # Dates of laws and the like are counted from this define, not from the bookmark (M0).
     f["loading_screen/common/defines/fu_defines.txt"] = (
-        'NGame = {\n\tSTART_DATE = "1.1.1"\n}\n'
+        f'NGame = {{\n\tSTART_DATE = "{first}.1.1"\n}}\n'
         f"NCountry = {{\n\tBASE_RESEARCH_COST = {simscript.RESEARCH_COST}\n}}\n")
     f["main_menu/common/bookmarks/00_bookmarks.txt"] = (
         "# Same name as the vanilla file, so it replaces the 1337 bookmark.\n"
-        + block("fu_bookmark_sim", "start_date = 1.1.1", "end_date = 1337.4.1", 'setup_folder = "setup/fu_sim"') + "\n")
+        + block("fu_bookmark_sim", f"start_date = {first}.1.1", f"end_date = {last}.4.1", 'setup_folder = "setup/fu_sim"') + "\n")
     return f

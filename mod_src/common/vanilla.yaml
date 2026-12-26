@@ -137,6 +137,10 @@ categories:
       in_game/common/cabinet_actions/form_new_culture.txt: [form_new_culture]
       in_game/common/cabinet_actions/merge_culture_group.txt: [merge_culture_group]
 
+  hooks:                # asks for the owner of Venice, where nobody may live, and has no events left
+    disable:
+      in_game/common/on_action/country_yearly.txt: [yearly_flavor_ven_pulse]
+
 # Statements that name a thing without its prefix, as in "tag = SWE".
 bare:
   c: [tag, has_or_had_tag, original_tag, tag_exists, law_country_group]
