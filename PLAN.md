@@ -240,6 +240,20 @@ Decided by the author on 25.12.2026: the history lasts 1000 years, and countries
   - Result: the traits that the author chooses after the brainstorm are in `data/races.yaml`, for a country, a location and a character; bonuses on a kind of land come from script, by the main race of a location. A run shows whether `location_modifier` and `character_modifier` of a culture work. No race fills the world in 100 years.
   - Done with country modifiers and script (`data/race_traits.yaml`, `fu_races.txt`). The room on home and bad land is a location modifier of ±0.5, about a fifth: the game counts it together with climate and development. The two culture modifiers for locations and characters are not used, so not tried.
   - Verify: `python tools/validate.py data races`
+- [ ] **5.5a 🎮 More races**
+  - Decided by the author on 26.12.2026: nearly all races of the draft join the first version, the most esoteric ones stay out of the simulation. The stranger a race, the fewer countries it starts with. A race that dies out in the history is no loss. Needed before 5.9, because a new race needs a new history.
+  - **35 new races** beside the 12 and the undead:
+    - like people and of myth (6): witches, centaurs, minotaurs, satyrs and fauns, harpies, nagas;
+    - beastfolk (12): ponies and small hoofed peoples, ratkin, thinking spiders, catfolk, gnolls, bearfolk, foxfolk, ravenfolk, molefolk, mothfolk, flightless birdfolk, hivefolk;
+    - of water and shore (6): fishfolk, frogfolk, lizardfolk, selkies, bogfolk, ash salamanders. The author sees no sense in frogfolk, crabfolk and otters all at once; frogfolk stay **[P]**, because nobody else asks for warm swamps;
+    - plants, fungi and elements (6): dryads, mushroom folk, gardeners, snagfolk, glass people, cloud people;
+    - other biology (5): antfolk, slimes, shellfolk, crawlers, knotfolk.
+  - **The bench,** for a later version: homunculi, the bred caste, golems, candlefolk, porcelain dolls, bellfolk; mimics, shades, reflections, maskers, faceless changelings; crabfolk, otters.
+  - **Starts [P].** About 14 countries for each race of the first group, 9 for beastfolk, 8 for the shore, 6 for plants, 5 for other biology: 301 together. With 800 countries in year 1 instead of 600 the old races keep about 500. Not measured: a run of 200 years has to show whether the world still ends below 1800 countries.
+  - **Witches** are a people of human kind who live in forests and swamps (author). Women rule them. Their magic comes from the gods, as for everybody **[P]**: there is no third source of magic (SPEC 2). The game can keep men from the throne: `allow_male = no` in `heir_selections`, as in its `abbess_elective_female`. Read in the files only. Generals and ministers: see `TODO.md`.
+  - What a race needs: preferred and bad land, plain country modifiers, a description in both languages, syllables for names, words for its peoples, a craft that humans can learn. The land and the modifiers were brainstormed. Traits of their own, such as the winter sleep of bearfolk, wait for a later version **[P]**. All look like people, as the old races do.
+  - Result: `data/races.yaml` has 47 living races and the undead, each starts mostly on land that suits it, and the names of all races read well in both languages. After 200 years the game runs as fast as before, within 20%.
+  - Verify: `python tools/validate.py data races`
 - [ ] **5.6 🎮 Upheavals**
   - Decided by the author on 25.12.2026: stories and upheavals are two different things. An upheaval exists only in the history, has no story, choice or explanation, and may be crude. It is there to make unusual borders and empty regions and to give the AI something to play with, because at a normal pace little happens. The player looks at the map and thinks: something happened here. Catastrophes with a story are for the game after 1337, see the to-do list.
   - Kinds, the author's first, the numbers are guesses **[P]**:
