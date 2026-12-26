@@ -285,9 +285,11 @@ Decided by the author on 25.12.2026: the history lasts 1000 years, and countries
     - The log has to be ready before the full run: what it does not record is lost. A `DISASTER` line has only the place, and the chronicle gives it to the country that owns the place at the end. The country of that time has to be in the line too, and good years, crafts and trade need lines of their own **[P]**.
     - Done and checked in the game: ten kinds of good and bad years in `data/years.yaml`. The monsoons cost nothing measurable. Floods and harvests are modifiers; only storms use the weather of the game.
     - How: the game has `start_weather_system` (fronts, cyclones, tornadoes along a route) and calls `on_storm_reached_location` for every location that is reached; vanilla leaves that hook empty. Our effects go there, with `add_extended_winter` for long winters.
-    - Still to do: they are in `fu_play` too and have to go from there. This changes only the build for play, so the run of 5.9 does not wait for it.
+    - **Only for the history** (author, 26.12.2026): the good and bad years shake the world up before 1337 and are not for the game after it. Still to do: they are in `fu_play` too and have to go from there. This changes only `fu_play`, so it does not have to be ready before 5.9.
+      - Result: `fu_play` has no good and bad years of `data/years.yaml`, `fu_sim` has them as before.
+      - Verify: `python tools/validate.py build fu_play`, then `python -m pytest -q`
   - More kinds may come from the brainstorm of random events.
-  - Result: with and without upheavals and bonuses, one run each of the same length: number and size of countries, the largest empty areas, enclaves, differences between regions in people, towns and development. No kind wipes out the world or lets one country take it. `fu_play` has none of the three parts.
+  - Result: with and without upheavals and bonuses, one run each of the same length: number and size of countries, the largest empty areas, enclaves, differences between regions in people, towns and development. No kind wipes out the world or lets one country take it.
   - Verify: `python tools/validate.py events DISASTER UPHEAVAL WINDFALL WEATHER FORTUNE`
 - [x] **5.7a 🎮 Gods quarrel when their followers fight**
   - Decided by the author on 26.12.2026: as on earth, so in heaven. Now `fu_quarrels` picks two gods at random once a year.
