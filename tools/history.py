@@ -91,7 +91,7 @@ def check_events(name, types):
         errors += [] if any(b) and a != b else ["the pools of the gods do not change"]
         facts.append(f"power of the gods {min(b, default=0):.0f} to {max(b, default=0):.0f}")
     if "GOD_REL" in types:
-        errors += check_grudges(name, facts)
+        errors += check_grudges((first, last), events, facts)
     if "SCHISM" in types or "HERESY" in types:
         errors += check_reserve(last, facts)
     return errors, ", ".join(facts)
@@ -169,10 +169,10 @@ def recounted(start, events, first, last, rates):
     return {k: v * rates["grudge_kept"] ** (last[0] - year) for k, v in now.items()}
 
 
-def check_grudges(name, facts):
+def check_grudges(ends_of_run, events, facts):
     """What the gods hold against each other is what the battles of the log give, and the opinion is the sum of its parts."""
-    events, rates = [e for e in eventlog.of_run(name)[0] if e.type == "GRUDGE"], simscript.rates()
-    worlds = [(w, minds(w)) for w in ends(name)]
+    events, rates = [e for e in events if e.type == "GRUDGE"], simscript.rates()
+    worlds = [(w, minds(w)) for w in ends_of_run]
     (a, _), (b, now) = worlds
     if not all("grudge" in v for v in now.values()):
         return ["the last save has no grudges"]
