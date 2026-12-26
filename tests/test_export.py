@@ -218,3 +218,8 @@ def test_some_institutions_stay_at_home():
 
 def test_a_year_without_wars_can_be_exported():
     assert export.filled([]) == {} and export.filled({"1": 2}) == {"1": 2}
+
+
+def test_the_first_day_is_the_date_that_a_save_leaves_out():
+    assert ({"birth_date": export.FIRST_DAY} | {"name": "x"})["birth_date"] == "1.1.1"
+    assert export.shift_date(export.FIRST_DAY, 1306) == "1307.1.1"

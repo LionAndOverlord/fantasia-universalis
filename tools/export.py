@@ -61,6 +61,9 @@ def shift_date(date, years):
     return f"{y + years}.{m}.{d}"
 
 
+FIRST_DAY = "1.1.1"                        # a save leaves this date out: who has no birthday was born on it
+
+
 def order(date):
     return tuple(map(int, date.split(".")))
 
@@ -133,7 +136,8 @@ class Extract:
 
     def characters(self):
         """The living at the courts of living countries, everyone who ruled these countries, and dead ancestors."""
-        every = {k: v for k, v in filled(self.save["character_db"]["database"]).items() if isinstance(v, dict)}
+        every = {k: {"birth_date": FIRST_DAY} | v for k, v in filled(self.save["character_db"]["database"]).items()
+                 if isinstance(v, dict)}
         terms = {k: v for k, v in filled(self.save["rulerterm_manager"]["database"]).items() if isinstance(v, dict)}
         self.terms = defaultdict(list)
         home = {k: v["country"] for k, v in every.items() if v.get("country") in self.tag and "alive_data" in v}
