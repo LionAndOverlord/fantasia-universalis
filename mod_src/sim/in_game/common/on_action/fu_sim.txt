@@ -49,7 +49,6 @@ fu_yearly_country = {
 		fu_feed_gods = yes
 		fu_ask_for_miracle = yes
 		fu_fates = yes
-		fu_drift_apart = yes
 		fu_lose_reach = yes
 	}
 }

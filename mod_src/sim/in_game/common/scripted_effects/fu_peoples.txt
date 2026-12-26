@@ -2,51 +2,7 @@
 # its people began. fu_id is its name for the log. The slots of year 1 are filled by fu_prepare_peoples (tools/peoples.py).
 # The undead have no home and are left alone: they are one people.
 
-# root = country. People that live far from the home of their people become a people of their own, with the whole region.
-fu_drift_apart = {
-	random = {
-		chance = fu_people_chance
-		if = {
-			limit = {
-				exists = capital
-				culture = { has_variable = fu_home }
-				total_population >= fu_people_size
-				capital = {
-					distance_to_squared = { location = root.culture.var:fu_home value >= fu_people_distance }
-				}
-			}
-			fu_found_people = yes
-		}
-	}
-}
-
-fu_found_people = {
-	capital = { save_scope_as = fu_cradle }
-	fu_open_slot = yes
-	if = {
-		limit = { exists = scope:fu_slot }
-		capital.region = {
-			every_location_in_region = {
-				every_pop = {
-					limit = { culture = scope:fu_parent }
-					change_pop_culture = scope:fu_slot
-				}
-			}
-		}
-		# A country goes with the people of its capital.
-		scope:fu_parent = {
-			every_country_in_culture = {
-				limit = { exists = capital capital.region = root.capital.region }
-				add_to_list = fu_leavers
-			}
-		}
-		every_in_list = {
-			list = fu_leavers
-			change_culture = scope:fu_slot
-		}
-		fu_people_line = yes
-	}
-}
+# A new people begins only where a country has lost control of its land (fu_grow_apart in fu_lands.txt).
 
 # root = country, scope:fu_cradle = where a new people of its race begins. Leaves scope:fu_parent, and scope:fu_slot if one is free.
 fu_open_slot = {
