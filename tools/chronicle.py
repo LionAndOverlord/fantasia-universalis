@@ -165,7 +165,8 @@ class Teller:
             out.append(self.entry(settled[-1], "settled", (tag,), who=name, n=len(settled)))
         for t in terms:
             who = self.person(t["character"])
-            if who and back(t["start"]) > back(self.data["history_from"]):
+            # A founder still ruling on the last day may be the only named ruler of a short run.
+            if who and back(t["start"]) >= back(self.data["history_from"]):
                 number = t["number"] or 0
                 title = {lang: v.replace(" ", f" {ROMAN[number]} ", 1) if 1 < number < len(ROMAN) and " " in v else v
                          for lang, v in who.items()}
