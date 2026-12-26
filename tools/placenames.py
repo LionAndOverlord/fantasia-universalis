@@ -107,7 +107,14 @@ def is_sea():
 
 
 def make(data):
-    """({key: name}, {tag: name})"""
+    """({key: name}, {tag: name}): the places, and the countries as tools/naming.py calls them."""
+    import worldnames                           # it needs this module in turn
+    out = places(data)
+    return out, {tag: worldnames.short(n) for tag, n in worldnames.make(data, out)["countries"].items()}
+
+
+def places(data):
+    """{key: name}"""
     seed, race, rng = data["seed"], main_races(data), Rng(data["seed"], "place names")
     tree, special, seas = mapdata.hierarchy(), mapdata.special(), is_sea()
     founders = {c["location"]: c for c in simworld.load(seed)[1]}
@@ -133,27 +140,6 @@ def make(data):
             else:
                 name = of_race(rng, race[key], taken)
                 out[key] = dressed(name, SEAS[level]) if key in seas else name
-    return out, countries(data, out, rng, taken)
-
-
-def countries(data, places, rng, taken):
-    """Countries of year 1 keep their names, a later one is called after its capital, its province or a new word."""
-    start, out, used = {c["tag"]: c["name"] for c in simworld.load(data["seed"])[1]}, {}, set()
-    for tag, c in data["countries"].items():
-        if tag in start:
-            out[tag] = start[tag]
-            used.add(start[tag]["en"])
-    lands = defaultdict(list)
-    for loc, v in data["locations"].items():
-        if "owner" in v:
-            lands[v["owner"]].append(loc)
-    for tag, c in data["countries"].items():
-        if tag not in out:
-            wishes = [places[c["capital"]], places[c["founded_at"]], places[mapdata.hierarchy()[c["capital"]][-1]],
-                      *(places[x] for x in lands[tag])]
-            name = next((n for n in wishes if n["en"] not in used), None) or of_race(rng, c["race"], taken)
-            out[tag] = name
-            used.add(name["en"])
     return out
 
 
@@ -194,6 +180,8 @@ def check(data, places, tags):
     for lang in content.LANGUAGES:
         errors += [f"{n} locations are called {name}" for name, n in Counter(places[x][lang] for x in tree).items() if n > 1]
         errors += [f"{n} countries are called {name}" for name, n in Counter(v[lang] for v in tags.values()).items() if n > 1]
+    towns = {lang: {places[k][lang] for k in mapdata.locations()} for lang in content.LANGUAGES}
+    errors += [f"{t}: {v[lang]} is the name of a town" for t, v in tags.items() for lang in content.LANGUAGES if v[lang] in towns[lang]]
     looks = {r: pattern(r) for r in set(race.values())}
     foreign = [k for k in sorted(wanted) if not looks[race[k]].fullmatch(undressed(places[k]["en"]))]
     errors += [f"{k}: {places[k]['en']} is not a name of the race {race[k]}" for k in foreign]

@@ -14,6 +14,7 @@ import placenames
 import simworld
 import vanilla
 import worldfiles
+import worldnames
 from paths import GAME_DIR
 from worldfiles import block, join, rgb, shade
 
@@ -255,9 +256,13 @@ def generate(seed=1):
     data, settings, folder = export.load(seed), content.load("play"), setup_folder(seed)
     world = world_now(data)
     places, tags = placenames.make(data)
+    named = worldnames.make(data, places)
+    faiths = {k: (worldnames.short(n), worldnames.adjective(n), n["reason"]) for k, n in named["faiths"].items()}
+    adjectives = {f"{tag}_ADJ": worldnames.adjective(n) for tag, n in named["countries"].items()}
     story = chronicle.make(data, places, tags)
-    f = {**worldfiles.race_files(), **worldfiles.faith_files(world, data["awake"]), **placenames.loc_files(data, places),
-         **chronicle.files(data, story)}
+    f = {**worldfiles.race_files(), **worldfiles.faith_files(world, data["awake"], faiths), **placenames.loc_files(data, places),
+         **chronicle.files(data, story, {tag: n["reason"] for tag, n in named["countries"].items()}),
+         **worldnames.grammar({tag: named["countries"][tag] for tag in data["countries"]})}
     f["in_game/setup/countries/_default.txt"] = (       # pirates, mercenaries, dummy
         GAME_DIR / "in_game/setup/countries/_default.txt").read_text(encoding="utf-8-sig")
     number = {c["tag"]: i for i, c in enumerate(simworld.load(seed)[1])}
@@ -266,7 +271,7 @@ def generate(seed=1):
               f"color2 = {rgb(shade(number.get(tag, i) + 7, max(len(tags), len(number)), 5))}",
               f"culture_definition = fu_{c['race']}", f"religion_definition = fu_{c['faith']}")
         for i, (tag, c) in enumerate(data["countries"].items()))
-    f.update(worldfiles.loc_file("fu_countries", {key: n for tag, n in tags.items() for key in (tag, tag + "_ADJ")}))
+    f.update(worldfiles.loc_file("fu_countries", {**tags, **adjectives}))
     for name, text in {
             "02_core": core(data), "03_markets": block("market_manager", *(f"add_market = {m}" for m in data["markets"])) + "\n",
             "04_dynasties": dynasties(data), "05_characters": characters(data), "06_pops": pops(data),

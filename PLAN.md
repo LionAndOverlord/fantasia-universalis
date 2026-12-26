@@ -336,7 +336,7 @@ Decided by the author on 25.12.2026: the history lasts 1000 years, and countries
   - **Russian.** The long name keeps the name in the nominative, as the game does. The adjective is a stem on -ск, to which the game adds the ending; now it is the bare name. The build writes the gender and the cases of every country, or the game says "Первополье объявила".
   - **Rude syllables stay** (author, 26.12.2026): they add flavour. `data/names.yaml` is not changed, and the generator does not reject a name because it sounds rude.
   - **How it is built.** `tools/facts.py` turns the world, the log and the map into one file of facts: lives of countries, peoples, faiths, places. `tools/naming.py` turns the facts into names and never reads a save, the log or the files of the game, so it can be written and tested without the game. It names peoples, countries and faiths (5.7d) in one go, and the same seed gives the same names.
-  - The dictionary in both languages is ordered: landforms, front words, words for peoples, endings of country words.
+  - **State on 26.12.2026.** The dictionaries, `tools/facts.py` and `tools/naming.py` are ready, and `tools/worldnames.py` puts the names of countries, their adjectives, genders and Russian cases into `fu_play`; the reason is the first sentence of the description of a country. Tried on the world of 1337 without the game. Still to do: names of the peoples in the game (`race_files`, after 5.7b), the words of the state, the check in the game.
   - Result: no country has the bare name of a town; no two names are the same in either language; every name has a stored reason, an adjective, a gender and all Russian cases. Every way of life has its own word of the state. The author looks at the map of a world and approves it.
   - Verify: `python tools/validate.py names --seed 1`
 - [ ] **5.7d 🎮 Names of faiths**
@@ -358,7 +358,7 @@ Decided by the author on 25.12.2026: the history lasts 1000 years, and countries
     - at most one name that is a whole phrase for each pantheon, and no name after the god for goddesses called Sharia or Maria **[P]**;
     - names are given after the history, when the world is exported, like those of countries. Then it is known which faith is the largest. The spare faiths that may still wake up in play get names too **[P]**.
   - **Russian.** Every faith and pantheon needs the stem of an adjective, because the game adds the ending (292 of 293 vanilla faiths have a stem on -к). Now it is the bare name, which gives "Сноп Заримаой". The stem of a name of several words is short and written by hand.
-  - The dictionary is ordered: two names for each of the 114 aspects, the rule for a faith named after a god, words for the sides of a schism, stems for the heresies and the outcasts. The phrases for the aspects may also help with the descriptions of the gods (`TODO.md`).
+  - **State on 26.12.2026.** The dictionary and the generator are ready, and the names, adjectives and reasons are in `fu_play`. Still to do: the adjectives of pantheons and outcast faiths, the check in the game. The phrases for the aspects may also help with the descriptions of the gods (`TODO.md`).
   - Result: every faith, pantheon, heresy and outcast faith of a world has a name of its own and an adjective stem in Russian; the author reads the list of world 1 and approves it.
   - Verify: `python tools/validate.py names --seed 1`
 - [ ] **5.8 🎮 Tuning, 100 years**

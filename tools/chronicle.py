@@ -11,6 +11,7 @@ from functools import cache
 import content
 import mapdata
 import worldfiles
+import worldnames
 from rng import Rng
 from worldfiles import join, loc_file
 
@@ -43,16 +44,19 @@ class Teller:
         world, start = simworld.load(data["seed"])
         self.sentences = content.load("chronicle")["events"]
         self.start = {c["tag"]: c["name"] for c in start}
-        self.faiths = {f["id"]: f["name"] for f in world["faiths"]} | {
+        named = worldnames.make(data, places)
+        self.faiths = {k: worldnames.short(n) for k, n in named["faiths"].items()} | {
             k: f["name"] for k, f in content.load("outcasts")["faiths"].items()}
         self.gods = {g["id"]: g["name"] for g in world["gods"]}
         self.races = {k: r["name"] for k, r in content.load("races")["races"].items()}
         self.spheres = content.load("spheres")["spheres"]
         self.live = {c["old_tag"]: tag for tag, c in data["countries"].items()}
-        self.births = defaultdict(list)             # {old tag: events of its birth}; the game gives a tag again
-        for e in data["events"]:
+        self.births, self.gone = defaultdict(list), {}      # {old tag: events of its birth}; the game gives a tag again
+        for i, e in enumerate(data["events"]):
             if e[3] == "SPAWN":
                 self.births[e[4]].append(e)
+                if i in named["births"]:
+                    self.gone[id(e)] = worldnames.short(named["births"][i])
 
     # --- who is who ---
 
@@ -62,6 +66,8 @@ class Teller:
         last = not self.births[tag] or (born and born[-1] is self.births[tag][-1])
         if last and tag in self.live:
             return self.tags[self.live[tag]], self.live[tag]
+        if born and id(born[-1]) in self.gone:
+            return self.gone[id(born[-1])], None
         if tag in self.start:
             return self.start[tag], None
         return (self.places.get(born[-1][6]) if born else None), None
@@ -233,8 +239,9 @@ def lines(entries, lang, between="\\n"):
     return between.join(f"{year}. {text[lang]}" for year, _, text in entries)
 
 
-def files(data, story):
-    """Entries of the encyclopedia, descriptions of countries, and the name of the bookmark."""
+def files(data, story, reasons):
+    """Entries of the encyclopedia, descriptions of countries, and the name of the bookmark.
+    reasons: {tag: why the country is called so}, the first thing that its description says."""
     titles, texts, concepts = content.load("chronicle")["titles"], {}, []
     for i, page in enumerate(pages(story), 1):
         key = f"fu_chronicle_{i:02}"
@@ -242,7 +249,7 @@ def files(data, story):
         texts[f"game_concept_{key}"] = {lang: titles["page"][lang].format(a=page[0][0], b=page[-1][0]) for lang in content.LANGUAGES}
         texts[f"game_concept_{key}_desc"] = {lang: lines(page, lang, "\\n\\n") for lang in content.LANGUAGES}
     for tag, entries in story["countries"].items():
-        texts[f"country_history_{tag}"] = {lang: lines(entries, lang) for lang in content.LANGUAGES}
+        texts[f"country_history_{tag}"] = {lang: f"{reasons[tag][lang]}\\n\\n{lines(entries, lang)}" for lang in content.LANGUAGES}
     faiths = {p[3] for v in data["locations"].values() for p in v["pops"]}
     gods = content.load("chronicle")["titles"]
     import simworld

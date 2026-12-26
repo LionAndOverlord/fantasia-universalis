@@ -30,7 +30,7 @@ def made(monkeypatch):
              "pantheons": [{"id": "p", "gods": ["g"]}]}
     monkeypatch.setattr(facts.mapdata, "locations", lambda: PLACES)
     monkeypatch.setattr(facts.simworld, "load", lambda seed: (world, [{"tag": "X01", "race": "orc", "faith": "f1"}]))
-    monkeypatch.setattr(facts.placenames, "make", lambda data: ({k: {"en": k, "ru": k} for k in PLACES}, {}))
+    monkeypatch.setattr(facts.placenames, "places", lambda data: {k: {"en": k, "ru": k} for k in PLACES})
     return lambda data=DATA: facts.make(copy.deepcopy(data))
 
 

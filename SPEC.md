@@ -490,7 +490,7 @@ The last save provides location owners, population, countries, capitals, rulers 
 
 - **Chronicle.** Events are weighted by scale. The 100–200 most important go into the world's history, and 3–7 into each country's description, in both languages.
 - **Where it is read.** The world's history is in the encyclopedia, in pages of 20 events; a country's is in its description before the start. The chronicler tells what mortals saw and does not know what the gods are **[P]**.
-- **Names.** Locations, provinces and regions get names in the language of the dominant race. A location that was a country's first one keeps the name of that country. Earth names are not shown to the player **[P]**.
+- **Names.** Locations, provinces and regions get names in the language of the dominant race. A location that was a country's first one keeps the name of that country. Earth names are not shown to the player **[P]**. Countries and faiths get their final names here, after the history (PLAN 5.7c, 5.7d).
 - **What is absent at the start.** Active wars are ended with a truce of 5 years; the land stays with its owners **[P]**. Armies, loans and constructions are not carried over. Literacy is set by the game itself.
 - **What waits for M6.** The gods' power is kept in the exported data, but nothing in play uses it yet.
 

@@ -33,12 +33,12 @@ def shares(counter, least=0.1):
 
 
 class Facts:
-    def __init__(self, data):
+    def __init__(self, data, places=None):
         self.data, self.years, self.land = data, data["years"], mapdata.locations()
         self.world, start = simworld.load(data["seed"])
         self.start = {c["tag"]: c for c in start}
         self.faith = {f["id"]: f for f in self.world["faiths"]}
-        self.names, _ = placenames.make(data)
+        self.names = places or placenames.places(data)
         self.lands = defaultdict(list)
         for place, v in data["locations"].items():
             if "owner" in v:
@@ -236,8 +236,9 @@ class Facts:
                 "town_names": {lang: sorted({self.names[p][lang] for p in self.land}) for lang in content.LANGUAGES}}
 
 
-def make(data):
-    return Facts(data).result()
+def make(data, places=None):
+    """places: the names of tools/placenames.py, if they are there already."""
+    return Facts(data, places).result()
 
 
 def dump(facts):
