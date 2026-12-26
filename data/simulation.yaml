@@ -65,7 +65,7 @@ rates:
                                 # 14 pieces a year, and the ten richest countries fell from 14% to 9% of the tax base
   leave_weak_chance: 5          # the same for ten years after a disaster in the country, and during a civil war
   struck_control: -0.2          # control that a place loses at once by a disaster; fu_up_struck then holds it down
-  top_limit: 30                 # % of the tax base of the world. Only if the ten richest countries hold more, they may collapse
+  top_limit: 30                 # % of the tax base of the world. Only if the ten richest countries hold more, they may collapse. Kept by the author [D]
   refugee_chance: 0             # that people flee to a neighbouring country from a place that was struck
   refugee_share: 0.2            # part of those who are left
   growth_bonus: 3               # each point is 0.1% of growth a year for everyone
