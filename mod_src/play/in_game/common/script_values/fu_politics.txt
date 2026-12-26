@@ -1,0 +1,905 @@
+# Politics of the necromancer republics: everything the politics window shows.
+# The window only reads these values. The rules live here and nowhere else.
+#
+# root = the country. The window asks with GuiScope.SetRoot(country).
+# Every variable may be missing; it then counts as 0.
+
+# --- draft numbers: change them here ---
+
+fu_politics_limit = 300                  # points of all movements a republic can hold
+fu_politics_points_per_shield = 3        # points above the limit that cost 1 shield
+fu_politics_win_gain = 25                # an election win adds this to the movement of the winner
+fu_politics_ruler_per_year = 2           # the ruler adds this to their movement
+fu_politics_minister_per_year = 1        # each minister adds this to their movement
+fu_politics_fade_percent = 4             # each movement loses this % of its value per year
+
+# Bonus at 100. It grows evenly from 0.
+fu_politics_research_at_full = 20
+fu_politics_siege_at_full = 20
+fu_politics_morale_at_full = 10
+fu_politics_satisfaction_at_full = 10
+fu_politics_migration_at_full = 20
+fu_politics_conversion_at_full = 100
+fu_politics_trade_at_full = 25
+fu_politics_skill_at_full = 10
+fu_politics_upkeep_at_full = -30
+fu_politics_building_at_full = 15
+fu_politics_materials_at_full = 15
+fu_politics_exhaustion_at_full = -25
+
+# --- total and shield ---
+
+fu_politics_total = {
+	value = 0
+	add = fu_politics_orthodox
+	add = fu_politics_liquidators
+	add = fu_politics_humanists
+	add = fu_politics_radicals
+	add = fu_politics_revisionists
+	add = fu_politics_avantgardists
+	add = fu_politics_collectivists
+	add = fu_politics_restorers
+	add = fu_politics_deliverers
+}
+fu_politics_over = {
+	value = fu_politics_total
+	subtract = fu_politics_limit
+	min = 0
+}
+fu_politics_room = {
+	value = fu_politics_limit
+	subtract = fu_politics_total
+	min = 0
+}
+# Whole points; a started point counts as lost, so "100" always means an untouched shield.
+fu_politics_shield_lost = {
+	value = fu_politics_over
+	divide = fu_politics_points_per_shield
+	ceiling = yes
+	max = 100
+}
+fu_politics_shield = {
+	value = 100
+	subtract = fu_politics_shield_lost
+}
+# The total at which the shield is gone.
+fu_politics_no_shield_at = {
+	value = fu_politics_points_per_shield
+	multiply = 100
+	add = fu_politics_limit
+}
+# First bar of the window: how full the republic is, 0 to 100. The second bar is fu_politics_shield_lost.
+fu_politics_limit_used = {
+	value = fu_politics_total
+	divide = fu_politics_limit
+	multiply = 100
+	max = 100
+}
+
+# --- election ---
+
+fu_politics_election_year = {
+	value = 0
+	if = {
+		limit = { root = { has_variable = fu_election_year } }
+		add = root.var:fu_election_year
+	}
+}
+
+# Movement of candidate 1, 1 to 9, or 0 if there is no such candidate.
+fu_politics_candidate_1_movement = {
+	value = 0
+	if = {
+		limit = { root = { has_variable = fu_candidate_1 has_variable = fu_candidate_1_mv } }
+		add = root.var:fu_candidate_1_mv
+	}
+}
+fu_politics_candidate_1_now = {
+	value = 0
+	if = {
+		limit = { root = { has_variable = fu_candidate_1_mv var:fu_candidate_1_mv = 1 } }
+		add = fu_politics_orthodox
+	}
+	if = {
+		limit = { root = { has_variable = fu_candidate_1_mv var:fu_candidate_1_mv = 2 } }
+		add = fu_politics_liquidators
+	}
+	if = {
+		limit = { root = { has_variable = fu_candidate_1_mv var:fu_candidate_1_mv = 3 } }
+		add = fu_politics_humanists
+	}
+	if = {
+		limit = { root = { has_variable = fu_candidate_1_mv var:fu_candidate_1_mv = 4 } }
+		add = fu_politics_radicals
+	}
+	if = {
+		limit = { root = { has_variable = fu_candidate_1_mv var:fu_candidate_1_mv = 5 } }
+		add = fu_politics_revisionists
+	}
+	if = {
+		limit = { root = { has_variable = fu_candidate_1_mv var:fu_candidate_1_mv = 6 } }
+		add = fu_politics_avantgardists
+	}
+	if = {
+		limit = { root = { has_variable = fu_candidate_1_mv var:fu_candidate_1_mv = 7 } }
+		add = fu_politics_collectivists
+	}
+	if = {
+		limit = { root = { has_variable = fu_candidate_1_mv var:fu_candidate_1_mv = 8 } }
+		add = fu_politics_restorers
+	}
+	if = {
+		limit = { root = { has_variable = fu_candidate_1_mv var:fu_candidate_1_mv = 9 } }
+		add = fu_politics_deliverers
+	}
+}
+# After a win of candidate 1: the movement, the total and the shield.
+fu_politics_candidate_1_movement_after = {
+	value = fu_politics_candidate_1_now
+	add = fu_politics_win_gain
+	max = 100
+}
+fu_politics_candidate_1_total_after = {
+	value = fu_politics_total
+	subtract = fu_politics_candidate_1_now
+	add = fu_politics_candidate_1_movement_after
+}
+fu_politics_candidate_1_shield_after = {
+	value = fu_politics_candidate_1_total_after
+	subtract = fu_politics_limit
+	divide = fu_politics_points_per_shield
+	min = 0
+	ceiling = yes
+	max = 100
+	multiply = -1
+	add = 100
+}
+
+# Movement of candidate 2, 1 to 9, or 0 if there is no such candidate.
+fu_politics_candidate_2_movement = {
+	value = 0
+	if = {
+		limit = { root = { has_variable = fu_candidate_2 has_variable = fu_candidate_2_mv } }
+		add = root.var:fu_candidate_2_mv
+	}
+}
+fu_politics_candidate_2_now = {
+	value = 0
+	if = {
+		limit = { root = { has_variable = fu_candidate_2_mv var:fu_candidate_2_mv = 1 } }
+		add = fu_politics_orthodox
+	}
+	if = {
+		limit = { root = { has_variable = fu_candidate_2_mv var:fu_candidate_2_mv = 2 } }
+		add = fu_politics_liquidators
+	}
+	if = {
+		limit = { root = { has_variable = fu_candidate_2_mv var:fu_candidate_2_mv = 3 } }
+		add = fu_politics_humanists
+	}
+	if = {
+		limit = { root = { has_variable = fu_candidate_2_mv var:fu_candidate_2_mv = 4 } }
+		add = fu_politics_radicals
+	}
+	if = {
+		limit = { root = { has_variable = fu_candidate_2_mv var:fu_candidate_2_mv = 5 } }
+		add = fu_politics_revisionists
+	}
+	if = {
+		limit = { root = { has_variable = fu_candidate_2_mv var:fu_candidate_2_mv = 6 } }
+		add = fu_politics_avantgardists
+	}
+	if = {
+		limit = { root = { has_variable = fu_candidate_2_mv var:fu_candidate_2_mv = 7 } }
+		add = fu_politics_collectivists
+	}
+	if = {
+		limit = { root = { has_variable = fu_candidate_2_mv var:fu_candidate_2_mv = 8 } }
+		add = fu_politics_restorers
+	}
+	if = {
+		limit = { root = { has_variable = fu_candidate_2_mv var:fu_candidate_2_mv = 9 } }
+		add = fu_politics_deliverers
+	}
+}
+# After a win of candidate 2: the movement, the total and the shield.
+fu_politics_candidate_2_movement_after = {
+	value = fu_politics_candidate_2_now
+	add = fu_politics_win_gain
+	max = 100
+}
+fu_politics_candidate_2_total_after = {
+	value = fu_politics_total
+	subtract = fu_politics_candidate_2_now
+	add = fu_politics_candidate_2_movement_after
+}
+fu_politics_candidate_2_shield_after = {
+	value = fu_politics_candidate_2_total_after
+	subtract = fu_politics_limit
+	divide = fu_politics_points_per_shield
+	min = 0
+	ceiling = yes
+	max = 100
+	multiply = -1
+	add = 100
+}
+
+# Movement of candidate 3, 1 to 9, or 0 if there is no such candidate.
+fu_politics_candidate_3_movement = {
+	value = 0
+	if = {
+		limit = { root = { has_variable = fu_candidate_3 has_variable = fu_candidate_3_mv } }
+		add = root.var:fu_candidate_3_mv
+	}
+}
+fu_politics_candidate_3_now = {
+	value = 0
+	if = {
+		limit = { root = { has_variable = fu_candidate_3_mv var:fu_candidate_3_mv = 1 } }
+		add = fu_politics_orthodox
+	}
+	if = {
+		limit = { root = { has_variable = fu_candidate_3_mv var:fu_candidate_3_mv = 2 } }
+		add = fu_politics_liquidators
+	}
+	if = {
+		limit = { root = { has_variable = fu_candidate_3_mv var:fu_candidate_3_mv = 3 } }
+		add = fu_politics_humanists
+	}
+	if = {
+		limit = { root = { has_variable = fu_candidate_3_mv var:fu_candidate_3_mv = 4 } }
+		add = fu_politics_radicals
+	}
+	if = {
+		limit = { root = { has_variable = fu_candidate_3_mv var:fu_candidate_3_mv = 5 } }
+		add = fu_politics_revisionists
+	}
+	if = {
+		limit = { root = { has_variable = fu_candidate_3_mv var:fu_candidate_3_mv = 6 } }
+		add = fu_politics_avantgardists
+	}
+	if = {
+		limit = { root = { has_variable = fu_candidate_3_mv var:fu_candidate_3_mv = 7 } }
+		add = fu_politics_collectivists
+	}
+	if = {
+		limit = { root = { has_variable = fu_candidate_3_mv var:fu_candidate_3_mv = 8 } }
+		add = fu_politics_restorers
+	}
+	if = {
+		limit = { root = { has_variable = fu_candidate_3_mv var:fu_candidate_3_mv = 9 } }
+		add = fu_politics_deliverers
+	}
+}
+# After a win of candidate 3: the movement, the total and the shield.
+fu_politics_candidate_3_movement_after = {
+	value = fu_politics_candidate_3_now
+	add = fu_politics_win_gain
+	max = 100
+}
+fu_politics_candidate_3_total_after = {
+	value = fu_politics_total
+	subtract = fu_politics_candidate_3_now
+	add = fu_politics_candidate_3_movement_after
+}
+fu_politics_candidate_3_shield_after = {
+	value = fu_politics_candidate_3_total_after
+	subtract = fu_politics_limit
+	divide = fu_politics_points_per_shield
+	min = 0
+	ceiling = yes
+	max = 100
+	multiply = -1
+	add = 100
+}
+
+# --- the nine movements ---
+
+# 1. Orthodox
+fu_politics_orthodox = {
+	value = 0
+	if = {
+		limit = { root = { has_variable = fu_mv_orthodox } }
+		add = root.var:fu_mv_orthodox
+	}
+}
+fu_politics_orthodox_research = {
+	value = fu_politics_orthodox
+	multiply = fu_politics_research_at_full
+	divide = 100
+}
+fu_politics_orthodox_ruler = {
+	value = 0
+	if = {
+		limit = { root = { has_variable = fu_ruler_mv var:fu_ruler_mv = 1 } }
+		add = 1
+	}
+}
+fu_politics_orthodox_ministers = {
+	value = 0
+	if = {
+		limit = { root = { has_variable = fu_mv_orthodox_ministers } }
+		add = root.var:fu_mv_orthodox_ministers
+	}
+}
+fu_politics_orthodox_candidates = {
+	value = 0
+	if = {
+		limit = { root = { has_variable = fu_candidate_1 has_variable = fu_candidate_1_mv var:fu_candidate_1_mv = 1 } }
+		add = 1
+	}
+	if = {
+		limit = { root = { has_variable = fu_candidate_2 has_variable = fu_candidate_2_mv var:fu_candidate_2_mv = 1 } }
+		add = 1
+	}
+	if = {
+		limit = { root = { has_variable = fu_candidate_3 has_variable = fu_candidate_3_mv var:fu_candidate_3_mv = 1 } }
+		add = 1
+	}
+}
+fu_politics_orthodox_from_ruler = {
+	value = fu_politics_orthodox_ruler
+	multiply = fu_politics_ruler_per_year
+}
+fu_politics_orthodox_from_ministers = {
+	value = fu_politics_orthodox_ministers
+	multiply = fu_politics_minister_per_year
+}
+fu_politics_orthodox_fade = {
+	value = fu_politics_orthodox
+	multiply = fu_politics_fade_percent
+	divide = -100
+}
+fu_politics_orthodox_to_full = {
+	value = 100
+	subtract = fu_politics_orthodox
+}
+fu_politics_orthodox_change = {
+	value = fu_politics_orthodox_from_ruler
+	add = fu_politics_orthodox_from_ministers
+	add = fu_politics_orthodox_fade
+	max = fu_politics_orthodox_to_full
+}
+
+# 2. Liquidators
+fu_politics_liquidators = {
+	value = 0
+	if = {
+		limit = { root = { has_variable = fu_mv_liquidators } }
+		add = root.var:fu_mv_liquidators
+	}
+}
+fu_politics_liquidators_siege = {
+	value = fu_politics_liquidators
+	multiply = fu_politics_siege_at_full
+	divide = 100
+}
+fu_politics_liquidators_morale = {
+	value = fu_politics_liquidators
+	multiply = fu_politics_morale_at_full
+	divide = 100
+}
+fu_politics_liquidators_ruler = {
+	value = 0
+	if = {
+		limit = { root = { has_variable = fu_ruler_mv var:fu_ruler_mv = 2 } }
+		add = 1
+	}
+}
+fu_politics_liquidators_ministers = {
+	value = 0
+	if = {
+		limit = { root = { has_variable = fu_mv_liquidators_ministers } }
+		add = root.var:fu_mv_liquidators_ministers
+	}
+}
+fu_politics_liquidators_candidates = {
+	value = 0
+	if = {
+		limit = { root = { has_variable = fu_candidate_1 has_variable = fu_candidate_1_mv var:fu_candidate_1_mv = 2 } }
+		add = 1
+	}
+	if = {
+		limit = { root = { has_variable = fu_candidate_2 has_variable = fu_candidate_2_mv var:fu_candidate_2_mv = 2 } }
+		add = 1
+	}
+	if = {
+		limit = { root = { has_variable = fu_candidate_3 has_variable = fu_candidate_3_mv var:fu_candidate_3_mv = 2 } }
+		add = 1
+	}
+}
+fu_politics_liquidators_from_ruler = {
+	value = fu_politics_liquidators_ruler
+	multiply = fu_politics_ruler_per_year
+}
+fu_politics_liquidators_from_ministers = {
+	value = fu_politics_liquidators_ministers
+	multiply = fu_politics_minister_per_year
+}
+fu_politics_liquidators_fade = {
+	value = fu_politics_liquidators
+	multiply = fu_politics_fade_percent
+	divide = -100
+}
+fu_politics_liquidators_to_full = {
+	value = 100
+	subtract = fu_politics_liquidators
+}
+fu_politics_liquidators_change = {
+	value = fu_politics_liquidators_from_ruler
+	add = fu_politics_liquidators_from_ministers
+	add = fu_politics_liquidators_fade
+	max = fu_politics_liquidators_to_full
+}
+
+# 3. Humanists
+fu_politics_humanists = {
+	value = 0
+	if = {
+		limit = { root = { has_variable = fu_mv_humanists } }
+		add = root.var:fu_mv_humanists
+	}
+}
+fu_politics_humanists_satisfaction = {
+	value = fu_politics_humanists
+	multiply = fu_politics_satisfaction_at_full
+	divide = 100
+}
+fu_politics_humanists_migration = {
+	value = fu_politics_humanists
+	multiply = fu_politics_migration_at_full
+	divide = 100
+}
+fu_politics_humanists_ruler = {
+	value = 0
+	if = {
+		limit = { root = { has_variable = fu_ruler_mv var:fu_ruler_mv = 3 } }
+		add = 1
+	}
+}
+fu_politics_humanists_ministers = {
+	value = 0
+	if = {
+		limit = { root = { has_variable = fu_mv_humanists_ministers } }
+		add = root.var:fu_mv_humanists_ministers
+	}
+}
+fu_politics_humanists_candidates = {
+	value = 0
+	if = {
+		limit = { root = { has_variable = fu_candidate_1 has_variable = fu_candidate_1_mv var:fu_candidate_1_mv = 3 } }
+		add = 1
+	}
+	if = {
+		limit = { root = { has_variable = fu_candidate_2 has_variable = fu_candidate_2_mv var:fu_candidate_2_mv = 3 } }
+		add = 1
+	}
+	if = {
+		limit = { root = { has_variable = fu_candidate_3 has_variable = fu_candidate_3_mv var:fu_candidate_3_mv = 3 } }
+		add = 1
+	}
+}
+fu_politics_humanists_from_ruler = {
+	value = fu_politics_humanists_ruler
+	multiply = fu_politics_ruler_per_year
+}
+fu_politics_humanists_from_ministers = {
+	value = fu_politics_humanists_ministers
+	multiply = fu_politics_minister_per_year
+}
+fu_politics_humanists_fade = {
+	value = fu_politics_humanists
+	multiply = fu_politics_fade_percent
+	divide = -100
+}
+fu_politics_humanists_to_full = {
+	value = 100
+	subtract = fu_politics_humanists
+}
+fu_politics_humanists_change = {
+	value = fu_politics_humanists_from_ruler
+	add = fu_politics_humanists_from_ministers
+	add = fu_politics_humanists_fade
+	max = fu_politics_humanists_to_full
+}
+
+# 4. Radicals
+fu_politics_radicals = {
+	value = 0
+	if = {
+		limit = { root = { has_variable = fu_mv_radicals } }
+		add = root.var:fu_mv_radicals
+	}
+}
+fu_politics_radicals_conversion = {
+	value = fu_politics_radicals
+	multiply = fu_politics_conversion_at_full
+	divide = 100
+}
+fu_politics_radicals_ruler = {
+	value = 0
+	if = {
+		limit = { root = { has_variable = fu_ruler_mv var:fu_ruler_mv = 4 } }
+		add = 1
+	}
+}
+fu_politics_radicals_ministers = {
+	value = 0
+	if = {
+		limit = { root = { has_variable = fu_mv_radicals_ministers } }
+		add = root.var:fu_mv_radicals_ministers
+	}
+}
+fu_politics_radicals_candidates = {
+	value = 0
+	if = {
+		limit = { root = { has_variable = fu_candidate_1 has_variable = fu_candidate_1_mv var:fu_candidate_1_mv = 4 } }
+		add = 1
+	}
+	if = {
+		limit = { root = { has_variable = fu_candidate_2 has_variable = fu_candidate_2_mv var:fu_candidate_2_mv = 4 } }
+		add = 1
+	}
+	if = {
+		limit = { root = { has_variable = fu_candidate_3 has_variable = fu_candidate_3_mv var:fu_candidate_3_mv = 4 } }
+		add = 1
+	}
+}
+fu_politics_radicals_from_ruler = {
+	value = fu_politics_radicals_ruler
+	multiply = fu_politics_ruler_per_year
+}
+fu_politics_radicals_from_ministers = {
+	value = fu_politics_radicals_ministers
+	multiply = fu_politics_minister_per_year
+}
+fu_politics_radicals_fade = {
+	value = fu_politics_radicals
+	multiply = fu_politics_fade_percent
+	divide = -100
+}
+fu_politics_radicals_to_full = {
+	value = 100
+	subtract = fu_politics_radicals
+}
+fu_politics_radicals_change = {
+	value = fu_politics_radicals_from_ruler
+	add = fu_politics_radicals_from_ministers
+	add = fu_politics_radicals_fade
+	max = fu_politics_radicals_to_full
+}
+
+# 5. Revisionists
+fu_politics_revisionists = {
+	value = 0
+	if = {
+		limit = { root = { has_variable = fu_mv_revisionists } }
+		add = root.var:fu_mv_revisionists
+	}
+}
+fu_politics_revisionists_trade = {
+	value = fu_politics_revisionists
+	multiply = fu_politics_trade_at_full
+	divide = 100
+}
+fu_politics_revisionists_ruler = {
+	value = 0
+	if = {
+		limit = { root = { has_variable = fu_ruler_mv var:fu_ruler_mv = 5 } }
+		add = 1
+	}
+}
+fu_politics_revisionists_ministers = {
+	value = 0
+	if = {
+		limit = { root = { has_variable = fu_mv_revisionists_ministers } }
+		add = root.var:fu_mv_revisionists_ministers
+	}
+}
+fu_politics_revisionists_candidates = {
+	value = 0
+	if = {
+		limit = { root = { has_variable = fu_candidate_1 has_variable = fu_candidate_1_mv var:fu_candidate_1_mv = 5 } }
+		add = 1
+	}
+	if = {
+		limit = { root = { has_variable = fu_candidate_2 has_variable = fu_candidate_2_mv var:fu_candidate_2_mv = 5 } }
+		add = 1
+	}
+	if = {
+		limit = { root = { has_variable = fu_candidate_3 has_variable = fu_candidate_3_mv var:fu_candidate_3_mv = 5 } }
+		add = 1
+	}
+}
+fu_politics_revisionists_from_ruler = {
+	value = fu_politics_revisionists_ruler
+	multiply = fu_politics_ruler_per_year
+}
+fu_politics_revisionists_from_ministers = {
+	value = fu_politics_revisionists_ministers
+	multiply = fu_politics_minister_per_year
+}
+fu_politics_revisionists_fade = {
+	value = fu_politics_revisionists
+	multiply = fu_politics_fade_percent
+	divide = -100
+}
+fu_politics_revisionists_to_full = {
+	value = 100
+	subtract = fu_politics_revisionists
+}
+fu_politics_revisionists_change = {
+	value = fu_politics_revisionists_from_ruler
+	add = fu_politics_revisionists_from_ministers
+	add = fu_politics_revisionists_fade
+	max = fu_politics_revisionists_to_full
+}
+
+# 6. Avant-gardists
+fu_politics_avantgardists = {
+	value = 0
+	if = {
+		limit = { root = { has_variable = fu_mv_avantgardists } }
+		add = root.var:fu_mv_avantgardists
+	}
+}
+fu_politics_avantgardists_skill = {
+	value = fu_politics_avantgardists
+	multiply = fu_politics_skill_at_full
+	divide = 100
+}
+fu_politics_avantgardists_ruler = {
+	value = 0
+	if = {
+		limit = { root = { has_variable = fu_ruler_mv var:fu_ruler_mv = 6 } }
+		add = 1
+	}
+}
+fu_politics_avantgardists_ministers = {
+	value = 0
+	if = {
+		limit = { root = { has_variable = fu_mv_avantgardists_ministers } }
+		add = root.var:fu_mv_avantgardists_ministers
+	}
+}
+fu_politics_avantgardists_candidates = {
+	value = 0
+	if = {
+		limit = { root = { has_variable = fu_candidate_1 has_variable = fu_candidate_1_mv var:fu_candidate_1_mv = 6 } }
+		add = 1
+	}
+	if = {
+		limit = { root = { has_variable = fu_candidate_2 has_variable = fu_candidate_2_mv var:fu_candidate_2_mv = 6 } }
+		add = 1
+	}
+	if = {
+		limit = { root = { has_variable = fu_candidate_3 has_variable = fu_candidate_3_mv var:fu_candidate_3_mv = 6 } }
+		add = 1
+	}
+}
+fu_politics_avantgardists_from_ruler = {
+	value = fu_politics_avantgardists_ruler
+	multiply = fu_politics_ruler_per_year
+}
+fu_politics_avantgardists_from_ministers = {
+	value = fu_politics_avantgardists_ministers
+	multiply = fu_politics_minister_per_year
+}
+fu_politics_avantgardists_fade = {
+	value = fu_politics_avantgardists
+	multiply = fu_politics_fade_percent
+	divide = -100
+}
+fu_politics_avantgardists_to_full = {
+	value = 100
+	subtract = fu_politics_avantgardists
+}
+fu_politics_avantgardists_change = {
+	value = fu_politics_avantgardists_from_ruler
+	add = fu_politics_avantgardists_from_ministers
+	add = fu_politics_avantgardists_fade
+	max = fu_politics_avantgardists_to_full
+}
+
+# 7. Collectivists
+fu_politics_collectivists = {
+	value = 0
+	if = {
+		limit = { root = { has_variable = fu_mv_collectivists } }
+		add = root.var:fu_mv_collectivists
+	}
+}
+fu_politics_collectivists_upkeep = {
+	value = fu_politics_collectivists
+	multiply = fu_politics_upkeep_at_full
+	divide = 100
+}
+fu_politics_collectivists_building = {
+	value = fu_politics_collectivists
+	multiply = fu_politics_building_at_full
+	divide = 100
+}
+fu_politics_collectivists_ruler = {
+	value = 0
+	if = {
+		limit = { root = { has_variable = fu_ruler_mv var:fu_ruler_mv = 7 } }
+		add = 1
+	}
+}
+fu_politics_collectivists_ministers = {
+	value = 0
+	if = {
+		limit = { root = { has_variable = fu_mv_collectivists_ministers } }
+		add = root.var:fu_mv_collectivists_ministers
+	}
+}
+fu_politics_collectivists_candidates = {
+	value = 0
+	if = {
+		limit = { root = { has_variable = fu_candidate_1 has_variable = fu_candidate_1_mv var:fu_candidate_1_mv = 7 } }
+		add = 1
+	}
+	if = {
+		limit = { root = { has_variable = fu_candidate_2 has_variable = fu_candidate_2_mv var:fu_candidate_2_mv = 7 } }
+		add = 1
+	}
+	if = {
+		limit = { root = { has_variable = fu_candidate_3 has_variable = fu_candidate_3_mv var:fu_candidate_3_mv = 7 } }
+		add = 1
+	}
+}
+fu_politics_collectivists_from_ruler = {
+	value = fu_politics_collectivists_ruler
+	multiply = fu_politics_ruler_per_year
+}
+fu_politics_collectivists_from_ministers = {
+	value = fu_politics_collectivists_ministers
+	multiply = fu_politics_minister_per_year
+}
+fu_politics_collectivists_fade = {
+	value = fu_politics_collectivists
+	multiply = fu_politics_fade_percent
+	divide = -100
+}
+fu_politics_collectivists_to_full = {
+	value = 100
+	subtract = fu_politics_collectivists
+}
+fu_politics_collectivists_change = {
+	value = fu_politics_collectivists_from_ruler
+	add = fu_politics_collectivists_from_ministers
+	add = fu_politics_collectivists_fade
+	max = fu_politics_collectivists_to_full
+}
+
+# 8. Restorers
+fu_politics_restorers = {
+	value = 0
+	if = {
+		limit = { root = { has_variable = fu_mv_restorers } }
+		add = root.var:fu_mv_restorers
+	}
+}
+fu_politics_restorers_materials = {
+	value = fu_politics_restorers
+	multiply = fu_politics_materials_at_full
+	divide = 100
+}
+fu_politics_restorers_ruler = {
+	value = 0
+	if = {
+		limit = { root = { has_variable = fu_ruler_mv var:fu_ruler_mv = 8 } }
+		add = 1
+	}
+}
+fu_politics_restorers_ministers = {
+	value = 0
+	if = {
+		limit = { root = { has_variable = fu_mv_restorers_ministers } }
+		add = root.var:fu_mv_restorers_ministers
+	}
+}
+fu_politics_restorers_candidates = {
+	value = 0
+	if = {
+		limit = { root = { has_variable = fu_candidate_1 has_variable = fu_candidate_1_mv var:fu_candidate_1_mv = 8 } }
+		add = 1
+	}
+	if = {
+		limit = { root = { has_variable = fu_candidate_2 has_variable = fu_candidate_2_mv var:fu_candidate_2_mv = 8 } }
+		add = 1
+	}
+	if = {
+		limit = { root = { has_variable = fu_candidate_3 has_variable = fu_candidate_3_mv var:fu_candidate_3_mv = 8 } }
+		add = 1
+	}
+}
+fu_politics_restorers_from_ruler = {
+	value = fu_politics_restorers_ruler
+	multiply = fu_politics_ruler_per_year
+}
+fu_politics_restorers_from_ministers = {
+	value = fu_politics_restorers_ministers
+	multiply = fu_politics_minister_per_year
+}
+fu_politics_restorers_fade = {
+	value = fu_politics_restorers
+	multiply = fu_politics_fade_percent
+	divide = -100
+}
+fu_politics_restorers_to_full = {
+	value = 100
+	subtract = fu_politics_restorers
+}
+fu_politics_restorers_change = {
+	value = fu_politics_restorers_from_ruler
+	add = fu_politics_restorers_from_ministers
+	add = fu_politics_restorers_fade
+	max = fu_politics_restorers_to_full
+}
+
+# 9. Deliverers
+fu_politics_deliverers = {
+	value = 0
+	if = {
+		limit = { root = { has_variable = fu_mv_deliverers } }
+		add = root.var:fu_mv_deliverers
+	}
+}
+fu_politics_deliverers_exhaustion = {
+	value = fu_politics_deliverers
+	multiply = fu_politics_exhaustion_at_full
+	divide = 100
+}
+fu_politics_deliverers_ruler = {
+	value = 0
+	if = {
+		limit = { root = { has_variable = fu_ruler_mv var:fu_ruler_mv = 9 } }
+		add = 1
+	}
+}
+fu_politics_deliverers_ministers = {
+	value = 0
+	if = {
+		limit = { root = { has_variable = fu_mv_deliverers_ministers } }
+		add = root.var:fu_mv_deliverers_ministers
+	}
+}
+fu_politics_deliverers_candidates = {
+	value = 0
+	if = {
+		limit = { root = { has_variable = fu_candidate_1 has_variable = fu_candidate_1_mv var:fu_candidate_1_mv = 9 } }
+		add = 1
+	}
+	if = {
+		limit = { root = { has_variable = fu_candidate_2 has_variable = fu_candidate_2_mv var:fu_candidate_2_mv = 9 } }
+		add = 1
+	}
+	if = {
+		limit = { root = { has_variable = fu_candidate_3 has_variable = fu_candidate_3_mv var:fu_candidate_3_mv = 9 } }
+		add = 1
+	}
+}
+fu_politics_deliverers_from_ruler = {
+	value = fu_politics_deliverers_ruler
+	multiply = fu_politics_ruler_per_year
+}
+fu_politics_deliverers_from_ministers = {
+	value = fu_politics_deliverers_ministers
+	multiply = fu_politics_minister_per_year
+}
+fu_politics_deliverers_fade = {
+	value = fu_politics_deliverers
+	multiply = fu_politics_fade_percent
+	divide = -100
+}
+fu_politics_deliverers_to_full = {
+	value = 100
+	subtract = fu_politics_deliverers
+}
+fu_politics_deliverers_change = {
+	value = fu_politics_deliverers_from_ruler
+	add = fu_politics_deliverers_from_ministers
+	add = fu_politics_deliverers_fade
+	max = fu_politics_deliverers_to_full
+}

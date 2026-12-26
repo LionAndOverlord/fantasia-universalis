@@ -1,0 +1,150 @@
+# Only for testing the politics window by hand from the console. Nothing calls these effects.
+# this = country. The ruler stands in for every candidate, so all of them have the same name.
+
+fu_politics_test_clear = {
+	if = { limit = { has_variable = fu_politics } remove_variable = fu_politics }
+	if = { limit = { has_variable = fu_mv_orthodox } remove_variable = fu_mv_orthodox }
+	if = { limit = { has_variable = fu_mv_liquidators } remove_variable = fu_mv_liquidators }
+	if = { limit = { has_variable = fu_mv_humanists } remove_variable = fu_mv_humanists }
+	if = { limit = { has_variable = fu_mv_radicals } remove_variable = fu_mv_radicals }
+	if = { limit = { has_variable = fu_mv_revisionists } remove_variable = fu_mv_revisionists }
+	if = { limit = { has_variable = fu_mv_avantgardists } remove_variable = fu_mv_avantgardists }
+	if = { limit = { has_variable = fu_mv_collectivists } remove_variable = fu_mv_collectivists }
+	if = { limit = { has_variable = fu_mv_restorers } remove_variable = fu_mv_restorers }
+	if = { limit = { has_variable = fu_mv_deliverers } remove_variable = fu_mv_deliverers }
+	if = { limit = { has_variable = fu_mv_orthodox_ministers } remove_variable = fu_mv_orthodox_ministers }
+	if = { limit = { has_variable = fu_mv_liquidators_ministers } remove_variable = fu_mv_liquidators_ministers }
+	if = { limit = { has_variable = fu_mv_humanists_ministers } remove_variable = fu_mv_humanists_ministers }
+	if = { limit = { has_variable = fu_mv_radicals_ministers } remove_variable = fu_mv_radicals_ministers }
+	if = { limit = { has_variable = fu_mv_revisionists_ministers } remove_variable = fu_mv_revisionists_ministers }
+	if = { limit = { has_variable = fu_mv_avantgardists_ministers } remove_variable = fu_mv_avantgardists_ministers }
+	if = { limit = { has_variable = fu_mv_collectivists_ministers } remove_variable = fu_mv_collectivists_ministers }
+	if = { limit = { has_variable = fu_mv_restorers_ministers } remove_variable = fu_mv_restorers_ministers }
+	if = { limit = { has_variable = fu_mv_deliverers_ministers } remove_variable = fu_mv_deliverers_ministers }
+	if = { limit = { has_variable = fu_ruler_mv } remove_variable = fu_ruler_mv }
+	if = { limit = { has_variable = fu_candidate_1 } remove_variable = fu_candidate_1 }
+	if = { limit = { has_variable = fu_candidate_1_mv } remove_variable = fu_candidate_1_mv }
+	if = { limit = { has_variable = fu_candidate_2 } remove_variable = fu_candidate_2 }
+	if = { limit = { has_variable = fu_candidate_2_mv } remove_variable = fu_candidate_2_mv }
+	if = { limit = { has_variable = fu_candidate_3 } remove_variable = fu_candidate_3 }
+	if = { limit = { has_variable = fu_candidate_3_mv } remove_variable = fu_candidate_3_mv }
+	if = { limit = { has_variable = fu_election_year } remove_variable = fu_election_year }
+}
+
+# one movement at 95, the rest at 5
+fu_politics_test_one_strong = {
+	fu_politics_test_clear = yes
+	set_variable = { name = fu_politics value = 1 }
+	set_variable = { name = fu_mv_orthodox value = 95 }
+	set_variable = { name = fu_mv_liquidators value = 5 }
+	set_variable = { name = fu_mv_humanists value = 5 }
+	set_variable = { name = fu_mv_radicals value = 5 }
+	set_variable = { name = fu_mv_revisionists value = 5 }
+	set_variable = { name = fu_mv_avantgardists value = 5 }
+	set_variable = { name = fu_mv_collectivists value = 5 }
+	set_variable = { name = fu_mv_restorers value = 5 }
+	set_variable = { name = fu_mv_deliverers value = 5 }
+	set_variable = { name = fu_mv_orthodox_ministers value = 4 }
+	set_variable = { name = fu_ruler_mv value = 1 }
+	set_variable = { name = fu_election_year value = 1343 }
+	set_variable = { name = fu_candidate_1_mv value = 1 }
+	set_variable = { name = fu_candidate_2_mv value = 3 }
+	if = {
+		limit = { exists = ruler_or_regent }
+		set_variable = { name = fu_candidate_1 value = ruler_or_regent }
+		set_variable = { name = fu_candidate_2 value = ruler_or_regent }
+	}
+}
+
+# a balanced country, 290 in total
+fu_politics_test_balanced = {
+	fu_politics_test_clear = yes
+	set_variable = { name = fu_politics value = 1 }
+	set_variable = { name = fu_mv_orthodox value = 40 }
+	set_variable = { name = fu_mv_liquidators value = 35 }
+	set_variable = { name = fu_mv_humanists value = 30 }
+	set_variable = { name = fu_mv_radicals value = 35 }
+	set_variable = { name = fu_mv_revisionists value = 30 }
+	set_variable = { name = fu_mv_avantgardists value = 25 }
+	set_variable = { name = fu_mv_collectivists value = 35 }
+	set_variable = { name = fu_mv_restorers value = 30 }
+	set_variable = { name = fu_mv_deliverers value = 30 }
+	set_variable = { name = fu_mv_liquidators_ministers value = 1 }
+	set_variable = { name = fu_mv_humanists_ministers value = 1 }
+	set_variable = { name = fu_mv_collectivists_ministers value = 1 }
+	set_variable = { name = fu_mv_radicals_ministers value = 1 }
+	set_variable = { name = fu_mv_restorers_ministers value = 1 }
+	set_variable = { name = fu_ruler_mv value = 1 }
+	set_variable = { name = fu_election_year value = 1343 }
+	set_variable = { name = fu_candidate_1_mv value = 6 }
+	set_variable = { name = fu_candidate_2_mv value = 5 }
+	set_variable = { name = fu_candidate_3_mv value = 9 }
+	if = {
+		limit = { exists = ruler_or_regent }
+		set_variable = { name = fu_candidate_1 value = ruler_or_regent }
+		set_variable = { name = fu_candidate_2 value = ruler_or_regent }
+		set_variable = { name = fu_candidate_3 value = ruler_or_regent }
+	}
+}
+
+# a crowded country, 450 in total
+fu_politics_test_crowded = {
+	fu_politics_test_clear = yes
+	set_variable = { name = fu_politics value = 1 }
+	set_variable = { name = fu_mv_orthodox value = 70 }
+	set_variable = { name = fu_mv_liquidators value = 45 }
+	set_variable = { name = fu_mv_humanists value = 55 }
+	set_variable = { name = fu_mv_radicals value = 60 }
+	set_variable = { name = fu_mv_revisionists value = 40 }
+	set_variable = { name = fu_mv_avantgardists value = 35 }
+	set_variable = { name = fu_mv_collectivists value = 65 }
+	set_variable = { name = fu_mv_restorers value = 50 }
+	set_variable = { name = fu_mv_deliverers value = 30 }
+	set_variable = { name = fu_mv_orthodox_ministers value = 2 }
+	set_variable = { name = fu_mv_radicals_ministers value = 2 }
+	set_variable = { name = fu_mv_collectivists_ministers value = 1 }
+	set_variable = { name = fu_mv_humanists_ministers value = 1 }
+	set_variable = { name = fu_ruler_mv value = 7 }
+	set_variable = { name = fu_election_year value = 1343 }
+	set_variable = { name = fu_candidate_1_mv value = 1 }
+	set_variable = { name = fu_candidate_2_mv value = 2 }
+	set_variable = { name = fu_candidate_3_mv value = 6 }
+	if = {
+		limit = { exists = ruler_or_regent }
+		set_variable = { name = fu_candidate_1 value = ruler_or_regent }
+		set_variable = { name = fu_candidate_2 value = ruler_or_regent }
+		set_variable = { name = fu_candidate_3 value = ruler_or_regent }
+	}
+}
+
+# all movements at 100
+fu_politics_test_all_full = {
+	fu_politics_test_clear = yes
+	set_variable = { name = fu_politics value = 1 }
+	set_variable = { name = fu_mv_orthodox value = 100 }
+	set_variable = { name = fu_mv_liquidators value = 100 }
+	set_variable = { name = fu_mv_humanists value = 100 }
+	set_variable = { name = fu_mv_radicals value = 100 }
+	set_variable = { name = fu_mv_revisionists value = 100 }
+	set_variable = { name = fu_mv_avantgardists value = 100 }
+	set_variable = { name = fu_mv_collectivists value = 100 }
+	set_variable = { name = fu_mv_restorers value = 100 }
+	set_variable = { name = fu_mv_deliverers value = 100 }
+	set_variable = { name = fu_mv_orthodox_ministers value = 1 }
+	set_variable = { name = fu_mv_liquidators_ministers value = 1 }
+	set_variable = { name = fu_mv_collectivists_ministers value = 1 }
+	set_variable = { name = fu_mv_revisionists_ministers value = 1 }
+	set_variable = { name = fu_mv_restorers_ministers value = 1 }
+	set_variable = { name = fu_mv_deliverers_ministers value = 1 }
+	set_variable = { name = fu_ruler_mv value = 4 }
+	set_variable = { name = fu_election_year value = 1343 }
+	set_variable = { name = fu_candidate_1_mv value = 6 }
+	set_variable = { name = fu_candidate_2_mv value = 3 }
+	set_variable = { name = fu_candidate_3_mv value = 7 }
+	if = {
+		limit = { exists = ruler_or_regent }
+		set_variable = { name = fu_candidate_1 value = ruler_or_regent }
+		set_variable = { name = fu_candidate_2 value = ruler_or_regent }
+		set_variable = { name = fu_candidate_3 value = ruler_or_regent }
+	}
+}

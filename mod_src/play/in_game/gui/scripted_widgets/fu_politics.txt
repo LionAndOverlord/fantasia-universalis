@@ -1,0 +1,2 @@
+gui/fu_politics.gui = fu_politics_button
+gui/fu_politics.gui = fu_politics_window

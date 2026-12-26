@@ -1,0 +1,797 @@
+# The politics window of the necromancer republics and the button that opens it.
+# Registered in gui/scripted_widgets/fu_politics.txt. Both appear only if the country has the variable fu_politics.
+# The window only shows numbers. All rules are in common/script_values/fu_politics.txt.
+# Everything has a fixed place and size, so moving a part means changing its position.
+
+types fu_politics_types
+{
+	# One line of text. fontsize_min lets a long word shrink instead of being cut off.
+	type fu_politics_text = text_single {
+		autoresize = no
+		align = left|nobaseline
+		fontsize = 15
+		fontsize_min = 11
+	}
+
+	# One movement in the list.
+	type fu_politics_row = widget {
+		size = { 446 56 }
+		using = bg_paper_card
+		block "fu_tooltip" {}
+
+		icon = {
+			position = { 6 8 }
+			size = { 34 34 }
+			block "fu_icon" {}
+		}
+		fu_politics_text = {
+			position = { 48 4 }
+			size = { 166 22 }
+			fontsize = 16
+			block "fu_name" {}
+		}
+		icon = {
+			position = { 216 5 }
+			size = { 20 20 }
+			texture = "gfx/interface/icons/fu_politics/ruler.dds"
+			block "fu_ruler" {}
+		}
+		icon = {
+			position = { 242 5 }
+			size = { 20 20 }
+			texture = "gfx/interface/icons/fu_politics/minister.dds"
+			block "fu_ministers_mark" {}
+		}
+		fu_politics_text = {
+			position = { 264 5 }
+			size = { 16 20 }
+			block "fu_ministers_number" {}
+		}
+		icon = {
+			position = { 284 5 }
+			size = { 20 20 }
+			texture = "gfx/interface/icons/fu_politics/candidate.dds"
+			block "fu_candidates_mark" {}
+		}
+		fu_politics_text = {
+			position = { 306 5 }
+			size = { 16 20 }
+			block "fu_candidates_number" {}
+		}
+		fu_politics_text = {
+			position = { 326 4 }
+			size = { 60 22 }
+			align = right|nobaseline
+			block "fu_change" {}
+		}
+		fu_politics_text = {
+			position = { 392 4 }
+			size = { 46 22 }
+			align = right|nobaseline
+			fontsize = 19
+			block "fu_value" {}
+		}
+		fu_politics_text = {
+			position = { 48 25 }
+			size = { 390 18 }
+			fontsize = 13
+			block "fu_bonus" {}
+		}
+		progressbar = {
+			position = { 48 45 }
+			size = { 390 7 }
+			using = progress_bar_blue_grey_alt
+			min = 0
+			max = 100
+			block "fu_bar" {}
+		}
+	}
+
+	# Icon and name of the movement of a candidate. Only one of nine is visible.
+	type fu_politics_candidate_movement = widget {
+		size = { 220 44 }
+		icon = {
+			position = { 6 6 }
+			size = { 30 30 }
+			block "fu_icon" {}
+		}
+		fu_politics_text = {
+			position = { 44 22 }
+			size = { 112 18 }
+			fontsize = 13
+			block "fu_name" {}
+		}
+	}
+}
+
+widget = {
+	name = "fu_politics_button"
+	layer = top
+	visible = "[GetPlayer.MakeScope.GetVariable('fu_politics').IsSet]"
+	position = { 60 90 }
+	size = { 150 30 }
+
+	button_regular_alt = {
+		size = { 150 30 }
+		text = "fu_politics_button"
+		tooltip = "fu_politics_button_tip"
+		onclick = "[GetVariableSystem.Toggle('fu_politics_open')]"
+	}
+}
+
+window = {
+	name = "fu_politics_window"
+	layer = top
+	visible = "[And(GetPlayer.MakeScope.GetVariable('fu_politics').IsSet, GetVariableSystem.Exists('fu_politics_open'))]"
+	position = { 60 125 }
+	size = { 500 800 }
+	movable = yes
+	using = bg_main_inner_alt
+
+	fu_politics_text = {
+		position = { 20 12 }
+		size = { 410 30 }
+		fontsize = 22
+		text = "fu_politics_title"
+	}
+	button_close_alt = {
+		parentanchor = right|top
+		position = { -10 10 }
+		blockoverride "close_onclick" {
+			onclick = "[GetVariableSystem.Clear('fu_politics_open')]"
+		}
+	}
+
+	# --- shield ---
+	widget = {
+		position = { 15 50 }
+		size = { 470 150 }
+		using = bg_paper_card
+		tooltip = "fu_politics_shield_tip"
+
+		fu_politics_text = {
+			position = { 12 10 }
+			size = { 90 42 }
+			align = center|nobaseline
+			fontsize = 34
+			raw_text = "[GuiScope.SetRoot(GetPlayer.MakeScope).ScriptValue('fu_politics_shield')|0]"
+		}
+		fu_politics_text = {
+			position = { 12 52 }
+			size = { 90 20 }
+			align = center|nobaseline
+			text = "fu_politics_shield"
+		}
+		fu_politics_text = {
+			visible = "[Not(GreaterThan_CFixedPoint(GuiScope.SetRoot(GetPlayer.MakeScope).ScriptValue('fu_politics_over'), '(CFixedPoint)0'))]"
+			position = { 114 8 }
+			size = { 346 28 }
+			fontsize = 20
+			text = "fu_politics_head_whole"
+		}
+		fu_politics_text = {
+			visible = "[And(GreaterThan_CFixedPoint(GuiScope.SetRoot(GetPlayer.MakeScope).ScriptValue('fu_politics_over'), '(CFixedPoint)0'), GreaterThan_CFixedPoint(GuiScope.SetRoot(GetPlayer.MakeScope).ScriptValue('fu_politics_shield'), '(CFixedPoint)0'))]"
+			position = { 114 8 }
+			size = { 346 28 }
+			fontsize = 20
+			text = "fu_politics_head_weak"
+		}
+		fu_politics_text = {
+			visible = "[Not(GreaterThan_CFixedPoint(GuiScope.SetRoot(GetPlayer.MakeScope).ScriptValue('fu_politics_shield'), '(CFixedPoint)0'))]"
+			position = { 114 8 }
+			size = { 346 28 }
+			fontsize = 20
+			text = "fu_politics_head_gone"
+		}
+		text_multi = {
+			visible = "[Not(GreaterThan_CFixedPoint(GuiScope.SetRoot(GetPlayer.MakeScope).ScriptValue('fu_politics_over'), '(CFixedPoint)0'))]"
+			position = { 114 36 }
+			size = { 346 40 }
+			autoresize = no
+			align = left|nobaseline
+			fontsize = 14
+			text = "fu_politics_why_whole"
+		}
+		fu_politics_text = {
+			visible = "[Not(GreaterThan_CFixedPoint(GuiScope.SetRoot(GetPlayer.MakeScope).ScriptValue('fu_politics_over'), '(CFixedPoint)0'))]"
+			position = { 12 80 }
+			size = { 446 22 }
+			fontsize = 16
+			text = "fu_politics_sum_whole"
+		}
+		text_multi = {
+			visible = "[GreaterThan_CFixedPoint(GuiScope.SetRoot(GetPlayer.MakeScope).ScriptValue('fu_politics_over'), '(CFixedPoint)0')]"
+			position = { 114 36 }
+			size = { 346 40 }
+			autoresize = no
+			align = left|nobaseline
+			fontsize = 14
+			text = "fu_politics_why_over"
+		}
+		fu_politics_text = {
+			visible = "[GreaterThan_CFixedPoint(GuiScope.SetRoot(GetPlayer.MakeScope).ScriptValue('fu_politics_over'), '(CFixedPoint)0')]"
+			position = { 12 80 }
+			size = { 446 22 }
+			fontsize = 16
+			text = "fu_politics_sum_over"
+		}
+		# Two bars in a row: first the room of the republic fills up, then the shield is eaten.
+		progressbar = {
+			position = { 12 107 }
+			size = { 222 14 }
+			using = progress_bar_blue_grey_alt
+			min = 0
+			max = 100
+			value = "[FixedPointToFloat(GuiScope.SetRoot(GetPlayer.MakeScope).ScriptValue('fu_politics_limit_used'))]"
+		}
+		progressbar = {
+			position = { 236 107 }
+			size = { 222 14 }
+			using = progress_bar_goldish
+			min = 0
+			max = 100
+			value = "[FixedPointToFloat(GuiScope.SetRoot(GetPlayer.MakeScope).ScriptValue('fu_politics_shield_lost'))]"
+		}
+		fu_politics_text = {
+			position = { 84 124 }
+			size = { 150 18 }
+			align = right|nobaseline
+			fontsize = 13
+			text = "fu_politics_mark_limit"
+		}
+		fu_politics_text = {
+			position = { 308 124 }
+			size = { 150 18 }
+			align = right|nobaseline
+			fontsize = 13
+			text = "fu_politics_mark_gone"
+		}
+	}
+
+	# --- what the marks mean ---
+	icon = {
+		position = { 20 208 }
+		size = { 18 18 }
+		texture = "gfx/interface/icons/fu_politics/ruler.dds"
+	}
+	fu_politics_text = {
+		position = { 42 207 }
+		size = { 88 20 }
+		fontsize = 13
+		text = "fu_politics_ruler"
+	}
+	icon = {
+		position = { 135 208 }
+		size = { 18 18 }
+		texture = "gfx/interface/icons/fu_politics/minister.dds"
+	}
+	fu_politics_text = {
+		position = { 157 207 }
+		size = { 88 20 }
+		fontsize = 13
+		text = "fu_politics_ministers"
+	}
+	icon = {
+		position = { 245 208 }
+		size = { 18 18 }
+		texture = "gfx/interface/icons/fu_politics/candidate.dds"
+	}
+	fu_politics_text = {
+		position = { 267 207 }
+		size = { 88 20 }
+		fontsize = 13
+		text = "fu_politics_candidates"
+	}
+	fu_politics_text = {
+		position = { 336 207 }
+		size = { 66 20 }
+		align = right|nobaseline
+		fontsize = 13
+		text = "fu_politics_per_year"
+	}
+
+	# --- the nine movements ---
+	scrollarea = {
+		position = { 15 232 }
+		size = { 470 374 }
+		scrollbarpolicy_horizontal = always_off
+		scrollbar_vertical = {
+			using = Scrollbar_Vertical
+		}
+		scrollwidget = {
+			vbox = {
+				spacing = 4
+
+				fu_politics_row = {
+					blockoverride "fu_tooltip" { tooltip = "fu_politics_orthodox_tip" }
+					blockoverride "fu_icon" { texture = "gfx/interface/icons/fu_politics/orthodox.dds" }
+					blockoverride "fu_name" { text = "fu_politics_orthodox" }
+					blockoverride "fu_ruler" { visible = "[GreaterThan_CFixedPoint(GuiScope.SetRoot(GetPlayer.MakeScope).ScriptValue('fu_politics_orthodox_ruler'), '(CFixedPoint)0')]" }
+					blockoverride "fu_ministers_mark" { visible = "[GreaterThan_CFixedPoint(GuiScope.SetRoot(GetPlayer.MakeScope).ScriptValue('fu_politics_orthodox_ministers'), '(CFixedPoint)0')]" }
+					blockoverride "fu_ministers_number" {
+						visible = "[GreaterThan_CFixedPoint(GuiScope.SetRoot(GetPlayer.MakeScope).ScriptValue('fu_politics_orthodox_ministers'), '(CFixedPoint)0')]"
+						raw_text = "[GuiScope.SetRoot(GetPlayer.MakeScope).ScriptValue('fu_politics_orthodox_ministers')|0]"
+					}
+					blockoverride "fu_candidates_mark" { visible = "[GreaterThan_CFixedPoint(GuiScope.SetRoot(GetPlayer.MakeScope).ScriptValue('fu_politics_orthodox_candidates'), '(CFixedPoint)0')]" }
+					blockoverride "fu_candidates_number" {
+						visible = "[GreaterThan_CFixedPoint(GuiScope.SetRoot(GetPlayer.MakeScope).ScriptValue('fu_politics_orthodox_candidates'), '(CFixedPoint)0')]"
+						raw_text = "[GuiScope.SetRoot(GetPlayer.MakeScope).ScriptValue('fu_politics_orthodox_candidates')|0]"
+					}
+					blockoverride "fu_change" { raw_text = "[GuiScope.SetRoot(GetPlayer.MakeScope).ScriptValue('fu_politics_orthodox_change')|+=1]" }
+					blockoverride "fu_value" { raw_text = "[GuiScope.SetRoot(GetPlayer.MakeScope).ScriptValue('fu_politics_orthodox')|0]" }
+					blockoverride "fu_bonus" { text = "fu_politics_orthodox_bonus" }
+					blockoverride "fu_bar" { value = "[FixedPointToFloat(GuiScope.SetRoot(GetPlayer.MakeScope).ScriptValue('fu_politics_orthodox'))]" }
+				}
+
+				fu_politics_row = {
+					blockoverride "fu_tooltip" { tooltip = "fu_politics_liquidators_tip" }
+					blockoverride "fu_icon" { texture = "gfx/interface/icons/fu_politics/liquidators.dds" }
+					blockoverride "fu_name" { text = "fu_politics_liquidators" }
+					blockoverride "fu_ruler" { visible = "[GreaterThan_CFixedPoint(GuiScope.SetRoot(GetPlayer.MakeScope).ScriptValue('fu_politics_liquidators_ruler'), '(CFixedPoint)0')]" }
+					blockoverride "fu_ministers_mark" { visible = "[GreaterThan_CFixedPoint(GuiScope.SetRoot(GetPlayer.MakeScope).ScriptValue('fu_politics_liquidators_ministers'), '(CFixedPoint)0')]" }
+					blockoverride "fu_ministers_number" {
+						visible = "[GreaterThan_CFixedPoint(GuiScope.SetRoot(GetPlayer.MakeScope).ScriptValue('fu_politics_liquidators_ministers'), '(CFixedPoint)0')]"
+						raw_text = "[GuiScope.SetRoot(GetPlayer.MakeScope).ScriptValue('fu_politics_liquidators_ministers')|0]"
+					}
+					blockoverride "fu_candidates_mark" { visible = "[GreaterThan_CFixedPoint(GuiScope.SetRoot(GetPlayer.MakeScope).ScriptValue('fu_politics_liquidators_candidates'), '(CFixedPoint)0')]" }
+					blockoverride "fu_candidates_number" {
+						visible = "[GreaterThan_CFixedPoint(GuiScope.SetRoot(GetPlayer.MakeScope).ScriptValue('fu_politics_liquidators_candidates'), '(CFixedPoint)0')]"
+						raw_text = "[GuiScope.SetRoot(GetPlayer.MakeScope).ScriptValue('fu_politics_liquidators_candidates')|0]"
+					}
+					blockoverride "fu_change" { raw_text = "[GuiScope.SetRoot(GetPlayer.MakeScope).ScriptValue('fu_politics_liquidators_change')|+=1]" }
+					blockoverride "fu_value" { raw_text = "[GuiScope.SetRoot(GetPlayer.MakeScope).ScriptValue('fu_politics_liquidators')|0]" }
+					blockoverride "fu_bonus" { text = "fu_politics_liquidators_bonus" }
+					blockoverride "fu_bar" { value = "[FixedPointToFloat(GuiScope.SetRoot(GetPlayer.MakeScope).ScriptValue('fu_politics_liquidators'))]" }
+				}
+
+				fu_politics_row = {
+					blockoverride "fu_tooltip" { tooltip = "fu_politics_humanists_tip" }
+					blockoverride "fu_icon" { texture = "gfx/interface/icons/fu_politics/humanists.dds" }
+					blockoverride "fu_name" { text = "fu_politics_humanists" }
+					blockoverride "fu_ruler" { visible = "[GreaterThan_CFixedPoint(GuiScope.SetRoot(GetPlayer.MakeScope).ScriptValue('fu_politics_humanists_ruler'), '(CFixedPoint)0')]" }
+					blockoverride "fu_ministers_mark" { visible = "[GreaterThan_CFixedPoint(GuiScope.SetRoot(GetPlayer.MakeScope).ScriptValue('fu_politics_humanists_ministers'), '(CFixedPoint)0')]" }
+					blockoverride "fu_ministers_number" {
+						visible = "[GreaterThan_CFixedPoint(GuiScope.SetRoot(GetPlayer.MakeScope).ScriptValue('fu_politics_humanists_ministers'), '(CFixedPoint)0')]"
+						raw_text = "[GuiScope.SetRoot(GetPlayer.MakeScope).ScriptValue('fu_politics_humanists_ministers')|0]"
+					}
+					blockoverride "fu_candidates_mark" { visible = "[GreaterThan_CFixedPoint(GuiScope.SetRoot(GetPlayer.MakeScope).ScriptValue('fu_politics_humanists_candidates'), '(CFixedPoint)0')]" }
+					blockoverride "fu_candidates_number" {
+						visible = "[GreaterThan_CFixedPoint(GuiScope.SetRoot(GetPlayer.MakeScope).ScriptValue('fu_politics_humanists_candidates'), '(CFixedPoint)0')]"
+						raw_text = "[GuiScope.SetRoot(GetPlayer.MakeScope).ScriptValue('fu_politics_humanists_candidates')|0]"
+					}
+					blockoverride "fu_change" { raw_text = "[GuiScope.SetRoot(GetPlayer.MakeScope).ScriptValue('fu_politics_humanists_change')|+=1]" }
+					blockoverride "fu_value" { raw_text = "[GuiScope.SetRoot(GetPlayer.MakeScope).ScriptValue('fu_politics_humanists')|0]" }
+					blockoverride "fu_bonus" { text = "fu_politics_humanists_bonus" }
+					blockoverride "fu_bar" { value = "[FixedPointToFloat(GuiScope.SetRoot(GetPlayer.MakeScope).ScriptValue('fu_politics_humanists'))]" }
+				}
+
+				fu_politics_row = {
+					blockoverride "fu_tooltip" { tooltip = "fu_politics_radicals_tip" }
+					blockoverride "fu_icon" { texture = "gfx/interface/icons/fu_politics/radicals.dds" }
+					blockoverride "fu_name" { text = "fu_politics_radicals" }
+					blockoverride "fu_ruler" { visible = "[GreaterThan_CFixedPoint(GuiScope.SetRoot(GetPlayer.MakeScope).ScriptValue('fu_politics_radicals_ruler'), '(CFixedPoint)0')]" }
+					blockoverride "fu_ministers_mark" { visible = "[GreaterThan_CFixedPoint(GuiScope.SetRoot(GetPlayer.MakeScope).ScriptValue('fu_politics_radicals_ministers'), '(CFixedPoint)0')]" }
+					blockoverride "fu_ministers_number" {
+						visible = "[GreaterThan_CFixedPoint(GuiScope.SetRoot(GetPlayer.MakeScope).ScriptValue('fu_politics_radicals_ministers'), '(CFixedPoint)0')]"
+						raw_text = "[GuiScope.SetRoot(GetPlayer.MakeScope).ScriptValue('fu_politics_radicals_ministers')|0]"
+					}
+					blockoverride "fu_candidates_mark" { visible = "[GreaterThan_CFixedPoint(GuiScope.SetRoot(GetPlayer.MakeScope).ScriptValue('fu_politics_radicals_candidates'), '(CFixedPoint)0')]" }
+					blockoverride "fu_candidates_number" {
+						visible = "[GreaterThan_CFixedPoint(GuiScope.SetRoot(GetPlayer.MakeScope).ScriptValue('fu_politics_radicals_candidates'), '(CFixedPoint)0')]"
+						raw_text = "[GuiScope.SetRoot(GetPlayer.MakeScope).ScriptValue('fu_politics_radicals_candidates')|0]"
+					}
+					blockoverride "fu_change" { raw_text = "[GuiScope.SetRoot(GetPlayer.MakeScope).ScriptValue('fu_politics_radicals_change')|+=1]" }
+					blockoverride "fu_value" { raw_text = "[GuiScope.SetRoot(GetPlayer.MakeScope).ScriptValue('fu_politics_radicals')|0]" }
+					blockoverride "fu_bonus" { text = "fu_politics_radicals_bonus" }
+					blockoverride "fu_bar" { value = "[FixedPointToFloat(GuiScope.SetRoot(GetPlayer.MakeScope).ScriptValue('fu_politics_radicals'))]" }
+				}
+
+				fu_politics_row = {
+					blockoverride "fu_tooltip" { tooltip = "fu_politics_revisionists_tip" }
+					blockoverride "fu_icon" { texture = "gfx/interface/icons/fu_politics/revisionists.dds" }
+					blockoverride "fu_name" { text = "fu_politics_revisionists" }
+					blockoverride "fu_ruler" { visible = "[GreaterThan_CFixedPoint(GuiScope.SetRoot(GetPlayer.MakeScope).ScriptValue('fu_politics_revisionists_ruler'), '(CFixedPoint)0')]" }
+					blockoverride "fu_ministers_mark" { visible = "[GreaterThan_CFixedPoint(GuiScope.SetRoot(GetPlayer.MakeScope).ScriptValue('fu_politics_revisionists_ministers'), '(CFixedPoint)0')]" }
+					blockoverride "fu_ministers_number" {
+						visible = "[GreaterThan_CFixedPoint(GuiScope.SetRoot(GetPlayer.MakeScope).ScriptValue('fu_politics_revisionists_ministers'), '(CFixedPoint)0')]"
+						raw_text = "[GuiScope.SetRoot(GetPlayer.MakeScope).ScriptValue('fu_politics_revisionists_ministers')|0]"
+					}
+					blockoverride "fu_candidates_mark" { visible = "[GreaterThan_CFixedPoint(GuiScope.SetRoot(GetPlayer.MakeScope).ScriptValue('fu_politics_revisionists_candidates'), '(CFixedPoint)0')]" }
+					blockoverride "fu_candidates_number" {
+						visible = "[GreaterThan_CFixedPoint(GuiScope.SetRoot(GetPlayer.MakeScope).ScriptValue('fu_politics_revisionists_candidates'), '(CFixedPoint)0')]"
+						raw_text = "[GuiScope.SetRoot(GetPlayer.MakeScope).ScriptValue('fu_politics_revisionists_candidates')|0]"
+					}
+					blockoverride "fu_change" { raw_text = "[GuiScope.SetRoot(GetPlayer.MakeScope).ScriptValue('fu_politics_revisionists_change')|+=1]" }
+					blockoverride "fu_value" { raw_text = "[GuiScope.SetRoot(GetPlayer.MakeScope).ScriptValue('fu_politics_revisionists')|0]" }
+					blockoverride "fu_bonus" { text = "fu_politics_revisionists_bonus" }
+					blockoverride "fu_bar" { value = "[FixedPointToFloat(GuiScope.SetRoot(GetPlayer.MakeScope).ScriptValue('fu_politics_revisionists'))]" }
+				}
+
+				fu_politics_row = {
+					blockoverride "fu_tooltip" { tooltip = "fu_politics_avantgardists_tip" }
+					blockoverride "fu_icon" { texture = "gfx/interface/icons/fu_politics/avantgardists.dds" }
+					blockoverride "fu_name" { text = "fu_politics_avantgardists" }
+					blockoverride "fu_ruler" { visible = "[GreaterThan_CFixedPoint(GuiScope.SetRoot(GetPlayer.MakeScope).ScriptValue('fu_politics_avantgardists_ruler'), '(CFixedPoint)0')]" }
+					blockoverride "fu_ministers_mark" { visible = "[GreaterThan_CFixedPoint(GuiScope.SetRoot(GetPlayer.MakeScope).ScriptValue('fu_politics_avantgardists_ministers'), '(CFixedPoint)0')]" }
+					blockoverride "fu_ministers_number" {
+						visible = "[GreaterThan_CFixedPoint(GuiScope.SetRoot(GetPlayer.MakeScope).ScriptValue('fu_politics_avantgardists_ministers'), '(CFixedPoint)0')]"
+						raw_text = "[GuiScope.SetRoot(GetPlayer.MakeScope).ScriptValue('fu_politics_avantgardists_ministers')|0]"
+					}
+					blockoverride "fu_candidates_mark" { visible = "[GreaterThan_CFixedPoint(GuiScope.SetRoot(GetPlayer.MakeScope).ScriptValue('fu_politics_avantgardists_candidates'), '(CFixedPoint)0')]" }
+					blockoverride "fu_candidates_number" {
+						visible = "[GreaterThan_CFixedPoint(GuiScope.SetRoot(GetPlayer.MakeScope).ScriptValue('fu_politics_avantgardists_candidates'), '(CFixedPoint)0')]"
+						raw_text = "[GuiScope.SetRoot(GetPlayer.MakeScope).ScriptValue('fu_politics_avantgardists_candidates')|0]"
+					}
+					blockoverride "fu_change" { raw_text = "[GuiScope.SetRoot(GetPlayer.MakeScope).ScriptValue('fu_politics_avantgardists_change')|+=1]" }
+					blockoverride "fu_value" { raw_text = "[GuiScope.SetRoot(GetPlayer.MakeScope).ScriptValue('fu_politics_avantgardists')|0]" }
+					blockoverride "fu_bonus" { text = "fu_politics_avantgardists_bonus" }
+					blockoverride "fu_bar" { value = "[FixedPointToFloat(GuiScope.SetRoot(GetPlayer.MakeScope).ScriptValue('fu_politics_avantgardists'))]" }
+				}
+
+				fu_politics_row = {
+					blockoverride "fu_tooltip" { tooltip = "fu_politics_collectivists_tip" }
+					blockoverride "fu_icon" { texture = "gfx/interface/icons/fu_politics/collectivists.dds" }
+					blockoverride "fu_name" { text = "fu_politics_collectivists" }
+					blockoverride "fu_ruler" { visible = "[GreaterThan_CFixedPoint(GuiScope.SetRoot(GetPlayer.MakeScope).ScriptValue('fu_politics_collectivists_ruler'), '(CFixedPoint)0')]" }
+					blockoverride "fu_ministers_mark" { visible = "[GreaterThan_CFixedPoint(GuiScope.SetRoot(GetPlayer.MakeScope).ScriptValue('fu_politics_collectivists_ministers'), '(CFixedPoint)0')]" }
+					blockoverride "fu_ministers_number" {
+						visible = "[GreaterThan_CFixedPoint(GuiScope.SetRoot(GetPlayer.MakeScope).ScriptValue('fu_politics_collectivists_ministers'), '(CFixedPoint)0')]"
+						raw_text = "[GuiScope.SetRoot(GetPlayer.MakeScope).ScriptValue('fu_politics_collectivists_ministers')|0]"
+					}
+					blockoverride "fu_candidates_mark" { visible = "[GreaterThan_CFixedPoint(GuiScope.SetRoot(GetPlayer.MakeScope).ScriptValue('fu_politics_collectivists_candidates'), '(CFixedPoint)0')]" }
+					blockoverride "fu_candidates_number" {
+						visible = "[GreaterThan_CFixedPoint(GuiScope.SetRoot(GetPlayer.MakeScope).ScriptValue('fu_politics_collectivists_candidates'), '(CFixedPoint)0')]"
+						raw_text = "[GuiScope.SetRoot(GetPlayer.MakeScope).ScriptValue('fu_politics_collectivists_candidates')|0]"
+					}
+					blockoverride "fu_change" { raw_text = "[GuiScope.SetRoot(GetPlayer.MakeScope).ScriptValue('fu_politics_collectivists_change')|+=1]" }
+					blockoverride "fu_value" { raw_text = "[GuiScope.SetRoot(GetPlayer.MakeScope).ScriptValue('fu_politics_collectivists')|0]" }
+					blockoverride "fu_bonus" { text = "fu_politics_collectivists_bonus" }
+					blockoverride "fu_bar" { value = "[FixedPointToFloat(GuiScope.SetRoot(GetPlayer.MakeScope).ScriptValue('fu_politics_collectivists'))]" }
+				}
+
+				fu_politics_row = {
+					blockoverride "fu_tooltip" { tooltip = "fu_politics_restorers_tip" }
+					blockoverride "fu_icon" { texture = "gfx/interface/icons/fu_politics/restorers.dds" }
+					blockoverride "fu_name" { text = "fu_politics_restorers" }
+					blockoverride "fu_ruler" { visible = "[GreaterThan_CFixedPoint(GuiScope.SetRoot(GetPlayer.MakeScope).ScriptValue('fu_politics_restorers_ruler'), '(CFixedPoint)0')]" }
+					blockoverride "fu_ministers_mark" { visible = "[GreaterThan_CFixedPoint(GuiScope.SetRoot(GetPlayer.MakeScope).ScriptValue('fu_politics_restorers_ministers'), '(CFixedPoint)0')]" }
+					blockoverride "fu_ministers_number" {
+						visible = "[GreaterThan_CFixedPoint(GuiScope.SetRoot(GetPlayer.MakeScope).ScriptValue('fu_politics_restorers_ministers'), '(CFixedPoint)0')]"
+						raw_text = "[GuiScope.SetRoot(GetPlayer.MakeScope).ScriptValue('fu_politics_restorers_ministers')|0]"
+					}
+					blockoverride "fu_candidates_mark" { visible = "[GreaterThan_CFixedPoint(GuiScope.SetRoot(GetPlayer.MakeScope).ScriptValue('fu_politics_restorers_candidates'), '(CFixedPoint)0')]" }
+					blockoverride "fu_candidates_number" {
+						visible = "[GreaterThan_CFixedPoint(GuiScope.SetRoot(GetPlayer.MakeScope).ScriptValue('fu_politics_restorers_candidates'), '(CFixedPoint)0')]"
+						raw_text = "[GuiScope.SetRoot(GetPlayer.MakeScope).ScriptValue('fu_politics_restorers_candidates')|0]"
+					}
+					blockoverride "fu_change" { raw_text = "[GuiScope.SetRoot(GetPlayer.MakeScope).ScriptValue('fu_politics_restorers_change')|+=1]" }
+					blockoverride "fu_value" { raw_text = "[GuiScope.SetRoot(GetPlayer.MakeScope).ScriptValue('fu_politics_restorers')|0]" }
+					blockoverride "fu_bonus" { text = "fu_politics_restorers_bonus" }
+					blockoverride "fu_bar" { value = "[FixedPointToFloat(GuiScope.SetRoot(GetPlayer.MakeScope).ScriptValue('fu_politics_restorers'))]" }
+				}
+
+				fu_politics_row = {
+					blockoverride "fu_tooltip" { tooltip = "fu_politics_deliverers_tip" }
+					blockoverride "fu_icon" { texture = "gfx/interface/icons/fu_politics/deliverers.dds" }
+					blockoverride "fu_name" { text = "fu_politics_deliverers" }
+					blockoverride "fu_ruler" { visible = "[GreaterThan_CFixedPoint(GuiScope.SetRoot(GetPlayer.MakeScope).ScriptValue('fu_politics_deliverers_ruler'), '(CFixedPoint)0')]" }
+					blockoverride "fu_ministers_mark" { visible = "[GreaterThan_CFixedPoint(GuiScope.SetRoot(GetPlayer.MakeScope).ScriptValue('fu_politics_deliverers_ministers'), '(CFixedPoint)0')]" }
+					blockoverride "fu_ministers_number" {
+						visible = "[GreaterThan_CFixedPoint(GuiScope.SetRoot(GetPlayer.MakeScope).ScriptValue('fu_politics_deliverers_ministers'), '(CFixedPoint)0')]"
+						raw_text = "[GuiScope.SetRoot(GetPlayer.MakeScope).ScriptValue('fu_politics_deliverers_ministers')|0]"
+					}
+					blockoverride "fu_candidates_mark" { visible = "[GreaterThan_CFixedPoint(GuiScope.SetRoot(GetPlayer.MakeScope).ScriptValue('fu_politics_deliverers_candidates'), '(CFixedPoint)0')]" }
+					blockoverride "fu_candidates_number" {
+						visible = "[GreaterThan_CFixedPoint(GuiScope.SetRoot(GetPlayer.MakeScope).ScriptValue('fu_politics_deliverers_candidates'), '(CFixedPoint)0')]"
+						raw_text = "[GuiScope.SetRoot(GetPlayer.MakeScope).ScriptValue('fu_politics_deliverers_candidates')|0]"
+					}
+					blockoverride "fu_change" { raw_text = "[GuiScope.SetRoot(GetPlayer.MakeScope).ScriptValue('fu_politics_deliverers_change')|+=1]" }
+					blockoverride "fu_value" { raw_text = "[GuiScope.SetRoot(GetPlayer.MakeScope).ScriptValue('fu_politics_deliverers')|0]" }
+					blockoverride "fu_bonus" { text = "fu_politics_deliverers_bonus" }
+					blockoverride "fu_bar" { value = "[FixedPointToFloat(GuiScope.SetRoot(GetPlayer.MakeScope).ScriptValue('fu_politics_deliverers'))]" }
+				}
+			}
+		}
+	}
+
+	# --- election ---
+	widget = {
+		position = { 15 614 }
+		size = { 470 176 }
+		tooltip = "fu_politics_election_tip"
+
+		fu_politics_text = {
+			position = { 5 2 }
+			size = { 330 26 }
+			fontsize = 18
+			text = "fu_politics_election"
+		}
+		fu_politics_text = {
+			visible = "[GreaterThan_CFixedPoint(GuiScope.SetRoot(GetPlayer.MakeScope).ScriptValue('fu_politics_election_year'), '(CFixedPoint)0')]"
+			position = { 345 2 }
+			size = { 117 26 }
+			align = right|nobaseline
+			fontsize = 18
+			raw_text = "[GuiScope.SetRoot(GetPlayer.MakeScope).ScriptValue('fu_politics_election_year')|0]"
+		}
+
+		# candidate 1
+		widget = {
+			position = { 0 32 }
+			size = { 470 44 }
+			using = bg_paper_card
+
+			fu_politics_text = {
+				visible = "[Not(GetPlayer.MakeScope.GetVariable('fu_candidate_1').IsSet)]"
+				position = { 44 11 }
+				size = { 410 22 }
+				text = "fu_politics_no_candidate"
+			}
+			widget = {
+				visible = "[GetPlayer.MakeScope.GetVariable('fu_candidate_1').IsSet]"
+				size = { 470 44 }
+
+				fu_politics_text = {
+					position = { 44 3 }
+					size = { 236 20 }
+					raw_text = "[GetPlayer.MakeScope.GetVariable('fu_candidate_1').GetCharacter.GetShortName]"
+				}
+				fu_politics_candidate_movement = {
+					visible = "[EqualTo_CFixedPoint(GuiScope.SetRoot(GetPlayer.MakeScope).ScriptValue('fu_politics_candidate_1_movement'), '(CFixedPoint)1')]"
+					blockoverride "fu_icon" { texture = "gfx/interface/icons/fu_politics/orthodox.dds" }
+					blockoverride "fu_name" { text = "fu_politics_orthodox" }
+				}
+				fu_politics_candidate_movement = {
+					visible = "[EqualTo_CFixedPoint(GuiScope.SetRoot(GetPlayer.MakeScope).ScriptValue('fu_politics_candidate_1_movement'), '(CFixedPoint)2')]"
+					blockoverride "fu_icon" { texture = "gfx/interface/icons/fu_politics/liquidators.dds" }
+					blockoverride "fu_name" { text = "fu_politics_liquidators" }
+				}
+				fu_politics_candidate_movement = {
+					visible = "[EqualTo_CFixedPoint(GuiScope.SetRoot(GetPlayer.MakeScope).ScriptValue('fu_politics_candidate_1_movement'), '(CFixedPoint)3')]"
+					blockoverride "fu_icon" { texture = "gfx/interface/icons/fu_politics/humanists.dds" }
+					blockoverride "fu_name" { text = "fu_politics_humanists" }
+				}
+				fu_politics_candidate_movement = {
+					visible = "[EqualTo_CFixedPoint(GuiScope.SetRoot(GetPlayer.MakeScope).ScriptValue('fu_politics_candidate_1_movement'), '(CFixedPoint)4')]"
+					blockoverride "fu_icon" { texture = "gfx/interface/icons/fu_politics/radicals.dds" }
+					blockoverride "fu_name" { text = "fu_politics_radicals" }
+				}
+				fu_politics_candidate_movement = {
+					visible = "[EqualTo_CFixedPoint(GuiScope.SetRoot(GetPlayer.MakeScope).ScriptValue('fu_politics_candidate_1_movement'), '(CFixedPoint)5')]"
+					blockoverride "fu_icon" { texture = "gfx/interface/icons/fu_politics/revisionists.dds" }
+					blockoverride "fu_name" { text = "fu_politics_revisionists" }
+				}
+				fu_politics_candidate_movement = {
+					visible = "[EqualTo_CFixedPoint(GuiScope.SetRoot(GetPlayer.MakeScope).ScriptValue('fu_politics_candidate_1_movement'), '(CFixedPoint)6')]"
+					blockoverride "fu_icon" { texture = "gfx/interface/icons/fu_politics/avantgardists.dds" }
+					blockoverride "fu_name" { text = "fu_politics_avantgardists" }
+				}
+				fu_politics_candidate_movement = {
+					visible = "[EqualTo_CFixedPoint(GuiScope.SetRoot(GetPlayer.MakeScope).ScriptValue('fu_politics_candidate_1_movement'), '(CFixedPoint)7')]"
+					blockoverride "fu_icon" { texture = "gfx/interface/icons/fu_politics/collectivists.dds" }
+					blockoverride "fu_name" { text = "fu_politics_collectivists" }
+				}
+				fu_politics_candidate_movement = {
+					visible = "[EqualTo_CFixedPoint(GuiScope.SetRoot(GetPlayer.MakeScope).ScriptValue('fu_politics_candidate_1_movement'), '(CFixedPoint)8')]"
+					blockoverride "fu_icon" { texture = "gfx/interface/icons/fu_politics/restorers.dds" }
+					blockoverride "fu_name" { text = "fu_politics_restorers" }
+				}
+				fu_politics_candidate_movement = {
+					visible = "[EqualTo_CFixedPoint(GuiScope.SetRoot(GetPlayer.MakeScope).ScriptValue('fu_politics_candidate_1_movement'), '(CFixedPoint)9')]"
+					blockoverride "fu_icon" { texture = "gfx/interface/icons/fu_politics/deliverers.dds" }
+					blockoverride "fu_name" { text = "fu_politics_deliverers" }
+				}
+				# What a win would do. Shown only if the movement of the candidate is known.
+				widget = {
+					visible = "[GreaterThan_CFixedPoint(GuiScope.SetRoot(GetPlayer.MakeScope).ScriptValue('fu_politics_candidate_1_movement'), '(CFixedPoint)0')]"
+					size = { 470 44 }
+
+					fu_politics_text = {
+						position = { 160 22 }
+						size = { 120 18 }
+						fontsize = 13
+						text = "fu_politics_candidate_1_movement"
+					}
+					fu_politics_text = {
+						position = { 286 3 }
+						size = { 174 20 }
+						align = right|nobaseline
+						text = "fu_politics_candidate_1_total"
+					}
+					fu_politics_text = {
+						position = { 286 22 }
+						size = { 174 20 }
+						align = right|nobaseline
+						text = "fu_politics_candidate_1_shield"
+					}
+				}
+			}
+		}
+
+		# candidate 2
+		widget = {
+			position = { 0 80 }
+			size = { 470 44 }
+			using = bg_paper_card
+
+			fu_politics_text = {
+				visible = "[Not(GetPlayer.MakeScope.GetVariable('fu_candidate_2').IsSet)]"
+				position = { 44 11 }
+				size = { 410 22 }
+				text = "fu_politics_no_candidate"
+			}
+			widget = {
+				visible = "[GetPlayer.MakeScope.GetVariable('fu_candidate_2').IsSet]"
+				size = { 470 44 }
+
+				fu_politics_text = {
+					position = { 44 3 }
+					size = { 236 20 }
+					raw_text = "[GetPlayer.MakeScope.GetVariable('fu_candidate_2').GetCharacter.GetShortName]"
+				}
+				fu_politics_candidate_movement = {
+					visible = "[EqualTo_CFixedPoint(GuiScope.SetRoot(GetPlayer.MakeScope).ScriptValue('fu_politics_candidate_2_movement'), '(CFixedPoint)1')]"
+					blockoverride "fu_icon" { texture = "gfx/interface/icons/fu_politics/orthodox.dds" }
+					blockoverride "fu_name" { text = "fu_politics_orthodox" }
+				}
+				fu_politics_candidate_movement = {
+					visible = "[EqualTo_CFixedPoint(GuiScope.SetRoot(GetPlayer.MakeScope).ScriptValue('fu_politics_candidate_2_movement'), '(CFixedPoint)2')]"
+					blockoverride "fu_icon" { texture = "gfx/interface/icons/fu_politics/liquidators.dds" }
+					blockoverride "fu_name" { text = "fu_politics_liquidators" }
+				}
+				fu_politics_candidate_movement = {
+					visible = "[EqualTo_CFixedPoint(GuiScope.SetRoot(GetPlayer.MakeScope).ScriptValue('fu_politics_candidate_2_movement'), '(CFixedPoint)3')]"
+					blockoverride "fu_icon" { texture = "gfx/interface/icons/fu_politics/humanists.dds" }
+					blockoverride "fu_name" { text = "fu_politics_humanists" }
+				}
+				fu_politics_candidate_movement = {
+					visible = "[EqualTo_CFixedPoint(GuiScope.SetRoot(GetPlayer.MakeScope).ScriptValue('fu_politics_candidate_2_movement'), '(CFixedPoint)4')]"
+					blockoverride "fu_icon" { texture = "gfx/interface/icons/fu_politics/radicals.dds" }
+					blockoverride "fu_name" { text = "fu_politics_radicals" }
+				}
+				fu_politics_candidate_movement = {
+					visible = "[EqualTo_CFixedPoint(GuiScope.SetRoot(GetPlayer.MakeScope).ScriptValue('fu_politics_candidate_2_movement'), '(CFixedPoint)5')]"
+					blockoverride "fu_icon" { texture = "gfx/interface/icons/fu_politics/revisionists.dds" }
+					blockoverride "fu_name" { text = "fu_politics_revisionists" }
+				}
+				fu_politics_candidate_movement = {
+					visible = "[EqualTo_CFixedPoint(GuiScope.SetRoot(GetPlayer.MakeScope).ScriptValue('fu_politics_candidate_2_movement'), '(CFixedPoint)6')]"
+					blockoverride "fu_icon" { texture = "gfx/interface/icons/fu_politics/avantgardists.dds" }
+					blockoverride "fu_name" { text = "fu_politics_avantgardists" }
+				}
+				fu_politics_candidate_movement = {
+					visible = "[EqualTo_CFixedPoint(GuiScope.SetRoot(GetPlayer.MakeScope).ScriptValue('fu_politics_candidate_2_movement'), '(CFixedPoint)7')]"
+					blockoverride "fu_icon" { texture = "gfx/interface/icons/fu_politics/collectivists.dds" }
+					blockoverride "fu_name" { text = "fu_politics_collectivists" }
+				}
+				fu_politics_candidate_movement = {
+					visible = "[EqualTo_CFixedPoint(GuiScope.SetRoot(GetPlayer.MakeScope).ScriptValue('fu_politics_candidate_2_movement'), '(CFixedPoint)8')]"
+					blockoverride "fu_icon" { texture = "gfx/interface/icons/fu_politics/restorers.dds" }
+					blockoverride "fu_name" { text = "fu_politics_restorers" }
+				}
+				fu_politics_candidate_movement = {
+					visible = "[EqualTo_CFixedPoint(GuiScope.SetRoot(GetPlayer.MakeScope).ScriptValue('fu_politics_candidate_2_movement'), '(CFixedPoint)9')]"
+					blockoverride "fu_icon" { texture = "gfx/interface/icons/fu_politics/deliverers.dds" }
+					blockoverride "fu_name" { text = "fu_politics_deliverers" }
+				}
+				# What a win would do. Shown only if the movement of the candidate is known.
+				widget = {
+					visible = "[GreaterThan_CFixedPoint(GuiScope.SetRoot(GetPlayer.MakeScope).ScriptValue('fu_politics_candidate_2_movement'), '(CFixedPoint)0')]"
+					size = { 470 44 }
+
+					fu_politics_text = {
+						position = { 160 22 }
+						size = { 120 18 }
+						fontsize = 13
+						text = "fu_politics_candidate_2_movement"
+					}
+					fu_politics_text = {
+						position = { 286 3 }
+						size = { 174 20 }
+						align = right|nobaseline
+						text = "fu_politics_candidate_2_total"
+					}
+					fu_politics_text = {
+						position = { 286 22 }
+						size = { 174 20 }
+						align = right|nobaseline
+						text = "fu_politics_candidate_2_shield"
+					}
+				}
+			}
+		}
+
+		# candidate 3
+		widget = {
+			position = { 0 128 }
+			size = { 470 44 }
+			using = bg_paper_card
+
+			fu_politics_text = {
+				visible = "[Not(GetPlayer.MakeScope.GetVariable('fu_candidate_3').IsSet)]"
+				position = { 44 11 }
+				size = { 410 22 }
+				text = "fu_politics_no_candidate"
+			}
+			widget = {
+				visible = "[GetPlayer.MakeScope.GetVariable('fu_candidate_3').IsSet]"
+				size = { 470 44 }
+
+				fu_politics_text = {
+					position = { 44 3 }
+					size = { 236 20 }
+					raw_text = "[GetPlayer.MakeScope.GetVariable('fu_candidate_3').GetCharacter.GetShortName]"
+				}
+				fu_politics_candidate_movement = {
+					visible = "[EqualTo_CFixedPoint(GuiScope.SetRoot(GetPlayer.MakeScope).ScriptValue('fu_politics_candidate_3_movement'), '(CFixedPoint)1')]"
+					blockoverride "fu_icon" { texture = "gfx/interface/icons/fu_politics/orthodox.dds" }
+					blockoverride "fu_name" { text = "fu_politics_orthodox" }
+				}
+				fu_politics_candidate_movement = {
+					visible = "[EqualTo_CFixedPoint(GuiScope.SetRoot(GetPlayer.MakeScope).ScriptValue('fu_politics_candidate_3_movement'), '(CFixedPoint)2')]"
+					blockoverride "fu_icon" { texture = "gfx/interface/icons/fu_politics/liquidators.dds" }
+					blockoverride "fu_name" { text = "fu_politics_liquidators" }
+				}
+				fu_politics_candidate_movement = {
+					visible = "[EqualTo_CFixedPoint(GuiScope.SetRoot(GetPlayer.MakeScope).ScriptValue('fu_politics_candidate_3_movement'), '(CFixedPoint)3')]"
+					blockoverride "fu_icon" { texture = "gfx/interface/icons/fu_politics/humanists.dds" }
+					blockoverride "fu_name" { text = "fu_politics_humanists" }
+				}
+				fu_politics_candidate_movement = {
+					visible = "[EqualTo_CFixedPoint(GuiScope.SetRoot(GetPlayer.MakeScope).ScriptValue('fu_politics_candidate_3_movement'), '(CFixedPoint)4')]"
+					blockoverride "fu_icon" { texture = "gfx/interface/icons/fu_politics/radicals.dds" }
+					blockoverride "fu_name" { text = "fu_politics_radicals" }
+				}
+				fu_politics_candidate_movement = {
+					visible = "[EqualTo_CFixedPoint(GuiScope.SetRoot(GetPlayer.MakeScope).ScriptValue('fu_politics_candidate_3_movement'), '(CFixedPoint)5')]"
+					blockoverride "fu_icon" { texture = "gfx/interface/icons/fu_politics/revisionists.dds" }
+					blockoverride "fu_name" { text = "fu_politics_revisionists" }
+				}
+				fu_politics_candidate_movement = {
+					visible = "[EqualTo_CFixedPoint(GuiScope.SetRoot(GetPlayer.MakeScope).ScriptValue('fu_politics_candidate_3_movement'), '(CFixedPoint)6')]"
+					blockoverride "fu_icon" { texture = "gfx/interface/icons/fu_politics/avantgardists.dds" }
+					blockoverride "fu_name" { text = "fu_politics_avantgardists" }
+				}
+				fu_politics_candidate_movement = {
+					visible = "[EqualTo_CFixedPoint(GuiScope.SetRoot(GetPlayer.MakeScope).ScriptValue('fu_politics_candidate_3_movement'), '(CFixedPoint)7')]"
+					blockoverride "fu_icon" { texture = "gfx/interface/icons/fu_politics/collectivists.dds" }
+					blockoverride "fu_name" { text = "fu_politics_collectivists" }
+				}
+				fu_politics_candidate_movement = {
+					visible = "[EqualTo_CFixedPoint(GuiScope.SetRoot(GetPlayer.MakeScope).ScriptValue('fu_politics_candidate_3_movement'), '(CFixedPoint)8')]"
+					blockoverride "fu_icon" { texture = "gfx/interface/icons/fu_politics/restorers.dds" }
+					blockoverride "fu_name" { text = "fu_politics_restorers" }
+				}
+				fu_politics_candidate_movement = {
+					visible = "[EqualTo_CFixedPoint(GuiScope.SetRoot(GetPlayer.MakeScope).ScriptValue('fu_politics_candidate_3_movement'), '(CFixedPoint)9')]"
+					blockoverride "fu_icon" { texture = "gfx/interface/icons/fu_politics/deliverers.dds" }
+					blockoverride "fu_name" { text = "fu_politics_deliverers" }
+				}
+				# What a win would do. Shown only if the movement of the candidate is known.
+				widget = {
+					visible = "[GreaterThan_CFixedPoint(GuiScope.SetRoot(GetPlayer.MakeScope).ScriptValue('fu_politics_candidate_3_movement'), '(CFixedPoint)0')]"
+					size = { 470 44 }
+
+					fu_politics_text = {
+						position = { 160 22 }
+						size = { 120 18 }
+						fontsize = 13
+						text = "fu_politics_candidate_3_movement"
+					}
+					fu_politics_text = {
+						position = { 286 3 }
+						size = { 174 20 }
+						align = right|nobaseline
+						text = "fu_politics_candidate_3_total"
+					}
+					fu_politics_text = {
+						position = { 286 22 }
+						size = { 174 20 }
+						align = right|nobaseline
+						text = "fu_politics_candidate_3_shield"
+					}
+				}
+			}
+		}
+	}
+}
