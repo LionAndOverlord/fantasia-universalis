@@ -410,7 +410,7 @@ class Extract:
                               if isinstance(m, dict)),
             "institutions": self.institutions(),
             "relations": self.relations(), "unions": self.unions(), "wars": self.wars(),
-            "gods": self.gods(), "awake": self.awake()}
+            "gods": self.gods(), "awake": self.awake(), "views": self.world.views()}
 
 
 # --- the file ------------------------------------------------------------------------------------

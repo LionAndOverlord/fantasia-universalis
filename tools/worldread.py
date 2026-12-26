@@ -24,6 +24,17 @@ class World:
         self.races = {k: peoples.race_of(v) for k, v in self.cultures.items()}
         self.religions = {k: v["key"] for k, v in _db(s["religion_manager"]).items()}
 
+    def views(self):
+        """{slot of a people: {slot of another: what it thinks of it}}, without the neutral ones."""
+        slot = {k: v.removeprefix("fu_") for k, v in self.cultures.items()}
+        out = {}
+        for k, v in _db(self.save["culture_manager"]).items():
+            known = v.get("opinion_sparse")
+            mine = {slot[o]: str(x) for o, x in known.items() if o in slot and x != "neutral"} if isinstance(known, dict) else {}
+            if mine:
+                out[slot[k]] = dict(sorted(mine.items()))
+        return dict(sorted(out.items()))
+
     def location_pops(self, loc_id):
         return [self.pops[i] for i in self.locations[loc_id].get("population", {}).get("pops") or [] if i in self.pops]
 

@@ -16,7 +16,7 @@ from paths import RESULTS
 TYPES = ["SPAWN", "EXPAND", "WAR_START", "WAR_END", "COLLAPSE", "CIVIL_WAR", "SCHISM", "HERESY", "CONVERT", "MIRACLE",
          "DISASTER", "GOD_REL", "GRUDGE", "RACE_EXTINCT", "MARKET", "STRUCK", "CUSTOM", "WEATHER", "FORTUNE", "UPHEAVAL", "WINDFALL",
          "PEOPLE", "END", "CAPITAL", "BATTLE", "SIEGE", "LEADER",
-         "RANK", "TAKEN", "SUBJECT", "VIEW", "PERSECUTION", "PRIMARY"]
+         "RANK", "TAKEN", "SUBJECT", "VIEW", "PRIMARY"]
 MONTHS = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November",
           "December"]
 LINE = re.compile(r"\bFU\|([^\r\n]*)")
@@ -61,6 +61,8 @@ def parse(text):
     """
     events, bad = {}, []
     for m in LINE.finditer(text):
+        if "|PERSECUTION|" in m[1]:             # a rule that the author dropped; runs of 27.12.2026 still have its lines
+            continue
         try:
             events[parse_line(m[1])] = None
         except ValueError as e:

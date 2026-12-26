@@ -64,9 +64,9 @@ def dialect_names(dialect, lists):
     return {kind: sorted(pool, key=lambda _: rng.random())[:len(pool) // 2] for kind, pool in lists.items()}
 
 
-def race_files(called=None, locations=None):
+def race_files(called=None, locations=None, views=None):
     """called: {slot of a people, such as orc_2: (name, why it is called so)} after a history (worldnames.cultures); without
-    it a people has the name of its race and a number. In Russian the game adds the ending itself: Гномск + ая культура."""
+    it a people has the name of its race and a number. views: {slot: {slot: what it thinks of it}} at the end of a history. In Russian the game adds the ending itself: Гномск + ая культура."""
     races, generators = content.load("races")["races"], content.load("names")["races"]
     stems = {key: r["stem"][0].upper() + r["stem"][1:] for key, r in content.load("naming_words")["races"].items()}
     texts, languages, cultures, groups = {}, [], [], []
@@ -91,7 +91,9 @@ def race_files(called=None, locations=None):
             cultures.append(block(culture, f"language = {dialect}",
                                   f"color = {rgb(shade(i + 1 + len(races) * n, sum(peoples.slots().values())))}",
                                   f"tags = {{ {' '.join(race['look'])} }}", f"culture_groups = {{ {peoples.group(key)} }}",
-                                  modifiers("location_modifier", bonuses.get(culture))))
+                                  modifiers("location_modifier", bonuses.get(culture)),
+                                  modifiers("opinions", {f"fu_{k}": v for k, v in (views or {}).get(f"{key}_{n}", {}).items()}),
+                                  "suppress_no_pops_error = yes"))
             given = (called or {}).get(f"{key}_{n}")
             name, why = given or ({lang: f"{race['name'][lang]} {n}" for lang in content.LANGUAGES}, None)
             texts[dialect] = {"en": name["en"] + " dialect", "ru": name["ru"] + "ий говор" if given else f"{stems[key]}ий говор {n}"}

@@ -429,6 +429,10 @@ def check_goods(seed, name, special=False):
                     "slowest regions: " + ", ".join(f"{r} {change[r]:.0%}" for r in worst))
 
 
+def joined(*checks):
+    return [e for errors, _ in checks for e in errors], "; ".join(text for _, text in checks)
+
+
 def check_places(seed, name="quick"):
     """Every unique place and deposit is in the saves of a run, with its modifier; the texts are in the build."""
     wanted = Counter(k for keys in places.of_locations(seed).values() for k in keys)
@@ -483,7 +487,7 @@ def main(argv=None):
     ev = sub.add_parser("events")
     ev.add_argument("types", nargs="+", choices=history.eventlog.TYPES)
     ev.add_argument("--name", default=history.QUICK, help="run in .run/results")
-    for cmd, run in [("tech", history.TRIAL), ("outcasts", history.QUICK)]:
+    for cmd, run in [("tech", history.TRIAL), ("outcasts", history.QUICK), ("peoples", history.TRIAL)]:
         sub.add_parser(cmd).add_argument("--name", default=run)
     ac = sub.add_parser("accept")
     ac.add_argument("--trend", action="store_true", help="judge a run of a century by where it is heading")
@@ -501,6 +505,7 @@ def main(argv=None):
                        "events": lambda: with_errors(a.name, history.check_events(a.name, a.types)),
                        "tech": lambda: history.check_tech(a.name),
                        "outcasts": lambda: history.check_outcasts(a.name),
+                       "peoples": lambda: joined(history.check_assimilation(a.name), history.check_views(a.name)),
                        "accept": lambda: with_errors(a.name or history.TRIAL, history.check_trend(a.name or history.TRIAL))
                        if a.trend else history.check_world(a.name or f"world_{a.seed}")}[a.cmd]()
     for e in errors:

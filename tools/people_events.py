@@ -42,36 +42,6 @@ def relations(data, history):
             block("else", meeting(data["other_faith"]))))))
 
 
-def persecution(data, history):
-    """No on-assimilation hook: sample where the primary people live alongside a hostile minority.
-    Leave the actual conversion to the engine. Move real pops, never create refugees or settlers.
-    """
-    victim = block("limit", "pop_size > 0.2", ORDINARY,
-        block("culture", LIVING, "NOT = { is_primary_or_accepted_in = root }",
-              "NOT = { is_tolerated_in = root }", "reverse_cultural_view = { target = root.culture value < neutral }"))
-    log = join(["set_global_variable = { name = fu_who value = root }",
-                "set_global_variable = { name = fu_whom value = scope:fu_victim }",
-                "set_global_variable = { name = fu_where value = scope:fu_district }",
-                "set_global_variable = { name = fu_at_risk value = pop_size }",
-                f'debug_log = "FU|[GetDateString]|PERSECUTION|{TAG}|{WHOM}|'
-                '[GetGlobalVariable(\'fu_where\').GetLocation.GetTag]|[GetGlobalVariable(\'fu_at_risk\').GetValue]"'])
-    refuge = block("root", block("random_neighbor_country",
-        block("limit", COUNTRY, "has_primary_or_accepted_culture = scope:fu_victim"),
-        "random_owned_location = { save_scope_as = fu_asylum }"))
-    settlers = block("root", block("random_pop",
-        block("limit", "pop_size > 0.2", "culture = root.culture", "NOT = { location = scope:fu_district }"),
-        f"split_pop = {{ fraction = {data['settlers']} location = scope:fu_district }}"))
-    return block("fu_persecute", block("if", block("limit", ORDINARY, block("culture", LIVING)),
-        roll(data["chance"], block("random_owned_location",
-            "limit = { any_pop = { culture = root.culture } local_cultural_unity < 1 }",
-            "save_scope_as = fu_district", block("random_pop", victim,
-                "culture = { save_scope_as = fu_victim }", log if history else "",
-                "clear_saved_scope = fu_asylum", refuge,
-                f"add_pop_size = {{ value = pop_size multiply = -{data['killed']} }}",
-                block("if", "limit = { exists = scope:fu_asylum }",
-                      f"split_pop = {{ fraction = {data['flee']} location = scope:fu_asylum }}"), settlers)))))
-
-
 def primary(text, lead, history):
     """The GUI calls this exact action. Replace only its disabled block in the cleaned file; keep the price,
     cooldown, subject rules and AI shortlist of the game. Check the target again when acting."""
@@ -110,9 +80,8 @@ def generate(history=False):
     data = content.load("peoples")
     pulse = join(["yearly_country_pulse = { on_actions = { fu_people_year } }",
                   block("fu_people_year", block("trigger", COUNTRY),
-                        block("effect", "fu_people_contact = yes", "fu_persecute = yes", "fu_mix_peoples = yes"))])
-    effects = join([relations(data["relations"], history), persecution(data["persecution"], history),
-                    peoples.assimilation(join([ORDINARY, block("culture", LIVING)]))])
+                        block("effect", "fu_people_contact = yes", "fu_mix_peoples = yes"))])
+    effects = join([relations(data["relations"], history), peoples.assimilation(join([ORDINARY, block("culture", LIVING)]))])
     return {"in_game/common/on_action/fu_people_year.txt": pulse,
             "in_game/common/scripted_effects/fu_people_events.txt": effects,
             ACTION: primary(vanilla.generate()["files"][ACTION], data["primary_lead"], history)}

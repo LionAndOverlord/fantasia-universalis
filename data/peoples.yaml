@@ -20,10 +20,4 @@ relations:                     # one contact at most per country and year; all c
   shared_faith: 85             # chance the meeting improves the view, otherwise it worsens
   other_faith: 55
 
-persecution:                   # one mixed location at most per country and year
-  chance: 10
-  killed: 0.02                 # fraction of one hostile, unprotected pop
-  flee: 0.08                   # fraction of survivors, if a neighbour accepts them
-  settlers: 0.03               # fraction of one primary pop from another location
-
 primary_lead: 0.1              # AI: dominant people must outnumber the primary by over 10 percentage points

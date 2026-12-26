@@ -8,6 +8,7 @@ import content
 import eventlog
 import lives
 import mapdata
+import peoples
 import simscript
 from paths import RESULTS
 from worldread import World
@@ -310,3 +311,62 @@ def check_world(name):
     f = accept.measure(ends(name)[1])
     errors = [f"the last save is of the year {f.year}"] if f.year < simscript.calendar()[1] else []
     return errors + accept.failures(f), "\n   ".join([f"year {f.year}", *(accept.describe(*row) for row in accept.limits(f))])
+
+
+def assimilation(before, after):
+    """How fast people take the people of their country, inside a race and between races: (rows, years).
+
+    Only places that kept their owner, and the owner its people. What such a minority lost in its share of the place is what
+    went over; people who move away or in are in it too, so the number is rough."""
+    years = int(after.date.split(".")[0]) - int(before.date.split(".")[0])
+
+    def mix(world):
+        out = {}
+        for i, loc in world.locations.items():
+            owner = world.countries.get(loc.get("owner"))
+            if owner and "primary_culture" in owner:
+                people = Counter()
+                for p in world.location_pops(i):
+                    people[world.cultures[p["culture"]]] += p.get("size", 0)
+                out[i] = (loc["owner"], world.cultures[owner["primary_culture"]], people)
+        return out
+
+    then, now, left = mix(before), mix(after), defaultdict(lambda: [0, 0])
+    for i in then.keys() & now.keys():
+        (owner, main, old), (owner_now, main_now, new) = then[i], now[i]
+        if (owner, main) != (owner_now, main_now) or not old or not new:
+            continue
+        for culture, size in old.items():
+            if culture != main and size >= 0.1:
+                kind = "inside a race" if peoples.race_of(culture) == peoples.race_of(main) else "between races"
+                left[kind][0] += size
+                left[kind][1] += min(size * 3, new[culture] * sum(old.values()) / sum(new.values()))
+    return {k: (a, 1 - (b / a) ** (1 / years) if a else 0) for k, (a, b) in left.items()}, years
+
+
+def check_assimilation(name):
+    """People change inside a race several times faster than between races (PLAN 5.7b)."""
+    files = saves(name)
+    if len(files) < 2:
+        raise SystemExit(f"{name}: two saves are needed")
+    rows, years = assimilation(World(files[-2]), World(files[-1]))
+    inside, between = (rows.get(k, (0, 0)) for k in ("inside a race", "between races"))
+    text = (f"in {years} years: inside a race {inside[0] / 1000:.2f} million of another people, {inside[1]:.2%} of them a year; "
+            f"between races {between[0] / 1000:.2f} million, {between[1]:.2%} a year")
+    return [] if inside[1] > 2 * max(between[1], 0) else ["inside a race it is not clearly faster than between races"], text
+
+
+def check_views(name):
+    """Peoples of one race are on different terms (PLAN 5.7b)."""
+    world = World(saves(name)[-1])
+    alive = {world.cultures[p["culture"]].removeprefix("fu_") for p in world.pops.values()}
+    kinds, own = Counter(), Counter()
+    for one, others in world.views().items():
+        for other, view in others.items():
+            if one in alive and other in alive:
+                kinds[view] += 1
+                own[view] += peoples.race_of(one) == peoples.race_of(other)
+    strange = [f"{a} and {b} are kindred of two races" for a, v in world.views().items() for b, x in v.items()
+               if x == "kindred" and peoples.race_of(a) != peoples.race_of(b)]
+    return ([] if sum(own.values()) and len(own) > 1 else ["the peoples of a race think nothing of each other"]) + strange[:3], (
+        f"{len(alive)} peoples; views of others {dict(kinds.most_common())}, of them inside a race {dict(own.most_common())}")

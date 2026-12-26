@@ -1,12 +1,16 @@
 """The same people rules with and without history logging (PLAN 5.7b)."""
 import re
+from types import SimpleNamespace
 
 import pytest
 
 import content
 import eventlog
+import history
 import people_events as events
 import vanilla
+import worldfiles
+import worldread
 
 
 @pytest.fixture
@@ -26,12 +30,12 @@ def test_yearly_in_history_and_play(scripts):
             assert vanilla.parse(text)
         pulse = files["in_game/common/on_action/fu_people_year.txt"]
         assert pulse.count("yearly_country_pulse") == 1 and "monthly" not in pulse
-        assert "fu_people_contact = yes" in pulse and "fu_persecute = yes" in pulse
+        assert "fu_people_contact = yes" in pulse and "fu_mix_peoples = yes" in pulse
     for path in history:
         assert re.sub(r"^\s*(?:set_global_variable|debug_log) = .*\n", "", history[path], flags=re.M) == play[path]
     lines = re.findall(r'debug_log = "FU\|([^"]*)"', "\n".join(history.values()))
     parsed = [eventlog.parse_line(re.sub(r"\[[^\]]*\]", "x", line.replace("[GetDateString]", "1 May, 5"))) for line in lines]
-    assert {e.type for e in parsed} == {"VIEW", "PRIMARY", "PERSECUTION"}
+    assert {e.type for e in parsed} == {"VIEW", "PRIMARY"}
     assert {e.details for e in parsed if e.type == "VIEW"} == {"up", "down"}
 
 
@@ -66,15 +70,23 @@ def test_contacts_are_limited_and_war_never_improves_views():
     assert peace.count("random_list") == 2
 
 
-def test_persecution_moves_real_people_only():
-    data = content.load("peoples")["persecution"]
-    text = events.persecution(data, False)
-    assert all(0 < data[k] < 1 for k in ("killed", "flee", "settlers"))
-    assert "reverse_cultural_view = { target = root.culture value < neutral }" in text
-    assert "NOT = { is_primary_or_accepted_in = root }" in text and "NOT = { is_tolerated_in = root }" in text
-    assert text.count(events.ORDINARY) == text.count(events.LIVING) == 2
-    assert "any_pop = { culture = root.culture }" in text
-    assert text.index("clear_saved_scope = fu_asylum") < text.index("has_primary_or_accepted_culture = scope:fu_victim")
-    assert text.index("add_pop_size") < text.index("exists = scope:fu_asylum") < text.index("split_pop")
-    assert "NOT = { location = scope:fu_district }" in text
-    assert text.count("split_pop") == 2 and "add_pop =" not in text and "change_pop_culture" not in text
+def test_views_go_from_the_save_into_play():
+    """In a save the first number is the length of the list, then come numbers of cultures with what is thought of them."""
+    world = worldread.World.__new__(worldread.World)
+    world.save = {"culture_manager": {"database": {
+        0: {"name": "fu_orc_1", "opinion_sparse": {1: "enemy", 2: "neutral", None: [3]}}, 1: {"name": "fu_orc_2"}, 2: {"name": "fu_elf_1"}}}}
+    world.cultures = {0: "fu_orc_1", 1: "fu_orc_2", 2: "fu_elf_1"}
+    assert world.views() == {"orc_1": {"orc_2": "enemy"}}
+    text = worldfiles.race_files(views=world.views())["in_game/common/cultures/fu_cultures.txt"]
+    assert text.count("opinions = {") == 1 and re.search(r"fu_orc_1 = \{[^}]*\}[^=]*.*?fu_orc_2 = enemy", text, re.S)
+
+
+def test_what_a_minority_lost_is_counted():
+    """Half of the orcs of another people became like their rulers in ten years, the elves stayed."""
+    def world(date, own, orcs, elves):
+        w = SimpleNamespace(date=date, countries={7: {"primary_culture": 0}}, cultures={0: "fu_orc_1", 1: "fu_orc_2", 2: "fu_elf_1"},
+                            locations={1: {"owner": 7}})
+        w.location_pops = lambda i: [{"culture": c, "size": n} for c, n in enumerate((own, orcs, elves))]
+        return w
+    rows, years = history.assimilation(world("1.1.1", 10, 10, 10), world("11.1.1", 15, 5, 10))
+    assert years == 10 and round(rows["inside a race"][1], 3) == 0.067 and rows["between races"][1] == 0
