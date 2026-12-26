@@ -21,7 +21,7 @@ Ideas the author wants to come back to. Ideas that wait for a stage are at the e
   - If that fails (author's idea): an event removes the male characters. **[P]** Send them from the court instead of killing them, otherwise the ruling families die out for want of husbands.
 - [ ] **What two aspects of a god give together** (author's ideas, 26.12.2026). Death and dreams: the followers want to die of old age in their own bed and not on a battlefield; a curse that takes sleep from an enemy ruler, who dies after a week.
 - [ ] **Other events between gods** (for M7), besides quarrels over the wars of their followers.
-- [ ] **Magical weather for play:** kinds with a name and a choice for the ruler. Plain good and bad years of the history are stage 5.7.
+- [ ] **Magical weather for play:** kinds with a name and a choice for the ruler. Plain good and bad years of the history are stage 5.6.
 - [ ] **More goods** from the list of ideas, besides those already in the game.
 - [ ] Catastrophes with a story, for the game after 1337 only: a sign, a decision of the ruler, and a lasting trace. To decide: how each is shown. **[P]** An event window with the choice, a timed modifier on the locations with a name and a description, and no change to the map itself.
 - [ ] Customs (stage 6.9a, in the first version), so that countries of one race and one faith differ. Chosen by the author: archetypes built from the societal values of the game and the aspects of the gods.

@@ -254,35 +254,41 @@ Decided by the author on 25.12.2026: the history lasts 1000 years, and countries
   - What a race needs: preferred and bad land, plain country modifiers, a description in both languages, syllables for names, words for its peoples, a craft that humans can learn. The land and the modifiers were brainstormed. Traits of their own, such as the winter sleep of bearfolk, wait for a later version **[P]**. All look like people, as the old races do.
   - Result: `data/races.yaml` has 47 living races and the undead, each starts mostly on land that suits it, and the names of all races read well in both languages. After 200 years the game runs as fast as before, within 20%.
   - Verify: `python tools/validate.py data races`
-- [ ] **5.6 🎮 Upheavals**
-  - Decided by the author on 25.12.2026: stories and upheavals are two different things. An upheaval exists only in the history, has no story, choice or explanation, and may be crude. It is there to make unusual borders and empty regions and to give the AI something to play with, because at a normal pace little happens. The player looks at the map and thinks: something happened here. Catastrophes with a story are for the game after 1337, see the to-do list.
-  - Kinds, the author's first, the numbers are guesses **[P]**:
-    - a country grows about 10 times faster for some decades;
-    - everybody in a region dies, not only in a province or a subcontinent as now;
-    - food in a region is halved for some decades; the reverse too;
-    - a country falls apart into areas, provinces or single locations;
-    - **[P]** a country gets a much stronger army for a generation, and falls apart when that ends;
-    - **[P]** a people leaves its land and founds its country anew in empty land far away;
-    - **[P]** the borderland between two countries is emptied, or an area of small countries becomes one.
-  - Accepted by the author on 26.12.2026, the numbers are guesses **[P]**:
-    - the conqueror: a poor country of 1–5 locations gets a very strong army for 16 years;
-    - the idle throne: a huge country grows rich in the middle and poor at the edge, and the edge breaks away as small warlike countries;
-    - the empty march: the land between two enemies dies out;
-    - the age of iron: for some decades war is cheap on one continent and dear on another;
-    - the league of the small: tiny countries hold together against a big one;
-    - the slow country: collapses and disasters spare one country for 200 years.
-  - **The idle throne needs a condition too** (author, 26.12.2026): like the other collapses, it happens only while the ten richest countries hold too much of the tax base of the world. In the code since 26.12.2026; it takes one of these ten **[P]**. In the years 1 to 233 the ten held 9% to 17%, against the limit of 30%, so neither this nor the other two collapses can happen at such numbers. The author knows and keeps the limit (26.12.2026): their absence is not a fault of a run.
+- [ ] **5.6 🎮 Random events of the history: upheavals, bonuses, good and bad years**
+  - One system **[D]**: 5.6 and 5.7 were joined by the author on 26.12.2026. All of it exists only in the history, to shake the world up before 1337; nothing of it is for the game after 1337. Every kind has its own line in the log. The chronicle tells what happened, not why.
+
+    | Part | What | Data | Log |
+    |---|---|---|---|
+    | Upheavals | Large and rare: borders and empty regions | `data/upheavals.yaml` | `UPHEAVAL` |
+    | Bonuses | Short and strong: regions differ | `data/windfalls.yaml` | `WINDFALL` |
+    | Good and bad years | Small and frequent: harvests, weather, luck | `data/years.yaml` | `WEATHER`, `FORTUNE` |
+
+  - **Upheavals.** Decided by the author on 25.12.2026: stories and upheavals are two different things. An upheaval exists only in the history, has no story, choice or explanation, and may be crude. It is there to make unusual borders and empty regions and to give the AI something to play with, because at a normal pace little happens. The player looks at the map and thinks: something happened here. Catastrophes with a story are for the game after 1337, see the to-do list.
+    - Kinds, the author's first, the numbers are guesses **[P]**:
+      - a country grows about 10 times faster for some decades;
+      - everybody in a region dies, not only in a province or a subcontinent as now;
+      - food in a region is halved for some decades; the reverse too;
+      - a country falls apart into areas, provinces or single locations;
+      - **[P]** a country gets a much stronger army for a generation, and falls apart when that ends;
+      - **[P]** a people leaves its land and founds its country anew in empty land far away;
+      - **[P]** the borderland between two countries is emptied, or an area of small countries becomes one.
+    - Accepted by the author on 26.12.2026, the numbers are guesses **[P]**:
+      - the conqueror: a poor country of 1–5 locations gets a very strong army for 16 years;
+      - the idle throne: a huge country grows rich in the middle and poor at the edge, and the edge breaks away as small warlike countries;
+      - the empty march: the land between two enemies dies out;
+      - the age of iron: for some decades war is cheap on one continent and dear on another;
+      - the league of the small: tiny countries hold together against a big one;
+      - the slow country: collapses and disasters spare one country for 200 years.
+    - **The idle throne needs a condition too** (author, 26.12.2026): like the other collapses, it happens only while the ten richest countries hold too much of the tax base of the world. In the code since 26.12.2026; it takes one of these ten **[P]**. In the years 1 to 233 the ten held 9% to 17%, against the limit of 30%, so neither this nor the other two collapses can happen at such numbers. The author knows and keeps the limit (26.12.2026): their absence is not a fault of a run.
   - **Bonuses that make regions differ** (author, 26.12.2026): back in this stage, they were lost when it was rewritten. Short and strong bonuses strike random countries, regions, kinds of land or goods: for raw goods, crafts and cheaper buildings. Only in the history. In the code since 26.12.2026 (`data/windfalls.yaml`), the kinds and numbers are **[P]**: raw goods +50%, crafts +30%, buildings 40% cheaper, 20 years each, 60% chance of one a year, for a country, a region, a kind of land or a raw good.
-  - More kinds may come from the brainstorm of random events. Each kind has its own line in the log. The chronicle tells what happened, not why.
-  - Result: with and without upheavals, one run each of the same length: number and size of countries, the largest empty areas, enclaves, differences between regions in people, towns and development. No kind wipes out the world or lets one country take it.
-  - Verify: `python tools/validate.py events DISASTER`
-- [x] **5.7 🎮 Good and bad years, weather**
-  - Decided by the author on 26.12.2026: the history needs a plain set of events first, such as a good and a bad harvest, and all of them are written to the log. Content for single countries is made from it later (see the to-do list). Magical weather with names and choices is for play.
-  - The log has to be ready before the full run: what it does not record is lost. A `DISASTER` line has only the place, and the chronicle gives it to the country that owns the place at the end. The country of that time has to be in the line too, and good years, crafts and trade need lines of their own **[P]**.
-  - Result: weather brings good harvests, floods and magical storms, in the history and in play. The game has `start_weather_system` (fronts, cyclones, tornadoes along a route) and calls `on_storm_reached_location` for every location that is reached; vanilla leaves that hook empty. Our effects go there, with `add_extended_winter` for long winters. First check what the game's own monsoons cost in time per year.
-  - **Only for the history** (author, 26.12.2026): the good and bad years shake the world up before 1337 and are not for the game after it. This replaces "and in play" above. Now they are in `fu_play` too: stage 5.7f.
-  - Done: ten kinds of good and bad years in `data/years.yaml`. The monsoons cost nothing measurable. Floods and harvests are modifiers; only storms use the weather of the game.
-  - Verify: `python tools/validate.py events WEATHER`
+  - **Good and bad years, weather.** Decided by the author on 26.12.2026: the history needs a plain set of events first, such as a good and a bad harvest, and all of them are written to the log. Content for single countries is made from it later (see the to-do list). Magical weather with names and choices is for play.
+    - The log has to be ready before the full run: what it does not record is lost. A `DISASTER` line has only the place, and the chronicle gives it to the country that owns the place at the end. The country of that time has to be in the line too, and good years, crafts and trade need lines of their own **[P]**.
+    - Done and checked in the game: ten kinds of good and bad years in `data/years.yaml`. The monsoons cost nothing measurable. Floods and harvests are modifiers; only storms use the weather of the game.
+    - How: the game has `start_weather_system` (fronts, cyclones, tornadoes along a route) and calls `on_storm_reached_location` for every location that is reached; vanilla leaves that hook empty. Our effects go there, with `add_extended_winter` for long winters.
+    - Still to do: they are in `fu_play` too and have to go from there. This changes only the build for play, so the run of 5.9 does not wait for it.
+  - More kinds may come from the brainstorm of random events.
+  - Result: with and without upheavals and bonuses, one run each of the same length: number and size of countries, the largest empty areas, enclaves, differences between regions in people, towns and development. No kind wipes out the world or lets one country take it. `fu_play` has none of the three parts.
+  - Verify: `python tools/validate.py events DISASTER UPHEAVAL WINDFALL WEATHER FORTUNE`
 - [x] **5.7a 🎮 Gods quarrel when their followers fight**
   - Decided by the author on 26.12.2026: as on earth, so in heaven. Now `fu_quarrels` picks two gods at random once a year.
   - How **[P]**: a quarrel takes a pair whose followers were at war with each other in that year, and peace between gods a pair whose followers were not. Keep the number of quarrels as it is: with far fewer of them almost no gods are enemies, and schisms disappear. Without a fitting pair the old random choice stays.
@@ -392,13 +398,8 @@ Decided by the author on 25.12.2026: the history lasts 1000 years, and countries
   - Result: after 200 years the pairs with the most dead in the last decades are the worst ones, and schisms are about as frequent as before.
   - Checked on 26.12.2026 in a run of the years 1 to 201: 3681 grudges from battles, and the save agrees with a recount of the log. Mean -6, 20 of 182 relations at -40 or lower, 7 at -60, none at -100. Of the eight pairs with the most dead in the last 30 years six are among the worst 22 of 182, the first two in places 2 and 3. One schism and two heresies, against two and one in the run before; that is within chance.
   - Verify: `python tools/validate.py events GOD_REL --name RUN`
-- [ ] **5.7f Good and bad years only in the history**
-  - Decided by the author on 26.12.2026, see 5.7. It changes only `fu_play`, so it does not have to be ready before 5.9.
-  - Result: `fu_play` has no good and bad years of `data/years.yaml`, `fu_sim` has them as before.
-  - Verify: `python tools/validate.py build fu_play`, then `python -m pytest -q`
-- **5.8 Tuning**: moved to 7.5a by the author on 26.12.2026.
 - [ ] **5.9 🎮 The history to 1337**
-  - First run, 25–26.12.2026: years 1 to 1101 in 7 hours, without 5.5–5.7. Stopped there by the author's decision; the last 236 years were left out. Year 1101 passes every limit of SPEC 9.5, after the author raised the one for countries from 1500 to 1800. Not exported.
+  - First run, 25–26.12.2026: years 1 to 1101 in 7 hours, without 5.5, 5.6 and 5.7a–5.7e. Stopped there by the author's decision; the last 236 years were left out. Year 1101 passes every limit of SPEC 9.5, after the author raised the one for countries from 1500 to 1800. Not exported.
   - Result: the world passes acceptance, with towns, at least 10 living races, 2 necromancer republics and at least one schism; the run time is measured. The world is exported again with the commands of M4. SPEC 9.2, KNOWN_ISSUES and DEVELOPMENT_NOTES describe this run.
   - Verify: `python tools/validate.py accept --seed 1`
 
@@ -468,7 +469,7 @@ Decided by the author on 25.12.2026: the history lasts 1000 years, and countries
 - [ ] **7.5 🎮 Full game**
   - Result: runs from 1337 to the end date without a crash.
   - Verify: `python tools/validate.py run --until 1836`
-- [ ] **7.5a 🎮 Tuning, 100 years** (was 5.8; moved to the end of the development by the author, 26.12.2026)
+- [ ] **7.5a 🎮 Tuning, 100 years** (at the end of the development: author, 26.12.2026)
   - Result: people and land are on the way to the limits of SPEC 9.5; disasters are frequent and do not wipe out the world; land changes hands about 10 times as often as in the trial, and races and faiths are more mixed. Technology is on the way to 62 advances in 1337; if not, only `RESEARCH_COST` changes. Change one number at a time.
   - So far: measured on the long run instead of a century. Land changes hands 2 to 3 times as often as in the trial, not 10. Still to tune: the number of countries, the swings of people and empty land, the cost of research. Numbers in KNOWN_ISSUES.
   - Verify: `python tools/validate.py accept --trend --name mixing`
