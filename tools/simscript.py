@@ -8,6 +8,7 @@ import re
 import accept
 import content
 import mapdata
+import people_events
 import peoples
 import raw_goods
 import vanilla
@@ -352,6 +353,7 @@ def generate(world):
               for k, v in names.items()}
     return {
         **numbers(False),
+        **people_events.generate(history=True),
         "in_game/common/scripted_effects/fu_world.txt": world_effects(world),
         "main_menu/common/static_modifiers/fu_miracles.txt": join(
             block(f"fu_miracle_{k}", "game_data = { category = country }", *(f"{m} = {v}" for m, v in effects.items()))

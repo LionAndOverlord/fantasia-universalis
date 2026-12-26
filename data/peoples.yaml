@@ -13,3 +13,17 @@ assimilation:
   faiths: -0.9                  # global_pop_assimilation_speed_modifier of a country, from its faith
   shared_race: 1.2              # define ASSIMILATION_SHARED_CULTURE_GROUPS_MODIFIER, 0.3 in the game
   never: -10                    # nobody becomes a vampire or an undead by living under them
+
+relations:                     # one contact at most per country and year; all chances in whole percent
+  war: 25                      # worsen the view of one enemy people
+  peace: 6                     # meet a neighbour at peace
+  shared_faith: 85             # chance the meeting improves the view, otherwise it worsens
+  other_faith: 55
+
+persecution:                   # one mixed location at most per country and year
+  chance: 10
+  killed: 0.02                 # fraction of one hostile, unprotected pop
+  flee: 0.08                   # fraction of survivors, if a neighbour accepts them
+  settlers: 0.03               # fraction of one primary pop from another location
+
+primary_lead: 0.1              # AI: dominant people must outnumber the primary by over 10 percentage points

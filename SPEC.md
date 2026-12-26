@@ -518,7 +518,7 @@ Each event is written as one line through `debug_log`:
 
 `FU|<date>|<type>|<who>|<whom>|<where>|<details>`
 
-Types in v1: `SPAWN`, `EXPAND`, `WAR_START`, `WAR_END`, `COLLAPSE`, `CIVIL_WAR`, `SCHISM`, `HERESY`, `CONVERT`, `MIRACLE`, `DISASTER`, `GOD_REL`, `GRUDGE`, `RACE_EXTINCT`, `MARKET`, `STRUCK`, `CUSTOM`, `WEATHER`, `FORTUNE`, `UPHEAVAL`, `WINDFALL`, `PEOPLE`, `END`, `CAPITAL`, `BATTLE`, `SIEGE`, `LEADER`, `RANK`, `TAKEN`, `SUBJECT`.
+Types in v1: `SPAWN`, `EXPAND`, `WAR_START`, `WAR_END`, `COLLAPSE`, `CIVIL_WAR`, `SCHISM`, `HERESY`, `CONVERT`, `MIRACLE`, `DISASTER`, `GOD_REL`, `GRUDGE`, `RACE_EXTINCT`, `MARKET`, `STRUCK`, `CUSTOM`, `WEATHER`, `FORTUNE`, `UPHEAVAL`, `WINDFALL`, `PEOPLE`, `END`, `CAPITAL`, `BATTLE`, `SIEGE`, `LEADER`, `RANK`, `TAKEN`, `SUBJECT`, `VIEW`, `PERSECUTION`, `PRIMARY`.
 
 - Countries are written by tag, locations by their key, gods, faiths and races by their id in `data/` and `world.yaml`.
 - `SPAWN` has four words in the details. First the reason: `start`, `daughter`, `overseas`, `collapse`, `control` (separatists: land out of reach of its country) or `other` (the game made the country; the yearly pulse finds it). Then the number of the country, its people and its faith.
@@ -531,6 +531,7 @@ Types in v1: `SPAWN`, `EXPAND`, `WAR_START`, `WAR_END`, `COLLAPSE`, `CIVIL_WAR`,
 - `GRUDGE` names the god of the dead and the god who is blamed, with the number of the dead in the details. `WINDFALL` has the kind and the target of a bonus in one word: `ore_region`, `craft_country`.
 - `CONVERT` has the old faith there, `SCHISM` the faith that split, `DISASTER` its kind, `CIVIL_WAR` the word `size` when our rule against giants started it.
 - `DISASTER` names the country that owned the place at that time, and every country that lost people to it gets a line `STRUCK` with one of its places and the kind. `MARKET` is a market that our rule founded. `CUSTOM` tells what a country has chosen: the shape of werebeasts, the blood tax of vampires, the craft that humans learned. `WEATHER` is a harvest, a flood, a long winter or a storm, `FORTUNE` good or bad luck in crafts or trade; both have a line for every country that is touched. `UPHEAVAL` is one of the upheavals of 9.2. `PEOPLE` is the birth of a people, with the people it came from and the place, or its end (`gone`), with the people that took in the last of it. One slot can hold several peoples one after another, so a people is its slot together with the date of its birth.
+- `VIEW` gives a people, the people it now sees differently and the direction (`up` or `down`). `PERSECUTION` gives the country, the people it persecuted, the place and the size of the affected group in thousands before the losses. `PRIMARY` gives the country, its new main people and, in the details, the old one.
 - Once a year a line `FU_STATE` gives the number of countries, owned locations, people in thousands, awakened faiths and republics. A line `FU_WORKS` gives the places with an idle level of raw goods and the levels lost. They are not events.
 
 **Risk of losing history.** The game cuts `error.log` into parts of about 1 MB and keeps only five old ones. `debug.log`, where our lines go, was not cut at 28.8 MB, and the whole of 1–1337 gave only 7.8 MB in the probe world. Its limit is unknown, so the copy stays as insurance:
