@@ -89,4 +89,4 @@ def test_every_slot_has_a_name_in_the_world_of_the_player():
         assert len({name[lang] for name, _ in called.values()}) == len(called)
     assert all(name["ru"].endswith(("ск", "цк")) for name, _ in called.values())
     text = worldfiles.race_files(called)["main_menu/localization/russian/fu_races_l_russian.yml"]
-    assert 'fu_orc_2: "Грязнооркск"' in text and "Грязь." in text
+    assert 'fu_orc_2: "Грязнооркская"' in text and "Грязь." in text

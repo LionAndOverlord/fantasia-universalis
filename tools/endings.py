@@ -1,17 +1,19 @@
-"""Endings for the Russian names of peoples where the game shows the bare stem.
+"""Russian names of peoples, groups, languages and dialects: whole words, and texts of the game that agree with them.
 
-The Russian name of a culture is a stem (Шведск), and most texts of the game add the ending: [CULTURE.GetName]ая. Its interface
-files and a few texts forget it. generate() returns those files with the ending: "ая", as in "культура"; nothing in English."""
+In vanilla the Russian name of a culture is a stem (Шведск) and the texts add the ending: [CULTURE.GetName]ая. The map, lists
+and many windows show the bare stem. So here the names are whole words (Нагорнооркская, as in "культура"; Оркский, as in
+"язык"; Нагорнооркский говор), and generate() rewrites every Russian text of the game that adds an ending:
+
+- a people has its stem in fu_stem_<number>, and a text finds it by the key of the culture;
+- a group, a language or a dialect has no key that a text could ask for, so the noun goes first: языка «Оркский»."""
 import re
 
 from paths import GAME_DIR
 
-KEY = "FU_PEOPLE_ENDING"
-OWNER = "(?:Culture|GetCulture|GetDominantCulture|PopCultureItem|PopsByCultureContribution|CultureGroup)"
-NAME = re.compile(rf"\[(?:\w+\.)*{OWNER}\.GetName(?:WithNoTooltip)?(?:\|\w+)?\](?!\[Localize)")
-FOLDER = "in_game/gui"
+FOLDER = "main_menu/localization/russian"
+STEM = "fu_stem_"                               # and the place of the people in fu_cultures.txt, which is its key in the game
 
-# file -> [(what the text says, what it has to say)]; \1 is the name without its brackets
+# file -> [(what the text says, what it has to say)], where vanilla forgot the ending; \1 is the name without its brackets
 X = r"\[((?:TARGET_)?CULTURE(?:_GROUP)?\.GetName(?:WithNoTooltip)?)\]"
 TEXTS = {
     "triggers": [(rf"народа {X}(?![а-я])", r"[\1|l]ого народа"),
@@ -22,25 +24,74 @@ TEXTS = {
     "interfaces": [(rf"от численности {X}(?![а-я])", r"от численности [\1|l]ой культуры")],
 }
 
+NAME = re.compile(r"(?P<open>#L )?\[(?P<who>[^\[\]]*?)\.(?P<get>GetName(?:WithNoTooltip)?)(?P<form>\|\w+)?\]"
+                  r"(?P<end>[а-яё]*)(?P<mark>!)?(?P<close>#!)?"
+                  r"(?P<noun> (?:\[Concept\('[^']*', '[^']*'\)(?:\|\w+)?\]|(?:культурн\w+ )?[а-яёА-ЯЁ]+))?(?P<then>\[Select_CString)?")
+KINDS = [("group", r"culture_?group$"), ("family", r"language_?family$|^getfamily$"), ("people", r"culture$"),
+         ("dialect", r"dialect$"), ("language", r"language$")]
+OWN_NOUN = {"group": r"групп", "language": r"язык", "dialect": r"диалект"}
+BESIDE = {"group": "группы", "language": "языка", "dialect": "диалекта"}            # after any other noun
+ALONE = {"ом": "языке", "им": "языком", "ого": "языка", "ой": "страной языка"}      # nothing after the name
+WHOLE = {"people": ("ая",), "group": ("ая",), "language": ("ий",), "dialect": ("ий",)}
+
 
 def read(path):
     return path.read_text(encoding="utf-8-sig")
 
 
+def kind_of(who):
+    """What the name belongs to, by the last word of the expression: ROOT.GetCountry.GetCulture, SCOPE.sCulture('target')."""
+    last = re.sub(r"\(.*", "", who.split(".")[-1]).lower()
+    return next((k for k, pattern in KINDS if re.search(pattern, last)), None)
+
+
+def stem(who, get, form):
+    text = f"[Localize(Concatenate('{STEM}',{who}.GetKey)){form or ''}]"
+    return text if get.endswith("NoTooltip") else f"#TOOLTIP:CULTURE,[{who}.GetID], #L {text}#!#!"
+
+
+def capital(noun):
+    """The noun at the start of a sentence, also inside [Concept('dialect', 'диалект')|e]."""
+    return re.sub(r"^(\[Concept\('[^']*', ')?(.)", lambda m: (m[1] or "") + m[2].upper(), noun)
+
+
+def agree(m):
+    kind, end, noun, then = kind_of(m["who"]), m["end"], m["noun"] or "", m["then"] or ""
+    opened, marked, closed = m["open"] or "", m["mark"] or "", m["close"] or ""
+    if kind in (None, "family"):
+        return m[0]
+    name = f"[{m['who']}.{m['get']}{m['form'] or ''}]"
+    if kind == "people":
+        if end in WHOLE[kind] or not end and not (then and not noun):
+            return f"{opened}{name}{marked}{closed}{noun}{then}"
+        return f"{opened}{stem(m['who'], m['get'], m['form'])}{end}{marked}{closed}{noun}{then}"
+    word = re.search(r"'([^']*)'\)", noun)
+    own = re.search(OWN_NOUN[kind], (word[1] if word else noun).lower()) is not None
+    if not end and not (kind == "dialect" and own) or end in WHOLE[kind] and not (kind == "dialect" and own):
+        return f"{opened}{name}{marked}{closed}{noun}{then}"
+    quoted = f"{opened}«[{m['who']}.{m['get']}]»{closed}"
+    noun = noun.strip()
+    if not noun:
+        return f"{ALONE[end]} {quoted}{marked}{then}"
+    noun = noun if m["form"] == "|l" else capital(noun)
+    return f"{noun} {quoted}{then}" if own else f"{noun} {BESIDE[kind]} {quoted}{then}"
+
+
+def convert(text):
+    # "групп населения" is not a cultural group
+    text = re.sub(r"(их#!|их) групп населения", r"\1 населения", text)
+    return NAME.sub(agree, text)
+
+
 def generate():
-    out = {f"main_menu/localization/{folder}/fu_endings_l_{folder}.yml": f'l_{folder}:\n {KEY}: "{ending}"\n'
-           for folder, ending in [("english", ""), ("russian", "ая")]}
-    for path in sorted((GAME_DIR / FOLDER).rglob("*.gui")):
-        text = read(path)
-        new = NAME.sub(lambda m: f"{m[0]}[Localize('{KEY}')]", text)
-        if new != text:
-            out[path.relative_to(GAME_DIR).as_posix()] = new
-    for name, changes in TEXTS.items():
-        rel = f"main_menu/localization/russian/{name}_l_russian.yml"
-        text = read(GAME_DIR / rel)
-        for old, new in changes:
-            text, n = re.subn(old, new, text)
+    out = {}
+    for path in sorted((GAME_DIR / FOLDER).rglob("*.yml")):
+        text = old = read(path)
+        for before, after in TEXTS.get(path.name.removesuffix("_l_russian.yml"), []):
+            text, n = re.subn(before, after, text)
             if not n:
-                raise ValueError(f"{rel} has changed: nothing like {old}")
-        out[rel] = text
+                raise ValueError(f"{path.name} has changed: nothing like {before}")
+        text = convert(text)
+        if text != old:
+            out[path.relative_to(GAME_DIR).as_posix()] = text
     return out
