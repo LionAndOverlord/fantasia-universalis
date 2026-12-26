@@ -313,14 +313,13 @@ def test_made_up_words(data, taken):
     assert all(len(endings) == 16 for endings in data["country_endings"].values())
 
 
-def test_boasts_fit_before_every_made_up_word(data):
-    errors = []
-    for boast in data["boasts"]:
-        for race, start, en, cases, stem in made_up(data):
-            if start not in STARTS_TO_REPLACE:
-                first = adjective_cases(boast["ru"][1 if cases[0].endswith("я") else 0])
-                name = [f"{a} {b}" for a, b in zip(first, cases)]
-                errors += name_errors(boast["en"], f"{boast['en']} {en}", name, stem, data, set())
+@pytest.mark.parametrize("boast", content.load("country_names")["boasts"], ids=lambda b: b["en"])
+def test_boasts_fit_before_every_made_up_word(data, boast):
+    errors, forms = [], {feminine: adjective_cases(boast["ru"][feminine]) for feminine in (False, True)}
+    for race, start, en, cases, stem in made_up(data):
+        if start not in STARTS_TO_REPLACE:
+            name = [f"{a} {b}" for a, b in zip(forms[cases[0].endswith("я")], cases)]
+            errors += name_errors(boast["en"], f"{boast['en']} {en}", name, stem, data, set())
     assert errors == []
 
 

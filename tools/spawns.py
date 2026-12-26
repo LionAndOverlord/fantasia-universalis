@@ -77,6 +77,13 @@ def around(start, hops):
     return seen
 
 
+def nearest(place, others, default):
+    """The least mapdata.distance to one of the others. One root for all of them, because this runs a million times for a world."""
+    x, y, width = place["x"], place["y"], mapdata.WIDTH
+    squares = [min(dx := abs(x - o["x"]), width - dx) ** 2 + (y - o["y"]) ** 2 for o in others]
+    return min(squares) ** 0.5 if squares else default
+
+
 def race_counts():
     """Countries of each living race: the shares of SPEC 6.1, at least MIN_PER_RACE."""
     shares = {k: r["share"] for k, r in content.load("races")["races"].items() if r["share"]}
@@ -116,19 +123,18 @@ def place_races(rng, first=None):
     land, races = places(), content.load("races")["races"]
     part, started = Counter(p["subcontinent"] for p in land.values()), Counter()
     free, taken = list(land), []
-    blocked, by_cell = set(), defaultdict(list)
-
-    def crowded(name):
-        p = land[name]
-        cx, cy, columns = p["x"] // SPACING, p["y"] // SPACING, mapdata.WIDTH // SPACING + 1
-        return any(mapdata.distance(p, land[o]) < SPACING for dx in (-1, 0, 1) for dy in (-1, 0, 1)
-                   for o in by_cell[(cx + dx) % columns, cy + dy])
+    blocked, by_cell, columns = set(), defaultdict(list), mapdata.WIDTH // SPACING + 1
+    for name, p in land.items():
+        by_cell[p["x"] // SPACING, p["y"] // SPACING].append(name)
 
     def settle(name, race):
+        p = land[name]
         taken.append((name, race))
-        started[land[name]["subcontinent"]] += 1
+        started[p["subcontinent"]] += 1
         blocked.update(around(name, HOPS - 1))
-        by_cell[land[name]["x"] // SPACING, land[name]["y"] // SPACING].append(name)
+        cx, cy = p["x"] // SPACING, p["y"] // SPACING
+        blocked.update(o for dx in (-1, 0, 1) for dy in (-1, 0, 1) for o in by_cell.get(((cx + dx) % columns, cy + dy), [])
+                       if mapdata.distance(p, land[o]) < SPACING)
 
     counts = race_counts()
     for name, race in (first or {}).items():
@@ -141,10 +147,10 @@ def place_races(rng, first=None):
         while len(found) < (SMALL_CANDIDATES if race in small else CANDIDATES) and tries < 20000:
             tries += 1
             name = rng.pick(free)
-            if name in found or name in blocked or crowded(name):
+            if name in found or name in blocked:
                 continue
             place = land[name]
-            near = min((mapdata.distance(place, o) for o in own), default=0)
+            near = nearest(place, own, 0)
             kin = 1 / (1 + (near / 800) ** 2)                       # a race keeps together, but not in one lump
             harsh = 0.3 if place["climate"] == "arctic" and "arctic" not in races[race]["prefers"].get("climate", []) else 1
             here = place["subcontinent"]
@@ -186,7 +192,7 @@ def spread_faiths(rng, faiths, spots, goods):
 
     for f in faiths:                                                # cradles lie far apart
         def apart(loc):
-            near = min((mapdata.distance(land[loc], land[c]) for c in cradles), default=2000)
+            near = nearest(land[loc], [land[c] for c in cradles], 2000)
             return min(near / 1000, 1) ** 2
         loc = rng.weighted({loc: (liking[f["id"]][loc] * apart(loc)) ** 2 for loc in left})
         cradles.append(loc)

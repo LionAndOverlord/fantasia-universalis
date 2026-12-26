@@ -357,7 +357,7 @@ def main(argv=None):
     a = p.parse_args(argv)
     folder = a.out or ROOT / "worlds" / str(a.seed)
     made = write(a.seed, folder)
-    world = yaml.safe_load(made["world.yaml"])
+    world = content.parse(made["world.yaml"])
     kinds = Counter(f["kind"] for f in world["faiths"])
     print(f"{folder}: {len(world['gods'])} gods, {len(world['pantheons'])} pantheons, {kinds['active']} faiths")
     if a.check_repeat:

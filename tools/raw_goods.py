@@ -136,11 +136,12 @@ def _place(rng, counts, weights):
 def _mix(rng, land, weights, out, bonus):
     """Trade pairs, keeping totals exact while making small districts."""
     names = list(weights)
+    near = {k: [n for n in land[k]["neighbours"] if n in out] for k in names}
 
     def gain(a, b, old, new):
         # A shared border between the two being swapped cannot change.
-        return sum((out[n] == new) - (out[n] == old)
-                   for n in land[a]["neighbours"] if n != b and n in out)
+        goods = [out[n] for n in near[a] if n != b]
+        return goods.count(new) - goods.count(old)
 
     for _ in range(6 * len(names)):
         a, b = rng.pick(names), rng.pick(names)

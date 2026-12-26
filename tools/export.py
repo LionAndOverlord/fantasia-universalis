@@ -57,12 +57,19 @@ def discovered(pairs, keys):
     return {keys[i - 1] for a, n in zip(pairs[::2], pairs[1::2]) for i in range(a, a + n + 1) if 0 < i <= len(keys)}
 
 
-def summed_up(known, own):
-    """The same as whole areas and, where only a part is known, whole provinces."""
-    areas, provinces, tree = defaultdict(set), defaultdict(set), mapdata.hierarchy()
-    for loc, (_, _, _, area, province) in tree.items():
+@cache
+def parts_of_the_map():
+    """({area: its locations}, {province: its locations})"""
+    areas, provinces = defaultdict(set), defaultdict(set)
+    for loc, (_, _, _, area, province) in mapdata.hierarchy().items():
         areas[area].add(loc)
         provinces[province].add(loc)
+    return areas, provinces
+
+
+def summed_up(known, own):
+    """The same as whole areas and, where only a part is known, whole provinces."""
+    (areas, provinces), tree = parts_of_the_map(), mapdata.hierarchy()
     whole = {a for a in {tree[k][3] for k in known} if areas[a] <= known}
     parts = {p for k in known if tree[k][3] not in whole for p in [tree[k][4]]
              if provinces[p] <= known or provinces[p] & own}
@@ -526,12 +533,11 @@ def make(seed, out=None):
     """The build fu_play and chronicle.md from world.json. out: put both there instead."""
     import build as builder                     # these need this module in turn
     import chronicle
-    import placenames
-    data = load(seed)
-    places, tags = placenames.make(data)
+    import playworld
     target = builder.build("fu_play", seed=seed, **({"mod_dir": out} if out else {}))
     paper = (out or folder(seed)) / "chronicle.md"
-    paper.write_text(chronicle.paper(chronicle.make(data, places, tags), tags), encoding="utf-8", newline="\n")
+    _, _, tags, story = playworld.told(seed)
+    paper.write_text(chronicle.paper(story, tags), encoding="utf-8", newline="\n")
     return target, paper
 
 

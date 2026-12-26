@@ -8,10 +8,15 @@ from paths import ROOT
 LANGUAGES = ["en", "ru"]
 
 
+def parse(text):
+    """YAML, with the fast parser where it is installed."""
+    return yaml.load(text, getattr(yaml, "CSafeLoader", yaml.SafeLoader))
+
+
 @cache
 def load(name):
     """One file of data/, as written. It is shared between callers: do not change it."""
-    return yaml.safe_load((ROOT / "data" / f"{name}.yaml").read_text(encoding="utf-8"))
+    return parse((ROOT / "data" / f"{name}.yaml").read_text(encoding="utf-8"))
 
 
 @cache

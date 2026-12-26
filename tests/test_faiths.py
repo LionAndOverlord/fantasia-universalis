@@ -86,8 +86,9 @@ def test_mistakes_are_caught(worlds):
 
 
 def test_the_same_seed_gives_the_same_files(worlds):
-    assert worldgen.files(5) == worldgen.files(5)
-    assert worldgen.files(5) != worldgen.files(6)
+    one = worldgen.files(5)
+    assert one == worldgen.files(5)
+    assert one != worldgen.files(6)
 
 
 def test_report_names_every_god_and_faith(worlds):

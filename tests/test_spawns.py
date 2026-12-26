@@ -1,4 +1,5 @@
 from copy import deepcopy
+from functools import cache
 
 import pytest
 
@@ -12,18 +13,23 @@ from paths import GAME_DIR
 pytestmark = pytest.mark.skipif(not GAME_DIR.exists(), reason="the game is not installed")
 
 
-@pytest.fixture(scope="module")
-def made():
-    return [(w, spawns.make_countries(w)) for w in map(worldgen.make_world, range(1, 9))]
+SEEDS = range(1, 9)
 
 
-def test_countries_follow_the_rules(made):
-    for world, countries in made:
-        assert checks.check_countries(world, countries) == [], world["seed"]
+@cache
+def made(seed):
+    """(world, countries). It takes seconds, so every seed is a test case of its own and is made only where it is needed."""
+    world = worldgen.make_world(seed)
+    return world, spawns.make_countries(world)
 
 
-def test_faiths_see_the_goods_of_the_world(made, monkeypatch):
-    world, countries = made[0]
+@pytest.mark.parametrize("seed", SEEDS)
+def test_countries_follow_the_rules(seed):
+    assert checks.check_countries(*made(seed)) == []
+
+
+def test_faiths_see_the_goods_of_the_world(monkeypatch):
+    world, countries = made(1)
     monkeypatch.setattr(raw_goods, "of_world", lambda seed: {k: p["goods"] for k, p in mapdata.locations().items()})
     vanilla = spawns.make_countries(world)
     assert [c["location"] for c in vanilla] == [c["location"] for c in countries]
@@ -49,19 +55,18 @@ def test_fits():
     assert spawns.fits(place, {"vegetation": ["desert"], "or": {"topography": ["wetlands"]}}) < 1
 
 
-def test_a_small_race_has_a_homeland(made):
+@pytest.mark.parametrize("seed", SEEDS)
+def test_a_small_race_has_a_homeland(seed):
     """Or its few countries lie alone among strangers on four continents."""
-    land, counts = mapdata.locations(), spawns.race_counts()
-    for world, countries in made:
-        near = []
-        for race in [r for r, n in counts.items() if n <= spawns.SMALL]:
-            own = [land[c["location"]] for c in countries if c["race"] == race]
-            near += [min(mapdata.distance(a, b) for b in own if b is not a) < 1500 for a in own]
-        assert sum(near) > 0.8 * len(near), world["seed"]
+    land, near = mapdata.locations(), []
+    for race in [r for r, n in spawns.race_counts().items() if n <= spawns.SMALL]:
+        own = [land[c["location"]] for c in made(seed)[1] if c["race"] == race]
+        near += [min(mapdata.distance(a, b) for b in own if b is not a) < 1500 for a in own]
+    assert sum(near) > 0.8 * len(near)
 
 
-def test_mistakes_are_caught(made):
-    world, countries = made[0]
+def test_mistakes_are_caught():
+    world, countries = made(1)
     land = mapdata.locations()
 
     def broken(change):

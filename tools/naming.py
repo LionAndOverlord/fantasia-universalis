@@ -175,7 +175,8 @@ class World:
     """The facts with everything that is asked about them many times."""
 
     def __init__(self, facts):
-        self.race, self.around, self.lacking = cache(self.race), cache(self.around), cache(self.lacking)
+        self.race, self.around = cache(self.race), cache(self.around)
+        self.lacking, self.distinct = cache(self.lacking), cache(self.distinct)
         self.facts, self.seed = facts, facts["seed"]
         self.countries, self.peoples = facts["countries"], facts["peoples"]
         self.faiths, self.places = facts["faiths"], facts["places"]

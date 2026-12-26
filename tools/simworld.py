@@ -5,8 +5,6 @@ generate(seed) reads worlds/<seed>/world.yaml and countries.yaml and returns {pa
 import re
 from functools import cache
 
-import yaml
-
 import content
 import goods
 import mapdata
@@ -56,8 +54,7 @@ def load(seed):
     folder = ROOT / "worlds" / str(seed)
     if not (folder / "countries.yaml").exists():
         raise SystemExit(f"no world in {folder}; run: python tools/worldgen.py --seed {seed}")
-    loader = getattr(yaml, "CSafeLoader", yaml.SafeLoader)
-    return tuple(yaml.load((folder / f).read_text(encoding="utf-8"), loader) for f in ["world.yaml", "countries.yaml"])
+    return tuple(content.parse((folder / f).read_text(encoding="utf-8")) for f in ["world.yaml", "countries.yaml"])
 
 
 def style_of(world):
@@ -72,8 +69,13 @@ def nearest(countries, locations):
     settled = [c for c in countries if c["race"] != "vampire"]
     x = np.array([land[c["location"]]["x"] for c in settled])
     y = np.array([land[c["location"]]["y"] for c in settled])
-    out = {}
+    here, out = {}, {}
+    for c, at in zip(settled, zip(x.tolist(), y.tolist())):
+        here.setdefault(at, c)
     for loc in locations:
+        if at_home := here.get((land[loc]["x"], land[loc]["y"])):
+            out[loc] = at_home
+            continue
         dx = np.abs(x - land[loc]["x"])
         out[loc] = settled[int(np.argmin(np.minimum(dx, mapdata.WIDTH - dx) ** 2 + (y - land[loc]["y"]) ** 2))]
     return out

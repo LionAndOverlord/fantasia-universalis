@@ -39,8 +39,7 @@ def of_race(rng, race, taken):
         if attempt >= SHORT_TRIES:
             middle += rng.pick(parts["middle"])
         en = rng.pick(parts["start"]) + middle + rng.pick(parts["place"])
-        ru = names.cyrillic(en)
-        if en not in taken and ru not in taken:
+        if en not in taken and (ru := names.cyrillic(en)) not in taken:
             taken.update((en, ru))
             return {"en": en, "ru": ru}
     raise ValueError(f"no names are left for the race {race}")

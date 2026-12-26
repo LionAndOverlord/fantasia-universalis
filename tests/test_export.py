@@ -74,7 +74,7 @@ def test_wars_become_truces():
 
 
 def test_marriages_name_persons_by_their_place_in_the_file():
-    text = playworld.marriage({"characters": {"x": {}, "y": {}, "z": {}}}, "A0A", "A0B", "z", "x", "1.1.1")
+    text = playworld.marriage(playworld.numbers_of_persons({"characters": {"x": {}, "y": {}, "z": {}}}), "A0A", "A0B", "z", "x", "1.1.1")
     assert re.findall(r"flag = (\w+) target = \{ type = char identity = (\d)", text) == [("first", "2"), ("second", "0")]
 
 

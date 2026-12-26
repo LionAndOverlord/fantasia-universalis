@@ -5,7 +5,7 @@ generate(seed) returns {path in the mod: text}. The files of the bookmark's fold
 import copy
 import re
 from collections import defaultdict
-from functools import cache
+from functools import cache, lru_cache
 
 import chronicle
 import content
@@ -200,21 +200,25 @@ def development(data):
 
 # --- between countries -----------------------------------------------------------------------------
 
-def marriage(data, a, b, one, other, since):
-    """As in a save. The game numbers the persons of 05_characters.txt from 0 in their order."""
-    number = {k: i for i, k in enumerate(data["characters"])}
+def numbers_of_persons(data):
+    """The game numbers the persons of 05_characters.txt from 0 in their order."""
+    return {k: i for i, k in enumerate(data["characters"])}
+
+
+def marriage(number, a, b, one, other, since):
+    """As in a save. number: {person: number}"""
     return row("royal_marriage", first=a, second=b, start_date=since, named_targets="{ " + " ".join(
         f"{{ flag = {side} target = {{ type = char identity = {number[k]} }} }}" for side, k in [("first", one), ("second", other)]) + " }")
 
 
 def diplomacy(data):
-    r = data["relations"]
+    r, number = data["relations"], numbers_of_persons(data)
     return block(
         "diplomacy_manager",
         *(row("dependency", first=a, second=b, subject_type=SETUP_KIND.get(kind, kind), start_date=since) for a, b, kind, since in r["subjects"]),
         *(row("scripted_mutual", first=a, second=b, type=kind, start_date=since) for a, b, kind, since in r["mutual"]),
         *(row("scripted_oneway", first=a, second=b, type=kind, start_date=since) for a, b, kind, since in r["oneway"]),
-        *(marriage(data, *m) for m in r["marriages"]),
+        *(marriage(number, *m) for m in r["marriages"]),
         *(row("rival", first=a, second=b) for a, b in r["rivals"])) + "\n"
 
 
@@ -248,15 +252,21 @@ def world_now(data):
     return world
 
 
-def generate(seed=1):
+@lru_cache(maxsize=1)
+def told(seed):
+    """(world.json, names of the places, names of the countries, chronicle). The build and chronicle.md both need them."""
     import export
-    data, settings, folder = export.load(seed), content.load("play"), setup_folder(seed)
-    world = world_now(data)
+    data = export.load(seed)
     places, tags = placenames.make(data)
+    return data, places, tags, chronicle.make(data, places, tags)
+
+
+def generate(seed=1):
+    (data, places, tags, story), settings, folder = told(seed), content.load("play"), setup_folder(seed)
+    world = world_now(data)
     named = worldnames.make(data, places)
     faiths = worldnames.faith_names(named)
     adjectives = {f"{tag}_ADJ": worldnames.adjective(n) for tag, n in named["countries"].items()}
-    story = chronicle.make(data, places, tags)
     f = {**worldfiles.race_files(worldnames.cultures(named), data["locations"], data.get("views")),
          **worldfiles.faith_files(world, data["awake"], faiths), **placenames.loc_files(data, places),
          **chronicle.files(data, story, {tag: n["reason"] for tag, n in named["countries"].items()}),

@@ -51,6 +51,7 @@ class Teller:
         self.gods = {g["id"]: g["name"] for g in world["gods"]}
         self.races = {k: r["name"] for k, r in content.load("races")["races"].items()}
         self.spheres = content.load("spheres")["spheres"]
+        self.lands = Counter(v.get("owner") for v in data["locations"].values())
         self.live = {c["old_tag"]: tag for tag, c in data["countries"].items()}
         self.births, self.gone = defaultdict(list), {}      # {old tag: events of its birth}; the game gives a tag again
         for i, e in enumerate(data["events"]):
@@ -174,8 +175,7 @@ class Teller:
                 e = self.entry(back(t["start"]), "ruler", (tag,), who=name, ruler=title)
                 e["country"] += 12 if t is terms[-1] else 0                         # the one who rules now
                 out.append(e)
-        lands = sum(v.get("owner") == tag for v in self.data["locations"].values())
-        out.append(self.entry(end, "size", (tag,), who=name, n=lands))
+        out.append(self.entry(end, "size", (tag,), who=name, n=self.lands[tag]))
         return out
 
 
