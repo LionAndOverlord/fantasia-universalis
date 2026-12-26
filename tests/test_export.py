@@ -214,3 +214,7 @@ def test_some_institutions_stay_at_home():
                                    "locations": {home: full, near: full, far: full}})
     known = {loc: set(re.findall(r"(\w+) = yes", body)) for loc, body in re.findall(r"(\w+) = \{ ([^{}]*) \}", text)}
     assert known[home] == known[near] == {"feudalism", "meritocracy"} and known[far] == {"feudalism"}
+
+
+def test_a_year_without_wars_can_be_exported():
+    assert export.filled([]) == {} and export.filled({"1": 2}) == {"1": 2}

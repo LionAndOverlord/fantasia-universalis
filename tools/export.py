@@ -46,6 +46,11 @@ def bare(key):
     return key.removeprefix(PURE) if isinstance(key, str) else key
 
 
+def filled(database):
+    """The entries of a manager. An empty one, such as the wars of a year of peace, reads as a list."""
+    return database if isinstance(database, dict) else {}
+
+
 def fixed(stored):
     """A number of a variable map. The save keeps it times 100,000, and one below zero as 2**64 minus it."""
     return (stored - 2**64 if stored >= 2**63 else stored) / 100000
@@ -128,8 +133,8 @@ class Extract:
 
     def characters(self):
         """The living at the courts of living countries, everyone who ruled these countries, and dead ancestors."""
-        every = {k: v for k, v in self.save["character_db"]["database"].items() if isinstance(v, dict)}
-        terms = {k: v for k, v in self.save["rulerterm_manager"]["database"].items() if isinstance(v, dict)}
+        every = {k: v for k, v in filled(self.save["character_db"]["database"]).items() if isinstance(v, dict)}
+        terms = {k: v for k, v in filled(self.save["rulerterm_manager"]["database"]).items() if isinstance(v, dict)}
         self.terms = defaultdict(list)
         home = {k: v["country"] for k, v in every.items() if v.get("country") in self.tag and "alive_data" in v}
         for c in self.tag:
@@ -216,7 +221,7 @@ class Extract:
 
     def dynasties(self):
         self.dynasty, out = {}, {}
-        for k, v in self.save["dynasty_manager"]["database"].items():
+        for k, v in filled(self.save["dynasty_manager"]["database"]).items():
             if isinstance(v, dict):
                 key = f"fu_d_{k}"               # two families can have the same name
                 self.dynasty[k] = key
@@ -325,7 +330,7 @@ class Extract:
 
     def unions(self):
         out = []
-        for v in self.save["international_organization_manager"]["database"].values():
+        for v in filled(self.save["international_organization_manager"]["database"]).values():
             members = [self.tag[c] for c in v["all_members"] if c in self.tag] if isinstance(v, dict) else []
             if len(members) > 1:
                 out.append({"type": v["type"], "members": members, "leader": self.tag.get(v.get("leader")),
@@ -336,7 +341,7 @@ class Extract:
     def wars(self):
         """The two sides of each war that is still going on."""
         out = []
-        for w in self.save["war_manager"]["database"].values():
+        for w in filled(self.save["war_manager"]["database"]).values():
             if isinstance(w, dict) and w.get("previous") != "yes":
                 sides = {"Attacker": [], "Defender": []}
                 for p in w["all"]:
@@ -348,7 +353,7 @@ class Extract:
 
     def buildings(self):
         out = [[v["type"], self.tag[v["owner"]], self.place(v["location"]), v["level"]]
-               for v in self.save["building_manager"]["database"].values()
+               for v in filled(self.save["building_manager"]["database"]).values()
                if isinstance(v, dict) and v.get("level") and v["owner"] in self.tag]
         return sorted(out)
 
@@ -368,7 +373,7 @@ class Extract:
         sleeping = [f["id"] for f in simworld.load(self.seed)[0]["faiths"] if f["kind"] != "active"]
         sleeping += [k for k, f in content.load("outcasts")["faiths"].items() if f.get("dormant")]
         now, out = order(self.world.date), {}
-        for v in self.save["religion_manager"]["database"].values():
+        for v in filled(self.save["religion_manager"]["database"]).values():
             if isinstance(v, dict) and bare(v["key"]) in sleeping and order(str(v.get("enable", "9999.1.1"))) <= now:
                 out[bare(v["key"])] = self.date(v["enable"])
         return dict(sorted(out.items()))
@@ -397,7 +402,7 @@ class Extract:
             "characters": characters,
             "buildings": self.buildings(),
             "roads": sorted([self.place(r["from"]), self.place(r["to"]), r["type"]] for r in roads),
-            "markets": sorted(self.place(m["center"]) for m in self.save["market_manager"]["database"].values()
+            "markets": sorted(self.place(m["center"]) for m in filled(self.save["market_manager"]["database"]).values()
                               if isinstance(m, dict)),
             "institutions": self.institutions(),
             "relations": self.relations(), "unions": self.unions(), "wars": self.wars(),
@@ -616,7 +621,7 @@ def state(world):
     for i in world.locations:
         for p in world.location_pops(i):
             out["literacy"][place(i), p["type"]] += p.get("literacy", 0) * p.get("size", 0) / 100
-    names = {k: v.get("first_name") for k, v in s["character_db"]["database"].items() if isinstance(v, dict)}
+    names = {k: v.get("first_name") for k, v in filled(s["character_db"]["database"]).items() if isinstance(v, dict)}
     for what in ["advances", "laws", "reforms", "privileges", "ruler", "country faith", "capital", "values", "gold"]:
         out[what] = {}
     for c, tag in real.items():
@@ -635,10 +640,10 @@ def state(world):
     pairs = lambda kind: {frozenset((tags.get(r.get("first")), tags.get(r.get("second")))) for r in many(d.get(kind))}
     out["marriages"], out["mutual"] = pairs("royal_marriage"), pairs("scripted_mutual")
     out["unions"] = {frozenset(tags.get(m) for m in v["all_members"]) for v in
-                     s["international_organization_manager"]["database"].values()
+                     filled(s["international_organization_manager"]["database"]).values()
                      if isinstance(v, dict) and v["type"] == "union"}
     out["wars"] = sum(isinstance(w, dict) and w.get("previous") != "yes"
-                      for w in (s["war_manager"]["database"] or {}).values())
+                      for w in filled(s["war_manager"]["database"]).values())
     return out
 
 
