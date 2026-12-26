@@ -66,6 +66,8 @@ def generate():
     texts = {}
     for k, (_, name, desc, _) in modifiers().items():
         texts |= {f"STATIC_MODIFIER_NAME_{k}": name, f"STATIC_MODIFIER_DESC_{k}": desc}
+    for k, law in content.load("race_traits")["laws_of_women"].items():
+        texts |= {k: law["name"], f"{k}_desc": law["desc"]}
     return {"in_game/common/scripted_triggers/fu_races.txt": triggers(),
             "in_game/common/scripted_effects/fu_crafts.txt": crafts(),
             "main_menu/common/static_modifiers/fu_races.txt": join(

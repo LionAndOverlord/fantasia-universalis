@@ -111,6 +111,7 @@ python tools/validate.py seeds --count 1000
 
 ## Map and countries
 - Races with few countries were scattered over the world: of 40 random places hardly one is near the last country of the race. With 300 places and less liking for far ones nearly all of them stand on land that suits them, and 63 of 800 countries are far from the home of their people instead of 167.
+- A law of inheritance works only if the type of government lists it. `INJECT:monarchy = { heir_selection = ... }` adds it without a copy of the vanilla file; the DLC of the game use INJECT in the same way. Read in the files, not checked in the game yet.
 - The map tool knows the coast but not the rivers. `river: true` in the home land of a race works only in the game (`has_river`).
 
 ```

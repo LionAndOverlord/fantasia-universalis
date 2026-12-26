@@ -12,6 +12,7 @@
 
 # people: thousands of peasants in a country of year 1.
 # look: graphical culture tags of the game, the closest human models (SPEC 6.2).
+# rulers: women means that no man may rule (mod_src/common/in_game/common/heir_selections/fu_women.txt).
 # modifiers: what the race gives to a country, keys of the game's modifier_type_definitions. First guesses.
 
 races:
@@ -144,7 +145,8 @@ races:
     lifestyles: {temple: 3, farmers: 2, warriors: 0.5}
     people: 14
     look: [celtic_gfx, gaelic_gfx, european_gfx]
-    modifiers: {global_medicaments_output_modifier: 0.15, global_disease_resistance: 0.05, global_levy_size_modifier: -0.1}
+    modifiers: {global_medicaments_output_modifier: 0.15, global_disease_resistance: 0.05, global_levy_size_modifier: -0.1, allow_female_leader: true, allow_female_cabinet: true, block_male_leader: true, block_male_cabinet: true}
+    rulers: women
   centaur:
     share: 1.75
     name: {en: Centaurs, ru: Кентавры}

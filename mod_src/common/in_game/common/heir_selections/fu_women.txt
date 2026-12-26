@@ -1,0 +1,177 @@
+# Women rule the witches (SPEC 6.1, stage 5.5a). One law for each kind of government, made after the laws of the game:
+# absolute_cognatic_primogeniture, oligarchic_elective, theocratic_elective and tribal_matrilineal. The trigger fu_women_rule
+# tells who has them; nobody of these countries can choose another law, and nobody else can take one.
+
+fu_queens = {						# monarchy
+	potential = { fu_women_rule = yes }
+	locked = { fu_women_rule = yes }
+	custom_tags = { cannot_be_transferred }
+	through_female = yes
+	allow_female = yes
+	allow_male = no
+	ignore_ruler = yes
+	include_ruler_siblings = yes
+	allow_children = yes
+	use_mothers_dynasty = yes
+	allowed_estates = { nobles_estate }
+	heir_is_allowed = { }
+	traverse_family_tree = yes
+	depth_first = yes
+	sibling_score = {
+		if = {
+			limit = { exists = root }
+			add = {
+				desc = "HEIR_SELECTION_OLDER_HEIR_DESC"
+				value = character_age
+			}
+			add = {
+				desc = "HEIR_SELECTION_IS_UNSUITED_TO_RULE_DESC"
+				if = { limit = { modifier:blocked_from_being_ruler = yes } value = -1000 }
+			}
+		}
+		else = {				# what the interface shows of the law
+			add = {
+				desc = "HEIR_SELECTION_OLDER_HEIR_DESC"
+				value = 1
+			}
+		}
+	}
+}
+
+fu_council_of_women = {						# republic
+	potential = { fu_women_rule = yes }
+	locked = { fu_women_rule = yes }
+	custom_tags = { cannot_be_transferred }
+	through_female = yes
+	allow_female = yes
+	allow_male = no
+	ignore_ruler = yes
+	use_election = yes
+	term_duration = 0
+	max_possible_candidates = 3
+	allowed_estates = { nobles_estate burghers_estate }
+	heir_is_allowed = { }
+	calc = {
+		if = {
+			limit = { exists = root }
+			add = {
+				desc = "HEIR_SELECTION_ADM_DESC"
+				value = root.adm
+			}
+			add = {
+				desc = "HEIR_SELECTION_DIP_DESC"
+				value = root.dip
+			}
+			add = {
+				desc = "HEIR_SELECTION_MIL_DESC"
+				value = root.mil
+			}
+			add = {
+				desc = "HEIR_SELECTION_OLDER_HEIR_DESC"
+				value = character_age
+			}
+			add = {
+				desc = "HEIR_SELECTION_IS_UNSUITED_TO_RULE_DESC"
+				if = { limit = { modifier:blocked_from_being_ruler = yes } value = -1000 }
+			}
+		}
+		else = {				# what the interface shows of the law
+			add = {
+				desc = "HEIR_SELECTION_ADM_DESC"
+				value = 1
+			}
+			add = {
+				desc = "HEIR_SELECTION_DIP_DESC"
+				value = 1
+			}
+			add = {
+				desc = "HEIR_SELECTION_MIL_DESC"
+				value = 1
+			}
+			add = {
+				desc = "HEIR_SELECTION_OLDER_HEIR_DESC"
+				value = 1
+			}
+		}
+	}
+}
+
+fu_priestesses = {						# theocracy
+	potential = { fu_women_rule = yes }
+	locked = { fu_women_rule = yes }
+	custom_tags = { cannot_be_transferred empty_heir_religion_law }
+	through_female = yes
+	allow_female = yes
+	allow_male = no
+	ignore_ruler = yes
+	include_ruler_siblings = yes
+	all_in_country = yes
+	allow_foreign_ruler = no
+	allowed_estates = { clergy_estate }
+	heir_is_allowed = { }
+	calc = {
+		if = {
+			limit = { exists = root }
+			add = {
+				desc = "HEIR_SELECTION_OLDER_HEIR_DESC"
+				value = character_age
+			}
+			add = {
+				desc = "HEIR_SELECTION_IS_UNSUITED_TO_RULE_DESC"
+				if = { limit = { modifier:blocked_from_being_ruler = yes } value = -1000 }
+			}
+		}
+		else = {				# what the interface shows of the law
+			add = {
+				desc = "HEIR_SELECTION_OLDER_HEIR_DESC"
+				value = 1
+			}
+		}
+	}
+}
+
+fu_clan_mothers = {						# horde and tribe
+	potential = { fu_women_rule = yes }
+	locked = { fu_women_rule = yes }
+	custom_tags = { cannot_be_transferred }
+	through_female = yes
+	allow_female = yes
+	allow_male = no
+	ignore_ruler = yes
+	include_ruler_siblings = yes
+	allow_children = yes
+	use_mothers_dynasty = yes
+	allowed_estates = { nobles_estate }
+	heir_is_allowed = { }
+	calc = {
+		add = {
+			desc = "HEIR_SELECTION_MOTHER_IS_RULER_DESC"
+			if = {
+				limit = {
+					OR = {
+						NOT = { exists = root }
+						AND = { exists = scope:target.last_valid_ruler mother ?= scope:target.last_valid_ruler }
+					}
+				}
+				value = 500
+			}
+		}
+		if = {
+			limit = { exists = root }
+			add = {
+				desc = "HEIR_SELECTION_OLDER_HEIR_DESC"
+				value = character_age
+			}
+			add = {
+				desc = "HEIR_SELECTION_IS_UNSUITED_TO_RULE_DESC"
+				if = { limit = { modifier:blocked_from_being_ruler = yes } value = -1000 }
+			}
+		}
+		else = {				# what the interface shows of the law
+			add = {
+				desc = "HEIR_SELECTION_OLDER_HEIR_DESC"
+				value = 1
+			}
+		}
+	}
+}

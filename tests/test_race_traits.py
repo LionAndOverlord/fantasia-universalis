@@ -2,7 +2,9 @@ import re
 
 import content
 import mapdata
+import peoples
 import races
+import simworld
 import spawns
 from paths import GAME_DIR, MOD_SRC
 
@@ -47,3 +49,29 @@ def test_brackets_match():
     for text in [RULES.read_text(encoding="utf-8"), *(v for k, v in races.generate().items() if k.endswith(".txt"))]:
         text = re.sub(r"#[^\n]*", "", text)
         assert text.count("{") == text.count("}")
+
+
+def test_only_women_rule_the_witches():
+    folder = MOD_SRC / "common/in_game/common"
+    laws, types, triggers = (re.sub(r"#[^\n]*", "", (folder / part / "fu_women.txt").read_text(encoding="utf-8"))
+                             for part in ("heir_selections", "government_types", "scripted_triggers"))
+    bodies = dict(re.findall(r"^(\w+) = \{(.*?)^\}", laws, re.M | re.S))
+    assert set(bodies) == set(simworld.WOMEN.values()) == set(content.load("race_traits")["laws_of_women"])
+    assert all("allow_male = no" in x and "allow_female = yes" in x and "locked = { fu_women_rule = yes }" in x for x in bodies.values())
+    offered = dict(re.findall(r"INJECT:(\w+) = \{ heir_selection = (\w+) \}", types))
+    assert {k: v for k, v in offered.items() if k != "tribe"} == simworld.WOMEN
+    text, rules = "\n".join([laws, types, triggers]), RULES.read_text(encoding="utf-8")
+    assert text.count("{") == text.count("}")
+    assert all(rules.count(f"change_heir_selection = heir_selection:{law}") >= 1 and f"heir_selection:{law}" in triggers for law in bodies)
+
+    who = {k for k, r in content.load("races")["races"].items() if r.get("rulers") == "women"}
+    assert who == {peoples.race_of(g.removesuffix("_group")) for g in re.findall(r"culture_group:(\w+)", triggers)} == {"witch"}
+
+
+def test_countries_of_witches_begin_with_the_law_of_women():
+    world, countries = simworld.load(1)
+    styles = simworld.style_of(world)
+    made = simworld.templates(countries, styles)
+    for c in countries:
+        law = re.search(r"heir_selection = (\w+)", made[simworld.template_name(*simworld.template(c, styles))])[1]
+        assert law == (simworld.WOMEN if c["race"] == "witch" else simworld.HEIRS)[c["government"]], c["tag"]

@@ -136,3 +136,74 @@ fu_apprentices = {
 		}
 	}
 }
+
+# Witches: only a woman may rule. A country that has become one of theirs, or has changed its government, gets the law for it;
+# a man on the throne hands it over, unless he rules other countries as well.
+fu_crown_women = {
+	if = {
+		limit = { government_type = government_type:monarchy NOT = { succession_law ?= heir_selection:fu_queens } }
+		change_heir_selection = heir_selection:fu_queens
+	}
+	else_if = {
+		limit = { government_type = government_type:republic NOT = { succession_law ?= heir_selection:fu_council_of_women } }
+		change_heir_selection = heir_selection:fu_council_of_women
+	}
+	else_if = {
+		limit = { government_type = government_type:theocracy NOT = { succession_law ?= heir_selection:fu_priestesses } }
+		change_heir_selection = heir_selection:fu_priestesses
+	}
+	else_if = {
+		limit = { government_type = government_type:steppe_horde NOT = { succession_law ?= heir_selection:fu_clan_mothers } }
+		change_heir_selection = heir_selection:fu_clan_mothers
+	}
+	else_if = {
+		limit = { government_type = government_type:tribe NOT = { succession_law ?= heir_selection:fu_clan_mothers } }
+		change_heir_selection = heir_selection:fu_clan_mothers
+	}
+	if = {
+		limit = {
+			ruler ?= { is_female = no }
+			NOT = { any_union_partner = { always = yes } }
+		}
+		if = {
+			limit = { heir ?= { is_female = yes is_adult = yes } }
+			set_new_ruler = heir
+		}
+		else = {
+			create_character = {
+				dynasty = root.ruler.dynasty
+				culture = root.culture
+				religion = root.religion
+				age = { 20 35 }
+				female = yes
+				save_scope_as = fu_queen
+			}
+			set_new_ruler = scope:fu_queen
+		}
+		fu_log_custom = { what = queen }
+	}
+}
+
+# A country that is no longer one of the witches.
+fu_forget_women = {
+	if = {
+		limit = { government_type = government_type:monarchy NOT = { succession_law ?= heir_selection:cognatic_primogeniture } }
+		change_heir_selection = heir_selection:cognatic_primogeniture
+	}
+	else_if = {
+		limit = { government_type = government_type:republic NOT = { succession_law ?= heir_selection:oligarchic_elective } }
+		change_heir_selection = heir_selection:oligarchic_elective
+	}
+	else_if = {
+		limit = { government_type = government_type:theocracy NOT = { succession_law ?= heir_selection:theocratic_elective } }
+		change_heir_selection = heir_selection:theocratic_elective
+	}
+	else_if = {
+		limit = { government_type = government_type:steppe_horde NOT = { succession_law ?= heir_selection:tribal_oldest_male } }
+		change_heir_selection = heir_selection:tribal_oldest_male
+	}
+	else_if = {
+		limit = { government_type = government_type:tribe NOT = { succession_law ?= heir_selection:tribal_oldest_male } }
+		change_heir_selection = heir_selection:tribal_oldest_male
+	}
+}

@@ -19,6 +19,14 @@ fu_yearly_race = {
 			fu_apprentices = yes
 		}
 		if = {
+			limit = { fu_women_rule = yes }
+			fu_crown_women = yes
+		}
+		else_if = {
+			limit = { fu_has_law_of_women = yes }
+			fu_forget_women = yes
+		}
+		if = {
 			limit = { religion = religion:fu_faith_apostate }
 			fu_petition = yes
 		}

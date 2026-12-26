@@ -88,3 +88,18 @@ crafts:
     crawler: {global_raw_material_output: 0.03}
     knotfolk: {global_road_building_time: -0.05}
     undead: {global_production_efficiency: 0.03}
+
+# Laws of inheritance for the races with `rulers: women`.
+laws_of_women:
+  fu_queens:
+    name: {en: The Eldest Daughter, ru: Старшая дочь}
+    desc: {en: "The crown passes to the eldest daughter. Her brothers are loved, fed and kept away from it.", ru: "Корона переходит к старшей дочери. Братьев любят, кормят и к короне не подпускают."}
+  fu_council_of_women:
+    name: {en: Council of Women, ru: Совет женщин}
+    desc: {en: "The council of women elects one of its own for life. Men may speak when the kettle boils.", ru: "Совет женщин пожизненно выбирает одну из своих. Мужчинам дают слово, когда закипит чайник."}
+  fu_priestesses:
+    name: {en: The Eldest Priestess, ru: Старшая жрица}
+    desc: {en: "The eldest priestess rules, because she has been arguing with the gods for the longest time.", ru: "Правит старшая жрица: она дольше всех спорит с богами."}
+  fu_clan_mothers:
+    name: {en: Clan Mothers, ru: Матери кланов}
+    desc: {en: "The daughter of the last mother of the clans leads the people. The horses have already agreed.", ru: "Народ ведёт дочь прежней матери кланов. Лошади уже согласны."}

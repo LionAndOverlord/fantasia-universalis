@@ -1,0 +1,11 @@
+# this = country. The races with `rulers: women` in data/races.yaml.
+fu_women_rule = { culture = { has_culture_group = culture_group:fu_witch_group } }
+
+fu_has_law_of_women = {
+	OR = {
+		succession_law ?= heir_selection:fu_queens
+		succession_law ?= heir_selection:fu_council_of_women
+		succession_law ?= heir_selection:fu_priestesses
+		succession_law ?= heir_selection:fu_clan_mothers
+	}
+}

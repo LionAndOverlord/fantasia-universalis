@@ -31,6 +31,7 @@ VALUES = {"centralization_vs_decentralization": 40, "traditionalist_vs_innovativ
           "capital_economy_vs_traditional_economy": 80, "individualism_vs_communalism": 40, "outward_vs_inward": 0}
 HEIRS = {"monarchy": "cognatic_primogeniture", "republic": "oligarchic_elective", "theocracy": "theocratic_elective",
          "steppe_horde": "tribal_oldest_male"}
+WOMEN = {"monarchy": "fu_queens", "republic": "fu_council_of_women", "theocracy": "fu_priestesses", "steppe_horde": "fu_clan_mothers"}
 
 LAWS = {"monarchy": "marriage_law = monogamous_marriage heir_religion_law = heir_same_religion",
         "theocracy": "marriage_law = celibacy heir_religion_law = heir_special_succession"}
@@ -119,14 +120,23 @@ def known_areas(countries):
     return {c["tag"]: list(inside[r] | border.get(r, {})) for c in countries for r in [land[c["location"]]["region"]]}
 
 
+def template(country, styles):
+    """(lifestyle, government, whether only women rule); countries that agree in all three share a template."""
+    return styles[country["faith"]], country["government"], content.load("races")["races"][country["race"]].get("rulers") == "women"
+
+
+def template_name(style, government, women):
+    return f"fu_{style}_{government}{'_women' if women else ''}"
+
+
 def templates(countries, styles):
-    """{template name: text}, one for each pair of lifestyle and government that is in use."""
+    """{template name: text}, one for each kind of country that is in use."""
     every = {**content.load("lifestyles")["lifestyles"], **content.load("outcasts")["faiths"]}
     out = {}
-    for style, government in sorted({(styles[c["faith"]], c["government"]) for c in countries}):
+    for style, government, women in sorted({template(c, styles) for c in countries}):
         values = {**VALUES, **every[style]["values"]}
-        out[f"fu_{style}_{government}"] = "starting_technology_level = 0\n" + block(
-            "government", f"type = {government}", f"heir_selection = {HEIRS[government]}",
+        out[template_name(style, government, women)] = "starting_technology_level = 0\n" + block(
+            "government", f"type = {government}", f"heir_selection = {(WOMEN if women else HEIRS)[government]}",
             *(f"{k} = {v}" for k, v in values.items()), "parliament = { parliament_type = assembly }",
             f"laws = {{ {LAWS.get(government, LAWS['monarchy'])} }}") + "\n"
     return out
@@ -188,7 +198,7 @@ def generate(seed=1):
                      for t, n, r, fa in pops)) for loc, pops in population(countries).items())) + "\n"
     f[f"{SETUP}/10_countries.txt"] = "current_age = age_1_traditions\n" + block("countries", block("countries", *(
         block(c["tag"], f"own_control_core = {{ {c['location']} }}", f"capital = {c['location']}",
-              f"include = \"fu_{styles[c['faith']]}_{c['government']}\"", "government = { ruler = random }",
+              f"include = \"{template_name(*template(c, styles))}\"", "government = { ruler = random }",
               f"discovered_areas = {{ {' '.join(areas[c['tag']])} }}", f"court_language = fu_{c['race']}_language")
         for c in countries))) + "\n"
 

@@ -312,7 +312,7 @@ No race has a bonus or a penalty to the growth of people **[D]**.
 
 Spawn shares **[P]**: the stranger the race, the fewer of them there are **[D]**.
 
-Of 800 countries in year 1 **[P]**. The author added 37 races on 26.12.2026 **[D]**: nearly the whole draft except the most esoteric ones, the strange ones and those with magic in place of blood, which wait on the bench. A race that dies out in the history is no loss **[D]**. Women rule the witches **[D]**, see `TODO.md`.
+Of 800 countries in year 1 **[P]**. The author added 37 races on 26.12.2026 **[D]**: nearly the whole draft except the most esoteric ones, the strange ones and those with magic in place of blood, which wait on the bench. A race that dies out in the history is no loss **[D]**. Women rule the witches **[D]**: only women inherit the throne, lead armies and sit in the cabinet **[P]**.
 
 | Race | Share | Prefers | Special trait |
 |---|---|---|---|
