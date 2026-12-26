@@ -9,3 +9,24 @@ fu_is_free_land = {
 fu_is_spared = {
 	owner ?= { has_variable = fu_slow }
 }
+
+# this = country
+fu_is_spared_country = { has_variable = fu_slow }
+
+# this = location that its country owns but hardly controls
+fu_is_out_of_reach = {
+	is_capital = no
+	local_control < fu_lost_control
+}
+
+# this = country: a disaster struck it in the last ten years (fu_strike), or it is at war with itself
+fu_is_weakened = {
+	OR = {
+		in_civil_war = yes
+		has_variable = fu_after_plague
+		has_variable = fu_after_pandemic
+		has_variable = fu_after_famine
+		has_variable = fu_after_eruption
+		has_variable = fu_after_cataclysm
+	}
+}

@@ -14,7 +14,6 @@ mixing: 10
 per_step:
   growth_bonus: 2.5
   refugee_chance: 3
-  breakaway_chance: 0.04
 # Rates divided by mixing: land that is emptied more often has to fill sooner.
 shorter: [ruin_years, doom_years_1, doom_years_2, doom_years_3, doom_years_4]
 
@@ -58,8 +57,13 @@ rates:
   civil_war_from: 8
   civil_war_per_location: 0.008
   heir_chance: 65               # that a part of a fallen country goes its own way
-  breakaway_chance: 0           # for each try, that land under weak control leaves its country
-  weak_control: 0.25            # control below which it may
+  lost_control: 0.05            # control below which a place is out of reach of its country: 25% of the land in vanilla, 3% in our 1337
+  lost_least: 3                 # so many such places in one area go their own way
+  own_people_chance: 4          # a year, that they become a people of their own
+  leave_chance: 3               # a year, that a people out of reach leaves the country
+  leave_weak_chance: 15         # the same for ten years after a disaster in the country, and during a civil war
+  struck_control: -0.2          # control that a place loses at once by a disaster; fu_up_struck then holds it down
+  top_limit: 30                 # % of the tax base of the world. Only if the ten richest countries hold more, they may collapse
   refugee_chance: 0             # that people flee to a neighbouring country from a place that was struck
   refugee_share: 0.2            # part of those who are left
   growth_bonus: 3               # each point is 0.1% of growth a year for everyone
@@ -157,4 +161,6 @@ quick:
   upheaval_chance: 100
   upheaval_tries: 6
   refugee_chance: 20
-  breakaway_chance: 10
+  own_people_chance: 20
+  leave_chance: 20
+  leave_weak_chance: 60

@@ -21,21 +21,10 @@ fu_drift_apart = {
 }
 
 fu_found_people = {
-	clear_saved_scope = fu_slot
-	culture = { save_scope_as = fu_parent }
-	scope:fu_parent = {
-		random_culture_group = {
-			random_culture_in_culture_group = {
-				limit = { NOT = { has_variable = fu_home } }
-				save_scope_as = fu_slot
-			}
-		}
-	}
+	capital = { save_scope_as = fu_cradle }
+	fu_open_slot = yes
 	if = {
 		limit = { exists = scope:fu_slot }
-		scope:fu_slot = { fu_forget_views = yes }
-		scope:fu_slot = { set_variable = { name = fu_home value = root.capital } }
-		scope:fu_slot = { set_variable = { name = fu_born value = current_year } }
 		capital.region = {
 			every_location_in_region = {
 				every_pop = {
@@ -55,11 +44,35 @@ fu_found_people = {
 			list = fu_leavers
 			change_culture = scope:fu_slot
 		}
-		set_global_variable = { name = fu_who value = scope:fu_slot }
-		set_global_variable = { name = fu_whom value = scope:fu_parent }
-		set_global_variable = { name = fu_where value = capital }
-		debug_log = "FU|[GetDateString]|PEOPLE|[GetGlobalVariable('fu_who').GetVariable('fu_id').GetFlagName]|[GetGlobalVariable('fu_whom').GetVariable('fu_id').GetFlagName]|[GetGlobalVariable('fu_where').GetLocation.GetTag]|born"
+		fu_people_line = yes
 	}
+}
+
+# root = country, scope:fu_cradle = where a new people of its race begins. Leaves scope:fu_parent, and scope:fu_slot if one is free.
+fu_open_slot = {
+	clear_saved_scope = fu_slot
+	culture = { save_scope_as = fu_parent }
+	scope:fu_parent = {
+		random_culture_group = {
+			random_culture_in_culture_group = {
+				limit = { NOT = { has_variable = fu_home } }
+				save_scope_as = fu_slot
+			}
+		}
+	}
+	if = {
+		limit = { exists = scope:fu_slot }
+		scope:fu_slot = { fu_forget_views = yes }
+		scope:fu_slot = { set_variable = { name = fu_home value = scope:fu_cradle } }
+		scope:fu_slot = { set_variable = { name = fu_born value = current_year } }
+	}
+}
+
+fu_people_line = {
+	set_global_variable = { name = fu_who value = scope:fu_slot }
+	set_global_variable = { name = fu_whom value = scope:fu_parent }
+	set_global_variable = { name = fu_where value = scope:fu_cradle }
+	debug_log = "FU|[GetDateString]|PEOPLE|[GetGlobalVariable('fu_who').GetVariable('fu_id').GetFlagName]|[GetGlobalVariable('fu_whom').GetVariable('fu_id').GetFlagName]|[GetGlobalVariable('fu_where').GetLocation.GetTag]|born"
 }
 
 # Once a year for the world. The last of a small people take the ways of the nearest other people of their race, and the

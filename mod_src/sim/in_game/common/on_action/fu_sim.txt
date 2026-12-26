@@ -49,6 +49,7 @@ fu_yearly_country = {
 		fu_ask_for_miracle = yes
 		fu_fates = yes
 		fu_drift_apart = yes
+		fu_lose_reach = yes
 	}
 }
 
@@ -67,6 +68,7 @@ fu_yearly_world = {
 		fu_necromancers = yes
 		fu_count_races = yes
 		fu_end_peoples = yes
+		fu_weigh_powers = yes
 		fu_upheavals = yes
 	}
 }

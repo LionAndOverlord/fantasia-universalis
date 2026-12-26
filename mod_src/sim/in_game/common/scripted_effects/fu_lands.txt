@@ -77,7 +77,7 @@ fu_settle = {
 						fu_settle_land = yes
 						if = {
 							limit = { global_var:fu_countries < fu_max_countries }
-							scope:fu_land = { fu_found_country = { why = overseas } }
+							scope:fu_land = { fu_found_country = { why = overseas people = root.culture faith = root.religion } }
 						}
 					}
 				}
@@ -108,33 +108,33 @@ fu_settle_land = {
 			chance = fu_daughter_chance
 			if = {
 				limit = { root = { num_locations > 2 } global_var:fu_countries < fu_max_countries }
-				scope:fu_land = { fu_found_country = { why = daughter } }
+				scope:fu_land = { fu_found_country = { why = daughter people = root.culture faith = root.religion } }
 			}
 		}
 	}
 }
 
-# This location, owned by root, becomes a country with the way of life of root. Leaves scope:fu_heir.
+# This location, owned by root, becomes a country of these people and this faith, governed like root. Leaves scope:fu_heir.
 fu_found_country = {
 	save_scope_as = fu_seat
 	create_country_from_location = {
 		save_scope_as = fu_heir
 		set_capital = scope:fu_seat
-		change_culture = root.culture			# without it the race that the map files give to the empty land
-		change_religion = root.religion
+		change_culture = $people$				# without it the race that the map files give to the empty land
+		change_religion = $faith$
 		change_government_type = root.government_type
 		fu_new_color = yes
 		fu_choose_patron = yes
 	}
-	# Settlers may all be of a minority. Then some of the ruling race come along, or the country would have none of it.
+	# Settlers may all be of a minority. Then some of its people come along from the old capital, or the country would have none.
 	if = {
 		limit = {
 			exists = root.capital
-			NOT = { any_pop = { culture = root.culture } }
+			NOT = { any_pop = { culture = $people$ } }
 		}
 		root.capital = {
 			every_pop = {
-				limit = { culture = root.culture }
+				limit = { culture = $people$ }
 				split_pop = { fraction = 0.1 location = scope:fu_seat }
 			}
 		}
@@ -149,16 +149,19 @@ fu_found_country = {
 
 # --- collapses and civil wars: root = country ---
 
+# Countries break where they lose their reach (fu_lose_reach). These throws of the dice only help when a few countries hold too
+# much of what the world can tax: then the ten richest carry fu_giant for a year (fu_weigh_powers).
+
 fu_break_up = {
 	if = {
-		limit = { NOT = { has_variable = fu_slow } num_locations >= fu_collapse_from is_subject = no global_var:fu_countries < fu_max_countries }
+		limit = { has_variable = fu_giant NOT = { has_variable = fu_slow } num_locations >= fu_collapse_from is_subject = no global_var:fu_countries < fu_max_countries }
 		random = {
 			chance = { value = num_locations subtract = fu_collapse_from multiply = fu_collapse_per_location max = 25 add = { -0.4999 0.4999 } }
 			fu_collapse = yes
 		}
 	}
 	if = {
-		limit = { NOT = { has_variable = fu_slow } num_locations >= fu_civil_war_from in_civil_war = no }
+		limit = { has_variable = fu_giant NOT = { has_variable = fu_slow } num_locations >= fu_civil_war_from in_civil_war = no }
 		random = {
 			chance = { value = num_locations subtract = fu_civil_war_from multiply = fu_civil_war_per_location max = 10 add = { -0.4999 0.4999 } }
 			fu_start_civil_war = yes
@@ -186,7 +189,7 @@ fu_collapse = {
 				order_by = population
 				max = 1
 				check_range_bounds = no
-				fu_found_country = { why = collapse }
+				fu_found_country = { why = collapse people = root.culture faith = root.religion }
 			}
 			every_location_in_area = {
 				limit = { owner ?= root }
@@ -204,7 +207,7 @@ fu_collapse = {
 				random = {
 					chance = fu_heir_chance
 					province_definition = { save_scope_as = fu_part }
-					fu_found_country = { why = collapse }
+					fu_found_country = { why = collapse people = root.culture faith = root.religion }
 					scope:fu_part = {
 						every_location_in_province_definition = {
 							limit = { owner ?= root }
@@ -217,44 +220,95 @@ fu_collapse = {
 	}
 }
 
-# Land that the capital hardly controls becomes a country: two or more such locations of one area.
-fu_break_away = {
+# Once a year. Land that the capital does not reach is restless, and what lies together in one area goes its own way: first its
+# people become a people of their own, then they leave. Land of another people, conquered or settled, only has to leave.
+fu_lose_reach = {
 	if = {
-		limit = {
-			num_locations > 2
-			is_subject = no
-			global_var:fu_countries < fu_max_countries
-			any_owned_location = { is_capital = no local_control < fu_weak_control }
+		limit = { fu_is_spared_country = no any_owned_location = { fu_is_out_of_reach = yes } }
+		every_owned_location = {
+			limit = { fu_is_out_of_reach = yes }
+			add_location_modifier = { modifier = fu_up_unreached years = 2 mode = replace }
 		}
-		random = {
-			chance = fu_breakaway_chance
-			random_owned_location = {
-				limit = { is_capital = no local_control < fu_weak_control }
-				area = { save_scope_as = fu_part }
-			}
-			set_local_variable = { name = fu_loose value = 0 }
-			scope:fu_part = {
+		if = {
+			limit = { is_subject = no num_locations > fu_lost_least }
+			every_area_with_owned_province = {
+				save_scope_as = fu_part
+				set_local_variable = { name = fu_loose value = 0 }
 				every_location_in_area = {
-					limit = { owner ?= root is_capital = no local_control < fu_weak_control }
+					limit = { owner ?= root fu_is_out_of_reach = yes }
 					change_local_variable = { name = fu_loose add = 1 }
 				}
-			}
-			if = {
-				limit = { local_var:fu_loose >= 2 }
-				scope:fu_part = {
-					ordered_location_in_area = {
-						limit = { owner ?= root is_capital = no local_control < fu_weak_control }
-						order_by = population
-						max = 1
-						check_range_bounds = no
-						fu_found_country = { why = control }
-					}
-					every_location_in_area = {
-						limit = { owner ?= root is_capital = no local_control < fu_weak_control }
-						fu_give_to_heir = yes
-					}
+				if = {
+					limit = { local_var:fu_loose >= fu_lost_least }
+					root = { fu_grow_apart = yes }
 				}
 			}
+		}
+	}
+}
+
+# root = country, scope:fu_part = an area with enough land out of its reach
+fu_grow_apart = {
+	clear_saved_scope = fu_cradle
+	scope:fu_part = {
+		ordered_location_in_area = {
+			limit = { owner ?= root fu_is_out_of_reach = yes population > 0 }
+			order_by = population
+			max = 1
+			check_range_bounds = no
+			save_scope_as = fu_cradle
+		}
+	}
+	if = {
+		limit = { exists = scope:fu_cradle }
+		if = {
+			limit = { NOT = { scope:fu_cradle.dominant_culture = root.culture } }
+			fu_leave = yes
+		}
+		else_if = {
+			limit = { culture = { has_variable = fu_home } }		# the undead stay one people
+			random = {
+				chance = fu_own_people_chance
+				fu_open_slot = yes
+				if = {
+					limit = { exists = scope:fu_slot }
+					scope:fu_part = {
+						every_location_in_area = {
+							limit = { owner ?= root fu_is_out_of_reach = yes }
+							every_pop = {
+								limit = { culture = scope:fu_parent }
+								change_pop_culture = scope:fu_slot
+							}
+						}
+					}
+					fu_people_line = yes
+				}
+				else = { fu_leave = yes }						# their race has no name left for another people
+			}
+		}
+	}
+}
+
+# A country weakened by a disaster or a civil war loses such land much sooner.
+fu_leave = {
+	if = {
+		limit = { global_var:fu_countries < fu_max_countries }
+		if = {
+			limit = { fu_is_weakened = yes }
+			random = { chance = fu_leave_weak_chance fu_become_free = yes }
+		}
+		else = { random = { chance = fu_leave_chance fu_become_free = yes } }
+	}
+}
+
+fu_become_free = {
+	scope:fu_cradle = {
+		fu_found_country = { why = control people = scope:fu_cradle.dominant_culture faith = scope:fu_cradle.dominant_religion }
+	}
+	scope:fu_part = {
+		every_location_in_area = {
+			limit = { owner ?= root fu_is_out_of_reach = yes }
+			fu_give_to_heir = yes
 		}
 	}
 }
@@ -502,6 +556,11 @@ fu_kill = {
 
 fu_do_kill = {
 	fu_strike = { kind = $kind$ }
+	if = {									# the roads are empty and the officials are gone
+		limit = { is_capital = no }
+		change_control = fu_struck_control
+		add_location_modifier = { modifier = fu_up_struck years = 10 mode = replace }
+	}
 	every_pop = {
 		limit = { pop_size > 0.05 }
 		add_pop_size = { value = pop_size multiply = { $from$ $to$ } multiply = -1 }
@@ -653,6 +712,36 @@ fu_lower_rank = {
 }
 
 # --- counting: once a year for the world ---
+
+# Once a year for the world: how much of the tax base of the world the ten richest countries hold.
+fu_weigh_powers = {
+	set_global_variable = { name = fu_tax value = 0 }
+	set_global_variable = { name = fu_tax_top value = 0 }
+	every_country = {
+		limit = { is_real_country = yes num_locations > 0 }
+		change_global_variable = { name = fu_tax add = country_tax_base }
+	}
+	ordered_country = {
+		limit = { is_real_country = yes num_locations > 0 }
+		order_by = country_tax_base
+		max = 10
+		check_range_bounds = no
+		change_global_variable = { name = fu_tax_top add = country_tax_base }
+		add_to_list = fu_mighty
+	}
+	set_global_variable = {
+		name = fu_top_share
+		value = { value = global_var:fu_tax_top multiply = 100 divide = { value = global_var:fu_tax min = 1 } }
+	}
+	if = {
+		limit = { global_var:fu_top_share > fu_top_limit }
+		every_in_list = {
+			list = fu_mighty
+			set_variable = { name = fu_giant value = yes years = 1 }
+		}
+	}
+	debug_log = "FU_POWER|[GetDateString]|tax base [GetGlobalVariable('fu_tax').GetValue]|the ten richest hold % [GetGlobalVariable('fu_top_share').GetValue]"
+}
 
 fu_count_countries = {
 	set_global_variable = { name = fu_countries value = 0 }

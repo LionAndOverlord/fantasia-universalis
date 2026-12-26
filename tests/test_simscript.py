@@ -107,7 +107,7 @@ def test_mixing_of_one_changes_nothing():
     data, first = content.load("simulation"), simscript.calendar()[0]
     before = {k: v + first - 1 if k in simscript.YEARS else v for k, v in data["rates"].items()}
     assert simscript.rates(mixing=1) == before
-    assert before["refugee_chance"] == before["breakaway_chance"] == 0
+    assert before["refugee_chance"] == 0
     assert "yearly_country_pulse = { on_actions = { fu_mixing_country } }" in simscript.pulses(1)
     assert "current_month <= 1 " in simscript.pulses(1)
 
@@ -208,7 +208,10 @@ def test_every_upheaval_is_drawn_and_told(script):
     kinds = set(re.findall(r"fu_(?:upheaval_line|region_food) = \{ kind = (\w+)", rules))
     told = {k.removeprefix("up_") for k in content.load("chronicle")["events"] if k.startswith("up_")}
     assert kinds == told and len(kinds) == 15
-    assert {f"fu_up_{k}" for k in content.load("upheavals")} == set(re.findall(r"fu_up_\w+", rules.replace("$kind$", "hunger"))) | {"fu_up_plenty"}
+    lands = (SIM / "in_game/common/scripted_effects/fu_lands.txt").read_text(encoding="utf-8")
+    other = set(re.findall(r"fu_up_\w+", lands))
+    assert other == {"fu_up_struck", "fu_up_unreached"}
+    assert {f"fu_up_{k}" for k in content.load("upheavals")} - other == set(re.findall(r"fu_up_\w+", rules.replace("$kind$", "hunger"))) | {"fu_up_plenty"}
 
 
 def test_the_place_of_an_army_is_its_unit_location(script):
@@ -222,3 +225,36 @@ def test_every_kind_of_subject_has_its_line(made):
     kinds = re.findall(r"is_subject_type = (\w+)", text)
     assert {"vassal", "tributary", "fiefdom"} <= set(kinds) and len(kinds) == len(set(kinds)) >= 20
     assert re.findall(r"what = (\w+)", text) == [*kinds, "other"]
+
+
+def effect(name):
+    """The body of a scripted effect or trigger of the history."""
+    for path in SIM.glob("in_game/common/scripted_*/fu_*.txt"):
+        found = re.search(rf"^{name} = \{{(.*?)\}}\s*(?=^\w|^#|\Z)", path.read_text(encoding="utf-8"), re.M | re.S)
+        if found:
+            return found[1]
+    raise KeyError(name)
+
+
+def test_dice_break_only_the_mightiest():
+    """Countries break where they lose their reach; chance alone may only strike one of a few that hold too much."""
+    dice = effect("fu_break_up")
+    assert dice.count("has_variable = fu_giant") == dice.count("random = {") == 2
+    assert "has_variable = fu_giant" in effect("fu_shatter")
+    assert "has_variable = fu_giant } fu_fall_apart" in effect("fu_fates")
+    assert "fu_top_share > fu_top_limit" in effect("fu_weigh_powers")
+
+
+def test_lost_land_becomes_a_people_before_a_country():
+    rule = effect("fu_grow_apart")
+    assert rule.index("dominant_culture = root.culture") < rule.index("fu_leave = yes") < rule.index("fu_own_people_chance")
+    assert "fu_is_out_of_reach = yes" in effect("fu_become_free")
+    rates = simscript.rates()
+    assert rates["leave_weak_chance"] > rates["leave_chance"]
+    assert "change_control = fu_struck_control" in effect("fu_do_kill")
+
+
+def test_every_new_country_says_its_people_and_faith():
+    calls = [c for p in SIM.glob("in_game/common/scripted_effects/fu_*.txt")
+             for c in re.findall(r"fu_found_country = \{ (.*)", p.read_text(encoding="utf-8"))]
+    assert len(calls) == 7 and all("why = " in c and "people = " in c and "faith = " in c for c in calls), calls

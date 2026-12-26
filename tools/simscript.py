@@ -64,7 +64,7 @@ def pulses(steps):
         f"{country} = {{ on_actions = {{ fu_mixing_country }} }}", "weather_monthly_pulse = { on_actions = { fu_mixing_world } }",
         block("fu_mixing_country", block("trigger", "" if steps == 1 else months, "is_real_country = yes",
                                          "num_locations > 0", "is_rebel_country = no"),
-              block("effect", "fu_settle = yes", "fu_break_up = yes", "fu_break_away = yes")),
+              block("effect", "fu_settle = yes", "fu_break_up = yes")),
         block("fu_mixing_world", f"trigger = {{ {months} }}",
               block("effect", "fu_count_countries = yes", "fu_disasters = yes"))])
 

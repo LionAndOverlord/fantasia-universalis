@@ -111,7 +111,11 @@ fu_region_food = {
 fu_shatter = {
 	if = {
 		limit = { global_var:fu_countries < fu_max_countries }
-		fu_choose_country = { from = 6 to = 200 }
+		random_country = {						# only one of a few that hold too much (fu_weigh_powers)
+			limit = { is_real_country = yes is_subject = no has_variable = fu_giant num_locations >= 6 }
+			save_scope_as = fu_owner
+			capital = { save_scope_as = fu_site }
+		}
 		if = {
 			limit = { exists = scope:fu_owner }
 			scope:fu_owner = { set_variable = { name = fu_shatters value = yes } }
@@ -349,7 +353,7 @@ fu_fates = {
 	if = {
 		limit = { has_variable = fu_warlord NOT = { has_variable = fu_warlord_lives } }
 		remove_variable = fu_warlord
-		fu_fall_apart = yes
+		if = { limit = { has_variable = fu_giant } fu_fall_apart = yes }	# another keeps what it can reach
 	}
 	if = {
 		limit = { has_variable = fu_leaves }
@@ -392,7 +396,7 @@ fu_fall_apart = {
 				limit = { is_capital = no }
 				random = {
 					chance = 70
-					fu_found_country = { why = collapse }
+					fu_found_country = { why = collapse people = root.culture faith = root.religion }
 				}
 			}
 		}
@@ -431,12 +435,12 @@ fu_exodus = {
 	}
 }
 
-# A place at the far edge gets its own lord.
+# A place at the far edge that the throne no longer reaches gets its own lord.
 fu_charter = {
 	clear_saved_scope = fu_part
 	random_owned_location = {
 		limit = {
-			is_capital = no
+			fu_is_out_of_reach = yes
 			NOT = { area = root.capital.area }
 			any_neighbor_location = { has_owner = yes NOT = { owner = root } }
 		}
@@ -444,7 +448,7 @@ fu_charter = {
 	}
 	if = {
 		limit = { exists = scope:fu_part }
-		scope:fu_part = { fu_found_country = { why = control } }
+		scope:fu_part = { fu_found_country = { why = control people = root.culture faith = root.religion } }
 		scope:fu_heir = { add_country_modifier = { modifier = fu_up_marcher years = 50 mode = replace } }
 	}
 }

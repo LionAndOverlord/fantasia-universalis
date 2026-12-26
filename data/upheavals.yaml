@@ -39,3 +39,10 @@ league:
 slow:
   {for: country, effects: {army_maintenance_efficiency: -0.5, global_merchant_capacity_modifier: -0.3},
    name: {en: Slow Country, ru: Медленная страна}, desc: {en: "The news arrives here when it is already history.", ru: "Новости доходят сюда, когда они уже история."}}
+# Not upheavals, but of the same kind: land out of reach of its country, and land after a disaster (fu_lands.txt).
+unreached:
+  {for: location, effects: {local_unrest: 0.25, local_separatism: 0.1},
+   name: {en: Out of Reach, ru: Вне досягаемости}, desc: {en: "The capital is a rumour here.", ru: "Столица здесь на уровне слухов."}}
+struck:
+  {for: location, effects: {local_max_control: -0.3},
+   name: {en: Struck Land, ru: Земля после беды}, desc: {en: "The officials left first.", ru: "Чиновники уехали первыми."}}
