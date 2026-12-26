@@ -48,7 +48,7 @@ def test_modifiers_exist_and_have_texts():
     for f in (GAME_DIR / "main_menu/common/modifier_type_definitions").glob("*.txt"):
         known |= set(re.findall(r"^(\w+)\s*=", f.read_text(encoding="utf-8-sig"), re.M))
     files, keys = places.generate(1), places.modifiers()
-    assert {a for _, effects in keys.values() for a in effects} <= known
+    assert {a for _, _, _, effects in keys.values() for a in effects} <= known
     used = set(re.findall(r"modifier = (fu_\w+)", files["in_game/common/on_action/fu_places.txt"]))
     assert used == set(keys)
     for lang in ("english", "russian"):

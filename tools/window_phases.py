@@ -6,7 +6,6 @@ import argparse
 import ctypes
 import ctypes.wintypes as wt
 import time
-from collections import defaultdict
 
 import game
 from logcopy import open_shared

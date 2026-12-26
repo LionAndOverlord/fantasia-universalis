@@ -27,7 +27,7 @@ import names
 from rng import Rng
 
 LANGUAGES, GENDERS = content.LANGUAGES, ["m", "f", "n", "pl"]
-SPECIAL = ["committee", "blood", "ruins"]
+STEM_ENDINGS = {"m": "ий", "f": "ая", "n": "ое"}            # of an adjective from a stem on -ск or -цк
 AXES = {"topography": "topography", "vegetation": "vegetation", "climate": "climate", "goods": "good", "coast": "coast"}
 CASES = ["", "_gen", "_dat", "_acc", "_ins", "_prep"]
 
@@ -562,9 +562,8 @@ class Naming:
         found = [(w, f) for w, f in found if (one["race"], str(f[0])) not in used]
         if not found:
             return None
-        first = min(range(len(found)), key=lambda i: (["topography", "coast", "vegetation", "climate"].index(found[i][1][0][0])
-                                                      + 4 * (found[i][1][0][1] == "flatland"), self.uses["people", found[i][0]["en"]], i))
-        word, facts = found[first]
+        word, facts = min(found, key=lambda x: (["topography", "coast", "vegetation", "climate"].index(x[1][0][0])
+                                                + 4 * (x[1][0][1] == "flatland"), self.uses["people", x[0]["en"]]))
         self.uses["people", word["en"]] += 1
         return self.people_adjective(one["race"], word["en"], word["ru"]), {"word": word["en"], "facts": facts}, str(facts[0])
 
@@ -1185,7 +1184,7 @@ def spaced(en, ru, base):
 def long_name(town, stem, word):
     """Sandestow Empire, Сандестовская Империя."""
     state = content.load("state_words")["words"][word]
-    adjective = {"m": "ий", "f": "ая", "n": "ое"}[state["gender"]]
+    adjective = STEM_ENDINGS[state["gender"]]
     return {"en": f"{town['en']} {word}", "ru": two(adjective_cases(capital(stem) + adjective), state["ru"]), "gender": state["gender"], "word": word}
 
 
@@ -1576,7 +1575,7 @@ def table(head, rows):
 def report(facts, result):
     """All names with their reasons, for the author."""
     w, r = World(facts), rules()
-    living = [k for k in w.living]
+    living = w.living
     by_kind = defaultdict(list)
     for key in sorted(living, key=w.age):
         by_kind[result["countries"][key]["why"]["kind"]].append(key)
@@ -1601,7 +1600,7 @@ def report(facts, result):
     for title, part, field in [("Peoples", "peoples", "race"), ("Faiths", "faiths", "pantheon")]:
         for group in dict.fromkeys(one[field] for one in getattr(w, part).values()):
             out += [f"## {title}: {group}", ""]
-            rows = [[*([result[part][k]["why"]["kind"]]), *line(result[part][k])] for k, one in getattr(w, part).items() if one[field] == group]
+            rows = [[result[part][k]["why"]["kind"], *line(result[part][k])] for k, one in getattr(w, part).items() if one[field] == group]
             out += table(["kind", "English", "Russian", "reason"], rows)
     return "\n".join(out)
 

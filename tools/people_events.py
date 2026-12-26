@@ -2,7 +2,7 @@
 import content
 import peoples
 import vanilla
-from worldfiles import block, join
+from blocks import block, join
 
 ACTION = "in_game/common/generic_actions/culture.txt"
 COUNTRY = "is_real_country = yes is_rebel_country = no num_locations > 0"

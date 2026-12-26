@@ -15,8 +15,8 @@ import raw_goods
 import simscript
 import worldfiles
 import years
+from blocks import block, join, loc_file, rgb, shade
 from paths import GAME_DIR, ROOT
-from worldfiles import block, join, rgb, shade
 
 SETUP = "main_menu/setup/fu_sim"
 MARKETS = 70                                    # the vanilla world of 1337 has 80
@@ -34,8 +34,8 @@ HEIRS = {"monarchy": "cognatic_primogeniture", "republic": "oligarchic_elective"
          "steppe_horde": "tribal_oldest_male"}
 WOMEN = {"monarchy": "fu_queens", "republic": "fu_council_of_women", "theocracy": "fu_priestesses", "steppe_horde": "fu_clan_mothers"}
 
-LAWS = {"monarchy": "marriage_law = monogamous_marriage heir_religion_law = heir_same_religion",
-        "theocracy": "marriage_law = celibacy heir_religion_law = heir_special_succession"}
+LAWS = {"monarchy": {"marriage_law": "monogamous_marriage", "heir_religion_law": "heir_same_religion"},
+        "theocracy": {"marriage_law": "celibacy", "heir_religion_law": "heir_special_succession"}}
 
 RULES_FILE = "main_menu/common/game_rules/00_game_rules.txt"
 RULES = {                                       # several vanilla defaults follow the history of Europe
@@ -136,10 +136,11 @@ def templates(countries, styles):
     out = {}
     for style, government, women in sorted({template(c, styles) for c in countries}):
         values = {**VALUES, **every[style]["values"]}
+        laws = " ".join(f"{k} = {v}" for k, v in LAWS.get(government, LAWS["monarchy"]).items())
         out[template_name(style, government, women)] = "starting_technology_level = 0\n" + block(
             "government", f"type = {government}", f"heir_selection = {(WOMEN if women else HEIRS)[government]}",
             *(f"{k} = {v}" for k, v in values.items()), "parliament = { parliament_type = assembly }",
-            f"laws = {{ {LAWS.get(government, LAWS['monarchy'])} }}") + "\n"
+            f"laws = {{ {laws} }}") + "\n"
     return out
 
 
@@ -172,7 +173,7 @@ def game_rules():
 
 def generate_quick(seed=1):
     """What the test build adds: faster rules and a sample of each building of ours."""
-    return simscript.generate_quick() | goods.generate_trial(seed, [c["location"] for c in load(seed)[1]])
+    return simscript.numbers(True) | goods.generate_trial(seed, [c["location"] for c in load(seed)[1]])
 
 
 def generate(seed=1):
@@ -188,7 +189,7 @@ def generate(seed=1):
         block(c["tag"], f"color = {rgb(shade(i, len(countries)))}", f"color2 = {rgb(shade(i + 7, len(countries), 5))}",
               f"culture_definition = {people[c['tag']]}", f"religion_definition = fu_{c['faith']}")
         for i, c in enumerate(countries))
-    f.update(worldfiles.loc_file("fu_countries", {
+    f.update(loc_file("fu_countries", {
         key: c["name"] for c in countries for key in (c["tag"], c["tag"] + "_ADJ")}))
 
     for name, text in templates(countries, styles).items():

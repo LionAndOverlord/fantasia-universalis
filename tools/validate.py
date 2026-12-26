@@ -34,7 +34,7 @@ import worldgen
 import worldfiles
 import worldnames
 from paths import GAME_DIR, RESULTS, ROOT
-from worldread import World
+from worldread import World, entries, order
 
 
 def brace_balance(text):
@@ -349,7 +349,7 @@ def check_run(name, until):
     if not saves:
         return errors, name
     world = World(saves[-1])
-    if int(world.date.split(".")[0]) < until:
+    if order(world.date)[0] < until:
         errors.append(f"{name}: the last save is of {world.date}")
     errors += [f"{name}: not ours: {k}" for k in [*world.cultures.values(), *world.religions.values()]
                if not k.startswith("fu_")]
@@ -360,9 +360,9 @@ def check_run(name, until):
 
 def buildings(world):
     """{building type: Counter of the raw goods where it stands}, in levels"""
-    out, rows = {}, world.save["building_manager"]["database"]
-    for b in rows.values():
-        if isinstance(b, dict) and "type" in b:
+    out = {}
+    for b in entries(world.save["building_manager"]).values():
+        if "type" in b:
             place = world.locations.get(str(b["location"]), world.locations.get(b["location"], {}))
             out.setdefault(b["type"], Counter())[place.get("raw_material")] += b.get("level", 1)
     return out
@@ -389,7 +389,7 @@ def check_special(seed, first, last):
     works, built = set(), {}
     for world in map(history.World, history.saves("quick")):        # disasters may take the place before the run ends
         built |= {k: built.get(k, Counter()) | v for k, v in buildings(world).items()}
-        works |= {b["type"] for b in world.save["building_manager"]["database"].values() if isinstance(b, dict) and "type" in b
+        works |= {b["type"] for b in entries(world.save["building_manager"]).values() if "type" in b
                   if any(isinstance(v, dict) and "missing" in v and v.get("input", 1) for v in b.values())}
     stands = {k: sum(built.get(f"fu_{k}", {}).values()) for k in content.load("goods")["buildings"]}
     errors += [f"{k} does not stand in the run quick" for k, n in stands.items() if not n]

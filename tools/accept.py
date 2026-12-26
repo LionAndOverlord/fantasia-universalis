@@ -11,7 +11,7 @@ from functools import cache
 import content
 import mapdata
 from paths import GAME_DIR
-from worldread import World
+from worldread import World, order
 
 VANILLA_PEOPLE = 393.8          # millions, setup/1337/06_pops.txt
 ALIVE = 10.0                    # thousands: a race or a faith with fewer people is as good as gone
@@ -37,15 +37,17 @@ class Facts:
 
 
 @cache
+def advance_bodies():
+    """{advance: its script}, of the game"""
+    return {name: body for f in sorted((GAME_DIR / "in_game/common/advances").glob("*.txt"))
+            for name, body in re.findall(r"^(\w+)\s*=\s*\{(.*?)^\}", mapdata.strip_comments(f.read_text(encoding="utf-8-sig")), re.M | re.S)}
+
+
+@cache
 def advances():
     """{advance: its age}"""
-    out = {}
-    for f in sorted((GAME_DIR / "in_game/common/advances").glob("*.txt")):
-        text = re.sub(r"#[^\n]*", "", f.read_text(encoding="utf-8-sig"))
-        for m in re.finditer(r"^(\w+)\s*=\s*\{(.*?)^\}", text, re.M | re.S):
-            age = re.search(r"\bage\s*=\s*(\w+)", m[2])
-            out[m[1]] = age and age[1]
-    return out
+    ages = {name: re.search(r"\bage\s*=\s*(\w+)", body) for name, body in advance_bodies().items()}
+    return {name: age and age[1] for name, age in ages.items()}
 
 
 def measure(world):
@@ -62,7 +64,7 @@ def measure(world):
     known = [world.countries[c].get("researched_advances") or {} for c in owned]
     later = {a for k in known for a in k if advances().get(a) not in (None, "age_1_traditions")}
     return Facts(
-        year=int(world.date.split(".")[0]), countries=len(owned), people=total / 1000, races=races, faiths=faiths,
+        year=order(world.date)[0], countries=len(owned), people=total / 1000, races=races, faiths=faiths,
         largest=max(people.values(), default=0) / total,
         non_monarchies=sum(k != "monarchy" for k in kinds.values()) / max(len(kinds), 1),
         necromancers=len(dead), necromancer_people=sum(people[c] for c in dead) / total,

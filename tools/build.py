@@ -12,8 +12,10 @@ from pathlib import Path
 import assimilation
 import fast_ticks
 import goods
+import places
 import playworld
 import probe_world
+import races
 import simworld
 import vanilla
 from paths import MOD_DIR, MOD_SRC, ROOT
@@ -35,9 +37,16 @@ BUILDS = {
     "fu_quick": ["common", "sim", "quick"],     # the same, but centuries of events happen within decades, for tests
     "fu_play": ["common", "play"],         # what a history left behind, for the player (tools/export.py)
 }
-WORLDS = {"fu_sim", "fu_quick", "fu_play"}                        # builds made from worlds/<seed>
-SEEDED = {"common", "sim", "quick", "play"}                           # layers that need the seed of a world
-GENERATED = {"common": goods.generate, "sim": simworld.generate, "play": playworld.generate, "quick": simworld.generate_quick,
+WORLDS = {name for name, layers in BUILDS.items() if "common" in layers}  # builds made from worlds/<seed>
+SEEDED = {layer for name in WORLDS for layer in BUILDS[name]}         # layers that need the seed of a world
+
+
+def common(seed=1):
+    """What the history and the game of the player share."""
+    return goods.generate(seed) | places.generate(seed) | races.generate()
+
+
+GENERATED = {"common": common, "sim": simworld.generate, "play": playworld.generate, "quick": simworld.generate_quick,
              "assimilation": assimilation.generate,
              "probe": probe_world.generate, "strip": probe_world.generate_strip,
              "flood": probe_world.generate_flood,

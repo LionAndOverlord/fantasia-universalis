@@ -9,6 +9,7 @@ from functools import cache
 
 import content
 import mapdata
+from blocks import block, join
 
 
 def key(race, number):
@@ -119,7 +120,6 @@ def specialties(locations):
 
 def start_effects(countries):
     """The slots of year 1 are in use from the first day."""
-    from worldfiles import block, join              # which needs the keys of this module
     lines = [f"culture:{key(r, n)} = {{ set_variable = {{ name = fu_id value = flag:{r}_{n} }} }}"
              for r, count in slots().items() for n in range(1, count + 1)]
     lines += [f"culture:{culture} = {{ set_variable = {{ name = fu_home value = location:{home} }} }}"
@@ -129,7 +129,6 @@ def start_effects(countries):
 
 def assimilation(excluded):
     """A shared group alone gave no measurable advantage in paired minorities. Keep the engine for slow drift."""
-    from worldfiles import block
     share = content.load("peoples")["assimilation"]["annual"]
     return block("fu_mix_peoples", block("if", block("limit", excluded),
         block("every_owned_location", "limit = { any_pop = { culture = root.culture } }",

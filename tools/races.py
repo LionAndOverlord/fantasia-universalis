@@ -1,7 +1,7 @@
 """Traits of the races (SPEC 6.1): home land, and the modifiers of data/race_traits.yaml. The rules are in mod_src/common."""
 import content
 import peoples
-from worldfiles import block, join, loc_file
+from blocks import block, chain, join, loc_file, static_modifiers
 
 
 YES = {"by_sea": "is_coastal", "river": "has_river"}        # true in the data -> the trigger of the game
@@ -52,25 +52,21 @@ def modifiers():
 def crafts():
     """scope:fu_teacher teaches this country."""
     keys = content.load("race_traits")["crafts"]["of"]
-    return join([block("fu_learn_craft", *(
-        block("if" if i == 0 else "else_if", f"limit = {{ scope:fu_teacher.culture = {peoples.is_of(k)} }}",
+    return join([block("fu_learn_craft", *chain(
+        block("if", f"limit = {{ scope:fu_teacher.culture = {peoples.is_of(k)} }}",
               f"add_country_modifier = {{ modifier = fu_craft_{k} years = 30 mode = replace }}",
               "set_global_variable = { name = fu_who value = this }",
               "set_global_variable = { name = fu_whom value = scope:fu_teacher }",
               "debug_log = \"FU|[GetDateString]|CUSTOM|[GetGlobalVariable('fu_who').GetCountry.GetTag]|"
               f"[GetGlobalVariable('fu_whom').GetCountry.GetTag]||craft {k}\"")
-        for i, k in enumerate(keys)))])
+        for k in keys))])
 
 
 def generate():
-    texts = {}
-    for k, (_, name, desc, _) in modifiers().items():
-        texts |= {f"STATIC_MODIFIER_NAME_{k}": name, f"STATIC_MODIFIER_DESC_{k}": desc}
+    script, texts = static_modifiers(modifiers())
     for k, law in content.load("race_traits")["laws_of_women"].items():
         texts |= {k: law["name"], f"{k}_desc": law["desc"]}
     return {"in_game/common/scripted_triggers/fu_races.txt": triggers(),
             "in_game/common/scripted_effects/fu_crafts.txt": crafts(),
-            "main_menu/common/static_modifiers/fu_races.txt": join(
-                block(k, f"game_data = {{ category = {category} }}", *(f"{a} = {b}" for a, b in effects.items()))
-                for k, (category, _, _, effects) in modifiers().items()),
+            "main_menu/common/static_modifiers/fu_races.txt": script,
             **loc_file("fu_race_traits", texts)}

@@ -3,6 +3,7 @@ from collections import Counter
 
 import content
 import mapdata
+from naming import table
 
 TIE_TEXT = {"spouses": "{0} and {1} are married", "siblings": "{0} and {1} are siblings",
             "parent": "{0} is a parent of {1}", "friends": "{0} and {1} are friends",
@@ -11,11 +12,6 @@ TIE_TEXT = {"spouses": "{0} and {1} are married", "siblings": "{0} and {1} are s
             "allies in aspect": "{0} and {1} share {2} as allies", "rivals in aspect": "{0} and {1} are rivals over {2}"}
 
 KINDS = {"beast": "beast", "bodiless": "bodiless"}         # a god like a person is a god or a goddess
-
-
-def table(head, rows):
-    lines = [head, ["---"] * len(head), *rows]
-    return ["| " + " | ".join(map(str, row)) + " |" for row in lines] + [""]
 
 
 def report(world, countries):

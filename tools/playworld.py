@@ -15,11 +15,11 @@ import people_events
 import peoples
 import placenames
 import simworld
-import vanilla
 import worldfiles
 import worldnames
+from blocks import block, join, loc_file, rgb, shade
 from paths import GAME_DIR
-from worldfiles import block, join, rgb, shade
+from worldread import order
 
 NO_COLOR = [255, 0, 255]                    # how the game shows that a colour is missing
 ROLES = ("ruler", "consort", "heir")
@@ -27,10 +27,6 @@ ROLES = ("ruler", "consort", "heir")
 
 def setup_folder(seed):
     return f"main_menu/setup/fu_{seed}"
-
-
-def bookmark(seed):
-    return f"fu_bookmark_{seed}"
 
 
 @cache
@@ -43,8 +39,7 @@ def trait_kinds():
 
 
 def vanilla_traits(text):
-    text = re.sub(r"#[^\n]*", "", text)
-    return re.findall(r"^(\w+)\s*=\s*\{.*?^\s*category\s*=\s*(\w+)", text, re.M | re.S)
+    return re.findall(r"^(\w+)\s*=\s*\{.*?^\s*category\s*=\s*(\w+)", mapdata.strip_comments(text), re.M | re.S)
 
 
 def num(x):
@@ -90,7 +85,6 @@ def characters(data):
 
 def terms(g):
     """Everyone who ruled. Only the one who rules now has no end; reigns do not overlap."""
-    from export import order
     # A save also has reigns that end before they begin, and some of less than a day.
     held = [t for t in g["terms"] if t["end"] is None or order(t["start"]) < order(t["end"])]
     out, last = [], held[-1] if held else None
@@ -109,7 +103,7 @@ def terms(g):
 def government(g):
     regency = g.get("regency")
     kind = g["type"]
-    laws = {**dict(re.findall(r"(\w+) = (\w+)", simworld.LAWS.get(kind, simworld.LAWS["monarchy"]))), **g["laws"]}
+    laws = {**simworld.LAWS.get(kind, simworld.LAWS["monarchy"]), **g["laws"]}
     return block(
         "government", f"type = {kind}", f"heir_selection = {g['heir_selection']}",
         *(f"{role} = {g[role]}" for role in ROLES if role in g),
@@ -276,7 +270,7 @@ def generate(seed=1):
               f"color2 = {rgb(shade(number.get(tag, i) + 7, max(len(tags), len(number)), 5))}",
               f"culture_definition = {peoples.key(c['race'], c['people'])}", f"religion_definition = fu_{c['faith']}")
         for i, (tag, c) in enumerate(data["countries"].items()))
-    f.update(worldfiles.loc_file("fu_countries", {**tags, **adjectives}))
+    f.update(loc_file("fu_countries", {**tags, **adjectives}))
     for name, text in {
             "02_core": core(data), "03_markets": block("market_manager", *(f"add_market = {m}" for m in data["markets"])) + "\n",
             "04_dynasties": dynasties(data), "05_characters": characters(data), "06_pops": pops(data),
@@ -296,6 +290,6 @@ def generate(seed=1):
     f["loading_screen/common/defines/fu_defines.txt"] = f'NGame = {{\n\tSTART_DATE = "{settings["start"]}"\n}}\n' + peoples.defines()
     f["main_menu/common/bookmarks/00_bookmarks.txt"] = (
         "# Same name as the vanilla file, so it replaces the bookmark of 1337.\n"
-        + block(bookmark(seed), f"start_date = {settings['start']}", f"end_date = {settings['end']}",
+        + block(chronicle.bookmark(seed), f"start_date = {settings['start']}", f"end_date = {settings['end']}",
                 f'setup_folder = "{folder.removeprefix("main_menu/")}"') + "\n")
     return f

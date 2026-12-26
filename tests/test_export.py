@@ -217,7 +217,8 @@ def test_some_institutions_stay_at_home():
 
 
 def test_a_year_without_wars_can_be_exported():
-    assert export.filled([]) == {} and export.filled({"1": 2}) == {"1": 2}
+    assert export.entries({"database": []}) == {}
+    assert export.entries({"database": {"1": {"type": "war"}, "2": "none"}}) == {"1": {"type": "war"}}
 
 
 def test_the_first_day_is_the_date_that_a_save_leaves_out():

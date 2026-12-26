@@ -24,7 +24,7 @@ CANDIDATES = 40                                 # places compared for each count
 SMALL = 20                                      # a race with at most so many countries has one homeland: it looks at more ...
 SMALL_CANDIDATES = 300                          # ... places and rarely settles far from its own
 FREE_SHARE = 0.2                                # countries that are not monarchies (SPEC 2)
-BLOOD_COVENANT, APOSTATE = "faith_blood", "faith_apostate"      # the same in every world, see data/outcasts.yaml
+BLOOD_COVENANT = "faith_blood"      # the same in every world, see data/outcasts.yaml
 
 
 def fits(place, wants):

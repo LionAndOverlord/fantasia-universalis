@@ -1,17 +1,8 @@
 """Script of the good and bad years (data/years.yaml): harvests, weather, crafts and trade."""
 import content
-from worldfiles import block, join, loc_file
+from blocks import block, join, loc_file, static_modifiers
 
 STORM_YEARS = 1         # for so long a magical storm is on its way
-
-
-def static(kinds, category=lambda k: "location", prefix="fu_year_"):
-    """(modifiers, texts) of entries that have name, desc and effects."""
-    texts = {}
-    for k, v in kinds.items():
-        texts |= {f"STATIC_MODIFIER_NAME_{prefix}{k}": v["name"], f"STATIC_MODIFIER_DESC_{prefix}{k}": v["desc"]}
-    return join(block(prefix + k, f"game_data = {{ category = {category(k)} }}", *(f"{a} = {b}" for a, b in v["effects"].items()))
-                for k, v in kinds.items()), texts
 
 
 def happen(key, kind):
@@ -50,7 +41,7 @@ fu_touch_NAME = {
 
 def generate():
     kinds = content.load("years")
-    modifiers, texts = static(kinds)
+    modifiers, texts = static_modifiers({f"fu_year_{k}": ("location", v["name"], v["desc"], v["effects"]) for k, v in kinds.items()})
     months = {}
     for k, v in kinds.items():
         months.setdefault(v["month"], []).append(block(

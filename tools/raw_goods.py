@@ -238,9 +238,9 @@ def _add_anomalies(seed, land, weights, out, surplus, data):
     return marked
 
 
-def assign(seed, land, *, include_new=False, anomalies=True):
+def assign(seed, land, *, include_new=False):
     """Return just the goods, including any anomalies, without changing the input."""
-    return assign_with_anomalies(seed, land, include_new=include_new, anomalies=anomalies)[0]
+    return assign_with_anomalies(seed, land, include_new=include_new)[0]
 
 
 @cache
@@ -279,7 +279,7 @@ def anomalies_of(seed):
     return _world(seed)[1]
 
 
-def assign_with_anomalies(seed, land, *, include_new=False, anomalies=True):
+def assign_with_anomalies(seed, land, *, include_new=False):
     """Return ({location: good}, {exceptional location: anomaly id}).
 
     include_new adds the goods marked "new" in the YAML. The mod defines them in data/goods.yaml.
@@ -298,7 +298,7 @@ def assign_with_anomalies(seed, land, *, include_new=False, anomalies=True):
     out = _place(rng, counts, weights)
     _mix(rng, land, weights, out, data["neighbour_bonus"])
     surplus = _feed_regions(rng, land, weights, out, set(data["food"]))
-    marked = _add_anomalies(seed, land, weights, out, surplus, data) if anomalies else {}
+    marked = _add_anomalies(seed, land, weights, out, surplus, data)
     return {k: out[k] for k in weights}, marked
 
 

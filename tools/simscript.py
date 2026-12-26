@@ -12,9 +12,9 @@ import people_events
 import peoples
 import raw_goods
 import vanilla
-import years
+from blocks import block, chain, join, loc_file, rgb, shade, static_modifier, static_modifiers
 from paths import GAME_DIR
-from worldfiles import block, join, loc_file, main_sphere, modifiers, rgb, shade
+from worldfiles import main_sphere
 
 COLORS = 240                    # different ones for new countries
 RESEARCH_COST = 190             # the game has 25; decides when the advances of the start of 1337 are known
@@ -100,19 +100,14 @@ def fading(years):
 
 
 def numbers(quick):
-    steps = 1 if quick else content.load("simulation")["mixing"]
-    crowded = content.load("simulation")["crowding"]
-    values = rates(quick)
-    growth = values.pop("growth_bonus")
-    data = content.load("simulation")
+    data, values = content.load("simulation"), rates(quick)
+    crowded, growth = data["crowding"], values.pop("growth_bonus")
     young = {"fu_young_world": {"global_population_growth": round(growth / 1000, 6)}, "fu_young_prices": data["young_world"]}
     return {"in_game/common/script_values/fu_rates.txt": join([
         f"fu_crowding = {crowding(crowded)}", f"fu_young_share = {fading(data['young_fades'])}",
         *(f"fu_{k} = {crowded_value(v) if k in crowded['rates'] else script_value(k, v)}" for k, v in values.items())]),
-            "main_menu/common/static_modifiers/fu_young_world.txt": join([
-                block(name, "game_data = { category = country }", *(f"{k} = {v}" for k, v in effects.items()))
-                for name, effects in young.items()]),
-            "in_game/common/on_action/fu_mixing.txt": pulses(steps)}
+            "main_menu/common/static_modifiers/fu_young_world.txt": join(static_modifier(name, "country", effects) for name, effects in young.items()),
+            "in_game/common/on_action/fu_mixing.txt": pulses(1 if quick else data["mixing"])}
 
 
 def world_effects(world):
@@ -229,11 +224,8 @@ def open_advances(government=None):
 
     With a government only what a country with it can learn.
     """
-    data, needs = content.load("start_advances"), {}
-    for f in sorted((GAME_DIR / "in_game/common/advances").glob("*.txt")):
-        text = re.sub(r"#[^\n]*", "", f.read_text(encoding="utf-8-sig"))
-        for m in re.finditer(r"^(\w+)\s*=\s*\{(.*?)^\}", text, re.M | re.S):
-            needs[m[1]] = re.findall(r"^\s*requires\s*=\s*(\w+)", m[2], re.M)
+    data = content.load("start_advances")
+    needs = {a: re.findall(r"^\s*requires\s*=\s*(\w+)", body, re.M) for a, body in accept.advance_bodies().items()}
     found, queue = set(), data["everyone"] + [
         a for g, names in data["by_government"].items() if government in (None, g) for a in names]
     while queue:
@@ -255,7 +247,7 @@ def advances():
     folder = "in_game/common/advances"
     for f in sorted((GAME_DIR / folder).glob("*.txt")):
         rel = f"{folder}/{f.name}"
-        text = cleaned.get(rel, f.read_text(encoding="utf-8-sig")).replace("\r\n", "\n")
+        text = cleaned.get(rel, f.read_text(encoding="utf-8-sig"))
 
         def close(m):
             if known.get(m[1]) != "age_1_traditions" or m[1] in opened:
@@ -272,7 +264,7 @@ def advances():
 def upheavals():
     """Modifiers of the upheavals (data/upheavals.yaml)."""
     kinds = content.load("upheavals")
-    modifiers, texts = years.static(kinds, lambda k: kinds[k]["for"], "fu_up_")
+    modifiers, texts = static_modifiers({f"fu_up_{k}": (v["for"], v["name"], v["desc"], v["effects"]) for k, v in kinds.items()})
     return {"main_menu/common/static_modifiers/fu_upheavals.txt": modifiers, **loc_file("fu_upheavals", texts)}
 
 
@@ -282,7 +274,7 @@ def capacity(part):
     cleaned, out = vanilla.generate()["files"], {}
     for rel in ["in_game/common/location_ranks/00_default.txt", "in_game/common/vegetation/00_default.txt",
                 "main_menu/common/static_modifiers/location.txt"]:
-        text = cleaned.get(rel, (GAME_DIR / rel).read_text(encoding="utf-8-sig")).replace("\r\n", "\n")
+        text = cleaned.get(rel, (GAME_DIR / rel).read_text(encoding="utf-8-sig"))
         out[rel], n = re.subn(r"(\blocal_population_capacity = )(\d+)", lambda m: f"{m[1]}{int(m[2]) * part:g}", text)
         if not n:
             raise ValueError(f"{rel} gives no population capacity any more")
@@ -292,13 +284,14 @@ def capacity(part):
 def windfalls(seed):
     """Short and strong bonuses for a country, a region, a kind of land or the places of one good (data/windfalls.yaml)."""
     data, land = content.load("windfalls"), mapdata.locations().values()
-    modifiers, texts = years.static(data["kinds"], lambda k: "location", "fu_wf_")
+    modifiers, texts = static_modifiers(
+        {f"fu_wf_{k}": ("location", v["name"], v["desc"], v["effects"]) for k, v in data["kinds"].items()})
     give = "add_location_modifier = { modifier = fu_wf_$kind$ years = fu_windfall_years mode = replace }"
 
     def alike(link, values):                    # script cannot compare two places by a property, so every value has its block
-        return "\n".join(block("if" if i == 0 else "else_if", f"limit = {{ scope:fu_site = {{ {link} = {v} }} }}", block(
+        return "\n".join(chain(block("if", f"limit = {{ scope:fu_site = {{ {link} = {v} }} }}", block(
             "scope:fu_site.continent", block("every_location_in_continent", f"limit = {{ is_ownable = yes {link} = {v} }}", give)))
-            for i, v in enumerate(sorted(values)))
+            for v in sorted(values)))
 
     targets = {
         "country": block("scope:fu_owner", block("every_owned_location", give)),
@@ -320,10 +313,6 @@ def windfalls(seed):
                   "[GetGlobalVariable('fu_where').GetLocation.GetTag]| $what$\"")])}
 
 
-def generate_quick():
-    return numbers(True)
-
-
 def colors():
     """Colours for countries born during the history. The game takes only a named colour here; anything else turns the
     country into the magenta of a missing colour, as with all new countries of the first long run."""
@@ -336,9 +325,9 @@ def colors():
 def subject_kinds():
     """The kinds of subjects of the game; text cannot print the key of one, so the log needs a line for each."""
     kinds = [k for f in sorted((GAME_DIR / "in_game/common/subject_types").glob("*.txt"))
-             for k in re.findall(r"^([a-z_]+)\s*=\s*\{", re.sub(r"#[^\n]*", "", f.read_text(encoding="utf-8-sig")), re.M)]
-    lines = [block("if" if i == 0 else "else_if", f"limit = {{ is_subject_type = {k} }}", f"fu_subject_line = {{ what = {k} }}")
-             for i, k in enumerate(kinds)]
+             for k in re.findall(r"^([a-z_]+)\s*=\s*\{", mapdata.strip_comments(f.read_text(encoding="utf-8-sig")), re.M)]
+    lines = chain(block("if", f"limit = {{ is_subject_type = {k} }}", f"fu_subject_line = {{ what = {k} }}")
+                  for k in kinds)
     return {"in_game/common/scripted_effects/fu_subjects.txt": join([
         block("fu_subject_kind", *lines, block("else", "fu_subject_line = { what = other }"))])}
 
@@ -356,7 +345,6 @@ def generate(world):
         **people_events.generate(history=True),
         "in_game/common/scripted_effects/fu_world.txt": world_effects(world),
         "main_menu/common/static_modifiers/fu_miracles.txt": join(
-            block(f"fu_miracle_{k}", "game_data = { category = country }", *(f"{m} = {v}" for m, v in effects.items()))
-            for k, effects in SPHERES.items() if k in used),
+            static_modifier(f"fu_miracle_{k}", "country", effects) for k, effects in SPHERES.items() if k in used),
         **advances(), **upheavals(), **windfalls(world["seed"]), **capacity(content.load("simulation")["capacity"]), **colors(), **subject_kinds(),
         **loc_file("fu_sim", texts)}

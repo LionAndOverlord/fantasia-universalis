@@ -1,17 +1,15 @@
 """Goods of our own as script: definitions, demand, buildings, modifiers, pictures (data/goods.yaml, PLAN 5.3).
 
-generate(seed) returns {path in the mod: text or bytes}. All world builds use it. Where the raw goods lie is in raw_goods.py.
+generate(seed) returns {path in the mod: text or bytes}. Where the raw goods lie is in raw_goods.py.
 """
 import re
 
 import content
 import mapdata
-import places
 import peoples
-import races
 import raw_goods
+from blocks import block, chain, join, loc_file, rgb, static_modifiers
 from paths import GAME_DIR
-from worldfiles import block, join, loc_file, rgb
 
 MINED = ("iron", "copper", "tin", "lead", "gold", "silver")
 ICONS = "main_menu/gfx/interface/icons"
@@ -45,7 +43,7 @@ def define(name, good):
 
 def demands(data):
     """The vanilla list of what pops want, with our goods. The game knows it by its name, so the file is replaced."""
-    text = (GAME_DIR / DEMANDS).read_text(encoding="utf-8-sig").replace("\r\n", "\n")
+    text = (GAME_DIR / DEMANDS).read_text(encoding="utf-8-sig")
     ours = "".join(f"\t{key(k)} = {g['need']}\n" for k, g in data["goods"].items() if "need" in g)
     new, count = re.subn(r"^(pop_demand = \{\n)", lambda m: m[1] + ours, text, count=1, flags=re.M)
     if not count:
@@ -60,12 +58,11 @@ def needs(data):
 
     out = []
     for name, wants in data["needs"].items():
-        parts = [part(*x) for x in wants.items()]
-        out.append(block(name, "value = 0", parts[0], *("else_" + p for p in parts[1:])))
+        out.append(block(name, "value = 0", *chain(part(*x) for x in wants.items())))
     return join(out)
 
 
-def scripts(data, anomalies):
+def scripts(anomalies):
     places = [f"location:{loc} = {{ add_location_modifier = {{ modifier = {key(name)} years = -1 mode = replace }} }}"
               for loc, name in anomalies.items()]
     return join([
@@ -98,10 +95,7 @@ def texts(data):
             out |= {f"MODIFIER_TYPE_NAME_{pattern.format(k)}": title, f"MODIFIER_TYPE_DESC_{pattern.format(k)}": title}
     for name, b in data["buildings"].items():
         out |= {key(name): b["name"], f"{key(name)}_desc": b["desc"]}
-    out |= data["methods"]
-    for name, m in data["modifiers"].items():
-        out |= {f"STATIC_MODIFIER_NAME_{key(name)}": m["name"], f"STATIC_MODIFIER_DESC_{key(name)}": m["desc"]}
-    return out
+    return out | data["methods"]
 
 
 def pictures(data):
@@ -151,6 +145,7 @@ def generate_trial(seed, starts, each=3):
 
 def generate(seed=1):
     data, common = content.load("goods"), "in_game/common"
+    modifiers, names = static_modifiers({key(k): ("location", m["name"], m["desc"], m["effects"]) for k, m in data["modifiers"].items()})
     types = [(pattern.format(key(k)), scope, kind, picture.format(good["icon"]))
              for k, good in data["goods"].items() for pattern, (scope, kind, picture, _, _) in TYPES.items()]
     return {
@@ -159,13 +154,11 @@ def generate(seed=1):
         f"{common}/script_values/fu_goods.txt": needs(data),
         f"{common}/building_types/fu_buildings.txt": join(
             block(key(k), b["script"].replace("  ", "\t")) for k, b in data["buildings"].items()),
-        f"{common}/on_action/fu_goods.txt": scripts(data, raw_goods.anomalies_of(seed)),
+        f"{common}/on_action/fu_goods.txt": scripts(raw_goods.anomalies_of(seed)),
         f"{common}/scripted_effects/fu_goods.txt": MOURN,
         "main_menu/common/modifier_type_definitions/fu_goods.txt": join(
             block(name, f"{kind} = yes", f"game_data = {{ category = {scope} }}") for name, scope, kind, _ in types),
         "main_menu/common/modifier_icons/fu_goods.txt": join(
             block(name, f'positive = "gfx/interface/icons/modifier_types/{picture}.dds"') for name, _, _, picture in types),
-        "main_menu/common/static_modifiers/fu_goods.txt": join(
-            block(key(k), "game_data = { category = location }", *(f"{a} = {b}" for a, b in m["effects"].items()))
-            for k, m in data["modifiers"].items()),
-        **loc_file("fu_goods", texts(data)), **pictures(data), **places.generate(seed), **races.generate()}
+        "main_menu/common/static_modifiers/fu_goods.txt": modifiers,
+        **loc_file("fu_goods", texts(data) | names), **pictures(data)}

@@ -13,6 +13,7 @@ from pathlib import Path
 
 import content
 import mapdata
+import peoples
 import placenames
 import simworld
 
@@ -78,7 +79,7 @@ class Facts:
         for n, v in sorted(lives.items()):
             one = {"tag": v["tag"], "born": self.date(v["born"]), "why": v["why"], "parent": v["parent"] and f"c{v['parent']}",
                    "founded_at": v["capitals"][0][1], "capital": v["capitals"][-1][1],
-                   "race": v["people"].rsplit("_", 1)[0], "first_people": self.people_at(v["people"], v["born"]),
+                   "race": peoples.race_of(v["people"]), "first_people": self.people_at(v["people"], v["born"]),
                    "first_faith": v["faith"], "faith": v["faith"],
                    "capitals": [[self.date(d), place] for d, place in v["capitals"]]}
             one["people"] = one["first_people"]
@@ -160,13 +161,13 @@ class Facts:
                 towns[key][v["rank"] in TOWNS] += size
         out = {}
         for one in self.lives:
-            out[one["id"]] = {"race": one["slot"].rsplit("_", 1)[0], "born": self.date(one["born"]), "home": one["home"],
+            out[one["id"]] = {"race": peoples.race_of(one["slot"]), "born": self.date(one["born"]), "home": one["home"],
                               "parent": None if one["parent"] is None else self.lives[one["parent"]]["id"], "alive": "ended" not in one}
             if "ended" in one:
                 into = one.get("into")
                 out[one["id"]] |= {"ended": self.date(one["ended"]), "into": None if into is None else self.lives[into]["id"]}
         for key, places in sorted(where.items()):
-            first = {"race": key.rsplit("_", 1)[0], "born": None, "home": max(sorted(places), key=places.get), "parent": None, "alive": True}
+            first = {"race": peoples.race_of(key), "born": None, "home": max(sorted(places), key=places.get), "parent": None, "alive": True}
             ruled = [k for k, c in countries.items() if c.get("people") == key]
             out[key] = {
                 **out.get(key, first),

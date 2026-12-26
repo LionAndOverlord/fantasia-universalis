@@ -24,7 +24,7 @@ TEXTS = {
 
 
 def read(path):
-    return path.read_text(encoding="utf-8-sig").replace("\r\n", "\n")
+    return path.read_text(encoding="utf-8-sig")
 
 
 def generate():

@@ -10,8 +10,9 @@ import lives
 import mapdata
 import peoples
 import simscript
+import simworld
 from paths import RESULTS
-from worldread import World
+from worldread import World, bare, fixed, order
 
 QUICK, TRIAL = "quick", "trial"            # names of runs in .run/results; a finished world is world_<seed>
 KINDS = {"plague", "pandemic", "famine", "eruption", "cataclysm", "doom"}
@@ -71,7 +72,7 @@ def check_events(name, types):
     if "END" in types:
         found = lives.countries(lives.until(events, [int(x) for x in last.date.split(".")][:3]))
         now = set(lives.living(found).values())
-        real = {last.tags[c]: lives.number(last.countries[c]) for c in last.owned() if last.countries[c].get("country_type") == "Real"}
+        real = {last.tags[c]: lives.number(last.countries[c]) for c in last.real()}
         lost = sorted(tag for tag, n in real.items() if n is not None and n not in now)
         errors += [f"{len(lost)} countries of the save have no life in the log: {lost[:5]}"] if lost else []
         gone = sorted(now - set(real.values()))
@@ -102,7 +103,7 @@ def collapse_rates(name, events):
     """Of the countries in the middle save, the parts of the smaller and of the larger half that collapsed later."""
     files = saves(name)
     world = World(files[(len(files) - 1) // 2])
-    fell = {e.who for e in events if e.type == "COLLAPSE" and e.date > tuple(map(int, world.date.split(".")))}
+    fell = {e.who for e in events if e.type == "COLLAPSE" and e.date > order(world.date)}
     own = sorted(world.owned().items(), key=lambda x: len(x[1]))
     hit = [world.tags.get(c) in fell for c, _ in own]
     half = len(hit) // 2
@@ -145,12 +146,11 @@ def pools(world):
 
 def minds(world):
     """{(god, other): {"opinion", "nature", "strife", "grudge"}}, what each god thinks of each other. Older saves have only the opinion."""
-    import export
     out = defaultdict(dict)
     for m in world.save["variables"].get("map_data", []):
         found = re.fullmatch(r"fu_(opinion|nature|strife|grudge)_(\d+)", str(m["name"]))
         for x in m["list"] if found else []:
-            out[f"god_{found[2]}", export.bare(x["key"]["object"])][found[1]] = export.fixed(x["value"].get("identity", 0))
+            out[f"god_{found[2]}", bare(x["key"]["object"])][found[1]] = fixed(x["value"].get("identity", 0))
     return dict(out)
 
 
@@ -178,7 +178,7 @@ def check_grudges(ends_of_run, events, facts):
     if not all("grudge" in v for v in now.values()):
         return ["the last save has no grudges"]
     sums = [k for k, v in now.items() if abs(max(-100, min(100, v["nature"] + v["strife"] - v["grudge"])) - v["opinion"]) > 0.01]
-    dates = [tuple(int(n) for n in str(w.date).split(".")) for w in (a, b)]
+    dates = [order(w.date) for w in (a, b)]
     began = {k: v.get("grudge", 0) for k, v in worlds[0][1].items()}
     wanted = recounted(began, events, *dates, rates)
     # A save is made before or after the pulse of its January, so one year of forgetting more or less is right as well.
@@ -195,7 +195,6 @@ def check_grudges(ends_of_run, events, facts):
 def check_reserve(world, facts):
     """Dormant faiths woke up and have followers; at least half of them sleep on."""
     seed = 1
-    import simworld
     made = simworld.load(seed)[0]
     asleep = [f["id"] for f in made["faiths"] if f["kind"] != "active"]
     people = accept.measure(world).faiths
@@ -270,7 +269,7 @@ def turnover(before, after):
     """Of the locations with an owner in both saves, the share that has another one, per 25 years."""
     a, b = ({loc: c for c, locs in w.owned().items() for loc in locs} for w in (before, after))
     both = a.keys() & b.keys()
-    years = int(after.date.split(".")[0]) - int(before.date.split(".")[0])
+    years = order(after.date)[0] - order(before.date)[0]
     return 25 * sum(a[k] != b[k] for k in both) / max(len(both), 1) / max(years, 1)
 
 
@@ -318,7 +317,7 @@ def assimilation(before, after):
 
     Only places that kept their owner, and the owner its people. What such a minority lost in its share of the place is what
     went over; people who move away or in are in it too, so the number is rough."""
-    years = int(after.date.split(".")[0]) - int(before.date.split(".")[0])
+    years = order(after.date)[0] - order(before.date)[0]
 
     def mix(world):
         out = {}

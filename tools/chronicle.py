@@ -10,10 +10,12 @@ from functools import cache
 
 import content
 import mapdata
+import simworld
 import worldfiles
 import worldnames
+from blocks import join, loc_file
 from rng import Rng
-from worldfiles import join, loc_file
+from worldread import order
 
 DATE = slice(0, 3)
 TIRED = 0.96                   # each further event of the same kind counts a little less
@@ -40,7 +42,6 @@ class Teller:
     def __init__(self, data, places, tags):
         self.data, self.places, self.tags = data, places, tags
         self.years, self.rng = data["years"], Rng(data["seed"], "chronicle")
-        import simworld
         world, start = simworld.load(data["seed"])
         self.sentences = content.load("chronicle")["events"]
         self.start = {c["tag"]: c["name"] for c in start}
@@ -152,7 +153,7 @@ class Teller:
         c, out = self.data["countries"][tag], []
         name, terms = self.tags[tag], c["government"]["terms"]
         last = self.data["save_date"]
-        end = tuple(map(int, last.split(".")))
+        end = order(last)
 
         def back(date):
             y, m, d = map(int, date.split("."))
@@ -241,6 +242,10 @@ def lines(entries, lang, between="\\n"):
     return between.join(f"{year}. {text[lang]}" for year, _, text in entries)
 
 
+def bookmark(seed):
+    return f"fu_bookmark_{seed}"
+
+
 def files(data, story, reasons):
     """Entries of the encyclopedia, descriptions of countries, and the name of the bookmark.
     reasons: {tag: why the country is called so}, the first thing that its description says."""
@@ -253,12 +258,10 @@ def files(data, story, reasons):
     for tag, entries in story["countries"].items():
         texts[f"country_history_{tag}"] = {lang: f"{reasons[tag][lang]}\\n\\n{lines(entries, lang)}" for lang in content.LANGUAGES}
     faiths = {p[3] for v in data["locations"].values() for p in v["pops"]}
-    gods = content.load("chronicle")["titles"]
-    import simworld
     eldest = simworld.load(data["seed"])[0]["gods"][0]["name"]
-    key = f"fu_bookmark_{data['seed']}"
-    texts[f"{key}_name"] = {lang: gods["bookmark"][lang].format(name=eldest[lang]) for lang in content.LANGUAGES}
-    texts[f"{key}_desc"] = {lang: gods["bookmark_desc"][lang].format(
+    key = bookmark(data["seed"])
+    texts[f"{key}_name"] = {lang: titles["bookmark"][lang].format(name=eldest[lang]) for lang in content.LANGUAGES}
+    texts[f"{key}_desc"] = {lang: titles["bookmark_desc"][lang].format(
         countries=len(data["countries"]), faiths=len(faiths), gods=len(data["gods"]),
         year=data["history_from"].split(".")[0]) for lang in content.LANGUAGES}
     return {"main_menu/common/game_concepts/fu_chronicle.txt": join(concepts), **loc_file("fu_chronicle", texts)}

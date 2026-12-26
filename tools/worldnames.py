@@ -14,8 +14,8 @@ import content
 import naming
 import peoples
 import vanilla
+from blocks import block, join, loc_file
 from rng import Rng
-from worldfiles import block, join, loc_file
 
 GRAMMAR = "in_game/common/customizable_localization/ru_EU5_custom_loc.txt"
 FORMS = "main_menu/localization/russian/fu_grammar_l_russian.yml"
@@ -116,7 +116,7 @@ def before_choices(text, selector, choices):
 def rank_forms(key, word, capital):
     """Suffixes of country_ru_flavor: rank and long-name agreement, with or without a link."""
     gender = word["gender"]
-    endings = naming.adjective_cases("Городск" + {"m": "ий", "f": "ая", "n": "ое"}[gender])
+    endings = naming.adjective_cases("Городск" + naming.STEM_ENDINGS[gender])
     link = "[ROOT.GetCountry.Custom('CL_tt')]"
     out = {}
     for kind, values in ENDINGS.items():
@@ -167,7 +167,7 @@ def state_files(names, world, cleaned):
                     texts[f"{key}_city"] = texts[key]
                     forms.update(rank_forms(f"{key}_city", word, True))
                     gender = word["gender"]
-                    ending = {"m": "ий", "f": "ая", "n": "ое"}[gender]
+                    ending = naming.STEM_ENDINGS[gender]
                     order.append(f"text = {{ localization_key = fu_city_{gender} trigger = {{ {city} }} }}")
                     texts[f"fu_city_{gender}"] = {"en": "$ADJ$ $RANK$", "ru": f"$ADJ${ending} $RANK$"}
                     texts[f"fu_city_{gender}_map"] = {"en": "$NAME$", "ru": "$NAME$"}

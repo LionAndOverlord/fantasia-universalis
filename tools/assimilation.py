@@ -10,6 +10,7 @@ import content
 import peoples
 import probe_world
 import worldfiles
+from blocks import block, join, modifiers
 
 
 def generate():
@@ -30,11 +31,11 @@ def generate():
         key = f"fu_faith_{faith} = {{"
         before, rest = files[path].split(key, 1)
         _, after = rest.split("\n}", 1)
-        files[path] = before + worldfiles.block(f"fu_faith_{faith}", "color = rgb { 90 130 180 }",
+        files[path] = before + block(f"fu_faith_{faith}", "color = rgb { 90 130 180 }",
             "group = fu_faiths", "language = fu_orc_language", "tags = { abrahamic_gfx }",
-            worldfiles.modifiers("definition_modifier", {"global_pop_assimilation_speed_modifier": rate})) + after
+            modifiers("definition_modifier", {"global_pop_assimilation_speed_modifier": rate})) + after
     files["in_game/common/scripted_effects/fu_mix.txt"] = peoples.assimilation("religion = religion:fu_faith_open")
-    files["in_game/common/on_action/fu_mix.txt"] = worldfiles.join([
+    files["in_game/common/on_action/fu_mix.txt"] = join([
         "yearly_country_pulse = { on_actions = { fu_mix_year } }",
         "fu_mix_year = { effect = { fu_mix_peoples = yes } }"])
     return files

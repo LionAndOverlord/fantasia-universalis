@@ -13,7 +13,7 @@ import shutil
 import subprocess
 import time
 
-from paths import APP_ID, STEAM_EXE, USERDIR
+from paths import APP_ID, MOD_DIR, STEAM_EXE, USERDIR
 
 
 def pids():
@@ -94,7 +94,6 @@ def prepare_userdir(mods, extra_settings=()):
     extra_settings: "Group.name=value" for this run only.
     """
     import json
-    from paths import MOD_DIR
     USERDIR.mkdir(parents=True, exist_ok=True)
     settings = {
         "Game": {"skip_welcome_new_game": True, "first_time_playing": False,

@@ -6,6 +6,8 @@ Everything is fixed, not random, so that two builds are identical. The first cou
 import re
 from collections import Counter
 
+import mapdata
+import spawns
 from paths import GAME_DIR
 
 COUNTRIES = 600
@@ -37,46 +39,9 @@ LABS = {
 }
 
 
-def strip_comments(text):
-    return re.sub(r"#[^\n]*", "", text)
-
-
-def read(rel):
-    return strip_comments((GAME_DIR / rel).read_text(encoding="utf-8-sig"))
-
-
 def geography():
     """[(location, region, area)] for every land location that can be owned, in file order."""
-    default_map = read("in_game/map_data/default.map")
-    banned = set()
-    for key in ["sea_zones", "lakes", "impassable_mountains", "non_ownable"]:
-        m = re.search(key + r"\s*=\s*\{([^}]*)\}", default_map)
-        banned.update(m[1].split() if m else [])
-    places = set(re.findall(r"^(\w+)\s*=", read("in_game/map_data/location_templates.txt"), re.M))
-    out, stack = [], []
-    for name, close, word in re.findall(r"(\w+)\s*=\s*\{|(\})|(\w+)", read("in_game/map_data/definitions.txt")):
-        if name:
-            stack.append(name)
-        elif close:
-            stack.pop()
-        elif word in places and word not in banned:         # other words are flags
-            out.append((word, stack[2], stack[3]))
-    return out
-
-
-def tags(n):
-    used = set()
-    for f in (GAME_DIR / "in_game/setup/countries").glob("*.txt"):
-        used.update(re.findall(r"^\s*([A-Z][A-Z0-9]{2})\s*=", f.read_text(encoding="utf-8-sig"), re.M))
-    letters = "ABCDEFGHIJKLMNOPQRSTUVWXYZ"
-    digits = "0123456789"
-    free = (a + d + b for a in letters for d in digits for b in letters)
-    out = []
-    while len(out) < n:
-        t = next(free)
-        if t not in used:
-            out.append(t)
-    return out
+    return [(loc, path[2], path[3]) for loc, path in mapdata.hierarchy().items() if loc not in mapdata.special()]
 
 
 def world(n=COUNTRIES):
@@ -90,7 +55,7 @@ def world(n=COUNTRIES):
         areas.setdefault(region, {})[area] = None
     labs = list(LABS.items())
     out = []
-    for i, (tag, (loc, region, _)) in enumerate(zip(tags(n), spots)):
+    for i, (tag, (loc, region, _)) in enumerate(zip(spawns.free_tags(), spots)):
         # Q9. Even regions hold one shared race, odd regions a mix of the other eleven.
         race = RACES[0] if order[region] % 2 == 0 else RACES[1 + i % 11]
         faith = "fu_faith_locked"
@@ -119,7 +84,7 @@ def dense_world():
         spots += [(loc, r) for loc, r, _ in land if r == region][:DENSE_SIZE]
     areas = [a for a in dict.fromkeys(a for _, r, a in land if r in DENSE)]
     out = []
-    for i, (tag, (loc, region)) in enumerate(zip(tags(len(spots)), spots)):
+    for i, (tag, (loc, region)) in enumerate(zip(spawns.free_tags(), spots)):
         shared = DENSE[region]
         race = RACES[0] if shared else RACES[1 + i % 11]
         pops = [(t, s, race, "fu_faith_fixed") for t, s in

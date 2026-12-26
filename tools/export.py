@@ -27,33 +27,17 @@ import mapdata
 import peoples
 import spawns
 import simworld
-from paths import ROOT
+from paths import RESULTS, ROOT
 from savefile import many
-from worldread import World
+from worldread import World, bare, entries, fixed, order
 
 UNSET = -999                                    # a societal value that the country does not have
 STATUS = {"core": "core", "integrated": "integrated", "conquered": "conquered", "colonized": "colony"}
 PASSING = {"secessionists"}                     # subjects only while a civil war lasts
-PURE = "fu_"
 
 
 def folder(seed):
     return ROOT / "worlds" / str(seed) / "export"
-
-
-def bare(key):
-    """Races, faiths and gods are written without fu_, as in data/ and world.yaml."""
-    return key.removeprefix(PURE) if isinstance(key, str) else key
-
-
-def filled(database):
-    """The entries of a manager. An empty one, such as the wars of a year of peace, reads as a list."""
-    return database if isinstance(database, dict) else {}
-
-
-def fixed(stored):
-    """A number of a variable map. The save keeps it times 100,000, and one below zero as 2**64 minus it."""
-    return (stored - 2**64 if stored >= 2**63 else stored) / 100000
 
 
 def shift_date(date, years):
@@ -62,10 +46,6 @@ def shift_date(date, years):
 
 
 FIRST_DAY = "1.1.1"                        # a save leaves this date out: who has no birthday was born on it
-
-
-def order(date):
-    return tuple(map(int, date.split(".")))
 
 
 def person(char_id):
@@ -104,8 +84,7 @@ class Extract:
         settings = content.load("play")
         self.years = order(str(settings["start"]))[0] - order(self.world.date)[0]
         self.keys = self.world.keys
-        self.owned = {c: locs for c, locs in self.world.owned().items()
-                      if self.world.countries[c].get("country_type") == "Real"}
+        self.owned = self.world.real()
         self.start = {c["tag"]: c for c in simworld.load(seed)[1]}
         self.tag = self.new_tags()
         self.generations = settings["ancestors"]
@@ -136,9 +115,8 @@ class Extract:
 
     def characters(self):
         """The living at the courts of living countries, everyone who ruled these countries, and dead ancestors."""
-        every = {k: {"birth_date": FIRST_DAY} | v for k, v in filled(self.save["character_db"]["database"]).items()
-                 if isinstance(v, dict)}
-        terms = {k: v for k, v in filled(self.save["rulerterm_manager"]["database"]).items() if isinstance(v, dict)}
+        every = {k: {"birth_date": FIRST_DAY} | v for k, v in entries(self.save["character_db"]).items()}
+        terms = entries(self.save["rulerterm_manager"])
         self.terms = defaultdict(list)
         home = {k: v["country"] for k, v in every.items() if v.get("country") in self.tag and "alive_data" in v}
         for c in self.tag:
@@ -225,11 +203,10 @@ class Extract:
 
     def dynasties(self):
         self.dynasty, out = {}, {}
-        for k, v in filled(self.save["dynasty_manager"]["database"]).items():
-            if isinstance(v, dict):
-                key = f"fu_d_{k}"               # two families can have the same name
-                self.dynasty[k] = key
-                out[key] = {"name": v["name"], "home": self.place(v["home"]), "type": v.get("dynasty_name_type")}
+        for k, v in entries(self.save["dynasty_manager"]).items():
+            key = f"fu_d_{k}"               # two families can have the same name
+            self.dynasty[k] = key
+            out[key] = {"name": v["name"], "home": self.place(v["home"]), "type": v.get("dynasty_name_type")}
         return out
 
     # --- countries ------------------------------------------------------------------------------
@@ -334,8 +311,8 @@ class Extract:
 
     def unions(self):
         out = []
-        for v in filled(self.save["international_organization_manager"]["database"]).values():
-            members = [self.tag[c] for c in v["all_members"] if c in self.tag] if isinstance(v, dict) else []
+        for v in entries(self.save["international_organization_manager"]).values():
+            members = [self.tag[c] for c in v["all_members"] if c in self.tag]
             if len(members) > 1:
                 out.append({"type": v["type"], "members": members, "leader": self.tag.get(v.get("leader")),
                             "created": self.date(v["creation_date"]),
@@ -345,8 +322,8 @@ class Extract:
     def wars(self):
         """The two sides of each war that is still going on."""
         out = []
-        for w in filled(self.save["war_manager"]["database"]).values():
-            if isinstance(w, dict) and w.get("previous") != "yes":
+        for w in entries(self.save["war_manager"]).values():
+            if w.get("previous") != "yes":
                 sides = {"Attacker": [], "Defender": []}
                 for p in w["all"]:
                     if p.get("status") == "Active" and p["country"] in self.tag:
@@ -357,8 +334,8 @@ class Extract:
 
     def buildings(self):
         out = [[v["type"], self.tag[v["owner"]], self.place(v["location"]), v["level"]]
-               for v in filled(self.save["building_manager"]["database"]).values()
-               if isinstance(v, dict) and v.get("level") and v["owner"] in self.tag]
+               for v in entries(self.save["building_manager"]).values()
+               if v.get("level") and v["owner"] in self.tag]
         return sorted(out)
 
     # --- faiths and gods ------------------------------------------------------------------------
@@ -377,8 +354,8 @@ class Extract:
         sleeping = [f["id"] for f in simworld.load(self.seed)[0]["faiths"] if f["kind"] != "active"]
         sleeping += [k for k, f in content.load("outcasts")["faiths"].items() if f.get("dormant")]
         now, out = order(self.world.date), {}
-        for v in filled(self.save["religion_manager"]["database"]).values():
-            if isinstance(v, dict) and bare(v["key"]) in sleeping and order(str(v.get("enable", "9999.1.1"))) <= now:
+        for v in entries(self.save["religion_manager"]).values():
+            if bare(v["key"]) in sleeping and order(str(v.get("enable", "9999.1.1"))) <= now:
                 out[bare(v["key"])] = self.date(v["enable"])
         return dict(sorted(out.items()))
 
@@ -406,8 +383,7 @@ class Extract:
             "characters": characters,
             "buildings": self.buildings(),
             "roads": sorted([self.place(r["from"]), self.place(r["to"]), r["type"]] for r in roads),
-            "markets": sorted(self.place(m["center"]) for m in filled(self.save["market_manager"]["database"]).values()
-                              if isinstance(m, dict)),
+            "markets": sorted(self.place(m["center"]) for m in entries(self.save["market_manager"]).values()),
             "institutions": self.institutions(),
             "relations": self.relations(), "unions": self.unions(), "wars": self.wars(),
             "gods": self.gods(), "awake": self.awake(), "views": self.world.views()}
@@ -487,9 +463,9 @@ def check_extract(seed, data):
         if not ok:
             errors.append(text)
 
-    real = {c for c in world.owned() if world.countries[c].get("country_type") == "Real"}
+    real = world.real()
     need(len(countries) == len(real), f"{len(countries)} countries, the save has {len(real)}")
-    need(len(owned) == sum(len(v) for c, v in world.owned().items() if c in real), "other land than in the save")
+    need(len(owned) == sum(map(len, real.values())), "other land than in the save")
     size = sum(p["size"] for p in world.pops.values())
     found = sum(p[1] for v in land.values() for p in v["pops"])
     need(abs(size - found) < 0.001 * size, f"{found:.0f} thousand people, the save has {size:.0f}")
@@ -587,7 +563,6 @@ def repeats(seed, name, made):
 
 def first_save(name):
     """The save of the first days, of a run of fu_play made with --saves."""
-    from paths import RESULTS
     saves = sorted((RESULTS / name).glob("scheduled_save*.eu5"), key=lambda f: order(read(f).date))
     if not saves:
         raise SystemExit(f"{RESULTS / name} has no save of the first days")
@@ -605,7 +580,7 @@ def state(world):
     """What compare looks at. Every value is {key: something}, with tags and keys instead of numbers."""
     s, tags, out = world.save, {c: str(t) for c, t in world.tags.items()}, {}
     place = lambda i: world.keys[i - 1]
-    real = {c: tags[c] for c in world.owned() if world.countries[c].get("country_type") == "Real"}
+    real = {c: tags[c] for c in world.real()}
     land = {place(i): v for i, v in world.locations.items()}
     out["owner"] = {k: real[v["owner"]] for k, v in land.items() if v.get("owner") in real}
     for what, at in [("race", 0), ("faith", 1)]:
@@ -625,7 +600,7 @@ def state(world):
     for i in world.locations:
         for p in world.location_pops(i):
             out["literacy"][place(i), p["type"]] += p.get("literacy", 0) * p.get("size", 0) / 100
-    names = {k: v.get("first_name") for k, v in filled(s["character_db"]["database"]).items() if isinstance(v, dict)}
+    names = {k: v.get("first_name") for k, v in entries(s["character_db"]).items()}
     for what in ["advances", "laws", "reforms", "privileges", "ruler", "country faith", "capital", "values", "gold"]:
         out[what] = {}
     for c, tag in real.items():
@@ -644,10 +619,9 @@ def state(world):
     pairs = lambda kind: {frozenset((tags.get(r.get("first")), tags.get(r.get("second")))) for r in many(d.get(kind))}
     out["marriages"], out["mutual"] = pairs("royal_marriage"), pairs("scripted_mutual")
     out["unions"] = {frozenset(tags.get(m) for m in v["all_members"]) for v in
-                     filled(s["international_organization_manager"]["database"]).values()
-                     if isinstance(v, dict) and v["type"] == "union"}
-    out["wars"] = sum(isinstance(w, dict) and w.get("previous") != "yes"
-                      for w in filled(s["war_manager"]["database"]).values())
+                     entries(s["international_organization_manager"]).values()
+                     if v["type"] == "union"}
+    out["wars"] = sum(w.get("previous") != "yes" for w in entries(s["war_manager"]).values())
     return out
 
 
@@ -750,7 +724,6 @@ def main(argv=None):
     if a.cmd == "compare":
         world = read(first_save(a.name or f"play_{a.seed}"))
         errors, facts = compare(load(a.seed), state(world))
-        from paths import RESULTS
         errors += [f"{file}: {what}" for what, file in unread(RESULTS / (a.name or f"play_{a.seed}"))]
         return report(errors, f"{world.date}: {facts}")
     if a.cmd == "build":

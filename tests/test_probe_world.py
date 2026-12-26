@@ -1,6 +1,7 @@
 import pytest
 
 import build
+import mapdata
 import probe_world
 from paths import GAME_DIR
 
@@ -13,9 +14,7 @@ def test_world_is_complete_and_repeatable():
     assert len({c["tag"] for c in w}) == len({c["location"] for c in w}) == len(w)
     assert {c["lab"] for c in w} >= set(probe_world.LABS)
     assert {c["race"] for c in w} == set(probe_world.RACES)
-    known = set(probe_world.re.findall(r"^(\w+)\s*=", probe_world.read("in_game/map_data/location_templates.txt"),
-                                       probe_world.re.M))
-    assert {c["location"] for c in w} <= known
+    assert {c["location"] for c in w} <= set(mapdata.templates())
     assert probe_world.generate() == probe_world.generate()
 
 

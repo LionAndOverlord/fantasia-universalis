@@ -11,7 +11,7 @@ import sys
 import build
 import fast_ticks
 import segment
-from paths import MOD_DIR, RUN_DIR, USERDIR
+from paths import RUN_DIR, USERDIR
 
 DOCS = RUN_DIR / "docs"
 

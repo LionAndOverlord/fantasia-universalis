@@ -2,12 +2,11 @@
 
 Every function returns {path in the mod: text}. All keys begin with fu_.
 """
-import colorsys
-
 import content
 import names
 import naming
 import peoples
+from blocks import block, join, loc_file, modifiers, rgb, shade
 from rng import Rng
 from worldgen import attitude
 
@@ -16,40 +15,6 @@ ICONS = {"growth": "green", "death": "black", "elements": "blue", "paths": "brow
          "war": "red", "concord": "pink", "prosperity": "yellow", "knowledge": "white", "secrecy": "dark_blue",
          "fate": "purple", "feelings": "pink", "faith": "yellow"}
 NEVER = "9999.1.1"                                          # a dormant faith; script enables it
-
-
-def rgb(color):
-    return "rgb {{ {} {} {} }}".format(*color)
-
-
-def shade(i, n, light=0):
-    """Colour i of n, far from its neighbours in the list."""
-    hue = i * 0.618034 % 1
-    r, g, b = colorsys.hsv_to_rgb(hue, 0.45 + 0.4 * (i * 7 % n) / n, 0.45 + 0.45 * ((i * 3 + light) % n) / n)
-    return [round(255 * x) for x in (r, g, b)]
-
-
-def block(name, *lines):
-    """A script block; lines may hold blocks of their own."""
-    body = "".join("\t" + x + "\n" for line in lines for x in line.split("\n") if x.strip())
-    return f"{name} = {{\n{body}}}"
-
-
-def modifiers(name, values):
-    return block(name, *(f"{k} = {'yes' if v is True else v}" for k, v in values.items())) if values else ""
-
-
-def join(blocks):
-    return "\n".join(blocks) + "\n"
-
-
-def loc_file(name, texts):
-    """{path: text} for both languages from {key: {en, ru}}."""
-    out = {}
-    for lang, folder in [("en", "english"), ("ru", "russian")]:
-        rows = "".join(' {}: "{}"\n'.format(k, v[lang].replace('"', "'")) for k, v in texts.items())
-        out[f"main_menu/localization/{folder}/{name}_l_{folder}.yml"] = f"l_{folder}:\n{rows}"
-    return out
 
 
 # --- races --------------------------------------------------------------------------------------
