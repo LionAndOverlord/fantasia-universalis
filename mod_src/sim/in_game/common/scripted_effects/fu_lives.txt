@@ -1,0 +1,68 @@
+# The lives of countries for the log (SPEC 9.3). The game gives the tag of a dead country to a new one, so each country has a
+# number: fu_life. fu_most is the largest number of locations it ever had. An end takes both away, because a new country may
+# get the variables of the old one together with its tag. Rebels have no number until they are a country.
+# The hooks use global variables of their own: they may run in the middle of an effect that has set fu_who.
+
+# this = a country that begins now
+fu_number_country = {
+	change_global_variable = { name = fu_lives add = 1 }
+	set_variable = { name = fu_life value = global_var:fu_lives }
+	set_variable = { name = fu_most value = num_locations }
+	set_global_variable = { name = fu_life_who value = this }
+	set_global_variable = { name = fu_life_number value = global_var:fu_lives }
+	set_global_variable = { name = fu_life_people value = culture }
+	set_global_variable = { name = fu_life_faith value = religion }
+}
+
+# Once a year, root = country. One without a number was made by the game and not by fu_found_country.
+fu_follow_country = {
+	if = {
+		limit = { NOT = { has_variable = fu_life } }
+		fu_number_country = yes
+		debug_log = "FU|[GetDateString]|SPAWN|[GetGlobalVariable('fu_life_who').GetCountry.GetTag]||[GetGlobalVariable('fu_life_who').GetCountry.GetCapital.GetTag]|other [GetGlobalVariable('fu_life_number').GetValue] [GetGlobalVariable('fu_life_people').GetVariable('fu_id').GetFlagName] [GetGlobalVariable('fu_life_faith').GetVariable('fu_id').GetFlagName]"
+	}
+	if = {
+		limit = { num_locations > var:fu_most }
+		set_variable = { name = fu_most value = num_locations }
+	}
+}
+
+# this = a country that ends now
+fu_note_end = {
+	if = {
+		limit = { num_locations > var:fu_most }
+		set_variable = { name = fu_most value = num_locations }
+	}
+	set_global_variable = { name = fu_life_who value = this }
+	set_global_variable = { name = fu_life_number value = var:fu_life }
+	set_global_variable = { name = fu_life_people value = culture }
+	set_global_variable = { name = fu_life_most value = var:fu_most }
+	remove_variable = fu_life
+	remove_variable = fu_most
+}
+
+# Before an annexation: root = who annexes, scope:target = the victim. If the game calls two hooks for one end, the first counts.
+fu_end_country = {
+	if = {
+		limit = { scope:target = { has_variable = fu_life } }
+		scope:target = { fu_note_end = yes }
+		set_global_variable = { name = fu_life_by value = root }
+		if = {
+			limit = { exists = scope:target.capital }
+			set_global_variable = { name = fu_life_where value = scope:target.capital }
+			debug_log = "FU|[GetDateString]|END|[GetGlobalVariable('fu_life_who').GetCountry.GetTag]|[GetGlobalVariable('fu_life_by').GetCountry.GetTag]|[GetGlobalVariable('fu_life_where').GetLocation.GetTag]| $how$ [GetGlobalVariable('fu_life_number').GetValue] [GetGlobalVariable('fu_life_people').GetVariable('fu_id').GetFlagName] [GetGlobalVariable('fu_life_most').GetValue]"
+		}
+		else = {
+			debug_log = "FU|[GetDateString]|END|[GetGlobalVariable('fu_life_who').GetCountry.GetTag]|[GetGlobalVariable('fu_life_by').GetCountry.GetTag]|| $how$ [GetGlobalVariable('fu_life_number').GetValue] [GetGlobalVariable('fu_life_people').GetVariable('fu_id').GetFlagName] [GetGlobalVariable('fu_life_most').GetValue]"
+		}
+	}
+}
+
+# Once a year for the world: countries that lost their last land without an annexation.
+fu_end_landless = {
+	every_country_including_inactive = {
+		limit = { has_variable = fu_life num_locations = 0 }
+		fu_note_end = yes
+		debug_log = "FU|[GetDateString]|END|[GetGlobalVariable('fu_life_who').GetCountry.GetTag]|||landless [GetGlobalVariable('fu_life_number').GetValue] [GetGlobalVariable('fu_life_people').GetVariable('fu_id').GetFlagName] [GetGlobalVariable('fu_life_most').GetValue]"
+	}
+}

@@ -17,7 +17,7 @@ from worldfiles import join, loc_file
 DATE = slice(0, 3)
 TIRED = 0.96                   # each further event of the same kind counts a little less
 FOUNDING = {"start": "founded", "daughter": "daughter", "overseas": "overseas", "collapse": "heir",
-            "control": "heir"}
+            "control": "heir", "other": "founded"}
 SIMPLE = {"WAR_START": "war", "WAR_END": "victory", "CIVIL_WAR": "revolt", "COLLAPSE": "collapse", "SCHISM": "schism",
           "HERESY": "heresy", "RACE_EXTINCT": "extinct"}
 ROMAN = ["", "", "II", "III", "IV", "V", "VI", "VII", "VIII", "IX", "X", "XI", "XII", "XIII", "XIV", "XV", "XVI"]
@@ -83,8 +83,9 @@ class Teller:
         place = self.places.get(where)
         if kind == "SPAWN":
             (a, tag), (b, parent) = self.country(who, date), self.country(whom, date) if whom else (None, None)
-            names = {} if details == "start" else {"whom": b}
-            return self.entry(date, FOUNDING[details], (tag,), who=a, where=place, **names)
+            why = details.split()[0]                                # then its number, people and faith (tools/lives.py)
+            names = {"whom": b} if whom else {}
+            return self.entry(date, FOUNDING[why], (tag,), who=a, where=place, **names)
         if kind in ("WAR_START", "WAR_END"):
             (a, x), (b, y) = self.country(who, date), self.country(whom, date)
             return self.entry(date, SIMPLE[kind], (x, y), self.greatness(x, y), who=a, whom=b, **(

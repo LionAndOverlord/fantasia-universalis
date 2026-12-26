@@ -5,6 +5,7 @@ from collections import Counter
 import accept
 import content
 import eventlog
+import lives
 import mapdata
 import simscript
 from paths import RESULTS
@@ -58,13 +59,21 @@ def check_events(name, types):
         errors += [f"{land} locations are owned"] if land < 1.2 * 600 else []
         facts.append(f"{grew} countries settled land, {land} locations owned in {last.date}")
     if "COLLAPSE" in types:
-        born = Counter(e.whom for e in events if e.type == "SPAWN" and e.details == "collapse")
+        born = Counter(e.whom for e in events if e.type == "SPAWN" and e.details.split()[0] == "collapse")
         fell = {e.who for e in of["COLLAPSE"]}
         errors += [] if fell & set(born) else ["no country was born in a collapse"]
         small, large = collapse_rates(name, events)
         errors += [f"large countries collapse in {large:.0%} of cases, small ones in {small:.0%}"] if large <= small else []
         facts.append(f"{large:.0%} of the larger half collapsed, {small:.0%} of the smaller")
         facts.append(f"{sum(born.values())} countries born in collapses")
+    if "END" in types:
+        found = lives.countries(events)
+        now = lives.living(found)
+        real = {last.tags[c] for c in last.owned() if last.countries[c].get("country_type") == "Real"}
+        errors += [f"{len(real - set(now))} countries of the save have no life in the log: {sorted(real - set(now))[:5]}"] if real - set(now) else []
+        errors += [f"{len(set(now) - real)} countries live only in the log: {sorted(set(now) - real)[:5]}"] if set(now) - real else []
+        facts.append(f"births {dict(Counter(v['why'] for v in found.values()))}")
+        facts.append(f"ends {dict(Counter(v['how'] for v in found.values() if 'ended' in v))}")
     if "DISASTER" in types:
         kinds = {e.details for e in of["DISASTER"]}
         errors += [f"never happened: {k}" for k in sorted(KINDS - kinds)]

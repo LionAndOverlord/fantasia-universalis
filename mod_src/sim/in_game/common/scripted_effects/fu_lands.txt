@@ -143,7 +143,8 @@ fu_found_country = {
 	set_global_variable = { name = fu_who value = scope:fu_heir }
 	set_global_variable = { name = fu_whom value = root }
 	set_global_variable = { name = fu_where value = scope:fu_seat }
-	debug_log = "FU|[GetDateString]|SPAWN|[GetGlobalVariable('fu_who').GetCountry.GetTag]|[GetGlobalVariable('fu_whom').GetCountry.GetTag]|[GetGlobalVariable('fu_where').GetLocation.GetTag]| $why$"
+	scope:fu_heir = { fu_number_country = yes }
+	debug_log = "FU|[GetDateString]|SPAWN|[GetGlobalVariable('fu_who').GetCountry.GetTag]|[GetGlobalVariable('fu_whom').GetCountry.GetTag]|[GetGlobalVariable('fu_where').GetLocation.GetTag]| $why$ [GetGlobalVariable('fu_life_number').GetValue] [GetGlobalVariable('fu_life_people').GetVariable('fu_id').GetFlagName] [GetGlobalVariable('fu_life_faith').GetVariable('fu_id').GetFlagName]"
 }
 
 # --- collapses and civil wars: root = country ---

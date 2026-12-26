@@ -22,6 +22,7 @@ from pathlib import Path
 
 import content
 import history
+import lives
 import mapdata
 import peoples
 import spawns
@@ -430,6 +431,13 @@ def extract(seed, name=None):
     if bad:
         raise SystemExit(f"{len(bad)} lines of the log cannot be read, the first: {bad[0]}")
     data["events"] = [[*e.date, e.type, e.who, e.whom, e.where, e.details] for e in events]
+    data["lives"] = lives.countries(events)
+    living = lives.living(data["lives"])
+    for c in data["countries"].values():
+        if c["old_tag"] in living:
+            c["life"] = living[c["old_tag"]]
+    homes = {f"{peoples.race_of(k)}_{peoples.number_of(k)}": v for k, v in peoples.first_homes(simworld.load(seed)[1]).items()}
+    data["peoples"] = lives.peoples(events, homes)
     return data
 
 
@@ -466,6 +474,11 @@ def check_extract(seed, data):
     found = sum(p[1] for v in land.values() for p in v["pops"])
     need(abs(size - found) < 0.001 * size, f"{found:.0f} thousand people, the save has {size:.0f}")
     need(set(countries) == {v["owner"] for v in owned.values()}, "countries without land or land without a country")
+    if data["lives"]:                               # a log from before the numbers has none
+        without = [t for t, c in countries.items() if "life" not in c]
+        need(not without, f"{len(without)} countries without a life in the log: {without[:5]}")
+        gone = set(lives.living(data["lives"])) - {c["old_tag"] for c in countries.values()}
+        need(not gone, f"{len(gone)} countries live in the log and not in the save: {sorted(gone)[:5]}")
     starts = {c["tag"] for c in simworld.load(seed)[1]}
     faiths = {f["id"]: f["kind"] for f in simworld.load(seed)[0]["faiths"]} | dict.fromkeys(
         content.load("outcasts")["faiths"], "active")
