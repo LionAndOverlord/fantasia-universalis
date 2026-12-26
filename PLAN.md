@@ -415,7 +415,7 @@ Decided by the author on 25.12.2026: the history runs from year 1 to 1337, and c
   - **Extraterritorial countries** **[P]**: a few leagues, banks and orders in the richest market towns and in the places of a faith.
   - **Army based countries** **[P]**: a few hordes without a home, best the remains of a large country that fell in the last century of the history.
   - **Slaves.** The views of the gods are ready (SPEC 4.6, `data/slavery.yaml`), not checked in the game. Still to do: the first slaves of 1337, in countries that may keep them.
-  - **Slaves and peoples**, to be decided with the author, whose idea is to give the habit to some peoples at random. **[P]** About one people in eight, drawn from the seed of the world, never one whose main faith forbids slavery; more likely for a people that has won many wars. The bonus belongs to the culture, so the player sees which neighbour comes for captives.
+  - **Slaves and peoples** (author, 27.12.2026): about one people in eight has the habit of taking slaves. It is drawn at random from the seed of the world, never for a people whose main faith forbids slavery, and more often for a people that has won many wars. The bonus belongs to the culture, so the player sees which neighbour comes for captives.
   - Result: the world of 1337 has all four kinds; the numbers and the speed of the game are measured; after 10 years most of them still exist, and the AI does not leave them idle.
   - Verify: `python tools/validate.py kinds --seed 1`
 
