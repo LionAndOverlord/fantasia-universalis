@@ -2,8 +2,8 @@
 # Cultures cannot be made in a running game, so each race has a number of prepared ones, its slots: fu_orc_1, fu_orc_2 ...
 
 in_year_1: 60                   # peoples of all races together that live in year 1, shared out by the share of the race
-spare: 2                        # empty slots for each people of year 1; a people that dies out frees its slot
-least_slots: 6                  # of a race, however small
+spare: 10                       # empty slots for each people of year 1; the game carries 2,087 cultures of its own
+least_slots: 20                 # of a race, however small
 one_people: [undead]            # races that are a single people: whoever joins them forgets where they came from
 
 # How people take the culture of their country. The game adds all bonuses up as percentages of one speed. A shared race

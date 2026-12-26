@@ -73,7 +73,7 @@ def race_files():
         groups.append(block(peoples.group(key), modifiers("country_modifier", race["modifiers"])))
         for n in range(1, peoples.slots()[key] + 1):
             cultures.append(block(peoples.key(key, n), f"language = fu_{key}_language",
-                                  f"color = {rgb(shade(i + 1 + len(races) * n, len(races) * 20))}",
+                                  f"color = {rgb(shade(i + 1 + len(races) * n, sum(peoples.slots().values())))}",
                                   f"tags = {{ {' '.join(race['look'])} }}", f"culture_groups = {{ {peoples.group(key)} }}",
                                   "" if race["share"] and n <= peoples.in_year_1()[key] else "suppress_no_pops_error = yes"))
             # The real names come after the history, from what happened to the people (stage 5.7c).
