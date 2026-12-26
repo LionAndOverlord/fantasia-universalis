@@ -7,9 +7,15 @@ Ideas the author wants to come back to. Ideas that wait for a stage are at the e
   - **A faith of its own.** The god gets a new religion and people move to it. The faith has to be prepared by the generator, like the successors of a schism. Test first: a faith whose only god also belongs to another active faith.
   - Why it is wanted: about half of the pantheons have a single god able to lead, so no god can split off from them.
 - [ ] **How the gods behave** (for 6.3 and 6.6). Refusals, bargains, acting unasked, temper by aspects. **[P]** Three plain lines for each god: which deeds it counts, what it remembers and for how long, and what it takes instead of favour.
-- [ ] **Descriptions of the gods.** The author wants them clear and built from the aspects. **[P]** One short phrase about a habit for each of the 114 aspects, with the image of its demand in `data/demands.yaml`; the description of a god puts two or three together.
-  - They also show the ties of the god (author, 26.12.2026): spouses and former spouses, relatives, friends, betrayals, quarrels over a shared aspect. Example: "Namilia, wife of Vornan, with whom she cannot share Useful emptiness". The ties are in `world.yaml`, but only `report.md` shows them now; the game gets the numbers alone.
+- [ ] **Descriptions of the gods.** The author wants them clear and built from the aspects.
+  - Not a phrase for each aspect put side by side: that repeats itself, and four gods of world 1 share one aspect. A language model writes them for each world (author, 26.12.2026).
+  - How **[P]**: once, after the history and before the build, all gods in one request, with their aspects, demands, ties and the numbers of the relations. The texts lie in the folder of the world, so the author can correct them. Without a text the list of aspects stays, as now.
+  - Tone after the author's samples: calm and mythical, three or four sentences. One image holds the main aspects together, then what the followers do. Not every aspect has to appear.
+    - "Орвуна. Верховная богиня мироздания, которой подчиняется ход мира. Порой, она лично провожает смертных в царство мертвых, когда приходит их час. Но для встречи с ней не нужно ждать смерти: достаточно закрыть глаза и уснуть."
+    - "Нарела. Богиня естественного порядка вещей, которая в видениях принимает множество обликов. Она изменчива, как сама природа. Весной ее последователи сеют урожай пшеницы, долгими зимними вечерами пожинают урожай обид." Not finished: revenge, death and her friendship with Orvuna.
+  - They also show the ties of the god (author, 26.12.2026): spouses and former spouses, relatives, friends, betrayals, quarrels over a shared aspect. The ties are in `world.yaml`, but only `report.md` shows them now; the game gets the numbers alone.
   - The history changes the numbers and not the ties, so the text must not call two gods good friends when they have become enemies **[P]**.
+- [ ] **What two aspects of a god give together** (author's ideas, 26.12.2026). Death and dreams: the followers want to die of old age in their own bed and not on a battlefield; a curse that takes sleep from an enemy ruler, who dies after a week.
 - [ ] **Other events between gods** (for M7), besides quarrels over the wars of their followers.
 - [ ] **Magical weather for play:** kinds with a name and a choice for the ruler. Plain good and bad years of the history are stage 5.7.
 - [ ] **More goods** from the list of ideas, besides those already in the game.
