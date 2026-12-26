@@ -191,11 +191,19 @@ fu_crown_women = {
 			religion = root.religion
 			age = { 20 35 }
 			female = yes
-			save_scope_as = fu_newcomer
+		}
+	}
+	# A regency without an heir would last for ever.
+	if = {
+		limit = { has_ruler = no has_heir = no }
+		clear_saved_scope = fu_queen
+		random_character = {
+			limit = { is_alive = yes is_female = yes is_adult = yes }
+			save_scope_as = fu_queen
 		}
 		if = {
-			limit = { has_ruler = no has_heir = no }			# a regency without an heir would last for ever
-			set_new_ruler = scope:fu_newcomer
+			limit = { exists = scope:fu_queen }
+			set_new_ruler = scope:fu_queen
 			fu_log_custom = { what = queen }
 		}
 	}
