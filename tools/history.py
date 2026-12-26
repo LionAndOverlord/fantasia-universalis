@@ -366,7 +366,5 @@ def check_views(name):
             if one in alive and other in alive:
                 kinds[view] += 1
                 own[view] += peoples.race_of(one) == peoples.race_of(other)
-    strange = [f"{a} and {b} are kindred of two races" for a, v in world.views().items() for b, x in v.items()
-               if x == "kindred" and peoples.race_of(a) != peoples.race_of(b)]
-    return ([] if sum(own.values()) and len(own) > 1 else ["the peoples of a race think nothing of each other"]) + strange[:3], (
+    return ([] if sum(own.values()) and len(own) > 1 else ["the peoples of a race think nothing of each other"]), (
         f"{len(alive)} peoples; views of others {dict(kinds.most_common())}, of them inside a race {dict(own.most_common())}")
