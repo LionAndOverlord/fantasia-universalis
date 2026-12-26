@@ -369,14 +369,15 @@ Decided by the author on 25.12.2026: the history lasts 1000 years, and countries
   - **State on 26.12.2026.** The dictionary and the generator are ready, and the names, adjectives and reasons are in `fu_play`. Still to do: the adjectives of pantheons and outcast faiths, the check in the game. The phrases for the aspects may also help with the descriptions of the gods (`TODO.md`).
   - Result: every faith, pantheon, heresy and outcast faith of a world has a name of its own and an adjective stem in Russian; the author reads the list of world 1 and approves it.
   - Verify: `python tools/validate.py names --seed 1`
-- [ ] **5.7e 🎮 Gods remember the dead**
+- [x] **5.7e 🎮 Gods remember the dead**
   - Decided by the author on 26.12.2026: wars spoil the relations of two gods by the losses and not by the fact of a war; old wars are forgotten, recent ones weigh much. Two empires that fought a great war ten years before the start leave gods who dislike each other, and so do the followers of these gods in other countries.
   - Until then a war takes 0.1 and 0.2 (`war_anger`). With 1 and 2 the mean relation fell from +3 to -53 in 1337 years.
   - How, with numbers agreed by the author on 26.12.2026: after each battle the god of the dead blames the god of the other side, 4 points for a thousand dead, and the sum for a pair nears 80 more and more slowly. Half of it is forgotten in 20 years, and the relation returns by as much. Quarrels without a war are forgotten too, by half in 100 years; without that chance alone brings pairs to -100.
   - Counted outside the game on the battles of the years 1 to 230: 30 thousand dead of one side give -62, after ten years -44, after fifty -11. The relations of year 1337 would have a mean of about -7, about 24 of 182 at -40 or lower and none at -100. Of the 5 pantheons that can be torn by a quarrel, 4 reach the limit of a schism at some time. The patrons were unknown for 4 battles in 10, so the real numbers are higher.
   - The followers elsewhere need no rule of their own: the export already makes the opinions of faiths from the relations of their head gods in the last year. During the history the opinions stay as in year 1.
   - Result: after 200 years the pairs with the most dead in the last decades are the worst ones, and schisms are about as frequent as before.
-  - Verify: `python tools/validate.py events GOD_REL`
+  - Checked on 26.12.2026 in a run of the years 1 to 201: 3681 grudges from battles, and the save agrees with a recount of the log. Mean -6, 20 of 182 relations at -40 or lower, 7 at -60, none at -100. Of the eight pairs with the most dead in the last 30 years six are among the worst 22 of 182, the first two in places 2 and 3. One schism and two heresies, against two and one in the run before; that is within chance.
+  - Verify: `python tools/validate.py events GOD_REL --name RUN`
 - [ ] **5.7f Good and bad years only in the history**
   - Decided by the author on 26.12.2026, see 5.7. It changes only `fu_play`, so it does not have to be ready before 5.9.
   - Result: `fu_play` has no good and bad years of `data/years.yaml`, `fu_sim` has them as before.
