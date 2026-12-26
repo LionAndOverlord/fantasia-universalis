@@ -1,0 +1,441 @@
+# Words for the names of countries and peoples, in English and Russian. Every Russian form is written out, not guessed from another one.
+#
+# How two words meet
+#   A hyphen shows the side on which a word is joined: "Море-" and "-полье" make "Мореполье", "Under-" and "Crag"
+#   make "Undercrag". Without a hyphen English puts a space: "Sea Field".
+#   Russian has two ways to join a front word and a landform:
+#     joined: front "ru" + landform "ru"           Дальнеполье. Always tried first.
+#     apart:  front "apart" + landform "word"      Белое Озеро. For a bad seam, or when the joined name is taken.
+#   A seam is bad when the same letter meets itself (Бело + озерье). A front word without "apart" is then not used.
+#   If two countries want the same adjective, the second one takes the front word too: дальнеозёрск-, not озёрск-.
+#   Numbers from two up take the English plural "many"; a landform without "many" cannot be counted.
+#
+# Cases and gender
+#   gender: m, f, n, or pl for a word that has only a plural. The gender of a name is that of its landform.
+#   Joined landforms are neuter and decline by rule: -ье, -ья, -ью, -ье, -ьем, -ье. "cases" is there if one does not.
+#   Six cases are in the order nominative, genitive, dative, accusative, instrumental, prepositional.
+#   "apart" holds the forms for m, f, n, pl. All nouns here are inanimate, so the accusative of m and pl is the nominative.
+#   Made-up words: masculine on a consonant, feminine on -ия.
+#
+# Adjectives
+#   stem: without the ending, on -ск or -цк; the game adds -ий, -ая, -ое, -ие. A joined name is front "ru" + "stem".
+#   A name apart takes the last word only, "word_stem" if there is one, otherwise "stem". English: the name itself.
+#
+# when: with the keys of the game's map, as in data/lifestyles.yaml (goods: raw goods). What the land must have. All keys must hold, one value of each is enough. A list means that one of them is enough.
+# needs: what the map data does not tell yet: river, lake or spring.
+# for: what a word without a condition is for:
+#   first     the first country on its land          count     so many of these landforms
+#   under     below this landform, or in its ruins   over      on the far side of it
+#   beside    next to it                             between   between two of them
+#   young, old, small, large                         compared with the parent or the neighbours
+#   near, far, upper, lower, north, south, east, west   where a daughter lies, seen from its parent
+#   colony    a daughter over the sea
+# with, not_with: the only partners of a word, or those that it must not meet.
+
+landforms:
+  # Open land
+  - {id: field, en: Field, many: Fields, ru: -полье, stem: польск, gender: n, when: {vegetation: [farmland]},
+     word: {gender: n, cases: [Поле, Поля, Полю, Поле, Полем, Поле]}, alone: false}
+  - {id: acre, en: Acre, many: Acres, ru: -нивье, stem: нивск, gender: n, when: {vegetation: [farmland], goods: [wheat, millet, rice, maize, legumes]},
+     word: {gender: f, cases: [Нива, Нивы, Ниве, Ниву, Нивой, Ниве]}, alone: true}
+  - {id: orchard, en: Orchard, many: Orchards, ru: -садье, stem: садск, gender: n, when: {goods: [fruit, olives]},
+     word: {gender: m, cases: [Сад, Сада, Саду, Сад, Садом, Саде]}, alone: false}
+  - {id: vineyard, en: Vineyard, many: Vineyards, ru: -виноградье, stem: виноградск, gender: n, when: {goods: [wine]},
+     word: {gender: m, cases: [Виноградник, Виноградника, Винограднику, Виноградник, Виноградником, Винограднике]}, alone: false}
+  - {id: meadow, en: Meadow, many: Meadows, ru: -лужье, stem: лужск, gender: n, when: {vegetation: [grasslands], topography: [flatland, hills]},
+     word: {gender: m, cases: [Луг, Луга, Лугу, Луг, Лугом, Луге]}, alone: false}
+  - {id: grass, en: Grass, ru: -травье, stem: травск, gender: n, when: {vegetation: [grasslands]},
+     word: {gender: pl, cases: [Травы, Трав, Травам, Травы, Травами, Травах]}, alone: false}
+  - {id: steppe, en: Steppe, many: Steppes, ru: -степье, stem: степск, gender: n, when: {vegetation: [grasslands, sparse], climate: [continental, cold_semi_arid, hot_semi_arid]},
+     word: {gender: f, cases: [Степь, Степи, Степи, Степь, Степью, Степи]}, alone: true}
+  - {id: moor, en: Moor, many: Moors, ru: -пустошье, stem: пустошенск, gender: n, when: {vegetation: [sparse]},
+     word: {gender: f, cases: [Пустошь, Пустоши, Пустоши, Пустошь, Пустошью, Пустоши]}, alone: true}
+  - {id: desert, en: Desert, many: Deserts, ru: -пустынье, stem: пустынск, gender: n, when: {vegetation: [desert]},
+     word: {gender: f, cases: [Пустыня, Пустыни, Пустыне, Пустыню, Пустыней, Пустыне]}, alone: false}
+  - {id: dune, en: Dune, many: Dunes, ru: -дюнье, stem: дюнск, gender: n, when: [{vegetation: [desert]}, {goods: [sand]}],
+     word: {gender: f, cases: [Дюна, Дюны, Дюне, Дюну, Дюной, Дюне]}, alone: true}
+  - {id: snow, en: Snow, ru: -снежье, stem: снежск, gender: n, when: {climate: [arctic, subpolar]},
+     word: {gender: pl, cases: [Снега, Снегов, Снегам, Снега, Снегами, Снегах]}, alone: false}
+
+  # Woods
+  - {id: wood, en: Wood, many: Woods, ru: -лесье, stem: лесск, gender: n, when: {vegetation: [forest, woods]},
+     word: {gender: m, cases: [Лес, Леса, Лесу, Лес, Лесом, Лесе]}, alone: false}
+  - {id: pines, en: Pinewood, many: Pinewoods, ru: -борье, stem: борск, gender: n, when: {vegetation: [forest, woods], climate: [continental, subpolar, oceanic]},
+     word: {gender: m, cases: [Бор, Бора, Бору, Бор, Бором, Боре]}, alone: false}
+  - {id: grove, en: Grove, many: Groves, ru: -дубравье, stem: дубравск, gender: n, when: {vegetation: [woods]},
+     word: {gender: f, cases: [Дубрава, Дубравы, Дубраве, Дубраву, Дубравой, Дубраве]}, alone: true}
+  - {id: glade, en: Glade, many: Glades, ru: -полянье, stem: полянск, gender: n, when: {vegetation: [woods, forest]},
+     word: {gender: f, cases: [Поляна, Поляны, Поляне, Поляну, Поляной, Поляне]}, alone: true}
+  - {id: wilds, en: Wilds, ru: -дебрье, stem: дебрянск, gender: n, when: {vegetation: [jungle, forest]},
+     word: {gender: pl, cases: [Дебри, Дебрей, Дебрям, Дебри, Дебрями, Дебрях]}, alone: true}
+
+  # Heights
+  - {id: hill, en: Hill, many: Hills, ru: -холмье, stem: холмск, gender: n, when: {topography: [hills]},
+     word: {gender: m, cases: [Холм, Холма, Холму, Холм, Холмом, Холме]}, alone: false}
+  - {id: ridge, en: Ridge, many: Ridges, ru: -грядье, stem: грядск, gender: n, when: {topography: [hills, plateau]},
+     word: {gender: f, cases: [Гряда, Гряды, Гряде, Гряду, Грядой, Гряде]}, alone: true}
+  - {id: hollow, en: Hollow, many: Hollows, ru: -лощинье, stem: лощинск, gender: n, when: {topography: [hills]},
+     word: {gender: f, cases: [Лощина, Лощины, Лощине, Лощину, Лощиной, Лощине]}, alone: true}
+  - {id: valley, en: Valley, many: Valleys, ru: -долье, stem: дольск, gender: n, when: {topography: [hills, mountains]},
+     word: {gender: f, cases: [Долина, Долины, Долине, Долину, Долиной, Долине]}, word_stem: долинск, alone: false}
+  - {id: upland, en: Upland, many: Uplands, ru: -нагорье, stem: нагорск, gender: n, when: {topography: [plateau]},
+     word: {gender: n, cases: [Нагорье, Нагорья, Нагорью, Нагорье, Нагорьем, Нагорье]}, alone: true}
+  - {id: ledge, en: Ledge, many: Ledges, ru: -уступье, stem: уступск, gender: n, when: {topography: [plateau, mountains]},
+     word: {gender: m, cases: [Уступ, Уступа, Уступу, Уступ, Уступом, Уступе]}, alone: true}
+  - {id: mountain, en: Mountain, many: Mountains, ru: -горье, stem: горск, gender: n, when: {topography: [mountains]},
+     word: {gender: f, cases: [Гора, Горы, Горе, Гору, Горой, Горе]}, alone: false}
+  - {id: peak, en: Peak, many: Peaks, ru: -вершинье, stem: вершинск, gender: n, when: {topography: [mountains]},
+     word: {gender: f, cases: [Вершина, Вершины, Вершине, Вершину, Вершиной, Вершине]}, alone: true}
+  - {id: crag, en: Crag, many: Crags, ru: -скалье, stem: скальск, gender: n, when: {topography: [mountains]},
+     word: {gender: f, cases: [Скала, Скалы, Скале, Скалу, Скалой, Скале]}, alone: true}
+  - {id: gorge, en: Gorge, many: Gorges, ru: -ущелье, stem: ущельск, gender: n, when: {topography: [mountains, plateau]},
+     word: {gender: n, cases: [Ущелье, Ущелья, Ущелью, Ущелье, Ущельем, Ущелье]}, alone: true}
+  - {id: pass, en: Pass, many: Passes, ru: -перевалье, stem: перевальск, gender: n, when: {topography: [mountains]},
+     word: {gender: m, cases: [Перевал, Перевала, Перевалу, Перевал, Перевалом, Перевале]}, alone: true}
+  - {id: cavern, en: Cavern, many: Caverns, ru: -пещерье, stem: пещерск, gender: n, when: {topography: [mountains, hills]},
+     word: {gender: f, cases: [Пещера, Пещеры, Пещере, Пещеру, Пещерой, Пещере]}, alone: true}
+  - {id: stone, en: Stone, many: Stones, ru: -каменье, stem: каменск, gender: n, when: [{topography: [mountains]}, {goods: [stone, marble]}],
+     word: {gender: m, cases: [Камень, Камня, Камню, Камень, Камнем, Камне]}, alone: false}
+  - {id: lode, en: Lode, many: Lodes, ru: -рудье, stem: рудск, gender: n, when: {goods: [iron, copper, silver, goods_gold]},
+     word: {gender: m, cases: [Рудник, Рудника, Руднику, Рудник, Рудником, Руднике]}, word_stem: рудницк, alone: true,
+     with: [iron, copper, silver, gold, first, two, three, five, six, seven, new, old, near, far, upper, lower, deep]}
+  # The one joined landform that is masculine. The adjective of Железнокорень is железнокоренский.
+  - {id: root, en: -root, ru: -корень, stem: коренск, gender: m, cases: [корень, корня, корню, корень, корнем, корне],
+     when: {topography: [mountains, hills]},
+     word: {gender: m, cases: [Корень, Корня, Корню, Корень, Корнем, Корне]}, alone: false, with: [iron, copper, silver, gold, stone, black, white, deep]}
+
+  # Wet land and salt
+  - {id: mire, en: Mire, many: Mires, ru: -топье, stem: топск, gender: n, when: {topography: [wetlands]},
+     word: {gender: f, cases: [Топь, Топи, Топи, Топь, Топью, Топи]}, alone: true}
+  - {id: marsh, en: Marsh, many: Marshes, ru: -болотье, stem: болотск, gender: n, when: {topography: [wetlands]},
+     word: {gender: n, cases: [Болото, Болота, Болоту, Болото, Болотом, Болоте]}, alone: false}
+  - {id: reeds, en: Reeds, ru: -камышье, stem: камышинск, gender: n, when: {topography: [wetlands]},
+     word: {gender: pl, cases: [Камыши, Камышей, Камышам, Камыши, Камышами, Камышах]}, alone: true}
+  - {id: saltpan, en: Saltpan, many: Saltpans, ru: -солье, stem: сольск, gender: n, when: {topography: [salt_pans]},
+     word: {gender: n, cases: [Усолье, Усолья, Усолью, Усолье, Усольем, Усолье]}, word_stem: усольск, alone: true}
+
+  # Water inland
+  - {id: water, en: Water, many: Waters, ru: -водье, stem: водск, gender: n, needs: river,
+     word: {gender: pl, cases: [Воды, Вод, Водам, Воды, Водами, Водах]}, alone: false}
+  - {id: river, en: River, many: Rivers, ru: -речье, stem: реченск, gender: n, needs: river,
+     word: {gender: f, cases: [Река, Реки, Реке, Реку, Рекой, Реке]}, word_stem: реченск, alone: false}
+  - {id: ford, en: Ford, many: Fords, ru: -бродье, stem: бродск, gender: n, needs: river,
+     word: {gender: m, cases: [Брод, Брода, Броду, Брод, Бродом, Броде]}, alone: true}
+  - {id: rapids, en: Rapids, ru: -порожье, stem: порожск, gender: n, needs: river,
+     word: {gender: pl, cases: [Пороги, Порогов, Порогам, Пороги, Порогами, Порогах]}, alone: true}
+  - {id: mouth, en: Rivermouth, many: Rivermouths, ru: -устье, stem: устьинск, gender: n, needs: river, when: {coast: true},
+     word: {gender: n, cases: [Устье, Устья, Устью, Устье, Устьем, Устье]}, alone: true}
+  - {id: spring, en: Spring, many: Springs, ru: -ключье, stem: ключевск, gender: n, needs: spring,
+     word: {gender: m, cases: [Ключ, Ключа, Ключу, Ключ, Ключом, Ключе]}, alone: false}
+  - {id: lake, en: Lake, many: Lakes, ru: -озерье, stem: озёрск, gender: n, needs: lake,
+     word: {gender: n, cases: [Озеро, Озера, Озеру, Озеро, Озером, Озере]}, alone: false}
+
+  # The sea
+  - {id: shore, en: Shore, many: Shores, ru: -бережье, stem: бережск, gender: n, when: {coast: true},
+     word: {gender: m, cases: [Берег, Берега, Берегу, Берег, Берегом, Береге]}, word_stem: бережск, alone: false}
+  - {id: sea, en: Sea, many: Seas, ru: -морье, stem: морск, gender: n, when: {coast: true},
+     word: {gender: n, cases: [Море, Моря, Морю, Море, Морем, Море]}, alone: false}
+  - {id: haven, en: Haven, many: Havens, ru: -гаванье, stem: гаванск, gender: n, when: {coast: true},
+     word: {gender: f, cases: [Гавань, Гавани, Гавани, Гавань, Гаванью, Гавани]}, alone: true}
+  - {id: shoal, en: Shoal, many: Shoals, ru: -отмелье, stem: отмельск, gender: n, when: {coast: true},
+     word: {gender: f, cases: [Отмель, Отмели, Отмели, Отмель, Отмелью, Отмели]}, alone: true}
+  - {id: island, en: Island, many: Islands, ru: -островье, stem: островск, gender: n, when: {island: true},
+     word: {gender: m, cases: [Остров, Острова, Острову, Остров, Островом, Острове]}, alone: false}
+  - {id: reef, en: Reef, many: Reefs, ru: -рифье, stem: рифск, gender: n, when: {topography: [atoll]},
+     word: {gender: m, cases: [Риф, Рифа, Рифу, Риф, Рифом, Рифе]}, alone: true}
+  - {id: lagoon, en: Lagoon, many: Lagoons, ru: -лагунье, stem: лагунск, gender: n, when: {topography: [atoll]},
+     word: {gender: f, cases: [Лагуна, Лагуны, Лагуне, Лагуну, Лагуной, Лагуне]}, alone: true}
+
+front_words:
+  # What the land gives
+  - {id: iron, en: Iron, ru: Железно-, apart: [Железный, Железная, Железное, Железные], when: {goods: [iron]}}
+  - {id: copper, en: Copper, ru: Медно-, apart: [Медный, Медная, Медное, Медные], when: {goods: [copper]}}
+  - {id: silver, en: Silver, ru: Сребро-, apart: [Серебряный, Серебряная, Серебряное, Серебряные], when: {goods: [silver]}}
+  - {id: gold, en: Golden, ru: Злато-, apart: [Золотой, Золотая, Золотое, Золотые], when: {goods: [goods_gold]}}
+  - {id: coal, en: Coal, ru: Угле-, apart: [Угольный, Угольная, Угольное, Угольные], when: {goods: [coal]}}
+  - {id: stone, en: Stone, ru: Каменно-, apart: [Каменный, Каменная, Каменное, Каменные], when: {goods: [stone]}, not_with: [stone]}
+  - {id: marble, en: Marble, ru: Мраморно-, apart: [Мраморный, Мраморная, Мраморное, Мраморные], when: {goods: [marble]}}
+  - {id: clay, en: Clay, ru: Глино-, apart: [Глиняный, Глиняная, Глиняное, Глиняные], when: {goods: [clay]}}
+  - {id: salt, en: Salt, ru: Соле-, apart: [Соляной, Соляная, Соляное, Соляные], when: [{goods: [salt]}, {topography: [salt_pans]}], not_with: [saltpan]}
+  - {id: amber, en: Amber, ru: Янтарно-, apart: [Янтарный, Янтарная, Янтарное, Янтарные], when: {goods: [amber]}}
+  - {id: pearl, en: Pearl, ru: Жемчужно-, apart: [Жемчужный, Жемчужная, Жемчужное, Жемчужные], when: {goods: [pearls]}}
+  - {id: bread, en: Bread, ru: Хлебо-, apart: [Хлебный, Хлебная, Хлебное, Хлебные], when: {goods: [wheat, millet]}}
+  - {id: flax, en: Flax, ru: Льно-, apart: [Льняной, Льняная, Льняное, Льняные], when: {goods: [fiber_crops]}}
+  - {id: wine, en: Wine, ru: Вино-, apart: [Винный, Винная, Винное, Винные], when: {goods: [wine]}, not_with: [vineyard]}
+  - {id: honey, en: Honey, ru: Медо-, apart: [Медовый, Медовая, Медовое, Медовые], when: {goods: [beeswax]}}
+  - {id: pepper, en: Pepper, ru: Перечно-, apart: [Перечный, Перечная, Перечное, Перечные], when: {goods: [pepper, chili]}}
+  - {id: tea, en: Tea, ru: Чайно-, apart: [Чайный, Чайная, Чайное, Чайные], when: {goods: [tea]}}
+  - {id: coffee, en: Coffee, ru: Кофейно-, apart: [Кофейный, Кофейная, Кофейное, Кофейные], when: {goods: [coffee]}}
+  - {id: sheep, en: Sheep, ru: Овце-, apart: [Овечий, Овечья, Овечье, Овечьи], when: {goods: [wool, livestock]}}
+  - {id: horse, en: Horse, ru: Коне-, apart: [Конский, Конская, Конское, Конские], when: {goods: [horses]}}
+  - {id: deer, en: Deer, ru: Олене-, apart: [Олений, Оленья, Оленье, Оленьи], when: {goods: [wild_game]}}
+  - {id: elephant, en: Elephant, ru: Слоно-, apart: [Слоновый, Слоновая, Слоновое, Слоновые], when: {goods: [elephants, ivory]}}
+  - {id: fish, en: Fish, ru: Рыбо-, apart: [Рыбный, Рыбная, Рыбное, Рыбные], when: {goods: [fish]},
+     with: [water, river, ford, rapids, mouth, lake, shore, sea, haven, shoal, island, reef, lagoon, marsh]}
+
+  # What the land is like
+  - {id: snow, en: Snowy, ru: Снежно-, apart: [Снежный, Снежная, Снежное, Снежные], when: {climate: [arctic, subpolar]}, not_with: [snow]}
+  - {id: frost, en: Frost, ru: Морозно-, apart: [Морозный, Морозная, Морозное, Морозные], when: {climate: [arctic, subpolar]}}
+  - {id: cold, en: Cold, ru: Холодно-, apart: [Холодный, Холодная, Холодное, Холодные], when: {climate: [arctic, subpolar, cold_arid, cold_semi_arid]}}
+  - {id: winter, en: Winter, ru: Зимне-, apart: [Зимний, Зимняя, Зимнее, Зимние], when: {climate: [arctic, subpolar, continental]}}
+  - {id: dry, en: Dry, ru: Сухо-, apart: [Сухой, Сухая, Сухое, Сухие], when: {climate: [arid, cold_arid, hot_semi_arid, cold_semi_arid]}}
+  - {id: sunny, en: Sunny, ru: Солнце-, apart: [Солнечный, Солнечная, Солнечное, Солнечные], when: {climate: [mediterranean, hot_semi_arid, arid]}}
+  - {id: warm, en: Warm, ru: Тепло-, apart: [Тёплый, Тёплая, Тёплое, Тёплые], when: {climate: [subtropical, mediterranean, tropical]}}
+  - {id: rain, en: Rainy, ru: Дожде-, apart: [Дождливый, Дождливая, Дождливое, Дождливые], when: {climate: [oceanic, tropical]}}
+  - {id: mist, en: Misty, ru: Туманно-, apart: [Туманный, Туманная, Туманное, Туманные], when: {climate: [oceanic]}}
+  - {id: wind, en: Windy, ru: Ветро-, apart: [Ветреный, Ветреная, Ветреное, Ветреные], when: [{vegetation: [sparse]}, {coast: true}]}
+  - {id: sea, en: Sea, ru: Море-, apart: [Морской, Морская, Морское, Морские], when: {coast: true}, for: colony, not_with: [sea]}
+  - {id: high, en: High, ru: Высоко-, apart: [Высокий, Высокая, Высокое, Высокие], when: {topography: [mountains, plateau]}}
+  - {id: steep, en: Steep, ru: Круто-, apart: [Крутой, Крутая, Крутое, Крутые], when: {topography: [hills, mountains]}}
+  - {id: flat, en: Flat, ru: Ровно-, apart: [Ровный, Ровная, Ровное, Ровные], when: {topography: [flatland]}}
+  - {id: deep, en: Deep, ru: Глубоко-, apart: [Глубокий, Глубокая, Глубокое, Глубокие], when: {topography: [mountains, wetlands]}}
+  - {id: green, en: Green, ru: Зелено-, apart: [Зелёный, Зелёная, Зелёное, Зелёные], when: {vegetation: [forest, woods, jungle, grasslands]}}
+  - {id: motley, en: Motley, ru: Пёстро-, apart: [Пёстрый, Пёстрая, Пёстрое, Пёстрые], when: {goods: [dyes]}}
+  - {id: white, en: White, ru: Бело-, apart: [Белый, Белая, Белое, Белые], when: [{climate: [arctic, subpolar]}, {goods: [marble, salt]}]}
+  - {id: black, en: Black, ru: Черно-, apart: [Чёрный, Чёрная, Чёрное, Чёрные], when: [{vegetation: [forest]}, {topography: [wetlands]}, {goods: [coal]}]}
+  - {id: red, en: Red, ru: Красно-, apart: [Красный, Красная, Красное, Красные], when: [{vegetation: [desert]}, {goods: [copper, clay]}]}
+  - {id: grey, en: Grey, ru: Серо-, apart: [Серый, Серая, Серое, Серые], when: [{goods: [stone, lead, tin]}, {climate: [oceanic]}]}
+  - {id: blue, en: Blue, ru: Сине-, apart: [Синий, Синяя, Синее, Синие], when: [{coast: true}, {island: true}]}
+
+  # Where it lies. These four exist only joined.
+  - {id: under, en: Under-, ru: Под-, for: under}
+  - {id: over, en: Over-, ru: За-, for: over}
+  - {id: beside, en: By-, ru: При-, for: beside}
+  - {id: between, en: Mid-, ru: Меж-, for: between, not_with: [snow, grass, wilds, reeds, root]}
+
+  # Numbers. From two up they exist only joined, so that no numeral is ever declined.
+  - {id: first, en: First, ru: Перво-, apart: [Первый, Первая, Первое, Первые], for: first}
+  - {id: two, en: Two, ru: Дву-, for: count}
+  - {id: three, en: Three, ru: Трёх-, for: count}
+  - {id: four, en: Four, ru: Четырёх-, for: count}
+  - {id: five, en: Five, ru: Пяти-, for: count}
+  - {id: six, en: Six, ru: Шести-, for: count}
+  - {id: seven, en: Seven, ru: Семи-, for: count}
+
+  # Kin and neighbours
+  - {id: new, en: New, ru: Ново-, apart: [Новый, Новая, Новое, Новые], for: young}
+  - {id: old, en: Old, ru: Старо-, apart: [Старый, Старая, Старое, Старые], for: old}
+  - {id: little, en: Little, ru: Мало-, apart: [Малый, Малая, Малое, Малые], for: small}
+  - {id: great, en: Great, ru: Велико-, apart: [Великий, Великая, Великое, Великие], for: large}
+  - {id: near, en: Near, ru: Ближне-, apart: [Ближний, Ближняя, Ближнее, Ближние], for: near}
+  - {id: far, en: Far, ru: Дальне-, apart: [Дальний, Дальняя, Дальнее, Дальние], for: far}
+  - {id: upper, en: Upper, ru: Верхне-, apart: [Верхний, Верхняя, Верхнее, Верхние], for: upper}
+  - {id: lower, en: Lower, ru: Нижне-, apart: [Нижний, Нижняя, Нижнее, Нижние], for: lower}
+  - {id: north, en: Northern, ru: Северо-, apart: [Северный, Северная, Северное, Северные], for: north}
+  - {id: south, en: Southern, ru: Южно-, apart: [Южный, Южная, Южное, Южные], for: south}
+  - {id: east, en: Eastern, ru: Восточно-, apart: [Восточный, Восточная, Восточное, Восточные], for: east}
+  - {id: west, en: Western, ru: Западно-, apart: [Западный, Западная, Западное, Западные], for: west}
+
+# Words before the name of a race: Mountain Orcs, «Горные орки».
+# Russian is the plural nominative; the other cases follow by rule: Горные, Горных, Горным, Горные or Горных, Горными, Горных.
+# «Нежить» is a feminine singular: -ые becomes -ая (Горная нежить), -ие becomes -ая after г к х ж ч ш щ and -яя after
+# other letters (Тихая, Зимняя нежить).
+peoples:
+  land:
+    - {en: Plains, ru: Равнинные, when: {topography: [flatland]}}
+    - {en: Lowland, ru: Низинные, when: {topography: [flatland, wetlands]}}
+    - {en: Hill, ru: Холмовые, when: {topography: [hills]}}
+    - {en: Upland, ru: Нагорные, when: {topography: [plateau, hills]}}
+    - {en: Mountain, ru: Горные, when: {topography: [mountains]}}
+    - {en: Crag, ru: Скальные, when: {topography: [mountains]}}
+    - {en: Cave, ru: Пещерные, when: {topography: [mountains]}}
+    - {en: Marsh, ru: Болотные, when: {topography: [wetlands]}}
+    - {en: Reed, ru: Камышовые, when: {topography: [wetlands]}}
+    - {en: Reef, ru: Рифовые, when: {topography: [atoll]}}
+    - {en: Salt, ru: Соляные, when: {topography: [salt_pans]}}
+    - {en: Forest, ru: Лесные, when: {vegetation: [forest, woods]}}
+    - {en: Pine, ru: Сосновые, when: {vegetation: [forest], climate: [continental, subpolar, oceanic]}}
+    - {en: Grove, ru: Дубравные, when: {vegetation: [woods]}}
+    - {en: Steppe, ru: Степные, when: {vegetation: [grasslands, sparse], climate: [continental, cold_semi_arid, hot_semi_arid]}}
+    - {en: Meadow, ru: Луговые, when: {vegetation: [grasslands]}}
+    - {en: Heather, ru: Вересковые, when: {vegetation: [sparse]}}
+    - {en: Liana, ru: Лиановые, when: {vegetation: [jungle]}}
+    - {en: Sand, ru: Песчаные, when: {vegetation: [desert]}}
+    - {en: Dune, ru: Дюнные, when: {vegetation: [desert]}}
+    - {en: Field, ru: Полевые, when: {vegetation: [farmland]}}
+    - {en: Rain, ru: Дождевые, when: {climate: [tropical, oceanic]}}
+    - {en: Sun, ru: Солнечные, when: {climate: [mediterranean, subtropical]}}
+    - {en: Mist, ru: Туманные, when: {climate: [oceanic]}}
+    - {en: Winter, ru: Зимние, when: {climate: [continental, subpolar]}}
+    - {en: Frost, ru: Морозные, when: {climate: [subpolar, arctic]}}
+    - {en: Ice, ru: Ледяные, when: {climate: [arctic]}}
+    - {en: Dust, ru: Пыльные, when: {climate: [arid, hot_semi_arid]}}
+    - {en: Wind, ru: Ветровые, when: {climate: [cold_arid, cold_semi_arid]}}
+    - {en: Coast, ru: Прибрежные, when: {coast: true}}
+    - {en: Sea, ru: Морские, when: {coast: true}}
+    - {en: Island, ru: Островные, when: {island: true}}
+
+  lifestyles:
+    farmers:
+      - {en: Settled, ru: Оседлые}
+      - {en: Bread, ru: Хлебные}
+      - {en: Barn, ru: Амбарные}
+      - {en: Garden, ru: Огородные}
+      - {en: Well-Fed, ru: Сытые}
+    artisans:
+      - {en: Forge, ru: Кузнечные}
+      - {en: Guild, ru: Цеховые}
+      - {en: Workshop, ru: Мастеровые}
+      - {en: Handy, ru: Рукастые}
+      - {en: Sooty, ru: Закопчённые}
+    traders:
+      - {en: Market, ru: Рыночные}
+      - {en: Caravan, ru: Караванные}
+      - {en: Harbour, ru: Портовые}
+      - {en: Bargaining, ru: Торговые}
+      - {en: Passing, ru: Проезжие}
+    horde:
+      - {en: Roaming, ru: Кочевые}
+      - {en: Mounted, ru: Конные}
+      - {en: Saddle, ru: Седельные}
+      - {en: Herd, ru: Табунные}
+      - {en: Tent, ru: Шатровые}
+    warriors:
+      - {en: Battle, ru: Боевые}
+      - {en: Castle, ru: Замковые}
+      - {en: Armoured, ru: Латные}
+      - {en: Spear, ru: Копейные}
+      - {en: Oathbound, ru: Клятвенные}
+    temple:
+      - {en: Temple, ru: Храмовые}
+      - {en: Bell, ru: Колокольные}
+      - {en: Candle, ru: Свечные}
+      - {en: Devout, ru: Набожные}
+      - {en: Choir, ru: Певчие}
+    # Not a way of life of data/lifestyles.yaml: a people that lived in towns and traded.
+    towns:
+      - {en: Town, ru: Городские}
+      - {en: Sly, ru: Хитрые}
+      - {en: Shop, ru: Лавочные}
+      - {en: Shrewd, ru: Расчётливые}
+      - {en: Well-Dressed, ru: Нарядные}
+      - {en: Literate, ru: Грамотные}
+      - {en: Courteous, ru: Обходительные}
+      - {en: Licensed, ru: Патентованные}
+
+  # For any race, without a condition.
+  nicknames:
+    - {en: Early, ru: Ранние}
+    - {en: Late, ru: Поздние}
+    - {en: Punctual, ru: Пунктуальные}
+    - {en: Unhurried, ru: Неторопливые}
+    - {en: Swift, ru: Быстрые}
+    - {en: Light-Footed, ru: Легконогие}
+    - {en: Tireless, ru: Неутомимые}
+    - {en: Sleepless, ru: Бессонные}
+    - {en: Sleepy, ru: Сонные}
+    - {en: Restless, ru: Неугомонные}
+    - {en: Loud, ru: Громкие}
+    - {en: Quiet, ru: Тихие}
+    - {en: Whistling, ru: Свистящие}
+    - {en: Drumming, ru: Барабанные}
+    - {en: Taciturn, ru: Молчаливые}
+    - {en: Eloquent, ru: Красноречивые}
+    - {en: Grumbling, ru: Ворчливые}
+    - {en: Cheerful, ru: Весёлые}
+    - {en: Overcast, ru: Пасмурные}
+    - {en: Pensive, ru: Задумчивые}
+    - {en: Curious, ru: Любопытные}
+    - {en: Stubborn, ru: Упрямые}
+    - {en: Careful, ru: Осторожные}
+    - {en: Undecided, ru: Нерешительные}
+    - {en: Agreeing, ru: Согласные}
+    - {en: Dissenting, ru: Несогласные}
+    - {en: Unconvinced, ru: Неубеждённые}
+    - {en: Superstitious, ru: Суеверные}
+    - {en: Proud, ru: Гордые}
+    - {en: Modest, ru: Скромные}
+    - {en: Stern, ru: Суровые}
+    - {en: Honest, ru: Честные}
+    - {en: Free, ru: Вольные}
+    - {en: Lucky, ru: Везучие}
+    - {en: Respectable, ru: Почтенные}
+    - {en: Ordinary, ru: Обыкновенные}
+    - {en: Barefoot, ru: Босые}
+    - {en: Left-Handed, ru: Леворукие}
+    - {en: Painted, ru: Расписные}
+    - {en: Striped, ru: Полосатые}
+    - {en: Grey, ru: Серые}
+    - {en: Moon, ru: Лунные}
+    - {en: Star, ru: Звёздные}
+    - {en: Dawn, ru: Рассветные}
+    - {en: Evening, ru: Вечерние}
+    - {en: Midnight, ru: Полуночные}
+    - {en: Autumn, ru: Осенние}
+    - {en: Thursday, ru: Четверговые}
+    - {en: First, ru: Первые}
+    - {en: Second, ru: Вторые}
+    - {en: Seventh, ru: Седьмые}
+    - {en: Last, ru: Последние}
+    - {en: Other, ru: Прочие}
+    - {en: Remaining, ru: Остальные}
+    - {en: Former, ru: Бывшие}
+    - {en: Temporary, ru: Временные}
+    - {en: Approximate, ru: Приблизительные}
+    - {en: Lesser-Known, ru: Малоизвестные}
+    - {en: Unexpected, ru: Неожиданные}
+    - {en: Uninvited, ru: Незваные}
+
+# From the name of a town or of a made-up country to its adjective, like Москва, московский. The first ending that fits is
+# replaced; "" fits always. The result is a stem: Сандестов, сандестовск-, «сандестовские орки». English: the name itself.
+adjective_endings:
+  - [ия, ийск]        # Далория, далорийский
+  - [ск, ск]          # Арвалеск, арвалеский, like Смоленск, смоленский
+  - [ц, цк]           # Арваниц, арваницкий
+  - [а, ск]           # Алова, аловский
+  - [е, ск]           # Бёргомосе, бёргомосский
+  - [сс, сск]         # Бёргафосс, бёргафосский
+  - [и, ийск]         # Анкаменти, анкаментийский
+  - [л, льск]         # Аэлатил, аэлатильский
+  - ["", ск]          # Сандестов, сандестовский
+
+# Endings of made-up country words: a start of the race in data/names.yaml + one of these, without a middle.
+# None makes a word that ends like a town of any race. Russian by tools/names.py; the words end in a consonant that
+# declines well (б в д л м н п р т), or in -ия.
+country_endings:
+  human: [emar, oria, ebran, evan, olan, urin, emond, avia]
+  orc: [agan, ukan, ozor, umor, oram, ugon, ezar, azgan]
+  goblin: [at, anin, uvar, opit, igar, uzen, abur, itan]
+  dwarf: [mar, undar, emund, ovar, ogrim, olin, erin, orund]
+  halfling: [orin, amel, uvin, emia, oven, aldin, erol, ulia]
+  elf: [ithar, alen, uven, eran, avel, ilor, onia, ethin]
+  kobold: [arad, udran, ushar, ivor, akan, urim, otar, idan]
+  troll: [omar, uld, egan, imund, oden, umir, avor, uran]
+  ogre: [umbar, oldar, agat, ovan, umund, odran, ubar, emban]
+  werebeast: [erran, ivar, egor, avia, ovir, ulan, etar, obran]
+  fairy: [inel, umia, olan, evin, arel, etia, ulin, ovel]
+  vampire: [onia, evar, edor, urat, ovan, escan, avin, imor]
+  undead: [utar, emun, urat, umia, othar, epan, iram, esur]
+
+# What a splinter of a civil war puts before the name of its parent. Russian: m, f, n, pl.
+boasts:
+  - {en: Honest, ru: [Честный, Честная, Честное, Честные]}
+  - {en: "True", ru: [Истинный, Истинная, Истинное, Истинные]}
+  - {en: Real, ru: [Настоящий, Настоящая, Настоящее, Настоящие]}
+  - {en: Better, ru: [Лучший, Лучшая, Лучшее, Лучшие]}
+  - {en: Rightful, ru: [Законный, Законная, Законное, Законные]}
+  - {en: Proper, ru: [Правильный, Правильная, Правильное, Правильные]}
+  - {en: Original, ru: [Исконный, Исконная, Исконное, Исконные]}
+  - {en: United, ru: [Единый, Единая, Единое, Единые]}
+  - {en: Other, ru: [Иной, Иная, Иное, Иные]}
+  - {en: Whole, ru: [Целый, Целая, Целое, Целые]}
+  - {en: Undivided, ru: [Неделимый, Неделимая, Неделимое, Неделимые]}
+  - {en: Amicable, ru: [Дружный, Дружная, Дружное, Дружные]}
+  - {en: Loyal, ru: [Верный, Верная, Верное, Верные]}
+  - {en: Innocent, ru: [Невиновный, Невиновная, Невиновное, Невиновные]}
+  - {en: Sober, ru: [Трезвый, Трезвая, Трезвое, Трезвые]}
+
+# What no name may contain, in any case or adjective. Compare in small letters, ё as е.
+# Russian fragments are long enough not to hit innocent words: «ебр» is in «ребро», «сук» in «сукно».
+bad_fragments:
+  en: [anus, arse, bastard, bitch, bollock, cock, crap, cunt, dick, dildo, fag, fuck, genital, hitler, jizz, kike, nazi, negro,
+       nigg, orgasm, penis, piss, poop, porn, pussy, rape, rectum, retard, semen, shit, slut, turd, twat, vagin, wank, whore]
+  ru: [анал, анус, бляд, блят, вагин, выеб, гандон, гитлер, говен, говн, гондон, дерьм, доеб, долбо, дрист, дроч, дурак, еба, ебл, ебу, жоп,
+       заеб, залуп, какаш, кретин, манд, минет, мошонк, мудак, мудил, мудо, наеб, нацист, пенис, перд, педик, педо, пидар, пидор, пизд,
+       писюн, понос, порно, рейх, сикат, сикак, соси, срак, срал, срам, сран, срат, ссан, ссат, ссык, стерв, сука, суки, сучк, сучь, трах,
+       урод, фашис, хер, хуе, хуи, хуй, хуя, чмо, шлюх]
+  # Whole names that the words above could make and that are famous on Earth. A pair of words with such a name is not used;
+  # if only the joined Russian form is here, the words stay apart.
+  names:
+    en: [Black Sea, White Sea, Red Sea]
+    ru: [Белогорье, Запорожье, Подполье, Приморье, Черногорье, Западный Берег]
