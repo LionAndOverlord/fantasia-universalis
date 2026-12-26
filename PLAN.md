@@ -403,16 +403,17 @@ Decided by the author on 25.12.2026: the history runs from year 1 to 1337, and c
   - Result: after 200 years the pairs with the most dead in the last decades are the worst ones, and schisms are about as frequent as before.
   - Checked on 26.12.2026 in a run of the years 1 to 201: 3681 grudges from battles, and the save agrees with a recount of the log. Mean -6, 20 of 182 relations at -40 or lower, 7 at -60, none at -100. Of the eight pairs with the most dead in the last 30 years six are among the worst 22 of 182, the first two in places 2 and 3. One schism and two heresies, against two and one in the run before; that is within chance.
   - Verify: `python tools/validate.py events GOD_REL --name RUN`
-- [ ] **5.9 🎮 Other kinds of country, tribes and slaves in 1337**
+- [ ] **5.9 🎮 Other kinds of country, tribes and slaves**
   - Ordered by the author on 27.12.2026, before the gods. Three kinds of country that do not live by land, and tribes. The facts are in `TODO.md`.
-  - They are placed when the world is exported, not in the history **[P]**: the run of 5.10 needs nothing of them. Vanilla writes all of them into `10_countries.txt`: a society of pops has `type = pop` and `add_pops_from_locations`, the others `type = building` and `type = army`.
+  - **Slaves and tribes are part of the history itself** (author, 27.12.2026, instead of the first decision to add them at the export), so they have to be ready before the run of 5.10. A trial of about 30 years first **[P]**: tribesmen eat nothing and do not assimilate by the files of the game, and both touch rules that were tuned without them.
+  - The three other kinds of country are placed when the world is exported **[P]**. Vanilla writes all of them into `10_countries.txt`: a society of pops has `type = pop` and `add_pops_from_locations`, the others `type = building` and `type = army`.
   - **Societies of Pops** on land without an owner: one for each people that lives side by side there, with the people of these places. Many of them are tribes.
-  - **Tribes** **[P]**: part of the people on empty land and in the poorest countries become tribesmen, and some small countries get the government `tribe`. Vanilla has 20% tribesmen.
+  - **Tribes** **[P]**: in year 1 part of the people are tribesmen, most of all on empty land and in poor countries, and some small countries have the government `tribe`. They settle down with time. Vanilla has 20% tribesmen in 1337.
   - **Extraterritorial countries** **[P]**: a few leagues, banks and orders in the richest market towns and in the places of a faith.
   - **Army based countries** **[P]**: a few hordes without a home, best the remains of a large country that fell in the last century of the history.
-  - **Slaves.** The views of the gods are ready (SPEC 4.6, `data/slavery.yaml`), not checked in the game. Still to do: the first slaves of 1337, in countries that may keep them.
-  - **Slaves and peoples** (author, 27.12.2026): about one people in eight has the habit of taking slaves. It is drawn at random from the seed of the world, never for a people whose main faith forbids slavery, and more often for a people that has won many wars. The bonus belongs to the culture, so the player sees which neighbour comes for captives.
-  - Result: the world of 1337 has all four kinds; the numbers and the speed of the game are measured; after 10 years most of them still exist, and the AI does not leave them idle.
+  - **Slaves.** The views of the gods are ready (SPEC 4.6, `data/slavery.yaml`); the game starts with them without errors. Still to do: the same views in the build of the history, and a look at whether slaves appear there by themselves, from wars, raids and debts. Vanilla has 7.5% slaves in 1337.
+  - **Slaves and peoples** (author, 27.12.2026): about one people in eight has the habit of taking slaves. It is drawn at random from the seed of the world, never for a people whose main faith forbids slavery, and more often for a warlike people. If it is drawn in year 1, nobody has won a war yet, and the way of life has to stand for it **[P]**. The bonus belongs to the culture, so the player sees which neighbour comes for captives.
+  - Result: the world of 1337 has all three kinds, tribes and slaves; the numbers and the speed of the game are measured; after 10 years most of them still exist, and the AI does not leave them idle.
   - Verify: `python tools/validate.py kinds --seed 1`
 - [ ] **5.10 🎮 The history to 1337**
   - First run, 25–26.12.2026: years 1 to 1101 in 7 hours, without 5.5, 5.6 and 5.7a–5.7e. Stopped there by the author's decision; the last 236 years were left out. Year 1101 passes every limit of SPEC 9.5, after the author raised the one for countries from 1500 to 1800. Not exported.
