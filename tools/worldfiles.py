@@ -53,8 +53,11 @@ def loc_file(name, texts):
 
 # --- races --------------------------------------------------------------------------------------
 
-def race_files():
+def race_files(called=None):
+    """called: {slot of a people, such as orc_2: (name, why it is called so)} after a history (worldnames.cultures); without
+    it a people has the name of its race and a number. In Russian the game adds the ending itself: Гномск + ая культура."""
     races, generators = content.load("races")["races"], content.load("names")["races"]
+    stems = {key: r["stem"][0].upper() + r["stem"][1:] for key, r in content.load("naming_words")["races"].items()}
     texts, languages, cultures, groups = {}, [], [], []
     for i, (key, race) in enumerate(races.items()):
         rng, lists = Rng("names of", key), {}
@@ -75,10 +78,10 @@ def race_files():
             cultures.append(block(peoples.key(key, n), f"language = fu_{key}_language",
                                   f"color = {rgb(shade(i + 1 + len(races) * n, sum(peoples.slots().values())))}",
                                   f"tags = {{ {' '.join(race['look'])} }}", f"culture_groups = {{ {peoples.group(key)} }}"))
-            # The real names come after the history, from what happened to the people (stage 5.7c).
-            texts.update({peoples.key(key, n): {lang: f"{race['name'][lang]} {n}" for lang in content.LANGUAGES},
-                          f"{peoples.key(key, n)}_desc": race["desc"]})
-        texts.update({f"fu_{key}_language": race["name"], peoples.group(key): race["name"],
+            name, why = (called or {}).get(f"{key}_{n}") or ({lang: f"{race['name'][lang]} {n}" for lang in content.LANGUAGES}, None)
+            texts.update({peoples.key(key, n): name, f"{peoples.key(key, n)}_desc": {
+                lang: f"{race['desc'][lang]} {why[lang]}" if why else race["desc"][lang] for lang in content.LANGUAGES}})
+        texts.update({f"fu_{key}_language": {**race["name"], "ru": stems[key] + "ий"}, peoples.group(key): {**race["name"], "ru": stems[key]},
                       f"{peoples.group(key)}_desc": race["desc"]})
     return {"in_game/common/languages/fu_languages.txt": join(languages),
             "in_game/common/culture_groups/fu_culture_groups.txt": join(groups),

@@ -86,3 +86,17 @@ def test_few_countries_of_year_1_are_far_from_home():
     far = content.load("simulation")["rates"]["people_distance"] ** 0.5
     n = sum(mapdata.distance(land[c["location"]], land[home[of[c["tag"]]]]) > far for c in countries)
     assert 0 < n < 0.08 * len(countries)
+
+
+def test_every_slot_has_a_name_in_the_world_of_the_player():
+    """A living people is called as the generator says, an empty slot gets an invented word; no name is there twice."""
+    import worldnames
+    living = {"orc_2": {"en": "Mud Orcs", "adjective": "Mud Orcs", "stem": "грязнооркск", "reason": {"en": "Mud.", "ru": "Грязь."}}}
+    called = worldnames.cultures({"peoples": living, "countries": {}})
+    assert len(called) == sum(peoples.slots().values())
+    assert called["orc_2"] == ({"en": "Mud Orcs", "ru": "Грязнооркск"}, {"en": "Mud.", "ru": "Грязь."})
+    for lang in ("en", "ru"):
+        assert len({name[lang] for name, _ in called.values()}) == len(called)
+    assert all(name["ru"].endswith(("ск", "цк")) for name, _ in called.values())
+    text = worldfiles.race_files(called)["main_menu/localization/russian/fu_races_l_russian.yml"]
+    assert 'fu_orc_2: "Грязнооркск"' in text and "Грязь." in text

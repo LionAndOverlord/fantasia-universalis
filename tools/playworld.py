@@ -261,7 +261,7 @@ def generate(seed=1):
     faiths = {k: (worldnames.short(n), worldnames.adjective(n), n["reason"]) for k, n in named["faiths"].items()}
     adjectives = {f"{tag}_ADJ": worldnames.adjective(n) for tag, n in named["countries"].items()}
     story = chronicle.make(data, places, tags)
-    f = {**worldfiles.race_files(), **worldfiles.faith_files(world, data["awake"], faiths), **placenames.loc_files(data, places),
+    f = {**worldfiles.race_files(worldnames.cultures(named)), **worldfiles.faith_files(world, data["awake"], faiths), **placenames.loc_files(data, places),
          **chronicle.files(data, story, {tag: n["reason"] for tag, n in named["countries"].items()}),
          **worldnames.grammar({tag: named["countries"][tag] for tag in data["countries"]})}
     f["in_game/setup/countries/_default.txt"] = (       # pirates, mercenaries, dummy

@@ -394,6 +394,15 @@ def made_word(start, middle, ending):
     return {"en": en, "ru": noun_cases(ru, gender), "gender": gender, "stem": town_stem(ru)}
 
 
+def people_word(race, base):
+    """Grukan: Grukans, Груканы; Azrothan Undead."""
+    data, ru, stem = words()["races"][race], names.cyrillic(base), town_stem(names.cyrillic(base))
+    if data.get("gender") == "f":
+        return {"en": f"{base} Undead", "ru": two(adjective_cases(capital(stem) + "ая"), data["ru"]), "gender": "f", "stem": stem}
+    i = "и" if ru[-1] in "гкх" else "ы"
+    return {"en": base + "s", "ru": [ru + e for e in [i, "ов", "ам", "ов", "ами", "ах"]], "gender": "pl", "stem": stem}
+
+
 def stammers(word):
     """Grukukan, Shagagan, Thrundorund"""
     return re.search(r"(\w\w)\1|(\w{3})\w{0,2}\2", word.lower()) is not None
@@ -551,14 +560,6 @@ class Naming:
         word = r.pick(content.load("country_names")["peoples"]["lifestyles"][style])
         return self.people_adjective(one["race"], word["en"], word["ru"]), {"word": word["en"], "lifestyle": style}, style
 
-    def people_word(self, race, base):
-        """Grukan: Grukans, Груканы; Azrothan Undead."""
-        data, ru, stem = words()["races"][race], names.cyrillic(base), town_stem(names.cyrillic(base))
-        if data.get("gender") == "f":
-            return {"en": f"{base} Undead", "ru": two(adjective_cases(capital(stem) + "ая"), data["ru"]), "gender": "f", "stem": stem}
-        i = "и" if ru[-1] in "гкх" else "ы"
-        return {"en": base + "s", "ru": [ru + e for e in [i, "ов", "ам", "ов", "ами", "ах"]], "gender": "pl", "stem": stem}
-
     def people_made(self, one, r):
         race, data = one["race"], words()["races"][one["race"]]
         parts = content.load("names")["races"][race]
@@ -566,7 +567,7 @@ class Naming:
             middle = "" if attempt < 30 else r.pick(parts["middle"])
             start, ending = r.pick(parts["start"]), r.pick(data["endings"])
             base = start + middle + ending
-            name = self.people_word(race, base)
+            name = people_word(race, base)
             if self.free(name) and not stammers(base) and self.uses["start", start] < 1 + attempt // 40:
                 break
         else:
@@ -1435,7 +1436,7 @@ def rebuilt(all_names, domain, key, name):
     elif domain == "people":
         race = w.peoples[key]["race"]
         if kind == "made":
-            return [all_names.people_word(race, why["base"][0])] if why["base"][0] == why["start"] + why["end"] else []
+            return [people_word(race, why["base"][0])] if why["base"][0] == why["start"] + why["end"] else []
         if kind == "town":
             town = w.places[why["town"]]["name"]
             return [all_names.people_adjective(race, town["en"], capital(town_stem(town["ru"])) + "ие", town_stem(town["ru"]))]

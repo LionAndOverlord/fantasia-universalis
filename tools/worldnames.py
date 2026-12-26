@@ -12,7 +12,9 @@ from pathlib import Path
 
 import content
 import naming
+import peoples
 import vanilla
+from rng import Rng
 from worldfiles import block, join
 
 GRAMMAR = "in_game/common/customizable_localization/ru_EU5_custom_loc.txt"
@@ -63,6 +65,23 @@ def short(name):
 def adjective(name):
     """The game adds the Russian ending itself: Шведск."""
     return {"en": name["adjective"], "ru": naming.capital(name["stem"])}
+
+
+def cultures(named):
+    """{slot: (name, reason)} for worldfiles.race_files. A slot without a living people gets an invented word and no reason."""
+    out = {slot: (adjective(n), n["reason"]) for slot, n in named["peoples"].items()}
+    taken = {text.lower() for kind in ("countries", "peoples") for n in named[kind].values() for text in (n["en"], n["stem"])}
+    for race, count in peoples.slots().items():
+        rng, parts = Rng("spare peoples of", race), content.load("names")["races"][race]
+        endings = naming.words()["races"][race]["endings"]
+        for slot in (f"{race}_{n}" for n in range(1, count + 1)):
+            while slot not in out:
+                base = rng.pick(parts["start"]) + rng.pick(["", *parts["middle"]]) + rng.pick(endings)
+                name = naming.people_word(race, base)
+                if not naming.stammers(base) and not {name["en"].lower(), name["stem"].lower()} & taken:
+                    taken |= {name["en"].lower(), name["stem"].lower()}
+                    out[slot] = ({"en": name["en"], "ru": naming.capital(name["stem"])}, None)
+    return out
 
 
 # --- Russian --------------------------------------------------------------------------------------
