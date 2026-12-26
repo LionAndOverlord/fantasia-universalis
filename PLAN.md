@@ -257,7 +257,7 @@ Decided by the author on 25.12.2026: the history lasts 1000 years, and countries
     - the age of iron: for some decades war is cheap on one continent and dear on another;
     - the league of the small: tiny countries hold together against a big one;
     - the slow country: collapses and disasters spare one country for 200 years.
-  - **The idle throne needs a condition too** (author, 26.12.2026): like the other collapses, it happens only while the ten richest countries hold too much of the tax base of the world. Not in the code yet, needed before 5.9.
+  - **The idle throne needs a condition too** (author, 26.12.2026): like the other collapses, it happens only while the ten richest countries hold too much of the tax base of the world. In the code since 26.12.2026; it takes one of these ten **[P]**. In the years 1 to 233 the ten held 9% to 17%, against the limit of 30%, so neither this nor the other two collapses can happen at such numbers.
   - **Bonuses that make regions differ** (author, 26.12.2026): back in this stage, they were lost when it was rewritten. Short and strong bonuses strike random countries, regions, kinds of land or goods: for raw goods, crafts and cheaper buildings. Only in the history. Not in the code yet, needed before 5.9; the kinds and numbers are open **[P]**.
   - More kinds may come from the brainstorm of random events. Each kind has its own line in the log. The chronicle tells what happened, not why.
   - Result: with and without upheavals, one run each of the same length: number and size of countries, the largest empty areas, enclaves, differences between regions in people, towns and development. No kind wipes out the world or lets one country take it.

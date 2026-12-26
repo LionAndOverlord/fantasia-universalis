@@ -257,11 +257,17 @@ fu_union = {
 }
 
 # A huge country grows rich around the capital and rots at the edge. The edge leaves it piece by piece (fu_fates).
+# Like the other collapses it strikes only one of a few that hold too much (fu_weigh_powers).
 fu_idle_throne = {
-	fu_choose_country = { from = 25 to = 100000 }
+	random_country = {
+		limit = { is_real_country = yes is_subject = no has_variable = fu_giant num_locations >= 25 NOT = { has_variable = fu_chosen } }
+		save_scope_as = fu_owner
+		capital = { save_scope_as = fu_site }
+	}
 	if = {
 		limit = { exists = scope:fu_owner }
 		scope:fu_owner = {
+			set_variable = { name = fu_chosen value = yes years = 30 }
 			set_variable = { name = fu_throne value = yes years = 60 }
 			add_country_modifier = { modifier = fu_up_throne years = 60 mode = replace }
 			every_owned_location = {

@@ -242,7 +242,7 @@ def test_dice_break_only_the_mightiest():
     """Countries break where they lose their reach; chance alone may only strike one of a few that hold too much."""
     dice = effect("fu_break_up")
     assert dice.count("has_variable = fu_giant") == dice.count("random = {") == 2
-    assert "has_variable = fu_giant" in effect("fu_shatter")
+    assert "has_variable = fu_giant" in effect("fu_shatter") and "has_variable = fu_giant" in effect("fu_idle_throne")
     assert "has_variable = fu_giant } fu_fall_apart" in effect("fu_fates")
     assert "fu_top_share > fu_top_limit" in effect("fu_weigh_powers")
 
