@@ -9,30 +9,30 @@ fu_note_rank = {
 		set_global_variable = { name = fu_rank_where value = this }
 		if = {
 			limit = { location_rank = location_rank:rural_settlement }
-			fu_rank_line = { what = village way = down }
+			fu_rank_line = { what = village_down }
 		}
 		else_if = {
 			limit = { location_rank = location_rank:town scope:old_rank = location_rank:rural_settlement }
-			fu_rank_line = { what = town way = up }
+			fu_rank_line = { what = town_up }
 		}
 		else_if = {
 			limit = { location_rank = location_rank:town }
-			fu_rank_line = { what = town way = down }
+			fu_rank_line = { what = town_down }
 		}
 		else_if = {
 			limit = { location_rank = location_rank:city scope:old_rank = location_rank:megalopolis }
-			fu_rank_line = { what = city way = down }
+			fu_rank_line = { what = city_down }
 		}
 		else_if = {
 			limit = { location_rank = location_rank:city }
-			fu_rank_line = { what = city way = up }
+			fu_rank_line = { what = city_up }
 		}
-		else = { fu_rank_line = { what = megalopolis way = up } }
+		else = { fu_rank_line = { what = megalopolis_up } }
 	}
 }
 
 fu_rank_line = {
-	debug_log = "FU|[GetDateString]|RANK|[GetGlobalVariable('fu_rank_who').GetCountry.GetTag]||[GetGlobalVariable('fu_rank_where').GetLocation.GetTag]| $what$ $way$"
+	debug_log = "FU|[GetDateString]|RANK|[GetGlobalVariable('fu_rank_who').GetCountry.GetTag]||[GetGlobalVariable('fu_rank_where').GetLocation.GetTag]| $what$"
 }
 
 # scope:location, scope:winner = the new owner, scope:loser = the old one
