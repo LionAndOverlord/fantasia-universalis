@@ -92,6 +92,8 @@ def test_other_things_stay(monkeypatch):
                                            drop=["change_culture"])
     assert rewrite(monkeypatch, "x = { a = b }", disable={"in_game/common/decisions/test.txt": ["x"]}) == \
         "x = {potential = { always = no } a = b }"
+    assert rewrite(monkeypatch, "x = { trigger = { a = b } }", "on_action",
+                   disable={"in_game/common/on_action/test.txt": ["x"]}) == "x = { trigger = { always = no a = b } }"
 
 
 @pytest.fixture(scope="module")

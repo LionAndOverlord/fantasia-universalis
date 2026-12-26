@@ -44,6 +44,11 @@ def bare(key):
     return key.removeprefix(PURE) if isinstance(key, str) else key
 
 
+def fixed(stored):
+    """A number of a variable map. The save keeps it times 100,000, and one below zero as 2**64 minus it."""
+    return (stored - 2**64 if stored >= 2**63 else stored) / 100000
+
+
 def shift_date(date, years):
     y, m, d = map(int, str(date).split("."))
     return f"{y + years}.{m}.{d}"
@@ -339,7 +344,7 @@ class Extract:
 
     def gods(self):
         """Power, yearly income, and what each god thinks of the others by now."""
-        maps = {m["name"]: {bare(x["key"]["object"]): x["value"].get("identity", 0) / 100000 for x in m["list"]
+        maps = {m["name"]: {bare(x["key"]["object"]): fixed(x["value"].get("identity", 0)) for x in m["list"]
                             if x["value"].get("type") == "value"}
                 for m in self.save["variables"].get("map_data", [])}
         return {g: {"power": power, "income": maps["fu_income"].get(g, 0),
@@ -479,6 +484,8 @@ def check_extract(seed, data):
         seen.add(k)
     need(set(data["gods"]) == gods and all(len(g["relations"]) == len(gods) - 1 for g in data["gods"].values()),
          "gods or their relations are missing")
+    need(all(-100 <= r <= 100 for g in data["gods"].values() for r in g["relations"].values()),
+         "an opinion of a god is outside -100 to 100")
     start = order(str(content.load("play")["start"]))
     latest = max(order(p["born"]) for p in people.values())
     need(latest <= start, f"somebody is born on {latest}")

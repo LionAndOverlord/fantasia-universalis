@@ -30,7 +30,10 @@ def check_map(land, made, include_new=False):
     assert made.keys() == land.keys()
     expected = Counter(p["goods"] for p in land.values())
     if include_new:
-        expected.update(mammoths=40, fur=-20, wild_game=-20)
+        for g, rule in data["goods"].items():
+            if rule.get("new"):
+                expected.update({g: sum(rule["take_from"].values())})
+                expected.subtract(rule["take_from"])
     assert Counter(made.values()) == expected
     regions = defaultdict(list)
     for k, p in land.items():
@@ -132,9 +135,10 @@ def test_rules():
     data = content.load("raw_goods")
     rules = data["goods"]
     assert set(data["food"]) <= rules.keys()
-    assert {g for g, r in rules.items() if r.get("new")} == {"mammoths"}
-    assert len(rules) == 54 and sum(r.get("count", 0) for r in rules.values()) == 20893
-    assert {g for g, r in rules.items() if "only" in r or "exclude" in r} == {"lumber", "mammoths", "elephants"}
+    assert {g for g, r in rules.items() if r.get("new")} == {"mammoths", "grief_silk", "gaitwood"}
+    assert len(rules) == 56 and sum(r.get("count", 0) for r in rules.values()) == 20893
+    assert {g for g, r in rules.items() if "only" in r or "exclude" in r} == {
+        "lumber", "mammoths", "elephants", "grief_silk", "gaitwood"}
     assert set(rules["elephants"]["exclude"]["climate"]) == {"arctic", "subpolar", "cold_arid", "cold_semi_arid"}
     soft = {g for g, r in rules.items() if "prefer" in r or "avoid" in r}
     assert soft == set("wheat millet rice maize potato livestock wool horses olives beeswax wine "
@@ -256,7 +260,7 @@ def check_world(land, include_new):
         assert climates["mammoths"] <= cold
         assert climates["elephants"].isdisjoint(cold)
         assert climates["ivory"] & cold and climates["ivory"] & hot
-        assert len(set(made.values())) == (54 if include_new else 53)
+        assert len(set(made.values())) == (56 if include_new else 53)
 
 
 @pytest.mark.parametrize("include_new", [False, True])

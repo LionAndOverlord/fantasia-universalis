@@ -60,7 +60,7 @@ def run(name, mods, months, saves="", load=None, interval=60.0, limit_s=6 * 3600
             game.stop(pid)
             state = "stopped: time limit"
             break
-    if watch_run.close_reporters() or state == "exited" and started is None and not list(LOGS.glob("gametimer*")):
+    if watch_run.close_reporters() or not load and state == "exited" and started is None and not list(LOGS.glob("gametimer*")):
         state = "crashed"                       # the game can be gone before its crash window is seen
     end = time.time() + 30
     while game.alive(pid) and state != "running" and time.time() < end:

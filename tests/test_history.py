@@ -3,12 +3,15 @@ import pytest
 
 import eventlog
 import history
+import simscript
 from eventlog import Event
 
 
 def test_projection():
     assert history.project(50, 10, 100, 20, 150) == pytest.approx(40)
     assert history.project(50, 10, 100, 10) == pytest.approx(10)
+    end = simscript.calendar()[1]
+    assert history.project(end - 200, 10, end - 100, 20) == pytest.approx(40)
     assert history.project(1, 0, 100, 5) == 0
 
 
@@ -37,11 +40,13 @@ def test_collapse_rates_compare_the_halves(monkeypatch):
 
 def test_technology_goes_on_at_the_pace_of_the_later_half(monkeypatch):
     import accept
-    saves = {1: accept.Facts(year=1, tech=0), 51: accept.Facts(year=51, tech=1), 101: accept.Facts(year=101, tech=4)}
+    end = simscript.calendar()[1]
+    known = {end - 200: 0, end - 150: 10, end - 100: 35}
+    saves = {y: accept.Facts(year=y, tech=n) for y, n in known.items()}
     monkeypatch.setattr(history, "saves", lambda name: list(saves))
     monkeypatch.setattr(history, "World", lambda file: file)
     monkeypatch.setattr(accept, "measure", saves.get)
-    assert history.check_tech("x")[0] == []
-    saves[101] = accept.Facts(year=101, tech=2, late_tech=["banking"])
+    assert history.check_tech("x")[0] == []                     # half an advance a year; the open ones are soon used up
+    saves[end - 100] = accept.Facts(year=end - 100, tech=15, late_tech=["banking"])
     errors, _ = history.check_tech("x")
-    assert errors[0] == "later ages: ['banking']" and "26.7 advances in 1337" in errors[1]
+    assert errors[0] == "later ages: ['banking']" and f"25.0 advances in {end}" in errors[1]

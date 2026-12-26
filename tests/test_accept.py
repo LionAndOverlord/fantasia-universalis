@@ -13,7 +13,7 @@ VANILLA = accept.content.load("start_advances")["median"]
 GOOD = accept.Facts(
     year=1337, countries=700, people=300, races=dict.fromkeys(LIVING, 25000.0),
     faiths=dict.fromkeys([f"faith_{i:02}" for i in range(1, 17)], 18000.0) | {"faith_blood": 6000.0, "faith_apostate": 6000.0},
-    largest=0.06, non_monarchies=0.2, necromancers=3, necromancer_people=0.03, tech=VANILLA, empty=0.35)
+    largest=0.06, non_monarchies=0.2, necromancers=3, necromancer_people=0.03, tech=VANILLA, empty=0.35, markets=70)
 
 
 def without(d, n):
@@ -29,7 +29,7 @@ CASES = [  # (part of the message, a change that is still allowed, a change that
     ("living races", {"races": without(GOOD.races, 2)}, {"races": without(GOOD.races, 3)}),
     ("largest country", {"largest": 0.12}, {"largest": 0.121}),
     ("countries", {"countries": 300}, {"countries": 299}),
-    ("countries", {"countries": 1500}, {"countries": 1501}),
+    ("countries", {"countries": 1800}, {"countries": 1801}),
     ("non-monarchies", {"non_monarchies": 0.15}, {"non_monarchies": 0.14}),
     ("non-monarchies", {"non_monarchies": 0.25}, {"non_monarchies": 0.26}),
     ("living faiths", {"faiths": without(GOOD.faiths, 6)}, {"faiths": without(GOOD.faiths, 7)}),
@@ -43,6 +43,8 @@ CASES = [  # (part of the message, a change that is still allowed, a change that
     ("later ages", {"late_tech": []}, {"late_tech": ["printing_press"]}),
     ("empty land", {"empty": 0.2}, {"empty": 0.19}),
     ("empty land", {"empty": 0.45}, {"empty": 0.46}),
+    ("markets", {"markets": 50}, {"markets": 49}),
+    ("markets", {"markets": 100}, {"markets": 101}),
 ]
 
 
@@ -61,7 +63,7 @@ def test_every_limit_has_a_case():
 def test_the_table_of_the_spec_is_covered():
     text = (ROOT / "SPEC.md").read_text(encoding="utf-8")
     rows = re.findall(r"^\| ([^|]+) \| ([^|]+) \|$", text.split("### 9.5.")[1].split("### 9.6.")[0], re.M)[1:]
-    assert len(rows) == 9, "the table has changed: compare it with accept.limits"
+    assert len(rows) == 10, "the table has changed: compare it with accept.limits"
 
 
 def test_a_handful_of_survivors_is_not_a_living_race():

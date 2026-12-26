@@ -17,6 +17,7 @@ import worldfiles
 from paths import GAME_DIR
 from worldfiles import block, join, rgb, shade
 
+NO_COLOR = [255, 0, 255]                    # how the game shows that a colour is missing
 ROLES = ("ruler", "consort", "heir")
 
 
@@ -242,7 +243,7 @@ def generate(seed=1):
         GAME_DIR / "in_game/setup/countries/_default.txt").read_text(encoding="utf-8-sig")
     number = {c["tag"]: i for i, c in enumerate(simworld.load(seed)[1])}
     f["in_game/setup/countries/fu_countries.txt"] = join(
-        block(tag, f"color = {rgb(c['color'] or shade(i, len(tags)))}",
+        block(tag, f"color = {rgb(c['color'] if c['color'] not in (None, NO_COLOR) else shade(i, len(tags)))}",
               f"color2 = {rgb(shade(number.get(tag, i) + 7, max(len(tags), len(number)), 5))}",
               f"culture_definition = fu_{c['race']}", f"religion_definition = fu_{c['faith']}")
         for i, (tag, c) in enumerate(data["countries"].items()))

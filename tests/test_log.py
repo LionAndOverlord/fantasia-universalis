@@ -1,3 +1,5 @@
+import re
+
 import pytest
 
 import eventlog
@@ -16,11 +18,11 @@ def test_every_type_is_read(kind):
     assert events == [Event((214, 2, 3), kind, "A0A", "B0B", "uppsala", "why")] and not bad
 
 
-def test_there_are_13_types_as_in_the_spec():
+def test_the_types_are_those_of_the_spec():
     from paths import ROOT
     spec = (ROOT / "SPEC.md").read_text(encoding="utf-8")
     listed = spec.split("Types in v1:")[1].split("\n")[0]
-    assert len(eventlog.TYPES) == 13 and all(f"`{t}`" in listed for t in eventlog.TYPES)
+    assert re.findall(r"`(\w+)`", listed) == eventlog.TYPES
 
 
 def test_repeats_are_removed_and_order_is_kept():
@@ -53,3 +55,26 @@ def test_a_run_replaces_what_its_predecessor_did_after_the_save():
 
 def test_a_dollar_left_by_the_game_is_dropped():
     assert eventlog.parse_line("1 May, 9|MIRACLE|A0B|god_05|nyemo|minor$ paths").details == "minor paths"
+
+
+def test_parts_of_a_long_run_join_without_doubles(tmp_path, monkeypatch):
+    """What a part logged after the save where the next one began did not happen."""
+    import json
+
+    import history
+    import long_run
+    for module in (long_run, history, eventlog):
+        monkeypatch.setattr(module, "RESULTS", tmp_path)
+    for i, (start, dates, saves) in enumerate([(1, ["1 May, 3", "2 January, 6"], [6]), (6, ["2 January, 6", "1 May, 9"], [11])], 1):
+        part = tmp_path / f"w_part{i}"
+        (part / "log").mkdir(parents=True)
+        (part / "log/debug.00001.log").write_text("".join(line("SPAWN", date=d) for d in dates), encoding="utf-8")
+        (part / "log/debug.state.json").write_text('{"gaps": 0}')
+        (part / "from.json").write_text(json.dumps({"year": start}))
+        (part / "summary.json").write_text(json.dumps(dict(state="exited", months=60, total_s=5, peak_private_mb=i, log_gaps=0)))
+        for y in saves:
+            (part / f"scheduled_save_{y}_01_01.eu5").write_text("")
+    summary = long_run.join("w")
+    assert [e.year for e in eventlog.of_run("w")[0]] == [3, 6, 9]
+    assert [history.year_of(f) for f in history.saves("w")] == [6, 11]
+    assert summary["parts"] == 2 and summary["months"] == 120 and summary["peak_private_mb"] == 2

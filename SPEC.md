@@ -107,7 +107,8 @@ Example: peaceful northern orc craftsmen and southern orc nomads belong to the s
 - Race does not change through assimilation. `culture_locked = yes` does **not** ensure this: it only protects people who have not yet taken the owner's faith. Instead, every faith gets `global_pop_assimilation_speed_modifier = -10` in its `definition_modifier`. With it, races stayed put for 25 years while faith changed freely.
 - After a conquest the AI may change its primary race with the vanilla action `change_primary_culture` (`generic_actions/culture.txt`): 5 of 600 countries did so in 25 years. Other vanilla scripts do the same: the subject types `dominion` and `uc_bey`, `lordship_of_ireland` and a few event effects. All of them must be removed or overridden.
 - Faith, and the lifestyle with it, can be changed. An orc can adopt the elven lifestyle and remain an orc.
-- To the engine, two orc countries have the same primary culture. In M0 such countries allied more often (66 alliances against 11 in regions of mixed races) and survived longer (176 of 300 against 112), but still fought each other and did not merge through unions. Splitting a race into "peoples" is not needed.
+- To the engine, two orc countries have the same primary culture. In M0 such countries allied more often (66 alliances against 11 in regions of mixed races) and survived longer (176 of 300 against 112), but still fought each other and did not merge through unions.
+- **Changed by the author on 26.12.2026 [D]:** a race becomes a culture group, and each culture in it is a people of that race. Assimilation is switched on, slower between races than inside one. Stage 5.7b of `PLAN.md` has the rules; until it is done, the points above describe the mod.
 - In the interface, "culture" is renamed to "race" and "religion" to "faith".
 - The cultural schism from the draft becomes a schism of faith.
 
@@ -221,7 +222,7 @@ The relation `R(a→b)` ranges from −100 to 100 and may be one-sided **[D]**.
 
 With a 10% chance, antagonistic gods (compatibility −10 or lower) are friends anyway: negative compatibility is not applied and they get the bonus of friends.
 
-During a game, `R` changes because of what the followers do: wars and persecution worsen it, alliances improve it **[D]**. Relations between faiths (`enemy`, `negative`, `neutral`, `positive`, `kindred`) are derived from the `R` of the pantheon heads using the thresholds −60, −20, 20, 60. The two sides of a schism are never better than `negative` to each other, whatever their gods thought in year 1 **[P]**.
+During a game, `R` changes because of what the followers do: wars and persecution worsen it, alliances improve it **[D]**. Relations between faiths (`enemy`, `negative`, `neutral`, `positive`, `kindred`) are derived from the `R` of the pantheon heads using the thresholds −60, −20, 20, 60. The two sides of a schism are never better than `negative` to each other, whatever their gods thought at the start **[P]**.
 
 ### 4.4. Pantheons and faiths
 
@@ -355,18 +356,17 @@ Republics of antitheists waging war on the gods. Their image is that of revoluti
 - **Upkeep:** bodies need maintenance, so undead require money or goods instead of food.
 - **Constructs:** mindless undead exist only as units, not as population.
 
-### 7.3. Ideological purity [D]
+### 7.3. Movements and the shield [D]
 
-A scale from 0 to 100 based on the built-in currency `purity`. The faith needs `has_purity = yes`; a country starts at 60. Checked in M0: it stops at 0 and at 100. The thresholds and sources below are **[P]**.
+Changed by the author on 26.12.2026; it replaces the single scale of purity. The society is described in `NECROMANCERS.md` (in Russian).
 
-| Rises from | Falls from | Spent on |
-|---|---|---|
-| Plebiscites, schools, tribunals, victories over sacral countries | Tolerating belief in gods, defeats, long peace | Rituals: conversion, construct units, suppressing another's miracle |
-
+- **Every movement has a value of its own from 0 to 100, and all of them work at once.** The bonus of a movement grows with its value.
+- **Nine movements:** Orthodox, Liquidators, Humanists, Radicals, Revisionists, Avant-gardists, Collectivists, Restorers and Deliverers. The Deliverers put the search for the afterlife first: they want to bring captured citizens home from it. The game never says whether there is one.
+- **The shield** weakens what hostile gods send. A republic can hold 300 points of all movements together; everything above that weakens the shield. All movements at 100 mean no shield. The number is not final. **[P]** One point of shield for every three points above 300.
+- **People belong to movements:** rulers, ministers and candidates. An election win raises the movement of the winner strongly.
 - There is no shared pool: each republic relies on itself.
-- At purity 50 or above a shield is active: hostile miracles do not affect the country.
-- At purity below 25, the hunt for enemies of the people and a struggle between institutions begin.
-- There are two movements: "apotheosis for all" and "apotheosis for none". A country chooses one, which changes its events and rituals.
+- The politics get a window of their own.
+- Open **[P]**: how fast values rise and fall, what rituals cost, and whether the built-in currency `purity` (0 to 100, checked in M0) shows the shield.
 
 ### 7.4. Place in the world
 
@@ -417,25 +417,47 @@ seed + data/*.yaml
 - A minimum distance between points. At least 5 points per race.
 - Neighbouring points of the same race more often share a faith, so that regions form.
 - Four countries of five are monarchies. The rest have the other government that suits the lifestyle of their faith, a republic, a theocracy or a horde; some lifestyles take one more readily than others (`data/lifestyles.yaml`) **[P]**.
-- Vampires always follow the Blood Covenant and rule over people of a neighbouring race. Necromancers do not exist in year 1; the first ones appear during the run.
+- Vampires always follow the Blood Covenant and rule over people of a neighbouring race. Necromancers do not exist at the start; the first ones appear during the run.
 
 **Raw goods.** Every world has its own **[D]**. `tools/raw_goods.py` gives each location one good from the seed before the countries are placed, because miners and traders look for certain goods. Terrain, vegetation, climate and coast make a good more or less likely, but seldom forbid it: gold is more common in mountains, wool on grassy plains. The number of locations per good stays as in vanilla **[P]**. The weights are in `data/raw_goods.yaml`.
+
+**Goods of our own.** `data/goods.yaml` describes them, `tools/goods.py` turns them into script. Prices and demand are first guesses **[P]**.
+
+| Good | Where | What for |
+|---|---|---|
+| Mammoths | Cold land | Meat, and ivory from the Mammoth Hunting Grounds |
+| Grief Silk | Warm woods and jungle | Cloth for nobles. A location where many died gives half as much again for 10 years |
+| Gaitwood | Cold woods and wetlands | Treadle Pumps, which make mines larger, and repair sets |
+| Citizen's Repair Set | Made in workshops of the necromancer republics and in ports | The undead need it as the living need food |
+
+**Anomalies [D].** One or two cold locations of a world grow winter rice, twice as much as an ordinary rice field. A modifier in the location explains it, and a country starts nearby.
 
 ### 9.2. Simulation rules
 
 | Rule | Description |
 |---|---|
-| Period | The first experiment is a full run from year 1 to 1337 **[D]**. Counting starts at year 1 because the first age begins then in the game files. A comfortable length will be determined in practice **[D]**; if the run takes too long, the fallback is to start at 837, for 500 years |
+| Period | Years 1 to 1337 **[D]**. The first and the last year are in one place, `calendar` in `data/simulation.yaml`; the bookmark, the rules and the checks follow it |
+| Mixing | Countries and peoples mix about 10 times as much as at the normal pace **[D]**. One number, `mixing: 10`, drives it: settling, new countries, collapses, civil wars and disasters run in 10 months of a year, emptied land fills 10 times sooner, and people grow and crowd faster in step **[P]**. Research, wars, the gods, heresies and the lives of people keep their pace |
 | Technology | Starts from zero. Research speed is tuned so that by 1337 countries know the same as vanilla countries do at the start **[D]**: 62 advances, measured in the unmodified game (`data/start_advances.yaml`). Advances that vanilla countries learn later are closed, and so are later ages |
 | Institutions | Feudalism and legalism pass from neighbour to neighbour by script, because a third of those 62 advances needs them and the game spreads them too slowly **[P]** |
 | Settlement | Script: a country with surplus population takes a neighbouring empty location. Vanilla colonisation is not designed for this **[P]** |
 | New countries | Some settlers found a country of their own with the race, faith and government of the old one; a coastal country can do it across the sea **[P]** |
-| Crowding | The more people per location, the slower they multiply, otherwise their number has no limit **[P]** |
+| Room for people | A place has 40% of the population capacity of the game **[P]**, in the history only **[D]**. Near it people multiply more slowly, above it not at all; towns, cities and good land have more |
 | Against giants | The larger the country, the higher the chance of civil war and collapse. A fallen country breaks up by areas |
+| Idle raw goods | A location whose raw goods have a whole level without workers loses one level **[D]**: with a chance of 10% a year, on ownerless land every year **[P]** |
+| Weak control | Two or more locations of one area that the capital hardly controls (below 25%) can become a country of their own **[P]** |
 | Governments | When fewer than 18% or more than 22% of countries are non-monarchies, one country a year changes its government to one that suits its faith **[P]** |
-| Growth | People multiply 0.3% a year faster than in the game, and disasters take it back **[D]** |
-| Disasters | Pestilence, famine, eruptions, magical cataclysms. A location with fewer than a thousand people left loses its owner and stays empty for 50 years **[P]** |
-| Great cataclysms | Empty about 85% of a whole subcontinent for 100–300 years **[D]**, a few times in the history. More likely while less than 30% of the land is empty **[P]** |
+| Growth | People multiply faster than in the game, and disasters take it back **[D]**: 0.3% a year without mixing, 2.55% with it **[P]** |
+| Markets | While the world has fewer than 70 markets, one a year appears by itself in the largest place that has no access to any **[P]**. It stands in for the AI, which founds hardly any |
+| The young world | The same modifier that makes people multiply makes development cheaper for every country **[D]**: buildings (efficiency +50%), new markets, towns and cities (−75%), levels of raw goods (−50%) **[P]**. The world grows old: the discounts are whole until year 600 and fade to nothing by year 900 **[D]**; the growth of people stays |
+| Shrunken towns | A city with fewer than 15,000 people becomes a town, a town with fewer than 2,500 a village **[D]**, with a chance of 20% a year **[P]**. Without an owner it already happens below 30,000 and 5,000, one step every year. The game never takes a rank away by itself |
+| Disasters | Pestilence, famine, eruptions, magical cataclysms. A location with fewer than a thousand people left loses its owner and stays empty for 50 years, divided by the mixing **[P]**. Some of the survivors flee to a neighbouring country and take their race and faith with them **[P]** |
+| A crowded world | Pestilence, pandemics and famine come more often when the world is full: as usual up to 350 million people, evenly more above that, 3 times as often from 475 million on **[D]**. Eruptions and cataclysms do not, because they take countries and markets with them |
+| Great cataclysms | Empty about 85% of a whole subcontinent for 100–300 years **[D]**, divided by the mixing **[P]**, a few times in the history. More likely while less than 30% of the land is empty **[P]** |
+| Upheavals | About 280 in a history, half of them after year 937, because their traces wash away **[P]**. Fourteen kinds without a story **[D]**: a boom; a region that dies out; lean or fat years for a region; a country that falls apart; a small country with a very strong army for 16 years; a strong army for one generation and a collapse after it; a people that moves to another region; an emptied border between two countries; the small countries of an area become one; a huge country that rots at the edge; war cheap on one continent and dear on another; a league of tiny countries; a country that collapses and disasters pass by for 200 years |
+| Good and bad years | Harvests, floods, long winters, storms, luck in crafts and trade: small modifiers for 1 to 5 years, about 25 a year in the world **[P]**, in play too (`data/years.yaml`). A magical storm marks every place on its way |
+| Quarrels of gods | A quarrel takes two gods whose followers went to war in that year, peace two whose followers are not fighting **[D]** |
+| Home land | A race has about a fifth more room on the land that it likes and a fifth less on land that does not suit it; settlers choose home land twice as often and bad land half as often **[D]** |
 | Schisms and heresies | Enable dormant faiths. They use no more than half of the reserve; the rest is left for the player |
 | Gods | The pool and favour work in a simplified form; demands are resolved automatically |
 | Necromancers | Five republics appear from year 60 on. If only 2 are left alive, they receive hidden protection: a war against them ends at once. If fewer than 2 are left all the same, the teaching comes out of hiding in another country **[P]** |
@@ -448,10 +470,12 @@ Each event is written as one line through `debug_log`:
 
 `FU|<date>|<type>|<who>|<whom>|<where>|<details>`
 
-Types in v1: `SPAWN`, `EXPAND`, `WAR_START`, `WAR_END`, `COLLAPSE`, `CIVIL_WAR`, `SCHISM`, `HERESY`, `CONVERT`, `MIRACLE`, `DISASTER`, `GOD_REL`, `RACE_EXTINCT`.
+Types in v1: `SPAWN`, `EXPAND`, `WAR_START`, `WAR_END`, `COLLAPSE`, `CIVIL_WAR`, `SCHISM`, `HERESY`, `CONVERT`, `MIRACLE`, `DISASTER`, `GOD_REL`, `RACE_EXTINCT`, `MARKET`, `STRUCK`, `CUSTOM`, `WEATHER`, `FORTUNE`, `UPHEAVAL`.
 
 - Countries are written by tag, locations by their key, gods, faiths and races by their id in `data/` and `world.yaml`.
-- `SPAWN` has the reason in the details: `start`, `daughter`, `overseas` or `collapse`. `CONVERT` has the old faith there, `SCHISM` the faith that split, `DISASTER` its kind.
+- `SPAWN` has the reason in the details: `start`, `daughter`, `overseas`, `collapse` or `control` (land under weak control). `CONVERT` has the old faith there, `SCHISM` the faith that split, `DISASTER` its kind, `CIVIL_WAR` the word `size` when our rule against giants started it.
+- `DISASTER` names the country that owned the place at that time, and every country that lost people to it gets a line `STRUCK` with one of its places and the kind. `MARKET` is a market that our rule founded. `CUSTOM` tells what a country has chosen: the shape of werebeasts, the blood tax of vampires, the craft that humans learned. `WEATHER` is a harvest, a flood, a long winter or a storm, `FORTUNE` good or bad luck in crafts or trade; both have a line for every country that is touched. `UPHEAVAL` is one of the upheavals of 9.2.
+- Once a year a line `FU_STATE` gives the number of countries, owned locations, people in thousands, awakened faiths and republics. A line `FU_WORKS` gives the places with an idle level of raw goods and the levels lost. They are not events.
 
 **Risk of losing history.** The game cuts `error.log` into parts of about 1 MB and keeps only five old ones. `debug.log`, where our lines go, was not cut at 28.8 MB, and the whole of 1–1337 gave only 7.8 MB in the probe world. Its limit is unknown, so the copy stays as insurance:
 
@@ -478,13 +502,14 @@ A world that fails the check is discarded or reworked.
 |---|---|
 | Living races out of 12 | At least 10 |
 | Largest country | No more than 12% of the world's population |
-| Number of countries | 300–1500 |
+| Number of countries | 300–1800 **[D]**; the script founds no more above that, and vanilla starts with 1566 |
 | Non-monarchies | 15–25% |
 | Living active faiths | At least 10, none with more than 35% of the population |
 | Necromancer republics | At least 2, no more than 15% of the population |
 | World population | 50–120% of vanilla |
 | Technology | Median within 10% of the vanilla start |
 | Empty land | 20–45% of ownable locations have no owner, so that there is something to colonise (35% in vanilla) |
+| Markets | 50–100; vanilla has 80 in 1337. Without a market land gives no taxes |
 
 ### 9.6. Reproducibility
 
@@ -506,7 +531,7 @@ fantasia universalis/
 ├─ DEVELOPMENT_NOTES.md  how things work in practice
 ├─ KNOWN_ISSUES.md       open problems and unchecked assumptions
 ├─ Фиксированные точки сеттинга.txt
-├─ data/            races, aspects, aspect_pairs, spheres, lifestyles, heresies, outcasts, names, simulation, start_advances (YAML)
+├─ data/            races, aspects, aspect_pairs, spheres, lifestyles, heresies, outcasts, names, raw_goods, goods, simulation, start_advances (YAML)
 ├─ mod_src/
 │  ├─ common/       shared by both builds
 │  ├─ sim/          simulation only
@@ -596,7 +621,7 @@ Settlement, collapses, disasters, schisms, log, technology.
 
 ### M5. Raw goods and a denser history
 Raw goods of each world, traits of the races, weather, catastrophes and random events, faster mixing of countries and peoples.
-**Done when** a history of 1000 years passes the acceptance check in 9.5 and is exported with the tools of M4.
+**Done when** a history up to 1337 passes the acceptance check in 9.5 and is exported with the tools of M4.
 
 ### M6. Gods in play
 Pools, favour, miracles, demands, AI, necromancers, vampires.
@@ -615,7 +640,7 @@ The crisis, texts in two languages, selection of worlds.
 | 1336 years of simulation take too long: 4.6 hours in M0, with only Europe being settled and before our own scripts are added | One world per night | Shorten to 500 years; fewer spawn points |
 | The AI cannot cope with an empty world | Extinction or stagnation | Scripted settlement and initial help |
 | Assimilation is blocked by a modifier, which other bonuses could outweigh | Races assimilate | Check the race counts in each run; a yearly correction by script as a reserve |
-| A shared culture brings countries of one race together | More alliances, slower conquest inside a race | Lower the opinion bonus for a shared culture; several "peoples" within a race as a reserve |
+| A shared culture brings countries of one race together | More alliances, slower conquest inside a race | Lower the opinion bonus for a shared culture; peoples within a race, stage 5.7b |
 | 114 aspects: a lot of text in two languages | M1 and M7 drag on | Sphere templates; texts can be added in parts, as the mechanics do not depend on them |
 | A game update breaks the mod | Rework | Pin the game version for the duration of a milestone |
 | The development computer has about 16 GB of memory | The vanilla world with graphics takes about 13.5 GB and can crowd out other programs | Simulate without graphics (`-nographics`): 600 countries take about 4 GB. Check the play build with other programs closed |

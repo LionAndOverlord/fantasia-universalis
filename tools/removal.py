@@ -11,10 +11,11 @@ import json
 
 import build
 import segment
+import simscript
 import vanilla
 from paths import RESULTS
 
-MONTHS = 13                                     # a save is only possible from year 2
+MONTHS = 13                                     # a save is only possible from the second year
 
 
 def steps():
@@ -30,7 +31,7 @@ def main():
     try:
         for name, categories in steps()[a.first - 1:]:
             build.build("fu_sim", categories=categories)
-            summary = segment.run(name, ["fu_sim"], MONTHS, saves="2", interval=10, limit_s=900,
+            summary = segment.run(name, ["fu_sim"], MONTHS, saves=str(simscript.calendar()[0] + 1), interval=10, limit_s=900,
                                   options=["-seed", "4242"])
             summary["stamp"] = vanilla.generate(categories)["stamp"]
             (RESULTS / name / "summary.json").write_text(json.dumps(summary, indent=1), encoding="utf-8")

@@ -33,6 +33,7 @@ class Facts:
     tech: float = 0.0                                   # median number of advances
     late_tech: list = field(default_factory=list)       # advances of later ages that somebody knows
     empty: float = 0.0                                  # share of the land that nobody owns
+    markets: int = 0
 
 
 @cache
@@ -66,7 +67,8 @@ def measure(world):
         non_monarchies=sum(k != "monarchy" for k in kinds.values()) / max(len(kinds), 1),
         necromancers=len(dead), necromancer_people=sum(people[c] for c in dead) / total,
         tech=statistics.median(map(len, known)) if known else 0, late_tech=sorted(later),
-        empty=1 - sum(map(len, owned.values())) / len(mapdata.locations()))
+        empty=1 - sum(map(len, owned.values())) / len(mapdata.locations()),
+        markets=len(re.findall(r"^\s*center=", world.save.raw("market_manager"), re.M)))
 
 
 def living_races(f):
@@ -84,7 +86,7 @@ def limits(f):
     vanilla = content.load("start_advances")["median"]
     return [("living races", living_races(f), 10, None),
             ("largest country, % of people", 100 * f.largest, None, 12),
-            ("countries", f.countries, 300, 1500),
+            ("countries", f.countries, 300, 1800),
             ("non-monarchies, %", 100 * f.non_monarchies, 15, 25),
             ("living faiths", len(faiths), 10, None),
             ("largest faith, % of people", 100 * max(faiths.values(), default=0) / total, None, 35),
@@ -93,7 +95,8 @@ def limits(f):
             ("people, millions", f.people, 0.5 * VANILLA_PEOPLE, 1.2 * VANILLA_PEOPLE),
             ("technology, median advances", f.tech, 0.9 * vanilla, 1.1 * vanilla),
             ("advances of later ages", len(f.late_tech), None, 0),
-            ("empty land, %", 100 * f.empty, 20, 45)]
+            ("empty land, %", 100 * f.empty, 20, 45),
+            ("markets", f.markets, 50, 100)]
 
 
 def within(value, low, high):

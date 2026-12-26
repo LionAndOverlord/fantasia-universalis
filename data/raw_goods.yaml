@@ -383,6 +383,26 @@ goods:
     climate: {}
     coast: 1
 
+  # Moths of mulberry woodland, bred by magic long ago (data/goods.yaml).
+  grief_silk:
+    new: true
+    take_from: {silk: 10, cotton: 20, dyes: 10}
+    only: {climate: [subtropical, tropical], vegetation: [woods, forest, jungle]}
+    topography: {hills: 1.3, wetlands: 1.3}
+    vegetation: {woods: 2}
+    climate: {subtropical: 2}
+    coast: 1
+
+  # Alders along the roads by which the defeated walked home.
+  gaitwood:
+    new: true
+    take_from: {lumber: 40}
+    only: {climate: [arctic, subpolar, continental], vegetation: [woods, forest]}
+    topography: {wetlands: 4}
+    vegetation: {}
+    climate: {continental: 0.1}
+    coast: 1
+
   elephants:
     count: 79
     exclude: {climate: [arctic, subpolar, cold_arid, cold_semi_arid]}

@@ -7,6 +7,7 @@ import mapdata
 import raw_goods
 import removal
 import simworld
+import spawns
 import vanilla
 from paths import GAME_DIR
 
@@ -59,8 +60,15 @@ def test_raw_goods_are_those_of_the_world(files):
     goods, land = raw_goods.of_world(1), mapdata.locations()
     assert {k: built[k] for k in land} == goods
     assert sum(g != land[k]["goods"] for k, g in goods.items()) > len(land) / 2
-    assert "mammoths" not in built.values()
-    assert not any(g == "rice" and land[k]["climate"] in ("arctic", "subpolar") for k, g in goods.items())
+    assert {f"fu_{g}" for g in ("mammoths", "grief_silk", "gaitwood")} <= set(built.values())
+    assert {k for k, g in goods.items() if g == "rice" and land[k]["climate"] in ("arctic", "subpolar")} == set(
+        raw_goods.anomalies_of(1))
+
+
+def test_a_country_starts_beside_each_anomaly(countries):
+    homes = {c["location"] for c in countries}
+    for site in raw_goods.anomalies_of(1):
+        assert homes & set(spawns.around(site, spawns.NEAR)), site
 
 
 def test_game_rules(files):

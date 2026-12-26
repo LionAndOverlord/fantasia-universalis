@@ -14,7 +14,7 @@ from logcopy import read_copied
 from paths import RESULTS
 
 TYPES = ["SPAWN", "EXPAND", "WAR_START", "WAR_END", "COLLAPSE", "CIVIL_WAR", "SCHISM", "HERESY", "CONVERT", "MIRACLE",
-         "DISASTER", "GOD_REL", "RACE_EXTINCT"]
+         "DISASTER", "GOD_REL", "RACE_EXTINCT", "MARKET", "STRUCK", "CUSTOM", "WEATHER", "FORTUNE", "UPHEAVAL"]
 MONTHS = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November",
           "December"]
 LINE = re.compile(r"\bFU\|([^\r\n]*)")

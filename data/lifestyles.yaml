@@ -46,7 +46,7 @@ lifestyles:
     desc: {en: "Markets, ships and contracts. Everyone is a neighbour if the road to them is short enough.", ru: "Рынки, корабли и договоры. Сосед любой, до кого есть дорога."}
     governments: [republic, monarchy]
     free: 3
-    places: {coast: true, goods: [salt, silk, pepper, cloves, sugar, fish, wine, dyes, incense, ivory, amber, pearls, saffron]}
+    places: {coast: true, goods: [salt, silk, fu_grief_silk, pepper, cloves, sugar, fish, wine, dyes, incense, ivory, amber, pearls, saffron]}
     values: {aristocracy_vs_plutocracy: 30, capital_economy_vs_traditional_economy: 50, mercantilism_vs_free_trade: 30, land_vs_naval: 30, belligerent_vs_conciliatory: 30}
     modifiers: {global_merchant_power: 0.1, diplomatic_capacity_modifier: 0.1}
     spheres: {paths: 5, prosperity: 5, secrecy: 3, fate: 2, concord: 2, war: 0.5}

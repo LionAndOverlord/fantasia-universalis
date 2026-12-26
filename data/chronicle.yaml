@@ -185,6 +185,79 @@ events:
     country: 80
     en: ["A great cataclysm strikes {where}. Whole countries fall silent, and for generations nobody goes there."]
     ru: ["{where}: великий катаклизм. Целые страны замолкают, и поколениями туда никто не ходит."]
+  up_boom:
+    weight: 6
+    country: 60
+    en: ["In {who} every cradle is full, and the carpenters are asked for more."]
+    ru: ["{who}: все колыбели заняты, у плотников просят новых."]
+  up_silence:
+    weight: 100
+    country: 80
+    en: ["No more letters come from {where}. Those who go to ask do not come back to tell."]
+    ru: ["{where}: письма оттуда больше не приходят. Кто пошёл узнать, не вернулся рассказать."]
+  up_hunger:
+    weight: 26
+    country: 30
+    en: ["In {where} the fields give half of what they gave, and they keep to it for a generation."]
+    ru: ["{where}: поля отдают половину прежнего и держатся этого целое поколение."]
+  up_plenty:
+    weight: 20
+    country: 30
+    en: ["In {where} the fields begin to give more than people can carry home."]
+    ru: ["{where}: поля отдают больше, чем люди могут унести домой."]
+  up_shatter:
+    weight: 10
+    country: 40
+    en: ["In {who} nobody can say any more who rules the next village."]
+    ru: ["{who}: уже никто не скажет, кто правит соседней деревней."]
+  up_conqueror:
+    weight: 40
+    country: 120
+    en: ["{who} was poor and small. Then its army set out, and it brought its own furniture."]
+    ru: ["{who}: страна была бедной и маленькой. Потом её войско выступило в поход, со своей мебелью."]
+  up_warlord:
+    weight: 24
+    country: 80
+    en: ["One generation of {who} learns nothing but war, and learns it well."]
+    ru: ["{who}: целое поколение учится только войне и учится хорошо."]
+  up_exodus:
+    weight: 30
+    country: 120
+    en: ["The people of {who} lock their doors, leave the keys and go. They come from {where} and do not speak of it."]
+    ru: ["{who}: народ запирает двери, оставляет ключи и уходит. Их прежний дом: {where}. Об этом они не говорят."]
+  up_march:
+    weight: 24
+    country: 50
+    en: ["{who} gives up its border. Around {where} nobody ploughs any more, on either side."]
+    ru: ["{who} оставляет свою границу. {where} и земли вокруг: там больше не пашут ни с той, ни с этой стороны."]
+  up_union:
+    weight: 20
+    country: 80
+    en: ["The small lords around {where} wake up as subjects of {who}. Most of them take it well."]
+    ru: ["{where}: мелкие правители вокруг просыпаются подданными. Их новая держава: {who}. Большинство не возражает."]
+  up_throne:
+    weight: 34
+    country: 90
+    en: ["The court of {who} stops asking what lies beyond the palace gardens."]
+    ru: ["{who}: двор больше не спрашивает, что находится за дворцовым садом."]
+  up_iron:
+    weight: 60
+    en: ["In {where} swords are cheaper than bread, and they are bought more often."]
+    ru: ["{where}: мечи дешевле хлеба, и берут их чаще."]
+  up_ledger:
+    weight: 50
+    en: ["In {where} every war is counted first, and then it is not fought."]
+    ru: ["{where}: каждую войну сперва считают, а потом не начинают."]
+  up_league:
+    weight: 26
+    country: 80
+    en: ["Around {where} the smallest countries swear on one bell that it will ring for each of them."]
+    ru: ["{where}: самые маленькие страны клянутся на одном колоколе, что он зазвонит за каждую."]
+  up_slow:
+    weight: 16
+    country: 120
+    en: ["In {who} the clocks are stopped, or nobody has noticed that they stand still."]
+    ru: ["{who}: часы остановлены. Или никто не заметил, что они стоят."]
   extinct:
     weight: 110
     en: ["The last of a people are gone: {who}. Their songs are sung by others, with mistakes."]

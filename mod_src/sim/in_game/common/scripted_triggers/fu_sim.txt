@@ -4,3 +4,8 @@ fu_is_free_land = {
 	is_ownable = yes
 	NOT = { has_variable = fu_ruined }
 }
+
+# this = location of a slow country (fu_upheavals.txt): collapses and disasters pass it by.
+fu_is_spared = {
+	owner ?= { has_variable = fu_slow }
+}

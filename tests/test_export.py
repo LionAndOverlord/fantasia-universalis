@@ -3,6 +3,7 @@ the tests of the whole world need worlds/1/export/world.json, which `python tool
 import copy
 import re
 from collections import Counter
+from types import SimpleNamespace
 
 import pytest
 
@@ -13,6 +14,7 @@ import mapdata
 import placenames
 import playworld
 import worldfiles
+from paths import MOD_SRC
 
 EXPORTED = (export.folder(1) / "world.json").exists()
 whole = pytest.mark.skipif(not EXPORTED, reason="no export of world 1")
@@ -75,6 +77,26 @@ def test_buildings_that_a_village_cannot_have():
     assert "rural_settlement" not in playworld.unfit()["market_village"]
 
 
+def test_gods_keep_their_enemies():
+    """A save writes a number below zero as 2**64 minus it, times 100,000."""
+    def variables(name, **values):
+        return {"name": name, "list": [{"key": {"object": f"fu_{k}"}, "value": {"type": "value", "identity": v}}
+                                       for k, v in values.items()]}
+    save = {"variables": {"map_data": [
+        variables("fu_power", god_01=855665, god_02=0), variables("fu_income", god_01=344),
+        variables("fu_opinion_01", god_02=2**64 - 4000000), variables("fu_opinion_02", god_01=3100000)]}}
+    assert export.Extract.gods(SimpleNamespace(save=save)) == {
+        "god_01": {"power": 8.55665, "income": 0.00344, "relations": {"god_02": -40}},
+        "god_02": {"power": 0, "income": 0, "relations": {"god_01": 31}}}
+
+
+@whole
+def test_opinions_of_gods_stay_in_their_range(data):
+    opinions = [r for g in data["gods"].values() for r in g["relations"].values()]
+    assert all(-100 <= r <= 100 for r in opinions)
+    assert min(opinions) < 0 < max(opinions)
+
+
 def test_faiths_that_woke_are_there_from_the_first_day():
     import simworld
     world = simworld.load(1)[0]
@@ -88,6 +110,8 @@ def test_every_kind_of_event_has_its_sentences():
     kinds = set(chronicle.FOUNDING.values()) | set(chronicle.SIMPLE.values())
     kinds |= {"rebels", "settled", "ruler", "size", "convert", "apostate", "quarrel", "peace"}
     kinds |= {"plague", "pandemic", "famine", "eruption", "cataclysm", "doom"}
+    kinds |= {f"up_{k}" for k in re.findall(r"fu_(?:upheaval_line|region_food) = \{ kind = (\w+)", (
+        MOD_SRC / "sim/in_game/common/scripted_effects/fu_upheavals.txt").read_text(encoding="utf-8"))}
     kinds |= {f"miracle_{t}" for t in ("minor", "medium", "great")}
     assert kinds == set(s)
     for kind, e in s.items():

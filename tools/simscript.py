@@ -9,10 +9,12 @@ import accept
 import content
 import mapdata
 import vanilla
+import years
 from paths import GAME_DIR
-from worldfiles import block, join, loc_file, main_sphere, modifiers
+from worldfiles import block, join, loc_file, main_sphere, modifiers, rgb, shade
 
-RESEARCH_COST = 140             # the game has 25; decides when the advances of the start of 1337 are known
+COLORS = 240                    # different ones for new countries
+RESEARCH_COST = 190             # the game has 25; decides when the advances of the start of 1337 are known
 SPHERES = {                     # what a miracle gives to a country for ten years
     "growth": {"global_population_growth": 0.002, "global_monthly_food_modifier": 0.1},
     "death": {"global_disease_resistance": 0.1, "tolerance_own": 1},
@@ -31,10 +33,83 @@ SPHERES = {                     # what a miracle gives to a country for ten year
 }
 
 
-def rates(quick):
+ROUNDING = "{ -0.4999 0.4999 }"                                # a random number between the two
+YEARS = {"institution_year", "upheaval_year", "doom_year", "schism_year", "necromancer_year", "necromancer_last"}
+
+
+def calendar():
+    """(first, last) year of the history."""
+    c = content.load("simulation")["calendar"]
+    return c["first"], c["last"]
+
+
+def rates(quick=False, mixing=None):
+    """{rate: value} of a build. mixing: another number than the one in data/simulation.yaml."""
     data = content.load("simulation")
-    values = {**data["rates"], **(data["quick"] if quick else {})}
-    return join(f"fu_{k} = {v}" for k, v in values.items())
+    steps = 1 if quick else data["mixing"] if mixing is None else mixing
+    if not isinstance(steps, int) or not 1 <= steps <= 12:
+        raise ValueError("mixing is the number of months in which the rules run: 1 to 12")
+    values = {k: v + data["per_step"].get(k, 0) * (steps - 1) for k, v in data["rates"].items()}
+    values |= {k: max(1, round(values[k] / steps)) for k in data["shorter"]}
+    values |= data["quick"] if quick else {}
+    return {k: v + calendar()[0] - 1 if k in YEARS else round(v, 4) for k, v in values.items()}
+
+
+def pulses(steps):
+    """When the rules that mix the world run. Once a year they run as in the first trial, together with the yearly ones."""
+    months = f"current_month <= {steps}"
+    country = "yearly_country_pulse" if steps == 1 else "monthly_country_pulse"
+    return join([
+        f"{country} = {{ on_actions = {{ fu_mixing_country }} }}", "weather_monthly_pulse = { on_actions = { fu_mixing_world } }",
+        block("fu_mixing_country", block("trigger", "" if steps == 1 else months, "is_real_country = yes",
+                                         "num_locations > 0", "is_rebel_country = no"),
+              block("effect", "fu_settle = yes", "fu_break_up = yes", "fu_break_away = yes")),
+        block("fu_mixing_world", f"trigger = {{ {months} }}",
+              block("effect", "fu_count_countries = yes", "fu_disasters = yes"))])
+
+
+def script_value(rate, number):
+    """The game makes a whole per cent of a chance: it cuts the fraction off a plain number, so 0.9 would never happen, and
+    rounds a computed one to the nearest. With a random fraction 0.9 becomes 1 in nine rolls of ten."""
+    if rate.endswith(("_chance", "_chance_full", "_alone")) and number % 1:
+        return f"{{ value = {number:g} add = {ROUNDING} }}"
+    return f"{number:g}"
+
+
+def crowded_value(number):
+    """A chance that grows with the people of the world. It is computed, so the game rounds it to the nearest per cent."""
+    return f"{{ value = {number:g} multiply = fu_crowding add = {ROUNDING} }}"
+
+
+def crowding(rule):
+    """How many times as often sickness and hunger come. fu_people is counted in thousands, right before the disasters."""
+    if not (0 < rule["from"] < rule["to"] and rule["times"] >= 1):
+        raise ValueError("crowding goes from a smaller to a larger number of people, and makes nothing rarer")
+    return (f"{{ value = global_var:fu_people subtract = {rule['from'] * 1000} divide = {(rule['to'] - rule['from']) * 1000} "
+            f"multiply = {rule['times'] - 1:g} add = 1 min = 1 max = {rule['times']:g} }}")
+
+
+def fading(years):
+    """The part of the discounts of the young world that is left: 1 up to the first year, 0 from the last."""
+    if not years["from"] < years["to"]:
+        raise ValueError("the young world ends after it begins to fade")
+    return f"{{ value = {years['to']} subtract = current_year divide = {years['to'] - years['from']} min = 0 max = 1 }}"
+
+
+def numbers(quick):
+    steps = 1 if quick else content.load("simulation")["mixing"]
+    crowded = content.load("simulation")["crowding"]
+    values = rates(quick)
+    growth = values.pop("growth_bonus")
+    data = content.load("simulation")
+    young = {"fu_young_world": {"global_population_growth": round(growth / 1000, 6)}, "fu_young_prices": data["young_world"]}
+    return {"in_game/common/script_values/fu_rates.txt": join([
+        f"fu_crowding = {crowding(crowded)}", f"fu_young_share = {fading(data['young_fades'])}",
+        *(f"fu_{k} = {crowded_value(v) if k in crowded['rates'] else script_value(k, v)}" for k, v in values.items())]),
+            "main_menu/common/static_modifiers/fu_young_world.txt": join([
+                block(name, "game_data = { category = country }", *(f"{k} = {v}" for k, v in effects.items()))
+                for name, effects in young.items()]),
+            "in_game/common/on_action/fu_mixing.txt": pulses(steps)}
 
 
 def world_effects(world):
@@ -51,7 +126,7 @@ def world_effects(world):
 
     start = [f"set_global_variable = {{ name = {k} value = {v} }}" for k, v in {
         "fu_countries": 600, "fu_awake": 0, "fu_awake_limit": len(asleep) // 2 - 1, "fu_republics": 0,
-        "fu_republics_made": 0, "fu_owned": 600, "fu_land_total": len(mapdata.locations())}.items()]
+        "fu_republics_made": 0, "fu_holy_wars": 0, "fu_empty": 100, "fu_owned": 600, "fu_land_total": len(mapdata.locations())}.items()]
     start += [f"religion:fu_{f} = {{ set_variable = {{ name = fu_id value = flag:{f} }} }}"
               for f in [f["id"] for f in faiths] + list(content.load("outcasts")["faiths"])]
     for g in gods:
@@ -160,22 +235,51 @@ def advances():
     return out
 
 
+def upheavals():
+    """Modifiers of the upheavals (data/upheavals.yaml)."""
+    kinds = content.load("upheavals")
+    modifiers, texts = years.static(kinds, lambda k: kinds[k]["for"], "fu_up_")
+    return {"main_menu/common/static_modifiers/fu_upheavals.txt": modifiers, **loc_file("fu_upheavals", texts)}
+
+
+def capacity(part):
+    """The files of the game that give a place its population capacity, with only a part of it. Ranks and vegetation give
+    the most; percentages of climate, rivers and development work on what is left."""
+    cleaned, out = vanilla.generate()["files"], {}
+    for rel in ["in_game/common/location_ranks/00_default.txt", "in_game/common/vegetation/00_default.txt",
+                "main_menu/common/static_modifiers/location.txt"]:
+        text = cleaned.get(rel, (GAME_DIR / rel).read_text(encoding="utf-8-sig")).replace("\r\n", "\n")
+        out[rel], n = re.subn(r"(\blocal_population_capacity = )(\d+)", lambda m: f"{m[1]}{int(m[2]) * part:g}", text)
+        if not n:
+            raise ValueError(f"{rel} gives no population capacity any more")
+    return out
+
+
 def generate_quick():
-    return {"in_game/common/script_values/fu_rates.txt": rates(True)}
+    return numbers(True)
+
+
+def colors():
+    """Colours for countries born during the history. The game takes only a named colour here; anything else turns the
+    country into the magenta of a missing colour, as with all new countries of the first long run."""
+    shades = {f"fu_map_{i:03}": shade(i, COLORS) for i in range(COLORS)}
+    return {"main_menu/common/named_colors/fu_map.txt": join([block("colors", *(f"{k} = {rgb(v)}" for k, v in shades.items()))]),
+            "in_game/common/scripted_effects/fu_colors.txt": join([
+                block("fu_new_color", block("random_list", *(f"1 = {{ change_country_color = {k} }}" for k in shades)))])}
 
 
 def generate(world):
     used = {main_sphere(g) for g in world["gods"]}
     names = {k: {lang: v[lang] for lang in content.LANGUAGES} for k, v in content.load("spheres")["spheres"].items() if k in used}
-    texts = {"STATIC_MODIFIER_NAME_fu_crowding": {"en": "Crowded lands", "ru": "Тесные земли"},
-             "STATIC_MODIFIER_NAME_fu_growth": {"en": "The young world", "ru": "Молодой мир"},
+    texts = {"STATIC_MODIFIER_NAME_fu_young_world": {"en": "The young world", "ru": "Молодой мир"},
+             "STATIC_MODIFIER_NAME_fu_young_prices": {"en": "Prices of the young world", "ru": "Цены молодого мира"},
              "STATIC_MODIFIER_NAME_fu_hidden_shield": {"en": "Nobody knows where they went", "ru": "Никто не знает, куда они ушли"}}
     texts |= {f"STATIC_MODIFIER_NAME_fu_miracle_{k}": {"en": f"Miracle: {v['en']}", "ru": f"Чудо: {v['ru']}"}
               for k, v in names.items()}
     return {
-        "in_game/common/script_values/fu_rates.txt": rates(False),
+        **numbers(False),
         "in_game/common/scripted_effects/fu_world.txt": world_effects(world),
         "main_menu/common/static_modifiers/fu_miracles.txt": join(
             block(f"fu_miracle_{k}", "game_data = { category = country }", *(f"{m} = {v}" for m, v in effects.items()))
             for k, effects in SPHERES.items() if k in used),
-        **advances(), **loc_file("fu_sim", texts)}
+        **advances(), **upheavals(), **capacity(content.load("simulation")["capacity"]), **colors(), **loc_file("fu_sim", texts)}

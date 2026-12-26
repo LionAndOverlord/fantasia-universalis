@@ -9,9 +9,9 @@ import shutil
 from pathlib import Path
 
 import fast_ticks
+import goods
 import playworld
 import probe_world
-import simscript
 import simworld
 import vanilla
 from paths import MOD_DIR, MOD_SRC
@@ -33,12 +33,12 @@ BUILDS = {
     "fu_play": ["common", "play"],         # what a history left behind, for the player (tools/export.py)
 }
 WORLDS = {"fu_sim", "fu_quick", "fu_play"}                        # builds made from worlds/<seed>
-SEEDED = {"sim", "play"}                           # layers that need the seed of a world
-GENERATED = {"sim": simworld.generate, "play": playworld.generate, "quick": simscript.generate_quick,
+SEEDED = {"common", "sim", "quick", "play"}                           # layers that need the seed of a world
+GENERATED = {"common": goods.generate, "sim": simworld.generate, "play": playworld.generate, "quick": simworld.generate_quick,
              "probe": probe_world.generate, "strip": probe_world.generate_strip,
              "flood": probe_world.generate_flood,
              "fast": fast_ticks.generate,
-             "dense": probe_world.generate_dense}     # layer -> function returning {path: text}
+             "dense": probe_world.generate_dense}     # layer -> function returning {path: text or bytes}
 
 
 def metadata(name, layer_dirs):
@@ -97,7 +97,7 @@ def build(name, mod_dir=MOD_DIR, src=MOD_SRC, seed=1, categories=None):
     for layer in layers:
         made = GENERATED.get(layer.name, dict)(**({"seed": seed} if layer.name in SEEDED else {}))
         for rel, text in made.items():
-            write(target, rel, text.encode("utf-8"))
+            write(target, rel, text if isinstance(text, bytes) else text.encode("utf-8"))
         for f in sorted(layer.rglob("*")):
             rel = f.relative_to(layer)
             if f.is_dir() or f.name == ".gitkeep" or rel in (Path("metadata.json"), Path("vanilla.yaml")):

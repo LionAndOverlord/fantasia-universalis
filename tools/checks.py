@@ -135,6 +135,7 @@ def check_races():
         text = (GAME_DIR / "in_game/map_data/location_templates.txt").read_text(encoding="utf-8-sig")
         known = {key: set(re.findall(rf"\b{key} = (\w+)", text)) 
                  for key in ["topography", "vegetation", "climate", "raw_material"]}
+        known["raw_material"] |= {f"fu_{k}" for k in content.load("goods")["goods"]}
     for key, r in races.items():
         errors += check_text(f"{key} name", r["name"]) + check_text(f"{key} desc", r["desc"])
         for kind, values in r["prefers"].items():

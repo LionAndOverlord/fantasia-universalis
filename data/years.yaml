@@ -1,0 +1,36 @@
+# Good and bad years: harvests, weather, crafts and trade, in the history and in play. tools/years.py makes the script.
+# Every country that is touched gets a line in the log, because content for single countries is made from them later.
+# month, times: in which month of a year, and how many draws. chance: per cent for each draw.
+# site: what the place in the middle must have. wide: how far it reaches (location, province_definition or area).
+# lasts: years. do: script of its own. All numbers are first guesses.
+harvest_good:
+  {type: WEATHER, month: 9, times: 4, chance: 100, site: [], wide: area, lasts: 1, effects: {local_monthly_food_modifier: 0.3},
+   name: {en: Good Harvest, ru: Добрый урожай}, desc: {en: "The barns are full. People have begun to complain about the barns.", ru: "Амбары полны. Люди начали жаловаться на амбары."}}
+harvest_bad:
+  {type: WEATHER, month: 9, times: 4, chance: 100, site: [], wide: area, lasts: 1, effects: {local_monthly_food_modifier: -0.3},
+   name: {en: Bad Harvest, ru: Дурной урожай}, desc: {en: "What came up was mostly the opinion of the neighbours.", ru: "Взошло в основном мнение соседей."}}
+flood:
+  {type: WEATHER, month: 4, times: 2, chance: 100, site: [has_river = yes], wide: province_definition, lasts: 2, effects: {local_monthly_food_modifier: -0.2, local_raw_material_output: -0.1},
+   name: {en: Flood, ru: Половодье}, desc: {en: "The river came to see how people live, and stayed the week.", ru: "Река зашла посмотреть, как живут люди, и осталась на неделю."}}
+long_winter:
+  {type: WEATHER, month: 11, times: 1, chance: 70, site: ["OR = { climate = continental climate = subpolar climate = arctic climate = cold_arid }"], wide: area, lasts: 1, effects: {local_monthly_food_modifier: -0.15}, do: add_extended_winter = scope:fu_middle.area,
+   name: {en: Long Winter, ru: Долгая зима}, desc: {en: "Spring was announced twice and did not come. It sent its regards.", ru: "Весну объявляли дважды, она не пришла. Передавала поклон."}}
+# A storm crosses the land. With magic in it every place on its way feels it for years (fu_magic_storm in tools/years.py).
+storm:
+  {type: WEATHER, month: 7, times: 1, chance: 100, site: [is_coastal = yes], wide: location, lasts: 1, effects: {local_production_efficiency: -0.1}, storm: cyclone,
+   name: {en: Storm Damage, ru: Следы бури}, desc: {en: "Roofs have changed owners without paperwork.", ru: "Крыши сменили владельцев без всяких бумаг."}}
+magic_storm:
+  {type: WEATHER, month: 6, times: 1, chance: 40, site: [], wide: location, lasts: 5, effects: {local_raw_material_output: 0.25, local_monthly_food_modifier: -0.15}, storm: cyclone, way: true,
+   name: {en: After the Magical Storm, ru: После волшебной бури}, desc: {en: "Things have been left lying about that nobody lost. They are useful, but the crops look away from them.", ru: "Повсюду лежат вещи, которых никто не терял. Они полезны, но посевы от них отворачиваются."}}
+craft_good:
+  {type: FORTUNE, month: 3, times: 4, chance: 100, site: ["NOT = { location_rank = location_rank:rural_settlement }"], wide: location, lasts: 5, effects: {local_production_efficiency: 0.2},
+   name: {en: Workshops in Fashion, ru: Мастерские в моде}, desc: {en: "Everybody wants the thing from here. Nobody is sure what it is for.", ru: "Все хотят вещь именно отсюда. Зачем она, никто точно не знает."}}
+craft_bad:
+  {type: FORTUNE, month: 3, times: 3, chance: 100, site: ["NOT = { location_rank = location_rank:rural_settlement }"], wide: location, lasts: 5, effects: {local_production_efficiency: -0.2},
+   name: {en: Quarrel of the Guilds, ru: Ссора цехов}, desc: {en: "The masters no longer speak, and the lids no longer fit the pots.", ru: "Мастера не разговаривают, и крышки больше не подходят к горшкам."}}
+trade_good:
+  {type: FORTUNE, month: 5, times: 3, chance: 100, site: [is_market_center = yes], wide: location, lasts: 5, effects: {local_merchant_power: 0.5},
+   name: {en: Great Fair, ru: Большая ярмарка}, desc: {en: "Merchants come for the prices and stay for the other merchants.", ru: "Купцы едут ради цен, а остаются ради других купцов."}}
+trade_bad:
+  {type: FORTUNE, month: 5, times: 2, chance: 100, site: [is_market_center = yes], wide: location, lasts: 5, effects: {local_merchant_power: -0.5},
+   name: {en: False Weights, ru: Фальшивые гири}, desc: {en: "It turned out that a pound here was a matter of character.", ru: "Оказалось, что фунт здесь зависел от характера."}}

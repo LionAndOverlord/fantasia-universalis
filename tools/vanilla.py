@@ -308,7 +308,7 @@ class Rewriter:
         edits = self.edits(tree(rel), START.get(folder, "data"), [])
         for key in self.disable.get(rel, []):
             [thing] = [n for n in tree(rel) if n.key == key]
-            self.shut(thing.value, "potential", thing.inner, edits)
+            self.shut(thing.value, "trigger" if folder == "on_action" else "potential", thing.inner, edits)
         if not edits:
             return None
         text, out, at = load(rel), [], 0

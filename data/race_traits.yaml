@@ -1,0 +1,53 @@
+# What a race does in a way of its own (SPEC 6.1). tools/races.py makes the modifiers; the rules that hand them out are in
+# mod_src/common/in_game/common/scripted_effects/fu_races.txt. All numbers are first guesses.
+
+# Room for people on the land that a race likes and on the land that it does not, added to the per cents of climate and
+# development. A usual place has about +140% from those, so 0.5 is about a fifth more or less room.
+land:
+  home: {room: 0.5, name: {en: Home Land, ru: Родная земля}, desc: {en: "The people here know what this land wants, and the land has stopped arguing.", ru: "Здешний народ знает, чего хочет эта земля, и земля перестала спорить."}}
+  bad: {room: -0.5, name: {en: Not Our Kind of Land, ru: Не наша земля}, desc: {en: "One can live here. Everybody says so in the tone used for a sick relative.", ru: "Жить здесь можно. Все говорят это тем же тоном, что о больном родственнике."}}
+
+# Modifiers of a country.
+modifiers:
+  shape_hand:
+    name: {en: "Common Shape: Hand", ru: "Общий облик: Рука"}
+    desc: {en: "The assembly has voted for thumbs. Workshops are open, and nobody bites the customers.", ru: "Собрание проголосовало за большие пальцы. Мастерские открыты, заказчиков никто не кусает."}
+    effects: {global_production_efficiency: 0.05}
+  shape_paw:
+    name: {en: "Common Shape: Paw", ru: "Общий облик: Лапа"}
+    desc: {en: "Ten years on four legs. The neighbours are counting their sheep, and then their fences.", ru: "Десять лет на четырёх. Соседи пересчитывают овец, а потом заборы."}
+    effects: {amount_looted_modifier: 0.15, army_movement_speed: 0.1, global_production_efficiency: -0.1}
+  shape_den:
+    name: {en: "Common Shape: Den", ru: "Общий облик: Логово"}
+    desc: {en: "The country is asleep in a heap. It eats less and guards more than one would think.", ru: "Страна спит вповалку. Ест меньше, а стережёт лучше, чем кажется."}
+    effects: {global_monthly_food_modifier: 0.1, global_defensive: 0.2, global_levy_size_modifier: -0.3}
+  blood_low:
+    name: {en: Low Blood Tax, ru: Малый налог кровью}
+    desc: {en: "A thimble a year. The subjects are healthy, and the cavalry is pale.", ru: "Напёрсток в год. Подданные здоровы, конница бледна."}
+    effects: {army_heavy_cavalry_power: -0.1, global_disease_resistance: 0.1}
+  blood_middle:
+    name: {en: Usual Blood Tax, ru: Обычный налог кровью}
+    desc: {en: "A cup from every house. The collectors ask about your health, and they mean it.", ru: "Чаша с каждого дома. Сборщики спрашивают о здоровье и правда хотят знать."}
+    effects: {global_population_growth: -0.001}
+  blood_high:
+    name: {en: High Blood Tax, ru: Большой налог кровью}
+    desc: {en: "The war needs it. The roads to the border have never been so busy at night.", ru: "Этого требует война. Дороги к границе ещё никогда не были так оживлены по ночам."}
+    effects: {global_population_growth: -0.004, army_heavy_cavalry_power: 0.15}
+
+# Crafts that humans learn from a friendly neighbour of another race, for thirty years.
+crafts:
+  name: {en: "Learned from the {race}", ru: "Выучка: {race}"}
+  desc: {en: "A generation of apprentices came home with a trade, an accent and opinions.", ru: "Поколение учеников вернулось домой с ремеслом, акцентом и собственным мнением."}
+  of:
+    orc: {army_light_infantry_power: 0.05}
+    goblin: {global_construction_speed: 0.05}
+    dwarf: {fort_maintenance_efficiency: 0.1}
+    halfling: {global_merchant_capacity_modifier: 0.05}
+    elf: {cultural_tradition_modifier: 0.05}
+    kobold: {global_hostile_attrition: 0.3}
+    troll: {global_devastation_recovery: 0.001}
+    ogre: {army_heavy_infantry_power: 0.05}
+    werebeast: {army_movement_speed: 0.05}
+    fairy: {diplomatic_capacity_modifier: 0.1}
+    vampire: {global_disease_resistance: 0.05}
+    undead: {global_production_efficiency: 0.03}
