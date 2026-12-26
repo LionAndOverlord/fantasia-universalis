@@ -1,13 +1,13 @@
 # Fantasia Universalis: work plan
 
-Based on [SPEC.md](SPEC.md) version 0.5. Approved 25.12.2026.
+Based on [SPEC.md](SPEC.md). Approved 25.12.2026, changed by the author since; the stages say when.
 
 **How to use it**
 
 - Tick a stage only after its command has passed.
 - 🎮 means the stage needs the game. Claude launches it automatically; the author steps in only if desktop control fails or Steam asks for a sign-in. The command then checks the log or save.
 - Before a stage, read [DEVELOPMENT_NOTES.md](DEVELOPMENT_NOTES.md) and [KNOWN_ISSUES.md](KNOWN_ISSUES.md). After it, add what was learned.
-- Commands run from the project root. The scripts do not exist yet: each is built in the stage that first uses it.
+- Commands run from the project root. A script that does not exist yet is built in the stage that first uses it.
 - A new milestone starts after the previous one is accepted.
 
 ## M0. Test the assumptions
@@ -134,11 +134,11 @@ World acceptance needs necromancers, gods and schisms, so their basic versions a
 - [x] **3.10 🎮 100-year trial**
   - Result: no crash; trends are heading towards the 9.5 limits; speed is measured again on the real world.
   - Verify: `python tools/validate.py accept --trend`
-- **3.11 Full run to 1337**: replaced by a run of 1000 years with more mixing (5.9). M3 was closed by the author on 25.12.2026.
+- **3.11 Full run to 1337**: replaced by a run with more mixing (5.9). M3 was closed by the author on 25.12.2026.
 
 ## M4. Export
 
-Can be built and tested on the save of the 100-year trial. The final world comes from 5.9, with other dates (337 to 1337), more people and more countries, so the export takes the years from the save and from the settings, not from constants.
+Can be built and tested on the save of the 100-year trial. The final world comes from 5.9, with more people and more countries, so the export takes the years from the save and from the settings, not from constants.
 
 - [x] **4.1 Save to world data**
   - Result: everything listed in SPEC 9.4 is extracted.
@@ -161,24 +161,25 @@ Can be built and tested on the save of the 100-year trial. The final world comes
 
 ## M5. Raw goods and a denser history
 
-Decided by the author on 25.12.2026: the history lasts 1000 years, and countries and peoples mix in it as much as in about 10,000. Research keeps its normal speed. Raw goods come from the seeded generator, and they come first, because food decides how people grow.
+Decided by the author on 25.12.2026: the history runs from year 1 to 1337, and countries and peoples mix in it about 10 times as much as at the normal pace. Research keeps its normal speed. Raw goods come from the seeded generator, and they come first, because food decides how people grow.
 
-**One number for the mixing.** `mixing: 10` in `data/simulation.yaml` drives the rules below, so that chances, terms and growth cannot drift apart. The numbers are first guesses from the 100-year trial (12.1 to 25.6 million people, 695 to 2774 locations) and have to be measured.
+**One number for the mixing.** `mixing: 10` in `data/simulation.yaml` drives the rules below, so that chances, terms and growth cannot drift apart. All rules of today and their numbers are in SPEC 9.2 and `data/simulation.yaml`.
 
-| What | Now | With mixing | How |
-|---|---|---|---|
-| Settling, new countries, collapses, civil wars, disasters | Once a year | 10 times a year | Run these rules in 10 of the 12 months (`monthly_country_pulse`, `weather_monthly_pulse`). The chances stay as they are; multiplied by 10, some would pass 100% |
-| Empty land after a disaster or a great cataclysm | 50 and 100–300 years | 5 and 10–30 years | Divide by the number. Otherwise the whole world would lie empty |
-| Growth of people | +0.3% a year | About +2.5% | It has to pay for 10 times more disasters (about 3% a year) and still lead from 12 to about 260 million in 1000 years |
-| Crowding | 0.5% at 18 people per location | Stronger, in step with growth | Otherwise people overshoot between disasters |
-| Movement of peoples | Settlers only | To be tried | `global_migration_speed_modifier`; refugees who flee from disasters and collapses to other countries (`split_pop`) |
-| Weak control | Our collapses look only at the number of locations | Land under weak control breaks away **[P]** | Two or more locations of one area with `local_control` below 25%, without the capital, become a country (`fu_found_country`, `fu_give_to_heir`). The chance has to be measured. The rebels of the game cannot do this, see below |
+| What | In the 100-year trial | Now |
+|---|---|---|
+| Settling, new countries, disasters | Once a year | In 10 of the 12 months (`monthly_country_pulse`, `weather_monthly_pulse`). The chances stay as they are; multiplied by 10, some would pass 100% |
+| Collapses and civil wars by chance | Once a year, by the number of locations | In 10 of the 12 months, but only while the ten richest countries hold more than 30% of the tax base of the world |
+| Empty land after a disaster or a great cataclysm | 50 and 100–300 years | 5 and 10–30 years. Otherwise the whole world would lie empty |
+| Growth of people | +0.3% a year | +2.55%, because it has to pay for more disasters |
+| Crowding | From 18 people per location | Each place has 40% of the population capacity of the game |
+| Movement of peoples | Settlers only | Also refugees, who flee from disasters to a neighbouring country |
+| Weak control | No rule | Three or more places of one area with less than 5% control become a people of their own and leave as a country, see Separatists in 5.7b |
 
-**Why not the rebels of the game (checked on 25.12.2026).** Nationalist rebels always belong to another race than the country, religious ones to another faith. But 89% of the people have the race and the faith of their country, and in 485 of 607 countries other races are under 5%. Weak control only speeds up rebels that exist. A new category of rebels is impossible, the list is fixed in the game. Nationalists of the country's own race can be made by script, but they are weak: of 15 such revolts 14 were over within a year. When the same kind of land became a country directly, 23 of 37 new countries were alive after 10 years and 18 after 20.
+**Why land leaves as a country and not by a revolt.** Tried on 25.12.2026, before there were peoples: revolts of a country's own race were nearly always over within a year, while most new countries lived on. The numbers of that test are out of date, the conclusion stands.
 
-**Not changed:** research and institutions, quarrels of the gods, schisms and heresies (their reserve of faiths would run out), necromancers, wars, and the lives of people. Assimilation stays blocked until stage 5.7b, which switches it on, slower between races.
+**Not changed by the mixing:** research and institutions, schisms and heresies (their reserve of faiths would run out), necromancers, wars, and the lives of people. The quarrels of the gods have rules of their own (5.7a, 5.7e), and so has assimilation (5.7b).
 
-**Calendar.** Changed by the author on 25.12.2026, after the first tests: the history runs from year 1 to 1337, not 1000 years. `calendar` in `data/simulation.yaml` holds both years. The first plan was: years 337 to 1337, so that no date has to be converted. A start in a year other than 1 has not been tried with our world; if it fails, run years 1 to 1001 and shift the dates by 336 at export. At the pace of the trial 1000 years take about 2.3 hours, probably more with 10 times as many events.
+**Calendar.** Years 1 to 1337 (author, 25.12.2026). `calendar` in `data/simulation.yaml` holds both years. A full run takes about 10 hours.
 
 - [x] **5.1 Raw goods generator**
   - Result: `data/raw_goods.yaml`, `tools/raw_goods.py` and their tests are in `main`; no warm goods in cold land except the anomalies.
@@ -231,7 +232,7 @@ Decided by the author on 25.12.2026: the history lasts 1000 years, and countries
 - [x] **5.4 Mixing**
   - Result: `mixing` drives the table above; with `mixing: 1` the build is the same as before; the bookmark, `accept`, `tech` and `--trend` take the first and the last year from one place.
   - Verify: `python -m pytest tests/test_simscript.py tests/test_history.py -q`
-- **5.5–5.7a may start:** the brainstorming is complete, and the author chose on 26.12.2026. They have to be ready before the full run of 5.9, like 5.3a and 5.3b.
+- **Stages 5.5 to 5.7e** have to be ready before the full run of 5.9, like 5.3a and 5.3b.
 - [x] **5.5 🎮 Traits of the races**
   - Decided by the author on 26.12.2026:
     - more room for a race on its home land (22 people per location instead of 18), less on bad land (14), and settlers choose home land twice as often;
@@ -321,7 +322,7 @@ Decided by the author on 25.12.2026: the history lasts 1000 years, and countries
     - Bonuses are written in the files before the game starts, and during the history nobody knows yet who will live in the mountains. So in the history only the bonus of the race works, and a people gets its own at the export **[P]**.
   - To change in the mod: everything that asks for the culture of a race (home land, crafts, blood tax, undead, settlers) asks for its culture group; the export and the checks count races by group. The build for the history and the build for play use the same slots.
   - **Separatists** (author, 26.12.2026). Countries no longer break by chance, but where they lose their reach: land without control has more unrest, becomes a people of its own and leaves as a country, sooner after a disaster or in a civil war. Disasters lower the control of the places they strike. The old collapses by chance only happen while the ten richest countries hold too much of the tax base of the world. Numbers in SPEC 9.2.
-  - **State on 26.12.2026.** Written and tried in the game for years 1 to 230: slots, births and ends, the end of small peoples, separatists, lives of countries, battles, taken places, ranks, subjects. Still to do: relations between peoples, persecution, dialects, the change of the main people of a country, names in the game, the bonus of a people at the export, a measurement of assimilation inside and between races.
+  - **State on 26.12.2026.** Written and tried in the game for years 1 to 230: slots, births and ends, the end of small peoples, separatists, lives of countries, battles, taken places, ranks, subjects. Still to do: relations between peoples, persecution, dialects, the change of the main people of a country, the look at the names on the screen, the bonus of a people at the export, a measurement of assimilation inside and between races.
   - Result: a run of 100 years has births, ends and a reused slot in the log; peoples of one race are on different terms; people change inside a race several times faster than between races; no race disappears because of it, and there are still at least 10 living ones.
   - Verify: `python tools/validate.py events PEOPLE`
 - [ ] **5.7c 🎮 Names of countries and peoples**
@@ -365,7 +366,7 @@ Decided by the author on 25.12.2026: the history lasts 1000 years, and countries
   - **Russian.** The long name keeps the name in the nominative, as the game does. The adjective is a stem on -ск, to which the game adds the ending; now it is the bare name. The build writes the gender and the cases of every country, or the game says "Первополье объявила".
   - **Rude syllables stay** (author, 26.12.2026): they add flavour. `data/names.yaml` is not changed, and the generator does not reject a name because it sounds rude.
   - **How it is built.** `tools/facts.py` turns the world, the log and the map into one file of facts: lives of countries, peoples, faiths, places. `tools/naming.py` turns the facts into names and never reads a save, the log or the files of the game, so it can be written and tested without the game. It names peoples, countries and faiths (5.7d) in one go, and the same seed gives the same names.
-  - **State on 26.12.2026.** The dictionaries, `tools/facts.py` and `tools/naming.py` are ready, and `tools/worldnames.py` puts the names of countries, their adjectives, genders and Russian cases into `fu_play`; the reason is the first sentence of the description of a country. Tried on the world of 1337 without the game. Still to do: names of the peoples in the game (`race_files`, after 5.7b), the words of the state, the check in the game.
+  - **State on 26.12.2026.** The dictionaries, `tools/facts.py` and `tools/naming.py` are ready, and `tools/worldnames.py` puts the names of countries, their adjectives, genders and Russian cases into `fu_play`; the reason is the first sentence of the description of a country. Tried on the world of 1337 without the game. The peoples have their names in `fu_play` too. Still to do: the words of the state, the check in the game.
   - Result: no country has the bare name of a town; no two names are the same in either language; every name has a stored reason, an adjective, a gender and all Russian cases. Every way of life has its own word of the state. The author looks at the map of a world and approves it.
   - Verify: `python tools/validate.py names --seed 1`
 - [ ] **5.7d 🎮 Names of faiths**
@@ -509,4 +510,4 @@ Collected on 25.12.2026 from the author's draft of the setting. Nothing here is 
 - [ ] Rules of intuitive magic: which rumours come true, and how priests dilute them.
 - [ ] Demigods, secret cults, international orders, small antitheist heresies.
 - [ ] Great crises: man-made plague, necromantic revolution, public apotheosis.
-- [ ] Races of groups 2–10.
+- [ ] The races on the bench of 5.5a.
