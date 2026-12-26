@@ -258,3 +258,10 @@ def test_every_new_country_says_its_people_and_faith():
     calls = [c for p in SIM.glob("in_game/common/scripted_effects/fu_*.txt")
              for c in re.findall(r"fu_found_country = \{ (.*)", p.read_text(encoding="utf-8"))]
     assert len(calls) == 7 and all("why = " in c and "people = " in c and "faith = " in c for c in calls), calls
+
+
+def test_a_single_war_hardly_moves_the_gods():
+    """There are thousands of wars between the believers of two gods in a history."""
+    rates = simscript.rates()
+    assert -0.5 <= rates["war_anger_attacked"] < rates["war_anger"] < 0
+    assert set(re.findall(r"amount = (fu_war_\w+)", effect("fu_gods_of_war"))) == {"fu_war_anger", "fu_war_anger_attacked"}

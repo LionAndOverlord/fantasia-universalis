@@ -125,10 +125,10 @@ fu_gods_of_war = {
 		}
 		scope:actor.var:fu_patron = { save_scope_as = fu_first }
 		scope:recipient.var:fu_patron = { save_scope_as = fu_second }
-		fu_change_opinion = { amount = -1 }
+		fu_change_opinion = { amount = fu_war_anger }
 		scope:actor.var:fu_patron = { save_scope_as = fu_second }
 		scope:recipient.var:fu_patron = { save_scope_as = fu_first }
-		fu_change_opinion = { amount = -2 }
+		fu_change_opinion = { amount = fu_war_anger_attacked }
 		# One war of the year is remembered for fu_quarrels, each with an equal chance to replace the one before.
 		change_global_variable = { name = fu_holy_wars add = 1 }
 		random = {

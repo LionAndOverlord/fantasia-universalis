@@ -109,6 +109,8 @@ rates:
   silence_limit: 45             # % of the land that is empty, above which no whole region dies out
   march_years: 200              # that the emptied land between two countries stays empty
   quarrel_chance: 60            # a year, that two gods quarrel or make peace
+  war_anger: -0.1               # what the god of an attacker thinks worse of the god of the attacked, for each war
+  war_anger_attacked: -0.2      # the same the other way round. With -1 and -2 the mean relation fell from +3 to -53 in 1337 years
   pool_scale: 1                 # power for a million believers
   favour_gain: 3                # a year
   miracle_favour: 60            # favour at which a country asks
