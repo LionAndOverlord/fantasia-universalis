@@ -73,6 +73,14 @@ def test_wars_become_truces():
     assert f"months = {content.load('play')['truce_months']}" in text
 
 
+def test_a_marriage_of_person_0_is_kept():
+    """The save leaves the number 0 out; in the run bonus30 this stopped the export."""
+    wed = {"first": 3, "second": 15, "start_date": "173.2.8", "named_targets": [
+        {"flag": "first", "target": {"type": "char"}}, {"flag": "second", "target": {"type": "char", "identity": 50347961}}]}
+    one = SimpleNamespace(save={"diplomacy_manager": {"royal_marriage": wed}}, tag={3: "A0A", 15: "A0B"}, date=lambda date: date)
+    assert export.Extract.relations(one)["marriages"] == [["A0A", "A0B", "fu_c_0", "fu_c_50347961", "173.2.8"]]
+
+
 def test_marriages_name_persons_by_their_place_in_the_file():
     text = playworld.marriage(playworld.numbers_of_persons({"characters": {"x": {}, "y": {}, "z": {}}}), "A0A", "A0B", "z", "x", "1.1.1")
     assert re.findall(r"flag = (\w+) target = \{ type = char identity = (\d)", text) == [("first", "2"), ("second", "0")]

@@ -310,7 +310,8 @@ class Extract:
             out[kind] = [[*two, t["scripted_relation_type"]["object"], since] for two, t, since in pairs(save_kind)]
         out["subjects"] = [[*two, t["subject_type"]["object"], since] for two, t, since in pairs("dependency")
                            if t["subject_type"]["object"] not in PASSING]
-        out["marriages"] = [[*two, *(person(t[x]["identity"]) for x in ("first", "second")), since]
+        # A save leaves zeros out, so a target without an identity is person 0.
+        out["marriages"] = [[*two, *(person(t[x].get("identity", 0)) for x in ("first", "second")), since]
                             for two, t, since in pairs("royal_marriage")]
         out["rivals"] = [[self.tag[c], self.tag[r["country"]]] for c, v in d.items() if c in self.tag
                          for r in (v.get("rivals_2") or {}).get("list", []) if r["country"] in self.tag]
