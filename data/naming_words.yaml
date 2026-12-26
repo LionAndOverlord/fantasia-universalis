@@ -3,29 +3,29 @@
 # ru of an adjective: the masculine form; the other forms follow by rule.
 
 # --- peoples ------------------------------------------------------------------------------------
-# en, ru: the race in the plural; stem: the end of the adjective, горно- + оркск-; of: "syllables of the {of}".
+# en, ru: the race in the plural; one: the English singular if it is not en without -s; stem: the end of the adjective, горно- + оркск-; of: "syllables of the {of}".
 # endings: a made-up people is a start of the race + one of these: Gruk + an, Grukans, Груканы. They end in a hard
 #   consonant, so that every Russian form is regular: -ы (after г к х -и), -ов, -ам, -ов, -ами, -ах.
 races:
   human: {en: Humans, ru: [люди, людей, людям, людей, людьми, людях], stem: людск, endings: [en, ar, ing]}
   orc: {en: Orcs, ru: [орки, орков, оркам, орков, орками, орках], stem: оркск, endings: [an, ur, ozar]}
   goblin: {en: Goblins, ru: [гоблины, гоблинов, гоблинам, гоблинов, гоблинами, гоблинах], stem: гоблинск, endings: [it, in, okar]}
-  dwarf: {en: Dwarves, ru: [гномы, гномов, гномам, гномов, гномами, гномах], stem: гномск, endings: [ar, und, orin]}
+  dwarf: {en: Dwarves, one: Dwarf, ru: [гномы, гномов, гномам, гномов, гномами, гномах], stem: гномск, endings: [ar, und, orin]}
   halfling: {en: Halflings, ru: [полурослики, полуросликов, полуросликам, полуросликов, полуросликами, полуросликах], stem: полурослицк, endings: [in, er, ott]}
-  elf: {en: Elves, ru: [эльфы, эльфов, эльфам, эльфов, эльфами, эльфах], stem: эльфийск, endings: [ir, en, elin]}
+  elf: {en: Elves, one: Elf, ru: [эльфы, эльфов, эльфам, эльфов, эльфами, эльфах], stem: эльфийск, endings: [ir, en, elin]}
   kobold: {en: Kobolds, ru: [кобольды, кобольдов, кобольдам, кобольдов, кобольдами, кобольдах], stem: кобольдск, endings: [at, ik, ixar]}
   troll: {en: Trolls, ru: [тролли, троллей, троллям, троллей, троллями, троллях], stem: тролльск, endings: [um, ar, olun]}
   ogre: {en: Ogres, ru: [огры, огров, ограм, огров, ограми, ограх], stem: огрск, endings: [or, un, ogan]}
   werebeast: {en: Werebeasts, ru: [оборотни, оборотней, оборотням, оборотней, оборотнями, оборотнях], stem: оборотницк, endings: [an, ir, ulvar]}
-  fairy: {en: Fairies, ru: [феи, фей, феям, фей, феями, феях], stem: фейск, endings: [el, in, ivin]}
+  fairy: {en: Fairies, one: Fairy, ru: [феи, фей, феям, фей, феями, феях], stem: фейск, endings: [el, in, ivin]}
   vampire: {en: Vampires, ru: [вампиры, вампиров, вампирам, вампиров, вампирами, вампирах], stem: вампирск, endings: [it, ar, esan]}
-  witch: {en: Witches, ru: [ведьмы, ведьм, ведьмам, ведьм, ведьмами, ведьмах], stem: ведьмовск, endings: [an, en, ild]}
+  witch: {en: Witches, one: Witch, ru: [ведьмы, ведьм, ведьмам, ведьм, ведьмами, ведьмах], stem: ведьмовск, endings: [an, en, ild]}
   centaur: {en: Centaurs, ru: [кентавры, кентавров, кентаврам, кентавров, кентаврами, кентаврах], stem: кентаврск, endings: [an, ar, id]}
   minotaur: {en: Minotaurs, ru: [минотавры, минотавров, минотаврам, минотавров, минотаврами, минотаврах], stem: минотаврск, endings: [an, id, or]}
   satyr: {en: Satyrs, ru: [сатиры, сатиров, сатирам, сатиров, сатирами, сатирах], stem: сатирск, endings: [an, in, el]}
-  harpy: {en: Harpies, ru: [гарпии, гарпий, гарпиям, гарпий, гарпиями, гарпиях], stem: гарпийск, endings: [ar, in, ak]}
+  harpy: {en: Harpies, one: Harpy, ru: [гарпии, гарпий, гарпиям, гарпий, гарпиями, гарпиях], stem: гарпийск, endings: [ar, in, ak]}
   naga: {en: Nagas, ru: [наги, нагов, нагам, нагов, нагами, нагах], stem: нагск, endings: [ar, an, al]}
-  pony: {en: Ponies, ru: [пони, пони, пони, пони, пони, пони], stem: понийск, endings: [in, er, et]}
+  pony: {en: Ponies, one: Pony, ru: [пони, пони, пони, пони, пони, пони], stem: понийск, endings: [in, er, et]}
   ratkin: {en: Ratkin, ru: [раткины, раткинов, раткинам, раткинов, раткинами, раткинах], stem: раткинск, endings: [ik, et, ar]}
   spider: {en: Spiders, ru: [пауки, пауков, паукам, пауков, пауками, пауках], stem: пауковск, endings: [ar, eth, il]}
   catfolk: {en: Catfolk, ru: [кошколюди, кошколюдей, кошколюдям, кошколюдей, кошколюдьми, кошколюдях], stem: кошколюдск, endings: [ar, an, ir]}

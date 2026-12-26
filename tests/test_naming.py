@@ -464,3 +464,19 @@ def test_no_adjective_of_a_real_country():
     for race, endings in content.load("country_names")["country_endings"].items():
         stems += [naming.made_word(start, "", e)["stem"] for start in content.load("names")["races"][race]["start"] for e in endings]
     assert set(stems) & set(REAL) == set()
+
+
+def test_a_land_is_named_after_one_of_its_people(facts):
+    """Witches: Witch Land, not Witche Land. The race that is one word for one and many stays as it is."""
+    made = naming.Naming(facts)
+    singular = {"orc": "Orc", "dwarf": "Dwarf", "elf": "Elf", "fairy": "Fairy", "witch": "Witch", "harpy": "Harpy", "pony": "Pony",
+                "naga": "Naga", "undead": "Undead", "glassfolk": "Glass people"}
+    made.world.founder = lambda key: key
+    for race, one in singular.items():
+        made.peoples[race] = made.people_adjective(race, "Mountain", "Горные") | {"why": {"race": race}}
+        assert made.country_people(race, None)[0]["en"] == f"Mountain {one} Land"
+
+
+def test_no_singular_is_a_cut_off_plural():
+    for race, data in naming.words()["races"].items():
+        assert data.get("one") or not re.search("(ie|ve|che|she|xe)s$", data["en"]) or race == "selkie", race

@@ -944,10 +944,9 @@ class Naming:
                     "root": {"key": en + "ia", "word": [en + "ia", ru + "ия"], "stem": one["stem"]}}
         else:
             of = " ".join(map(capital, one["ru"][1].split()))
-            singular = one["en"].replace("wolves", "wolf").removesuffix("s")
-            singular = {"Fairie": "Fairy", "Elve": "Elf", "Dwarve": "Dwarf"}.get(singular.split()[-1], singular.split()[-1])
-            en = " ".join([*one["en"].split()[:-1], singular, "Land"])
-            name = {"en": en, "ru": [f"{form} {of}" for form in noun_cases("Земля", "f")], "gender": "f", "stem": one["stem"]}
+            race = words()["races"][one["why"]["race"]]
+            singular = race.get("one", race["en"].removesuffix("s"))
+            name = {"en": f"{one['en'].removesuffix(race['en'])}{singular} Land", "ru": [f"{form} {of}" for form in noun_cases("Земля", "f")], "gender": "f", "stem": one["stem"]}
         return (name, {"people": people}) if self.free(name, rules()["longest_phrase"]) else None
 
     def country_capital(self, key, r):
