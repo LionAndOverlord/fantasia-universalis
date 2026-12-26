@@ -247,6 +247,9 @@ python tools/export.py compare --seed 1                 the first day in the gam
 - The Russian `_ADJ` of a country or a faith is a stem with a capital letter (`Шведск`), the game adds the ending.
 - To find what crashes a start: empty the files of `setup/fu_<seed>` one after another (`diplomacy_manager = { }`). One start is about a minute. The log ends too early to help, because the last lines are not written out at a crash.
 - **Power in 1337 against vanilla in 1338:** the largest country has 1.3% of the people (China 23.3%), the ten largest 9.8% (45.8%), the hundred largest 45.9% (72.1%). Tax base: 3.1% (4.6%), 15.1% (16.9%), 65.1% (51.8%). 5 countries have 100 locations or more (15).
+- One unread person breaks far more than itself: marriages name persons by their place in the file, so 506 of 669 were lost behind person 33583896. Look at `unlucky_persons` after every new export.
+- `validate.py setup fu_play` writes the mod folder anew. Started together with the game, it made the game load half of vanilla and crash (26.12.2026).
+- The world of year 233, the first one with peoples, passes `compare` in full: race off by 0.26%, all 669 marriages.
 - An institution opens its advances at once when the game starts, also those that the history kept closed. So only the subcontinent of its birthplace starts with Meritocracy (`home_only` in `data/play.yaml`); checked in the game: 99.8% of the advances agree with the export.
 - Do not run `export.py build`, `validate.py setup fu_play` or `validate.py build fu_play` while the game is reading the build.
 
