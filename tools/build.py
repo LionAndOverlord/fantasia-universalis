@@ -9,6 +9,7 @@ import shutil
 import sys
 from pathlib import Path
 
+import assimilation
 import fast_ticks
 import goods
 import playworld
@@ -24,6 +25,7 @@ GAME_VERSION = "1.4.*"
 
 # build name -> source layers, later layers win
 BUILDS = {
+    "fu_assimilation": ["assimilation"],    # paired minorities in the M0 world
     "fu_probe": ["probe"],                 # own world, vanilla databases left in place
     "fu_strip": ["probe", "strip"],        # the same world with vanilla content removed
     "fu_flood": ["probe", "flood"],        # the same world that floods debug.log
@@ -36,6 +38,7 @@ BUILDS = {
 WORLDS = {"fu_sim", "fu_quick", "fu_play"}                        # builds made from worlds/<seed>
 SEEDED = {"common", "sim", "quick", "play"}                           # layers that need the seed of a world
 GENERATED = {"common": goods.generate, "sim": simworld.generate, "play": playworld.generate, "quick": simworld.generate_quick,
+             "assimilation": assimilation.generate,
              "probe": probe_world.generate, "strip": probe_world.generate_strip,
              "flood": probe_world.generate_flood,
              "fast": fast_ticks.generate,

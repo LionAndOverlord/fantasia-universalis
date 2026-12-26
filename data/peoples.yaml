@@ -6,11 +6,11 @@ spare: 15                       # empty slots for each people of year 1; the gam
 least_slots: 20                 # of a race, however small
 one_people: [undead]            # races that are a single people: whoever joins them forgets where they came from
 
-# How people take the culture of their country. The game adds all bonuses up as percentages of one speed. A shared race
-# gives `shared_race`, so inside a race it is about 180% of the usual and between races 10%, before the other bonuses.
-# First guesses, not measured yet.
+# The engine alone assimilated two equally large minorities at the same pace even with a shared group.
+# Slow it down, then let a small share join their own race’s primary people each year.
 assimilation:
-  faiths: -0.9                  # global_pop_assimilation_speed_modifier of a country, from its faith
+  faiths: -1.9                  # global_pop_assimilation_speed_modifier of a country, from its faith
+  annual: 0.025                 # share within a race; only where the primary people already live
   shared_race: 1.2              # define ASSIMILATION_SHARED_CULTURE_GROUPS_MODIFIER, 0.3 in the game
   never: -10                    # nobody becomes a vampire or an undead by living under them
 

@@ -127,6 +127,17 @@ def start_effects(countries):
     return {"in_game/common/scripted_effects/fu_slots.txt": join([block("fu_prepare_peoples", *lines)])}
 
 
+def assimilation(excluded):
+    """A shared group alone gave no measurable advantage in paired minorities. Keep the engine for slow drift."""
+    from worldfiles import block
+    share = content.load("peoples")["assimilation"]["annual"]
+    return block("fu_mix_peoples", block("if", block("limit", excluded),
+        block("every_owned_location", "limit = { any_pop = { culture = root.culture } }",
+              block("every_pop", block("limit", "pop_size > 0.1", "NOT = { culture = root.culture }",
+                    "culture = { has_shared_culture_group = root.culture }"),
+                    f"split_pop = {{ fraction = {share} culture = root.culture }}"))))
+
+
 def defines():
     """How much a shared race speeds assimilation up; in the history and in play."""
     return (f"NCulture = {{\n\tASSIMILATION_SHARED_CULTURE_GROUPS_MODIFIER = "

@@ -56,7 +56,7 @@ Problems found but not solved, and things not yet checked. When one is solved, m
 - Whether the texts in `data/` read well. The checks only see that both languages are filled in; the Russian and English wording needs the author's eye. Generated names can still match an ordinary word by accident.
 - Whether the same `-seed` gives the same world over 1336 years, or after continuing from a save. Only 13 months were compared.
 - Whether `location_modifier` and `character_modifier` of a culture or a culture group work. Only `country_modifier` was seen working.
-- How fast people really assimilate, inside a race and between races (`data/peoples.yaml`, PLAN 5.7b), and whether the block for the faiths of vampires and necromancers (-10) holds for longer than 25 years.
+- The paired trial measures losses of minority shares, not how many individuals assimilate. The between-race signal is smaller than drift in the protected control. Whether the block for vampire and necromancer faiths (-10) holds beyond 25 years is still unverified.
 - How large `debug.log` can grow before the game cuts it: more than 29 MB.
 - Whether the AI ever builds mammoth hunting grounds or treadle pumps by itself: there were none in year 1101. Repair workshops it builds gladly: 79 in year 301, 800 in 1101, which looks like too many for so few undead.
 - Whether the Unseen Fortress stops an army: its modifier `fort_level` is in the save, but a save does not tell if it works without a building. The same for the trade of the Downhill Road.

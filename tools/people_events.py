@@ -1,5 +1,6 @@
 """Peoples in the history and in play (PLAN 5.7b). Only the history has slot ids and a log."""
 import content
+import peoples
 import vanilla
 from worldfiles import block, join
 
@@ -109,8 +110,9 @@ def generate(history=False):
     data = content.load("peoples")
     pulse = join(["yearly_country_pulse = { on_actions = { fu_people_year } }",
                   block("fu_people_year", block("trigger", COUNTRY),
-                        block("effect", "fu_people_contact = yes", "fu_persecute = yes"))])
-    effects = join([relations(data["relations"], history), persecution(data["persecution"], history)])
+                        block("effect", "fu_people_contact = yes", "fu_persecute = yes", "fu_mix_peoples = yes"))])
+    effects = join([relations(data["relations"], history), persecution(data["persecution"], history),
+                    peoples.assimilation(join([ORDINARY, block("culture", LIVING)]))])
     return {"in_game/common/on_action/fu_people_year.txt": pulse,
             "in_game/common/scripted_effects/fu_people_events.txt": effects,
             ACTION: primary(vanilla.generate()["files"][ACTION], data["primary_lead"], history)}

@@ -151,6 +151,8 @@ python tools/validate.py goods --seed 1 --special
 
 ## History simulation
 
+- **Paired minorities (5.7b, 27.12.2026).** `tools/assimilation.py` gives the commands. Two equal groups of peasants in one capital, one of another orc people and one of elves, both of the ruler’s faith. From year 2 to 5 the median losses of their shares under the old rule were 67.99% and 68.00% (`assim_rates`); even with a shared bonus of 2.4 and faith modifier of -1.9 they were 1.17% and 1.23% (`assim_slow`). With -1.9, the original 1.2 and a yearly split of 2.5% inside a race (`assim_split`), they were 7.50% and 0.23% in 60 capitals, 12.18% and 0.50% by year 7 in 59. The -10 control lost 0.33% and 0.78% by year 7. Share changes include growth and migration, not just assimilation; do not infer an exact between-race rate.
+
 ```
 python tools/segment.py quick --mods fu_quick --months 301 --saves "2|6|11|26"
 python tools/segment.py mixing --mods fu_sim --months 1201 --saves "2|26|51|76|101" --option=-seed --option=1
