@@ -19,6 +19,9 @@ on_great_battle_won = { on_actions = { fu_on_great_battle } }
 on_siege_won = { on_actions = { fu_on_siege } }
 on_location_changed_rank = { on_actions = { fu_on_rank } }
 on_took_location_in_peace_treaty = { on_actions = { fu_on_taken } }
+on_dependency_gained = { on_actions = { fu_on_subject } }
+on_transfer_subject = { on_actions = { fu_on_subject } }
+on_subject_created = { on_actions = { fu_on_subject } }
 
 fu_on_start = {
 	effect = {
@@ -38,6 +41,7 @@ fu_yearly_country = {
 	trigger = { is_real_country = yes num_locations > 0 is_rebel_country = no }
 	effect = {
 		fu_follow_country = yes
+		fu_follow_overlord = yes
 		fu_check_faith = yes
 		fu_young_world_effect = yes
 		fu_learn = yes
@@ -124,6 +128,7 @@ fu_on_great_battle = { effect = { fu_note_battle = yes } }
 fu_on_siege = { effect = { fu_note_siege = yes } }
 fu_on_rank = { effect = { fu_note_rank = yes } }
 fu_on_taken = { effect = { fu_note_taken = yes } }
+fu_on_subject = { effect = { fu_follow_overlord = yes } }
 
 # root = country, scope:old_capital, scope:new_capital
 fu_on_capital_moved = {

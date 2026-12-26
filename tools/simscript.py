@@ -269,6 +269,16 @@ def colors():
                 block("fu_new_color", block("random_list", *(f"1 = {{ change_country_color = {k} }}" for k in shades)))])}
 
 
+def subject_kinds():
+    """The kinds of subjects of the game; text cannot print the key of one, so the log needs a line for each."""
+    kinds = [k for f in sorted((GAME_DIR / "in_game/common/subject_types").glob("*.txt"))
+             for k in re.findall(r"^([a-z_]+)\s*=\s*\{", re.sub(r"#[^\n]*", "", f.read_text(encoding="utf-8-sig")), re.M)]
+    lines = [block("if" if i == 0 else "else_if", f"limit = {{ is_subject_type = {k} }}", f"fu_subject_line = {{ what = {k} }}")
+             for i, k in enumerate(kinds)]
+    return {"in_game/common/scripted_effects/fu_subjects.txt": join([
+        block("fu_subject_kind", *lines, block("else", "fu_subject_line = { what = other }"))])}
+
+
 def generate(world):
     used = {main_sphere(g) for g in world["gods"]}
     names = {k: {lang: v[lang] for lang in content.LANGUAGES} for k, v in content.load("spheres")["spheres"].items() if k in used}
@@ -283,4 +293,5 @@ def generate(world):
         "main_menu/common/static_modifiers/fu_miracles.txt": join(
             block(f"fu_miracle_{k}", "game_data = { category = country }", *(f"{m} = {v}" for m, v in effects.items()))
             for k, effects in SPHERES.items() if k in used),
-        **advances(), **upheavals(), **capacity(content.load("simulation")["capacity"]), **colors(), **loc_file("fu_sim", texts)}
+        **advances(), **upheavals(), **capacity(content.load("simulation")["capacity"]), **colors(), **subject_kinds(),
+        **loc_file("fu_sim", texts)}

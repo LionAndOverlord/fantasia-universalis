@@ -39,6 +39,7 @@ fu_note_end = {
 	set_global_variable = { name = fu_life_most value = var:fu_most }
 	remove_variable = fu_life
 	remove_variable = fu_most
+	remove_variable = fu_over
 }
 
 # Before an annexation: root = who annexes, scope:target = the victim. If the game calls two hooks for one end, the first counts.
@@ -65,4 +66,34 @@ fu_end_landless = {
 		fu_note_end = yes
 		debug_log = "FU|[GetDateString]|END|[GetGlobalVariable('fu_life_who').GetCountry.GetTag]|||landless [GetGlobalVariable('fu_life_number').GetValue] [GetGlobalVariable('fu_life_people').GetVariable('fu_id').GetFlagName] [GetGlobalVariable('fu_life_most').GetValue]"
 	}
+}
+
+# root or this = country. Writes a line when its overlord is another than the remembered one (fu_over). Called by every hook
+# about subjects and once a year, because the game has no hook for a subject that becomes free.
+fu_follow_overlord = {
+	if = {
+		limit = {
+			has_variable = fu_life
+			exists = overlord
+			NOT = { AND = { has_variable = fu_over var:fu_over = overlord } }
+		}
+		set_variable = { name = fu_over value = overlord }
+		set_global_variable = { name = fu_subject_who value = this }
+		set_global_variable = { name = fu_subject_whom value = overlord }
+		fu_subject_kind = yes				# generated: a line with the kind of subject
+	}
+	else_if = {
+		limit = { has_variable = fu_over is_subject = no }
+		set_global_variable = { name = fu_subject_who value = this }
+		if = {
+			limit = { exists = var:fu_over }
+			set_global_variable = { name = fu_subject_whom value = var:fu_over }
+			fu_subject_line = { what = free }
+		}
+		remove_variable = fu_over
+	}
+}
+
+fu_subject_line = {
+	debug_log = "FU|[GetDateString]|SUBJECT|[GetGlobalVariable('fu_subject_who').GetCountry.GetTag]|[GetGlobalVariable('fu_subject_whom').GetCountry.GetTag]|| $what$"
 }

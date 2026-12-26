@@ -215,3 +215,10 @@ def test_the_place_of_an_army_is_its_unit_location(script):
     """A unit has no plain location, and the game would only leave the place empty."""
     battle = re.search(r"^fu_note_battle = \{.*?^\}", script, re.M | re.S)[0]
     assert "scope:actor.unit_location" in battle and not re.search(r"scope:(actor|target)\.location", battle)
+
+
+def test_every_kind_of_subject_has_its_line(made):
+    text = made["in_game/common/scripted_effects/fu_subjects.txt"]
+    kinds = re.findall(r"is_subject_type = (\w+)", text)
+    assert {"vassal", "tributary", "fiefdom"} <= set(kinds) and len(kinds) == len(set(kinds)) >= 20
+    assert re.findall(r"what = (\w+)", text) == [*kinds, "other"]
