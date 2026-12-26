@@ -360,7 +360,7 @@ def join(front_id, land_id):
         cases = two(adjective_cases(front["apart"][GENDERS.index(noun["gender"])]), noun["cases"])
         out.append({"en": en, "ru": cases, "gender": noun["gender"], "stem": out[0]["stem"] if out else land.get("word_stem", land["stem"]).lower()})
         seam = left[-1] in "аеёиоу" and right[0] in "аеёиоу"            # Медоуступье
-        seam = seam or land_id in rules()["apart"]["lands"] or front_id in rules()["apart"]["fronts"]
+        seam = seam or land_id not in rules()["joined_lands"] or front_id in rules()["never_joined"]
         if len(out) == 2 and (seam or len(out[0]["ru"][0]) > rules()["longest_joined"]):
             out.reverse()
     famous = {plain(n) for source in [data["bad_fragments"]["names"], words()["earth"]] for lang in LANGUAGES for n in source[lang]}
@@ -815,10 +815,10 @@ class Naming:
             used = [("start", start), ("ending", ending)]
             if not name["ru"][0].startswith(names.cyrillic(start)[:-1]):    # Dalevan would be Дейлван, and Dalia Далия
                 continue
-            twin = start[-1].lower() == ending[1] or attempt < 2000 and nearly(name["en"]) & self.nearly
+            twin = start[-1].lower() == ending[1] or attempt < 400 and (nearly(name["en"]) | {f"{start}-{ending}"}) & self.nearly
             if self.free(name) and not twin and not stammers(name["en"]) and all(self.open(key, word) for word in used):
                 name["root"] = {"key": name["en"], "word": [name["en"], name["ru"][0]]}
-                self.nearly |= nearly(name["en"])
+                self.nearly |= nearly(name["en"]) | {f"{start}-{ending}"}       # Ulrebran, Ulrelebran
                 return name, {"words": listed(used), "start": start, "end": middle + ending, "race": race}
         raise ValueError(f"no words are left for the {race}")
 

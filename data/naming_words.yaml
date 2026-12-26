@@ -61,7 +61,7 @@ blood:
     - {en: Hereditary, ru: Родовой}
     - {en: Unpaid, ru: Неоплаченный}
     - {en: Velvet, ru: Бархатный}
-    - {en: Warm, ru: Тёплый}
+    - {en: Silver, ru: Серебряный}
     - {en: Scarlet, ru: Алый}
     - {en: Moonless, ru: Безлунный}
     - {en: Polite, ru: Вежливый}
@@ -72,7 +72,7 @@ blood:
     - {en: Debt, ru: Долг, gender: m, stem: долговск}
     - {en: Threshold, ru: Порог, gender: m, stem: порожск}
     - {en: Tribute, ru: Дань, gender: f, stem: данническ}
-    - {en: Vein, ru: Жила, gender: f, stem: жилинск}
+    - {en: Inheritance, ru: Наследство, gender: n, stem: наследнинск}
     - {en: Treasury, ru: Казна, gender: f, stem: казначейск}
     - {en: Seal, ru: Печать, gender: f, stem: печатницк}
     - {en: Chalice, ru: Чаша, gender: f, stem: чашинск}
@@ -125,7 +125,7 @@ teachings:
   no_priests:
     - {en: Empty Pulpit, ru: Пустая Кафедра, gender: f}
     - {en: Direct Appeal, ru: Прямое Обращение, gender: n}
-    - {en: Untaken Tithe, ru: Ненужная Десятина, gender: f}
+    - {en: Untaken Tithe, ru: Невзятая Десятина, gender: f}
     - {en: Private Prayer, ru: Личная Молитва, gender: f}
   open_question:
     - {en: Second Asking, ru: Повторный Вопрос, gender: m}
@@ -143,7 +143,7 @@ teachings:
     - {en: Far Bank, ru: Дальний Берег, gender: m}
     - {en: Missing Witness, ru: Пропавший Свидетель, gender: m}
   old_letter:
-    - {en: First Copy, ru: Первый Список, gender: m}
+    - {en: First Copy, ru: Первая Копия, gender: f}
     - {en: Faithful Line, ru: Верная Строка, gender: f}
     - {en: Scribe's Error, ru: Ошибка Переписчика, gender: f}
     - {en: Elder Text, ru: Древний Текст, gender: m}
