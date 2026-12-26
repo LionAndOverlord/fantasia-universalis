@@ -682,12 +682,12 @@ Raw goods of each world, traits of the races, weather, catastrophes and random e
 **Done when** a history up to 1337 passes the acceptance check in 9.5 and is exported with the tools of M4.
 
 ### M6. Gods in play
-Pools, favour, miracles, demands, AI, necromancers, vampires.
-**Done when**, over 100 years of observation, the AI asks for miracles, some requests are refused, and no pool stays at zero or at its maximum the whole time.
+Pools, favour, miracles, demands, AI, the schism and events between gods, necromancers, vampires.
+**Done when** the schism goes through all four phases and, over 100 years of observation, the AI asks for miracles, some requests are refused, and no pool stays at zero or at its maximum the whole time.
 
-### M7. Schism and release
-The crisis, texts in two languages, selection of worlds.
-**Done when** the schism goes through all four phases, a game can be played to the end without a crash, and one world has been published (one for the first version **[D]**).
+### M7. Release
+Texts in two languages, selection of worlds.
+**Done when** a game can be played to the end without a crash, and one world has been published (one for the first version **[D]**).
 
 ---
 

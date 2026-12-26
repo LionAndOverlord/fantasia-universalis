@@ -102,7 +102,7 @@ Based on [SPEC.md](SPEC.md). Approved 25.12.2026, changed by the author since; t
 
 ## M3. Simulation
 
-World acceptance needs necromancers, gods and schisms, so their basic versions are built here (3.7–3.9) and completed in M6 and M7.
+World acceptance needs necromancers, gods and schisms, so their basic versions are built here (3.7–3.9) and completed in M6.
 
 - [x] **3.1 Event log format**
   - Result: all 13 types parse; duplicates are removed.
@@ -442,6 +442,17 @@ Decided by the author on 25.12.2026: the history runs from year 1 to 1337, and c
 - [ ] **6.7 🎮 AI**
   - Result: follows SPEC 5.5; at most one request a year.
   - Verify: `python tools/validate.py ai`
+- [ ] **6.7a 🎮 Schism: omens and rupture**
+  - Moved from M7 by the author on 27.12.2026, also 6.7b and 6.7c: a schism is made of demands, power and favour, which are ready by now.
+  - Result: the crisis starts by the rules of SPEC 8; reconciliation cancels it.
+  - Verify: `python tools/validate.py crisis --phases 1-2`
+- [ ] **6.7b 🎮 Schism: war of faiths and outcome**
+  - Result: all outcomes are reachable; the power of the old gods is divided by the number of believers.
+  - Verify: `python tools/validate.py crisis --phases 3-4`
+- [ ] **6.7c 🎮 Events between gods**
+  - Besides the quarrels over the wars of their followers (5.7a). The set of events is not chosen yet: `TODO.md`. A god who leaves its pantheon is not part of it; the author wants to discuss that later.
+  - Result: in a test run the relations of the gods change through events that the player can read, in both languages.
+  - Verify: `python tools/validate.py pantheons`
 - [ ] **6.8 🎮 Full necromancers**
   - Result: conversion works; nine movements with their bonuses, the limit of 300 points, the shield, elections and movements of characters work as in SPEC 7.3 and are shown in a window of their own.
   - Verify: `python tools/validate.py necromancers`
@@ -453,17 +464,13 @@ Decided by the author on 25.12.2026: the history runs from year 1 to 1337, and c
   - Result: countries of one faith pick different customs, and the AI picks them too.
   - Verify: `python tools/validate.py customs`
 - [ ] **6.10 🎮 100-year observation**
-  - Result: the AI asks for miracles, some requests are refused, and no pool stays empty or full.
+  - Result: the AI asks for miracles, some requests are refused, and no pool stays empty or full, also after a schism.
   - Verify: `python tools/validate.py balance --years 100`
 
-## M7. Schism and release
+## M7. Release
 
-- [ ] **7.1 🎮 Omens and rupture**
-  - Result: the crisis starts by the rules; reconciliation cancels it.
-  - Verify: `python tools/validate.py crisis --phases 1-2`
-- [ ] **7.2 🎮 War of faiths and outcome**
-  - Result: all outcomes are reachable.
-  - Verify: `python tools/validate.py crisis --phases 3-4`
+The schism (7.1 and 7.2) moved to M6 as 6.7a and 6.7b (author, 27.12.2026). The other numbers stay.
+
 - [ ] **7.3 Texts**
   - Result: no missing Russian or English keys.
   - Verify: `python tools/validate.py loc`
@@ -493,7 +500,7 @@ Collected on 25.12.2026 from the author's draft of the setting. Nothing here is 
 
 **Being worked out**
 
-- [ ] Events between gods (for M7), such as a god who leaves its pantheon: see `TODO.md`. Quarrels over the wars of their followers are stage 5.7a.
+- [ ] A god who leaves its pantheon: see `TODO.md`. The other events between gods are stage 6.7c.
 - [ ] Content for a country from its own history (author, 26.12.2026). Example: famines struck a country in the history, so it learned to farm better and has an advance of its own with +10% food. The same for wars, crafts, trade and so on. The game has advances for single countries (`country_*.txt`), so the export can write them **[P]**.
 - [ ] More unique places, with counters, buildings, goods and decisions of their own, from the list of ideas. The first eleven plain ones are stage 5.3b.
 
@@ -502,7 +509,7 @@ Collected on 25.12.2026 from the author's draft of the setting. Nothing here is 
   - Before 1337: the game places works of art at the start from `main_menu/setup/1337/11_art.txt` (type, place, origin, quality, date, key), so the export can give each one a name and a description of its own **[P]**. In play a work made by script (`create_art`) takes a key too; whether its text can name a country or a place is to be checked **[?]**.
   - Needs the battles and sieges in the log: stage 5.7c.
   - The log has the names of commanders in English only. The Russian name comes from the lists of names; one that is not there is transliterated by the script (author, 26.12.2026).
-- [ ] **Special bonuses** by race, people, language, faith, customs and history, strong rituals for favour, and larger mechanics (author, 26.12.2026). Being collected; nothing is chosen yet.
+- [ ] **Special bonuses** by race, people, language, faith, customs and history, strong rituals for favour, and larger mechanics (author, 26.12.2026). Being collected; nothing is chosen yet. The rituals would go into M6 right after 6.5a, because favour pays for them too **[P]**.
 
 **For the first version:** now stages 6.5a, 6.6a, 6.6b and 6.9a.
 
