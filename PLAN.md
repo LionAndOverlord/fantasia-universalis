@@ -257,6 +257,8 @@ Decided by the author on 25.12.2026: the history lasts 1000 years, and countries
     - the age of iron: for some decades war is cheap on one continent and dear on another;
     - the league of the small: tiny countries hold together against a big one;
     - the slow country: collapses and disasters spare one country for 200 years.
+  - **The idle throne needs a condition too** (author, 26.12.2026): like the other collapses, it happens only while the ten richest countries hold too much of the tax base of the world. Not in the code yet, needed before 5.9.
+  - **Bonuses that make regions differ** (author, 26.12.2026): back in this stage, they were lost when it was rewritten. Short and strong bonuses strike random countries, regions, kinds of land or goods: for raw goods, crafts and cheaper buildings. Only in the history. Not in the code yet, needed before 5.9; the kinds and numbers are open **[P]**.
   - More kinds may come from the brainstorm of random events. Each kind has its own line in the log. The chronicle tells what happened, not why.
   - Result: with and without upheavals, one run each of the same length: number and size of countries, the largest empty areas, enclaves, differences between regions in people, towns and development. No kind wipes out the world or lets one country take it.
   - Verify: `python tools/validate.py events DISASTER`
@@ -264,6 +266,7 @@ Decided by the author on 25.12.2026: the history lasts 1000 years, and countries
   - Decided by the author on 26.12.2026: the history needs a plain set of events first, such as a good and a bad harvest, and all of them are written to the log. Content for single countries is made from it later (see the to-do list). Magical weather with names and choices is for play.
   - The log has to be ready before the full run: what it does not record is lost. A `DISASTER` line has only the place, and the chronicle gives it to the country that owns the place at the end. The country of that time has to be in the line too, and good years, crafts and trade need lines of their own **[P]**.
   - Result: weather brings good harvests, floods and magical storms, in the history and in play. The game has `start_weather_system` (fronts, cyclones, tornadoes along a route) and calls `on_storm_reached_location` for every location that is reached; vanilla leaves that hook empty. Our effects go there, with `add_extended_winter` for long winters. First check what the game's own monsoons cost in time per year.
+  - **Only for the history** (author, 26.12.2026): the good and bad years shake the world up before 1337 and are not for the game after it. This replaces "and in play" above. Now they are in `fu_play` too: stage 5.7f.
   - Done: ten kinds of good and bad years in `data/years.yaml`. The monsoons cost nothing measurable. Floods and harvests are modifiers; only storms use the weather of the game.
   - Verify: `python tools/validate.py events WEATHER`
 - [x] **5.7a 🎮 Gods quarrel when their followers fight**
@@ -273,8 +276,9 @@ Decided by the author on 25.12.2026: the history lasts 1000 years, and countries
   - Verify: `python tools/validate.py events GOD_REL`
 - [ ] **5.7b 🎮 Peoples inside the races**
   - Decided by the author on 26.12.2026: "race = culture" leaves no room for relations between groups of one race. A race becomes a culture group, and a culture becomes a people of that race.
-  - **Slots.** Each race has a number of prepared cultures (`fu_orc_1`, `fu_orc_2`, ...), because the generator has to write them before the game starts. About 60 are in use in year 1, more for the numerous races, one for the undead; the rest are spare **[P]**. A race has one language, and each people has a dialect of it with names of its own **[P]**.
-  - **A new people** appears in the history by an event. The reason is distance: a part of a people that lives far from the rest of it takes a free slot of its race. The distance and the smallest size have to be measured **[P]**.
+  - **Slots.** Each race has a number of prepared cultures (`fu_orc_1`, `fu_orc_2`, ...), because the generator has to write them before the game starts. About 60 are in use in year 1, more for the numerous races, one for the undead; the rest are spare. A race has one language, and each people has a dialect of it with names of its own **[P]**.
+  - **A new people** appears in the history only where a country has lost control of its land, see Separatists below (author, 26.12.2026). It takes a free slot of its race. The rule by distance (`fu_drift_apart`) was a misreading of the author's words and has to go; it is still in the code, needed before 5.9.
+  - **About 60 peoples in year 1** stay (author, 26.12.2026). **After 1337** nothing is added: no new peoples appear, assimilation inside a race stays faster, and small peoples may slowly disappear (author, 26.12.2026).
   - **A small people disappears.** When few of its members are left, a script turns them into the nearest other people, of the same race if there is one **[P]**, and the slot is free again. Before it is used again, the old views and the lists of accepted, tolerated and discriminated peoples are cleared **[P]**.
   - **Log.** The birth and the end of a people have a line each, with the slot, the date, the place and the parent. One slot can hold several peoples in a history, so the story belongs to the life of a people and not to the slot.
   - **Relations between peoples** change by a script of their own: living in peace side by side, wars, religion and chance. The game has five steps, from enemy to kindred (`change_cultural_view`).
@@ -333,7 +337,7 @@ Decided by the author on 25.12.2026: the history lasts 1000 years, and countries
   - **Word of the state** (author, 26.12.2026). The long name gets a word by the way of life and the government: Trade League / Торговая Лига for traders, Cloister / Обитель for a temple, Grukan Horde / Груканская Орда for a horde. The words are examples **[P]**. The name of the country stays when the word changes.
     - The game has this already: `customizable_localization/country_ranks.txt` picks the word by rank, government, reform, culture and religion, `country_name_construction.txt` the order of the words. Each word needs its Russian gender and cases.
     - Check first, in the game: whether a mod can add its own words without replacing the whole file, and whether the word changes after a change of government.
-    - Not taken from Stellaris: descriptions such as Great or United, which say nothing.
+    - Descriptions such as Great or United are allowed only with a reason (author, 26.12.2026): Great for one of the largest countries, United for one that was put together from several.
   - **Names after the capital** (author, 26.12.2026). Such a name also stays when the city is lost: a Saltford Empire without Saltford is a story of its own. The game needs a short name too, for texts without the word of the state; which one is open.
   - The shares of the kinds are upper limits, not targets **[P]**: in world 1 only 46 of 607 countries have a known parent, so what is missing goes to land and made-up words.
   - **Russian.** The long name keeps the name in the nominative, as the game does. The adjective is a stem on -ск, to which the game adds the ending; now it is the bare name. The build writes the gender and the cases of every country, or the game says "Первополье объявила".
@@ -358,7 +362,8 @@ Decided by the author on 25.12.2026: the history lasts 1000 years, and countries
     - a name is given once. The name of a schism or its description shows from whom it parted;
     - the strangest aspect gives the name, not the strongest: "Useful emptiness" is better than "Death";
     - no two faiths of a world share a name in either language;
-    - at most one name that is a whole phrase for each pantheon, and no name after the god for goddesses called Sharia or Maria **[P]**;
+    - any number of names that are a whole phrase (author, 26.12.2026): `phrases_per_pantheon` in `data/naming_rules.yaml` is still 1 and becomes `null`;
+    - no name after the god for goddesses called Sharia or Maria **[P]**;
     - names are given after the history, when the world is exported, like those of countries. Then it is known which faith is the largest. The spare faiths that may still wake up in play get names too **[P]**.
   - **Russian.** Every faith and pantheon needs the stem of an adjective, because the game adds the ending (292 of 293 vanilla faiths have a stem on -к). Now it is the bare name, which gives "Сноп Заримаой". The stem of a name of several words is short and written by hand.
   - **State on 26.12.2026.** The dictionary and the generator are ready, and the names, adjectives and reasons are in `fu_play`. Still to do: the adjectives of pantheons and outcast faiths, the check in the game. The phrases for the aspects may also help with the descriptions of the gods (`TODO.md`).
@@ -372,10 +377,11 @@ Decided by the author on 25.12.2026: the history lasts 1000 years, and countries
   - The followers elsewhere need no rule of their own: the export already makes the opinions of faiths from the relations of their head gods in the last year. During the history the opinions stay as in year 1.
   - Result: after 200 years the pairs with the most dead in the last decades are the worst ones, and schisms are about as frequent as before.
   - Verify: `python tools/validate.py events GOD_REL`
-- [ ] **5.8 🎮 Tuning, 100 years**
-  - Result: people and land are on the way to the limits of SPEC 9.5; disasters are frequent and do not wipe out the world; land changes hands about 10 times as often as in the trial, and races and faiths are more mixed. Technology is on the way to 62 advances in 1337; if not, only `RESEARCH_COST` changes. Change one number at a time.
-  - So far: measured on the long run instead of a century. Land changes hands 2 to 3 times as often as in the trial, not 10. Still to tune: the number of countries, the swings of people and empty land, the cost of research. Numbers in KNOWN_ISSUES.
-  - Verify: `python tools/validate.py accept --trend --name mixing`
+- [ ] **5.7f Good and bad years only in the history**
+  - Decided by the author on 26.12.2026, see 5.7. It changes only `fu_play`, so it does not have to be ready before 5.9.
+  - Result: `fu_play` has no good and bad years of `data/years.yaml`, `fu_sim` has them as before.
+  - Verify: `python tools/validate.py build fu_play`, then `python -m pytest -q`
+- **5.8 Tuning**: moved to 7.5a by the author on 26.12.2026.
 - [ ] **5.9 🎮 The history to 1337**
   - First run, 25–26.12.2026: years 1 to 1101 in 7 hours, without 5.5–5.7. Stopped there by the author's decision; the last 236 years were left out. Year 1101 passes every limit of SPEC 9.5, after the author raised the one for countries from 1500 to 1800. Not exported.
   - Result: the world passes acceptance, with towns, at least 10 living races, 2 necromancer republics and at least one schism; the run time is measured. The world is exported again with the commands of M4. SPEC 9.2, KNOWN_ISSUES and DEVELOPMENT_NOTES describe this run.
@@ -398,9 +404,21 @@ Decided by the author on 25.12.2026: the history lasts 1000 years, and countries
 - [ ] **6.5 🎮 25 special aspects**
   - Result: each has its own working miracle.
   - Verify: `python tools/validate.py miracles --special`
+- [ ] **6.5a 🎮 Miracles of the other 89 aspects**
+  - For the first version (author, 26.12.2026; the place in the plan is **[P]**, also for 6.6a, 6.6b and 6.9a). Each aspect that uses the template of its sphere gets a name, a description and a small twist of its own.
+  - Result: no two aspects have the same name, description or miracle, in both languages.
+  - Verify: `python tools/validate.py miracles --aspects`
 - [ ] **6.6 🎮 Demands**
   - Result: one every 4–8 years, with 4 possible answers.
   - Verify: `python tools/validate.py demands`
+- [ ] **6.6a 🎮 Gods act by themselves**
+  - For the first version (author, 26.12.2026): the gods punish, help and remember unasked, and answer a fulfilled, bargained, refused or pretended demand in a voice of their own. Ideas: "How the gods behave" in `TODO.md`.
+  - Result: in a test run gods act without a request, for a reason that the player can read; every answer has a text for every kind of god.
+  - Verify: `python tools/validate.py deeds`
+- [ ] **6.6b Descriptions of the gods**
+  - For the first version (author, 26.12.2026): written by a language model for each world, after the author's samples. Rules: `TODO.md`.
+  - Result: every god of the world has a description in both languages; the author reads them and approves.
+  - Verify: `python tools/validate.py gods --seed 1`
 - [ ] **6.7 🎮 AI**
   - Result: follows SPEC 5.5; at most one request a year.
   - Verify: `python tools/validate.py ai`
@@ -410,6 +428,10 @@ Decided by the author on 25.12.2026: the history lasts 1000 years, and countries
 - [ ] **6.9 🎮 Full vampires**
   - Result: blood tax and outcast penalties work.
   - Verify: `python tools/validate.py vampires`
+- [ ] **6.9a 🎮 Customs**
+  - For the first version (author, 26.12.2026). They stand between culture and religion; for now they use the religious aspects of the game, to be reconsidered later. Details and open checks: `TODO.md`.
+  - Result: countries of one faith pick different customs, and the AI picks them too.
+  - Verify: `python tools/validate.py customs`
 - [ ] **6.10 🎮 100-year observation**
   - Result: the AI asks for miracles, some requests are refused, and no pool stays empty or full.
   - Verify: `python tools/validate.py balance --years 100`
@@ -431,8 +453,13 @@ Decided by the author on 25.12.2026: the history lasts 1000 years, and countries
 - [ ] **7.5 🎮 Full game**
   - Result: runs from 1337 to the end date without a crash.
   - Verify: `python tools/validate.py run --until 1836`
-- [ ] **7.6 🎮 Choose worlds**
-  - Result: 1–3 worlds pass acceptance; the author makes the final choice.
+- [ ] **7.5a 🎮 Tuning, 100 years** (was 5.8; moved to the end of the development by the author, 26.12.2026)
+  - Result: people and land are on the way to the limits of SPEC 9.5; disasters are frequent and do not wipe out the world; land changes hands about 10 times as often as in the trial, and races and faiths are more mixed. Technology is on the way to 62 advances in 1337; if not, only `RESEARCH_COST` changes. Change one number at a time.
+  - So far: measured on the long run instead of a century. Land changes hands 2 to 3 times as often as in the trial, not 10. Still to tune: the number of countries, the swings of people and empty land, the cost of research. Numbers in KNOWN_ISSUES.
+  - Verify: `python tools/validate.py accept --trend --name mixing`
+- [ ] **7.6 🎮 Choose the world**
+  - The first version has one world (author, 26.12.2026); others may follow later, each as a mod of its own.
+  - Result: the world passes acceptance, and the author approves it.
   - Verify: `python tools/validate.py accept --all`
 - [ ] **7.7 Release**
   - Result: the package is complete; it is published only after the author approves.
@@ -457,10 +484,7 @@ Collected on 25.12.2026 from the author's draft of the setting. Nothing here is 
   - The log has the names of commanders in English only. The Russian name comes from the lists of names; one that is not there is transliterated by the script (author, 26.12.2026).
 - [ ] **Special bonuses** by race, people, language, faith, customs and history, strong rituals for favour, and larger mechanics (author, 26.12.2026). Being collected; nothing is chosen yet.
 
-**For the first version**
-
-- [ ] Names, descriptions and small twists of miracles for the 89 aspects that use the template of their sphere.
-- [ ] Voices of the gods: answers to a fulfilled, bargained, refused or pretended demand.
+**For the first version:** now stages 6.5a, 6.6a, 6.6b and 6.9a.
 
 **Later**
 
