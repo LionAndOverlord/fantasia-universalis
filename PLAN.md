@@ -134,11 +134,11 @@ World acceptance needs necromancers, gods and schisms, so their basic versions a
 - [x] **3.10 🎮 100-year trial**
   - Result: no crash; trends are heading towards the 9.5 limits; speed is measured again on the real world.
   - Verify: `python tools/validate.py accept --trend`
-- **3.11 Full run to 1337**: replaced by a run with more mixing (5.9). M3 was closed by the author on 25.12.2026.
+- **3.11 Full run to 1337**: replaced by a run with more mixing (5.10). M3 was closed by the author on 25.12.2026.
 
 ## M4. Export
 
-Can be built and tested on the save of the 100-year trial. The final world comes from 5.9, with more people and more countries, so the export takes the years from the save and from the settings, not from constants.
+Can be built and tested on the save of the 100-year trial. The final world comes from 5.10, with more people and more countries, so the export takes the years from the save and from the settings, not from constants.
 
 - [x] **4.1 Save to world data**
   - Result: everything listed in SPEC 9.4 is extracted.
@@ -202,7 +202,7 @@ Decided by the author on 25.12.2026: the history runs from year 1 to 1337, and c
     | +200% | 3.5 | about 5 |
 
   - Vanilla has 41 such bonuses in `location_historical_base_values.txt`, from +10% to +500%, most often +25%. A bonus of +10% is what an ordinary building gives, so the scale starts higher.
-  - How **[P]**: four location modifiers with `local_raw_material_output`, drawn from the seed when the world is made. They have to be there before the history of 5.9 starts, so that countries grow around them. An anomaly of 5.3 gets no second bonus.
+  - How **[P]**: four location modifiers with `local_raw_material_output`, drawn from the seed when the world is made. They have to be there before the history of 5.10 starts, so that countries grow around them. An anomaly of 5.3 gets no second bonus.
   - To check in the game: that the modifier raises the output of every kind of raw good, and whether it raises food too.
   - Result: a save has the drawn bonus in every chosen location; the same seed gives the same places.
   - Checked on 26.12.2026 in the save of year 233: all 487 deposits are in place. A worker brings 1.21 times as much at +25%, 1.45 at +50%, 1.79 at +100% and 2.64 at +200%, because the bonus adds to the others. Seen with 22 raw goods, wheat, maize, rice, livestock and fish among them.
@@ -225,14 +225,14 @@ Decided by the author on 25.12.2026: the history runs from year 1 to 1337, and c
     | The Warm Lake | 3 cold locations | A warm good, as winter rice in 5.3, +50% | None: it is worth a war |
 
   - A bonus goes to the good that the location really has, and a price touches something that is really there. A forest needs several locations, or an army walks around it.
-  - How **[P]**: chosen from the seed after the raw goods, together with the neighbours, before the history of 5.9; at least 10 locations between two places; no second bonus from 5.3a. The modifiers are `local_raw_material_output`, `local_defensive`, `movement_cost`, `hostile_movement_cost`, `local_monthly_development_modifier`, `fort_level` and `local_navy_attrition`. The map data has no lakes, so the two lakes are only names on coast or land. No effect changes a climate, so the Warm Lake only gets a warm good.
+  - How **[P]**: chosen from the seed after the raw goods, together with the neighbours, before the history of 5.10; at least 10 locations between two places; no second bonus from 5.3a. The modifiers are `local_raw_material_output`, `local_defensive`, `movement_cost`, `hostile_movement_cost`, `local_monthly_development_modifier`, `fort_level` and `local_navy_attrition`. The map data has no lakes, so the two lakes are only names on coast or land. No effect changes a climate, so the Warm Lake only gets a warm good.
   - To check in the game: which modifier gives trade to a single location, and whether `fort_level` works without a building.
   - Result: a save has all eleven places with their names, descriptions and modifiers; the same seed gives the same places.
   - Verify: `python tools/validate.py places --seed 1`
 - [x] **5.4 Mixing**
   - Result: `mixing` drives the table above; with `mixing: 1` the build is the same as before; the bookmark, `accept`, `tech` and `--trend` take the first and the last year from one place.
   - Verify: `python -m pytest tests/test_simscript.py tests/test_history.py -q`
-- **Stages 5.5 to 5.7e** have to be ready before the full run of 5.9, like 5.3a and 5.3b.
+- **Stages 5.5 to 5.7e** have to be ready before the full run of 5.10, like 5.3a and 5.3b.
 - [x] **5.5 🎮 Traits of the races**
   - Decided by the author on 26.12.2026:
     - more room for a race on its home land (22 people per location instead of 18), less on bad land (14), and settlers choose home land twice as often;
@@ -242,7 +242,7 @@ Decided by the author on 25.12.2026: the history runs from year 1 to 1337, and c
   - Done with country modifiers and script (`data/race_traits.yaml`, `fu_races.txt`). The room on home and bad land is a location modifier of ±0.5, about a fifth: the game counts it together with climate and development. The two culture modifiers for locations and characters are not used, so not tried.
   - Verify: `python tools/validate.py data races`
 - [x] **5.5a 🎮 More races**
-  - Decided by the author on 26.12.2026: nearly all races of the draft join the first version, the most esoteric ones stay out of the simulation. The stranger a race, the fewer countries it starts with. A race that dies out in the history is no loss. Needed before 5.9, because a new race needs a new history.
+  - Decided by the author on 26.12.2026: nearly all races of the draft join the first version, the most esoteric ones stay out of the simulation. The stranger a race, the fewer countries it starts with. A race that dies out in the history is no loss. Needed before 5.10, because a new race needs a new history.
   - **37 new races** beside the 12 and the undead:
     - like people and of myth (6): witches, centaurs, minotaurs, satyrs and fauns, harpies, nagas;
     - beastfolk (12): ponies and small hoofed peoples, ratkin, thinking spiders, catfolk, gnolls, bearfolk, foxfolk, ravenfolk, molefolk, mothfolk, flightless birdfolk, hivefolk;
@@ -329,8 +329,8 @@ Decided by the author on 25.12.2026: the history runs from year 1 to 1337, and c
   - Verify: `python tools/validate.py events PEOPLE VIEW --name RUN` and `python tools/validate.py peoples --name RUN`
 - [x] **5.7c 🎮 Names of countries and peoples**
   - Decided by the author on 26.12.2026. Now every country is called like a town. One generator with one dictionary names both the peoples of 5.7b and the countries, after the history, when the world is exported.
-  - **Order of work.** The log lines below have to be ready before the full run of 5.9: what the log does not record is lost. The names themselves may be made later.
-  - **Log, for M5, before the full run of 5.9.** Checked on 26.12.2026 on the logs of world 1; the hooks were only read in the files, not tried. The lines `PEOPLE`, `SCHISM`, `HERESY` and `CONVERT` are enough as they are.
+  - **Order of work.** The log lines below have to be ready before the full run of 5.10: what the log does not record is lost. The names themselves may be made later.
+  - **Log, for M5, before the full run of 5.10.** Checked on 26.12.2026 on the logs of world 1; the hooks were only read in the files, not tried. The lines `PEOPLE`, `SCHISM`, `HERESY` and `CONVERT` are enough as they are.
     1. **A number for the life of a country.** The game gives the tag of a dead country to a new one: in the long run about 3 of 4 tags were used again, some 20 times. A counter gives every country a number at its birth; it is kept in a variable of the country, stands in the lines of its birth and end, and goes into `world.json`.
     2. **Every birth has a line.** 12 of the 607 countries of year 101 have none, because the game made them and not our script, and 6 more have a first ruler much younger than their line, so the tag seems to have changed hands. The yearly pulse can give a number and a `SPAWN` line with the reason "other" to each country without one.
     3. **People and faith of the country** in the line of its birth.
@@ -403,13 +403,9 @@ Decided by the author on 25.12.2026: the history runs from year 1 to 1337, and c
   - Result: after 200 years the pairs with the most dead in the last decades are the worst ones, and schisms are about as frequent as before.
   - Checked on 26.12.2026 in a run of the years 1 to 201: 3681 grudges from battles, and the save agrees with a recount of the log. Mean -6, 20 of 182 relations at -40 or lower, 7 at -60, none at -100. Of the eight pairs with the most dead in the last 30 years six are among the worst 22 of 182, the first two in places 2 and 3. One schism and two heresies, against two and one in the run before; that is within chance.
   - Verify: `python tools/validate.py events GOD_REL --name RUN`
-- [ ] **5.9 🎮 The history to 1337**
-  - First run, 25–26.12.2026: years 1 to 1101 in 7 hours, without 5.5, 5.6 and 5.7a–5.7e. Stopped there by the author's decision; the last 236 years were left out. Year 1101 passes every limit of SPEC 9.5, after the author raised the one for countries from 1500 to 1800. Not exported.
-  - Result: the world passes acceptance, with towns, at least 25 living races, 2 necromancer republics and at least one schism; the run time is measured. The world is exported again with the commands of M4. SPEC 9.2, KNOWN_ISSUES and DEVELOPMENT_NOTES describe this run.
-  - Verify: `python tools/validate.py accept --seed 1`
-- [ ] **5.10 🎮 Other kinds of country, tribes and slaves in 1337**
+- [ ] **5.9 🎮 Other kinds of country, tribes and slaves in 1337**
   - Ordered by the author on 27.12.2026, before the gods. Three kinds of country that do not live by land, and tribes. The facts are in `TODO.md`.
-  - They are placed when the world is exported, not in the history, so 5.9 does not wait for them and is not run again **[P]**. Vanilla writes all of them into `10_countries.txt`: a society of pops has `type = pop` and `add_pops_from_locations`, the others `type = building` and `type = army`.
+  - They are placed when the world is exported, not in the history **[P]**: the run of 5.10 needs nothing of them. Vanilla writes all of them into `10_countries.txt`: a society of pops has `type = pop` and `add_pops_from_locations`, the others `type = building` and `type = army`.
   - **Societies of Pops** on land without an owner: one for each people that lives side by side there, with the people of these places. Many of them are tribes.
   - **Tribes** **[P]**: part of the people on empty land and in the poorest countries become tribesmen, and some small countries get the government `tribe`. Vanilla has 20% tribesmen.
   - **Extraterritorial countries** **[P]**: a few leagues, banks and orders in the richest market towns and in the places of a faith.
@@ -418,6 +414,10 @@ Decided by the author on 25.12.2026: the history runs from year 1 to 1337, and c
   - **Slaves and peoples** (author, 27.12.2026): about one people in eight has the habit of taking slaves. It is drawn at random from the seed of the world, never for a people whose main faith forbids slavery, and more often for a people that has won many wars. The bonus belongs to the culture, so the player sees which neighbour comes for captives.
   - Result: the world of 1337 has all four kinds; the numbers and the speed of the game are measured; after 10 years most of them still exist, and the AI does not leave them idle.
   - Verify: `python tools/validate.py kinds --seed 1`
+- [ ] **5.10 🎮 The history to 1337**
+  - First run, 25–26.12.2026: years 1 to 1101 in 7 hours, without 5.5, 5.6 and 5.7a–5.7e. Stopped there by the author's decision; the last 236 years were left out. Year 1101 passes every limit of SPEC 9.5, after the author raised the one for countries from 1500 to 1800. Not exported.
+  - Result: the world passes acceptance, with towns, at least 25 living races, 2 necromancer republics and at least one schism; the run time is measured. The world is exported again with the commands of M4. SPEC 9.2, KNOWN_ISSUES and DEVELOPMENT_NOTES describe this run.
+  - Verify: `python tools/validate.py accept --seed 1`
 
 ## M6. Gods in play
 
