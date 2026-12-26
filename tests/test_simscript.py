@@ -8,6 +8,7 @@ import content
 import eventlog
 import goods
 import history
+import people_events
 import peoples
 import races
 import simscript
@@ -83,8 +84,10 @@ def test_at_least_half_of_the_reserve_sleeps_on(made):
     assert limit + 1 <= asleep / 2                      # a schism wakes two faiths at once
 
 
-def test_log_lines_follow_the_format(script):
+def test_log_lines_follow_the_format(script, made):
     import eventlog
+    # The GUI calls this vanilla action by name; it cannot be in a fu_ file.
+    script += made[people_events.ACTION]
     lines = re.findall(r'debug_log = "FU\|([^"]*)"', script)
     assert len(lines) >= 13
     seen = set()

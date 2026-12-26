@@ -11,6 +11,7 @@ import chronicle
 import content
 import endings
 import mapdata
+import people_events
 import peoples
 import placenames
 import simworld
@@ -259,13 +260,14 @@ def generate(seed=1):
     world = world_now(data)
     places, tags = placenames.make(data)
     named = worldnames.make(data, places)
-    faiths = {k: (worldnames.short(n), worldnames.adjective(n), n["reason"]) for k, n in named["faiths"].items()}
+    faiths = worldnames.faith_names(named)
     adjectives = {f"{tag}_ADJ": worldnames.adjective(n) for tag, n in named["countries"].items()}
     story = chronicle.make(data, places, tags)
     f = {**worldfiles.race_files(worldnames.cultures(named), data["locations"]),
          **worldfiles.faith_files(world, data["awake"], faiths), **placenames.loc_files(data, places),
          **chronicle.files(data, story, {tag: n["reason"] for tag, n in named["countries"].items()}),
-         **endings.generate(), **worldnames.grammar({tag: named["countries"][tag] for tag in data["countries"]}, world)}
+         **people_events.generate(), **endings.generate(),
+         **worldnames.grammar({tag: named["countries"][tag] for tag in data["countries"]}, world)}
     f["in_game/setup/countries/_default.txt"] = (       # pirates, mercenaries, dummy
         GAME_DIR / "in_game/setup/countries/_default.txt").read_text(encoding="utf-8-sig")
     number = {c["tag"]: i for i, c in enumerate(simworld.load(seed)[1])}
