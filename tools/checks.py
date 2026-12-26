@@ -123,13 +123,13 @@ def check_spheres():
 
 def check_races():
     races, errors = content.load("races")["races"], []
-    listed = [(row[0], int(row[1].rstrip("%"))) for row in spec_rows("6.1.")]
+    listed = [(row[0], float(row[1].rstrip("%"))) for row in spec_rows("6.1.")]
     living = [(r["name"]["en"], r["share"]) for key, r in races.items() if key != "undead"]
     if living != listed:
         errors.append(f"races or shares differ from SPEC 6.1: {living}")
-    if len(living) != 12 or "undead" not in races or races["undead"]["share"] != 0:
-        errors.append("there must be 12 living races and the undead with share 0")
-    if sum(r["share"] for r in races.values()) != 100:
+    if len(living) != 49 or "undead" not in races or races["undead"]["share"] != 0:
+        errors.append("there must be 49 living races and the undead with share 0")
+    if round(sum(r["share"] for r in races.values()), 6) != 100:
         errors.append("shares do not add up to 100")
     known = None
     if GAME_DIR.exists():
@@ -139,8 +139,11 @@ def check_races():
         known["raw_material"] |= {f"fu_{k}" for k in content.load("goods")["goods"]}
     for key, r in races.items():
         errors += check_text(f"{key} name", r["name"]) + check_text(f"{key} desc", r["desc"])
-        for kind, values in r["prefers"].items():
-            if kind != "island" and known and (kind not in known or set(values) - known[kind]):
+        lands = [r["prefers"], r["prefers"].get("or", {}), r.get("home", {}), r["bad"]]
+        for kind, values in [x for land in lands for x in land.items() if x[0] != "or"]:
+            if kind in ["island", "by_sea", "river"]:
+                errors += [] if values is True else [f"{key}: {kind} must be true"]
+            elif known and (kind not in known or set(values) - known[kind]):
                 errors.append(f"{key}: the game has no such {kind}: {values}")
 
         if set(r.get("lifestyles", {})) - set(content.load("lifestyles")["lifestyles"]):
@@ -322,9 +325,9 @@ def check_map():
 
 
 def check_countries(world, countries):
-    """SPEC 9.1: about 600 countries, all continents, at least 5 per race, spacing, faiths in regions."""
+    """SPEC 9.1: about 800 countries, all continents, at least 5 per race, spacing, faiths in regions."""
     land, races, errors = mapdata.locations(), content.load("races")["races"], []
-    if not 570 <= len(countries) <= 630:
+    if abs(len(countries) / spawns.COUNTRIES - 1) > 0.05:
         errors.append(f"{len(countries)} countries")
     for key in ["tag", "location"]:
         if len({c[key] for c in countries}) != len(countries):

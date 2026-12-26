@@ -382,6 +382,7 @@ adjective_endings:
   - [ия, ийск]        # Далория, далорийский
   - [ск, ск]          # Арвалеск, арвалеский, like Смоленск, смоленский
   - [ц, цк]           # Арваниц, арваницкий
+  - [сса, сск]        # Амфосса, амфосский
   - [а, ск]           # Алова, аловский
   - [е, ск]           # Бёргомосе, бёргомосский
   - [сс, сск]         # Бёргафосс, бёргафосский
@@ -417,6 +418,80 @@ country_endings:
     ilin, aven, ivel, oril, umel, isia, erin, amin]
   vampire: [onia, evar, edor, urat, ovan, escan, avin, imor,
     ost, arin, ezan, iskar, oval, uled, indur, iden]
+  witch: [aven, oren, emar, elan, arden, orel, ivan, orin,
+    ethan, ilvan, amor, alend, evor, inor, alder, elen]
+  centaur: [aran, argun, astan, ekhar, olgar, oran, orkhan, udan,
+    uran, onar, ikar, idan, orar, udat, estan, onal]
+  minotaur: [aron, athor, elar, idor, oland, omar, onid, oran,
+    orid, ovar, yrian, avan, othol, ython, alal, eval]
+  satyr: [amel, avel, ilan, onel, orin, ovin, ullan, yrol,
+    ivel, ondev, ival, yvin, imet, omen, oler, irar]
+  harpy: [akar, akrin, areth, arran, ekir, ikrat, ilar, irran,
+    irret, okrin, orret, urral, yrran, ikhar, orred, akrem]
+  naga: [adev, akand, anad, aram, arav, asan, endrav, ilam,
+    indar, uram, avav, agav, aran, arat, alal, iven]
+  pony: [adel, amel, anor, avel, ellen, elmar, emer, enet,
+    eral, ermel, illan, imel, ollin, onet, orel, umel]
+  ratkin: [akat, aken, arat, ekar, ekin, erat, ikal, irat,
+    okar, oker, otan, uter, okin, orin, ekev, okat]
+  spider: [alen, aneth, areth, athan, eleth, eshan, ethal, ilan,
+    ishar, iven, oleth, uneth, yrian, eniv, elid, avav]
+  catfolk: [akar, amur, aral, aran, asar, aver, irat, isar,
+    omar, oran, orral, ural, uran, umir, arad, orid]
+  gnoll: [aghar, akhan, arran, arrun, ashar, egar, oran, orran,
+    ughan, ukhar, urat, urran, uzar, orral, azav, orrar]
+  bearfolk: [adan, arov, edan, elom, emer, ilom, oban, omar,
+    omil, orom, oval, olav, olon, eman, oril, omol]
+  foxfolk: [adan, akan, aner, arin, asan, ezan, ikan, imar,
+    inor, iran, izan, oran, ovan, uran, ekam, avam]
+  ravenfolk: [akran, angar, arran, arvin, askar, avin, ekrin, orran,
+    orvan, orvin, unar, undar, akrom, akrar, orvom, ekran]
+  molefolk: [adan, aland, alum, amund, arum, emund, eral, obard,
+    odar, olam, olum, omund, oran, orum, unar, omul]
+  mothfolk: [elar, elin, elun, emir, ilar, ilen, ilun, orel,
+    imit, imar, elel, emem, imel, enel, ilam, ilid]
+  birdfolk: [abar, adan, akal, akan, alan, aran, asan, edan,
+    ekan, elan, obar, okan, ukan, unar, udan, ekad]
+  hivefolk: [amel, amer, anel, azel, elam, elen, emel, eram,
+    izem, izen, omen, ozem, umel, azer, umen, amen]
+  fishfolk: [adan, aral, avan, elun, enar, ilan, olun, onar,
+    ulan, uran, elan, avad, ulal, enal, edav, omun]
+  crabfolk: [abar, akar, akran, anab, arab, arum, ibar, ikar,
+    ikran, okab, okar, okran, ubar, abat, oban, oran]
+  frogfolk: [abal, abol, agam, agol, aken, alab, alum, amal,
+    egul, ogul, olam, ubal, ugam, ulum, abat, obud]
+  lizardfolk: [asal, askal, azal, ezal, ikal, ital, ixal, okan,
+    otan, uxan, askar, utat, olam, eltan, itat, ular]
+  otter: [akan, aral, aren, elar, elen, elor, erel, ilor,
+    oler, oren, uren, elad, orel, arer, ekot, olal]
+  selkie: [elan, elin, evan, ilan, inar, innor, onan, oran,
+    orran, oval, ivav, ilad, onal, onar, orrar, olal]
+  bogfolk: [akor, alot, aven, inar, inor, odar, okar, olat,
+    olot, omar, ovar, ubor, unar, ynor, onad, onat]
+  salamander: [adar, akar, alar, anar, aral, arum, azar, elar,
+    enar, irad, iran, orad, oran, urad, onad, orat]
+  dryad: [adel, alen, aler, alin, arel, avel, elan, elin,
+    enel, ilen, ilor, olen, oren, aren, orin, iril]
+  mushroom: [elam, elid, elum, idal, idum, ilam, obel, obol,
+    olam, oled, olid, obin, elan, olen, ilal, imav]
+  gardener: [adan, anar, aran, avand, ezar, ilan, iran, olar,
+    ulan, uran, uzan, irav, imal, eran, aral, azar]
+  snagfolk: [akor, arom, elom, obar, oden, odor, olom, omor,
+    oram, ovar, okan, omon, ored, akol, amor, olor]
+  glassfolk: [adar, anar, arel, arin, aril, elan, elar, elin,
+    elir, ilar, iral, irel, arem, ilan, erir, anan]
+  cloudfolk: [elan, elar, elum, enar, ilan, imar, olar, emat,
+    elad, ilam, imav, iran, ovev, ilem, erar, evel]
+  antfolk: [adar, akal, akat, akon, akrit, arat, arum, edar,
+    ekat, ikar, itar, odan, orat, ordan, urat, udal]
+  slime: [abol, alub, ebol, elub, ibol, ilub, obal, obel,
+    obil, obul, olub, ubel, ubol, ulob, ebot, abot]
+  shellfolk: [adan, alar, anar, arel, aril, elan, elar, elin,
+    enar, ilar, onar, onel, oran, uran, anav, uram]
+  crawler: [agor, alur, amor, amur, anur, arod, arum, olum,
+    omar, onur, orum, ugal, umor, urom, ugur, oran]
+  knotfolk: [akan, alad, alan, aral, elan, elat, olat, onar,
+    onat, orat, otan, okat, olar, oran, alal, erar]
   undead: [utar, emun, urat, umia, othar, epan, iram, esur,
     imon, eptar, ikhet, ured, osir, akhen, ethin, umar]
 

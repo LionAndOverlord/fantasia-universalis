@@ -18,7 +18,31 @@ CYRILLIC = {
     "k": "к", "l": "л", "m": "м", "n": "н", "o": "о", "p": "п", "r": "р", "s": "с", "t": "т", "u": "у",
     "v": "в", "w": "в", "x": "кс", "z": "з",
 }
-KEYS = sorted(CYRILLIC, key=lambda k: -len(k.strip("^$")))
+# English words at the end of towns and families are read as in English: Pippastable, Пиппастейбл.
+ENGLISH = {
+    "acre": "акр", "brew": "брю", "oak": "оук", "haze": "хейз", "brake": "брейк", "gate": "гейт", "low": "лоу",
+    "grape": "грейп", "claw": "кло", "eyrie": "эйри", "peak": "пик", "mane": "мейн", "apple": "эппл", "tail": "тейл",
+    "oat": "оут", "ottle": "оттл", "hay": "хей", "stable": "стейбл", "meadow": "медоу", "bilge": "бильдж", "gnaw": "гно",
+    "cheese": "чиз", "cellar": "селлар", "cell": "селл", "grate": "грейт", "sewer": "сьюэр", "tunnel": "таннел",
+    "rain": "рейн", "weave": "вив", "thread": "тред", "lace": "лейс", "tangle": "тангл", "lair": "лэйр", "paw": "по",
+    "prowl": "праул", "glade": "глейд", "pride": "прайд", "ridge": "ридж", "bone": "боун", "howl": "хаул", "laugh": "лаф",
+    "maw": "мо", "doze": "доуз", "honey": "хани", "beak": "бик", "feather": "фезер", "raw": "ро", "quill": "квилл",
+    "lore": "лор", "rune": "рун", "burrow": "барроу", "clay": "клей", "down": "даун", "heap": "хип", "mound": "маунд",
+    "flame": "флейм", "glow": "глоу", "pale": "пейл", "light": "лайт", "beam": "бим", "candle": "кэндл", "lume": "люм",
+    "lune": "люн", "plume": "плюм", "plain": "плейн", "drone": "дроун", "hive": "хайв", "bubble": "баббл", "scale": "скейл",
+    "tide": "тайд", "shoal": "шоул", "side": "сайд", "spike": "спайк", "cove": "коув", "leap": "лип", "mire": "майр",
+    "toad": "тоуд", "leech": "лич", "water": "вотер", "dive": "дайв", "slide": "слайд", "weir": "вир", "ripple": "риппл",
+    "stream": "стрим", "foam": "фоум", "sedge": "седж", "peat": "пит", "bake": "бейк", "fire": "файр", "glaze": "глейз",
+    "kiln": "килн", "smoke": "смоук", "cinder": "синдер", "forge": "фордж", "bough": "бау", "leaf": "лиф", "grove": "гроув",
+    "shade": "шейд", "heart": "харт", "vale": "вейл", "lea": "ли", "bole": "боул", "spore": "спор", "cave": "кейв",
+    "prune": "прун", "rake": "рейк", "creak": "крик", "kreak": "крик", "clear": "клир", "bead": "бид", "dune": "дюн",
+    "gale": "гейл", "height": "хайт", "nacre": "накр", "lime": "лайм", "beach": "бич", "pearl": "перл", "crawl": "кроул",
+    "loam": "лоум", "trail": "трейл", "rope": "роуп", "braid": "брейд", "storm": "сторм", "bench": "бенч",
+}
+CYRILLIC |= {f"{word}$": text for word, text in ENGLISH.items()} | {"^wh": "в", "ts": "ц", "^qu": "кв"}
+KEYS = {}                                   # {first letter: the keys that begin with it, the longest first}
+for _key in sorted(CYRILLIC, key=lambda k: -len(k.strip("^$"))):
+    KEYS.setdefault(_key.strip("^$")[0], []).append((_key, _key.strip("^$")))
 
 
 def cyrillic(name):
@@ -36,8 +60,7 @@ def cyrillic(name):
         if word[i] == "l" and i + 1 < len(word) and word[i + 1] not in VOWELS + "l" and word[i - 1:i] != "l":
             out, i = out + "ль", i + 1
             continue
-        for key in KEYS:
-            text = key.strip("^$")
+        for key, text in KEYS.get(word[i], []):
             if word.startswith(text, i) and (key[0] != "^" or i == 0) and (key[-1] != "$" or i + len(text) == len(word)):
                 out, i = out + CYRILLIC[key], i + len(text)
                 break

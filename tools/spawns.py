@@ -13,7 +13,7 @@ import raw_goods
 from paths import GAME_DIR
 from rng import Rng
 
-COUNTRIES = 600
+COUNTRIES = 800
 MIN_PER_RACE = 5
 SPACING = 45                                    # pixels between two capitals ...
 HOPS = 3                                        # ... and steps from one to the other: two empty locations between
@@ -21,6 +21,8 @@ NEAR = 1                                        # steps from an anomaly to the c
 ROOM = 5                                        # locations that can be reached by land or strait from the start
 ISLAND = 60                                     # a landmass of at most so many locations is a small island
 CANDIDATES = 40                                 # places compared for each country
+SMALL = 20                                      # a race with at most so many countries has one homeland: it looks at more ...
+SMALL_CANDIDATES = 300                          # ... places and rarely settles far from its own
 FREE_SHARE = 0.2                                # countries that are not monarchies (SPEC 2)
 BLOOD_COVENANT, APOSTATE = "faith_blood", "faith_apostate"      # the same in every world, see data/outcasts.yaml
 
@@ -30,17 +32,18 @@ def fits(place, wants):
     wants, bonus = dict(wants), False
     if wants.pop("island", False):
         bonus = place["landmass"] <= ISLAND
+    other = wants.pop("or", None)
+    score = 0.2 if wants.pop("by_sea", False) and not place["coast"] else 1.0
     if wants.pop("coast", False):
         bonus = place["coast"]
         if not bonus and not wants:
             return 0.2
     if bonus:
         return 1.0
-    score = 1.0
     for key, values in wants.items():
         if place[key] not in values:
             score *= 0.2
-    return score
+    return max(score, fits(place, other)) if other else score
 
 
 @cache
@@ -131,10 +134,11 @@ def place_races(rng, first=None):
     for name, race in (first or {}).items():
         counts[race] -= 1
         settle(name, race)
+    small = {r for r, n in race_counts().items() if n <= SMALL}
     for race in shuffled(rng, [r for r, n in counts.items() for _ in range(n)]):
         own = [land[loc] for loc, r in taken if r == race]
         found, tries = {}, 0
-        while len(found) < CANDIDATES and tries < 20000:
+        while len(found) < (SMALL_CANDIDATES if race in small else CANDIDATES) and tries < 20000:
             tries += 1
             name = rng.pick(free)
             if name in found or name in blocked or crowded(name):
@@ -145,7 +149,7 @@ def place_races(rng, first=None):
             harsh = 0.3 if place["climate"] == "arctic" and "arctic" not in races[race]["prefers"].get("climate", []) else 1
             here = place["subcontinent"]
             behind = max(0.1, 1 - started[here] / (COUNTRIES * part[here] / len(land)))
-            found[name] = (fits(place, races[race]["prefers"]) ** 2 * (0.3 + kin) * harsh * behind) ** 2
+            found[name] = (fits(place, races[race]["prefers"]) ** 2 * ((0.05 if race in small else 0.3) + kin) * harsh * behind) ** 2
         if not found:
             raise ValueError("no free place for another country")
         settle(rng.weighted(found), race)

@@ -106,8 +106,12 @@ python tools/validate.py seeds --count 1000
 - Names of gods must end in a consonant (gods) or -a (goddesses): the names of faiths need their genitive.
 - The averages over 1000 worlds: 7.5 pantheons, 18.8 active faiths, 1.3 esoteric gods. A god has 1 to 16 aspects, mostly 2 to 5.
 - 12% of worlds have no active faith of one or more lifestyles, so a script must not rely on, for example, a horde faith being there.
+- A race is only data: `races.yaml` (land, modifiers, description), `names.yaml` (syllables), `country_names.yaml` (`country_endings`), `naming_words.yaml` (Russian forms) and `race_traits.yaml` (what humans learn from it). `python tools/validate.py data races` and `tests/test_country_names.py` find what is wrong with a new one; the usual trouble is an ending of country words that is also an ending of a town of some other race.
+- Towns and families of the newer races end in English words. `ENGLISH` in `tools/names.py` holds how to read them in Russian (Пиппастейбл); the rules look only at the end of a name, so the names of the older races did not change.
 
 ## Map and countries
+- Races with few countries were scattered over the world: of 40 random places hardly one is near the last country of the race. With 300 places and less liking for far ones nearly all of them stand on land that suits them, and 63 of 800 countries are far from the home of their people instead of 167.
+- The map tool knows the coast but not the rivers. `river: true` in the home land of a race works only in the game (`has_river`).
 
 ```
 python tools/validate.py map

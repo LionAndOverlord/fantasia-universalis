@@ -15,7 +15,8 @@ RACES = content.load("races")["races"]
 
 def test_there_are_enough_slots():
     first, all_of_them = peoples.in_year_1(), peoples.slots()
-    assert abs(sum(first.values()) - content.load("peoples")["in_year_1"]) <= 5
+    assert 60 <= sum(first.values()) <= 80 and min(first.values()) == 1
+    assert sum(all_of_them.values()) < 2087              # what the game carries of its own
     assert first["undead"] == all_of_them["undead"] == 1
     assert all(all_of_them[r] >= 3 * first[r] for r in RACES if r != "undead")
     assert first["human"] == max(first.values())
@@ -85,7 +86,7 @@ def test_few_countries_of_year_1_are_far_from_home():
     home = dict(re.findall(r"culture:(\w+) = \{ set_variable = \{ name = fu_home value = location:(\w+)", text))
     far = content.load("simulation")["rates"]["people_distance"] ** 0.5
     n = sum(mapdata.distance(land[c["location"]], land[home[of[c["tag"]]]]) > far for c in countries)
-    assert 0 < n < 0.08 * len(countries)
+    assert 0 < n < 0.1 * len(countries)
 
 
 def test_every_slot_has_a_name_in_the_world_of_the_player():

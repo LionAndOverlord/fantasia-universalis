@@ -50,4 +50,41 @@ crafts:
     werebeast: {army_movement_speed: 0.05}
     fairy: {diplomatic_capacity_modifier: 0.1}
     vampire: {global_disease_resistance: 0.05}
+    witch: {global_medicaments_output_modifier: 0.05}
+    centaur: {army_light_cavalry_power: 0.05}
+    minotaur: {global_defensive: 0.05}
+    satyr: {global_beer_output_modifier: 0.05}
+    harpy: {amount_looted_modifier: 0.05}
+    naga: {global_monthly_food_modifier: 0.03}
+    pony: {global_production_efficiency: 0.03}
+    ratkin: {spy_network_construction: 0.05}
+    spider: {global_silk_output_modifier: 0.05}
+    catfolk: {army_light_infantry_power: 0.05}
+    gnoll: {amount_looted_modifier: 0.05}
+    bearfolk: {global_food_capacity_modifier: 0.05}
+    foxfolk: {global_merchant_power: 0.03}
+    ravenfolk: {global_books_output_modifier: 0.05}
+    molefolk: {expand_rgo_mining_cost_modifier: -0.05}
+    mothfolk: {global_cloth_output_modifier: 0.05}
+    birdfolk: {stability_cost_efficiency: 0.03}
+    hivefolk: {global_monthly_food_modifier: 0.03}
+    fishfolk: {global_sailors_modifier: 0.05}
+    crabfolk: {global_defensive: 0.05}
+    frogfolk: {global_medicaments_output_modifier: 0.05}
+    lizardfolk: {global_disease_resistance: 0.03}
+    otter: {global_merchant_capacity_modifier: 0.05}
+    selkie: {naval_morale_modifier: 0.03}
+    bogfolk: {global_hostile_attrition: 0.2}
+    salamander: {global_pottery_output_modifier: 0.05}
+    dryad: {diplomatic_capacity_modifier: 0.05}
+    mushroom: {cultural_tradition_modifier: 0.05}
+    gardener: {global_monthly_food_modifier: 0.03}
+    snagfolk: {global_pop_food_consumption: -0.03}
+    glassfolk: {global_glass_output_modifier: 0.05}
+    cloudfolk: {global_migration_speed_modifier: 0.05}
+    antfolk: {global_construction_speed: 0.05}
+    slime: {global_integration_speed_modifier: 0.05}
+    shellfolk: {global_jewelry_output_modifier: 0.05}
+    crawler: {global_raw_material_output: 0.03}
+    knotfolk: {global_road_building_time: -0.05}
     undead: {global_production_efficiency: 0.03}

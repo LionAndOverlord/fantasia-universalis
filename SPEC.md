@@ -34,7 +34,7 @@ A total conversion on the map of Earth. The gods are real, feed on the emotions 
 | Shared pool | Countries of the same god compete for its power |
 | Race and culture | Separate parameters: race uses the game's culture slot, culture uses the religion slot |
 | Undead | One separate race; conversion erases the original race |
-| Races in v1 | 12 classic races and the undead |
+| Races in v1 | 49 living races and the undead **[D]**; the most esoteric ones of the draft stay out |
 | Necromancers | Not a race but an ideology: undead and living citizens with a shared faith. Playable, present from the start; no new ones appear during a game |
 | Vampires | Outcasts among the sacral states; they have no gods |
 | Crisis in v1 | Pantheon schism |
@@ -308,20 +308,59 @@ The AI uses the same system. It asks for a miracle at favour 60 or above, or, in
 
 Spawn shares **[P]**: the stranger the race, the fewer of them there are **[D]**.
 
+Of 800 countries in year 1 **[P]**. The author added 37 races on 26.12.2026 **[D]**: nearly the whole draft except the most esoteric ones, the strange ones and those with magic in place of blood, which wait on the bench. A race that dies out in the history is no loss **[D]**. Women rule the witches **[D]**, see `TODO.md`.
+
 | Race | Share | Prefers | Special trait |
 |---|---|---|---|
-| Humans | 20% | Any temperate land | Versatile, tolerate other faiths more easily |
-| Orcs | 13% | Steppes, hills | Strong army, high cost of stability |
-| Goblins | 12% | Any land, including poor land | Fast growth, low productivity |
-| Dwarves | 10% | Mountains | Mining, fortresses; slow growth |
-| Halflings | 10% | Plains | Food and trade, weak army |
-| Elves | 9% | Forests | Long-lived rulers, very slow growth |
-| Kobolds | 8% | Mountains, arid lands | Cheap defence, collective labour |
-| Trolls | 5% | Swamps, cold | Recover losses quickly, few in number |
-| Giants and ogres | 4% | Mountains, tundra | Powerful units, enormous food consumption |
-| Werebeasts | 4% | Forests, hills | Strong at raiding, distrusted by neighbours |
-| Fairies | 3% | Forests, islands | Diplomacy and treaties, tiny population |
-| Vampires | 2% | Overcast and wooded lands | Outcasts, live off populations of other races |
+| Humans | 12.2% | Any temperate land | Versatile, tolerate other faiths more easily |
+| Orcs | 7.9% | Steppes, hills | Strong army, high cost of stability |
+| Goblins | 7.3% | Any land, including poor land | Fast growth, low productivity |
+| Dwarves | 6% | Mountains | Mining, fortresses; slow growth |
+| Halflings | 6% | Plains | Food and trade, weak army |
+| Elves | 5.5% | Forests | Long-lived rulers, very slow growth |
+| Kobolds | 4.9% | Mountains, arid lands | Cheap defence, collective labour |
+| Trolls | 3% | Swamps, cold | Recover losses quickly, few in number |
+| Giants and ogres | 2.4% | Mountains, tundra | Powerful units, enormous food consumption |
+| Werebeasts | 2.4% | Forests, hills | Strong at raiding, distrusted by neighbours |
+| Fairies | 1.9% | Forests, islands | Diplomacy and treaties, tiny population |
+| Vampires | 1.3% | Overcast and wooded lands | Outcasts, live off populations of other races |
+| Witches | 1.75% | Forests, swamps | Healers and herbs; ruled by women |
+| Centaurs | 1.75% | Steppes | Fast army, weak fortresses |
+| Minotaurs | 1.75% | Hills, islands | Cities like mazes: strong defence, slow trade |
+| Satyrs | 1.75% | Foothills | Feasts and drink; they eat more |
+| Harpies | 1.75% | Mountains | Raids and nests that are hard to reach |
+| Nagas | 1.75% | Warm river valleys | Rich harvests by the rivers |
+| Ponies | 1.1% | Meadows | Crafts; weak infantry |
+| Ratkin | 1.1% | Harbours | Spies and healers; fall ill easily |
+| Spiders | 1.1% | Jungle | Silk and quick building; newcomers are afraid |
+| Catfolk | 1.1% | Savanna, warm woods | Skilled hunters; hard to unite |
+| Gnolls | 1.1% | Dry hills | Raiders without heavy cavalry |
+| Bearfolk | 1.1% | Cold forests | Great stores, few but heavy soldiers |
+| Foxfolk | 1.1% | Edges of the woods | Trade and talk; poor discipline |
+| Ravenfolk | 1.1% | Cold coasts | Books and secrets, small army |
+| Molefolk | 1.1% | Soft hills, plateaus | Cheap mines, hopeless riders |
+| Mothfolk | 1.1% | Warm forests | Weavers who move easily |
+| Birdfolk | 1.1% | Hot plains | Honest to a fault: calm at home, poor traders |
+| Hivefolk | 1.1% | Flowering meadows | Good harvests; one illness for all |
+| Fishfolk | 1% | Warm coasts | Sailors and fishers |
+| Crabfolk | 1% | Rocky coasts | Armour and slow marches |
+| Frogfolk | 1% | Warm swamps | Poisons, medicines and rice |
+| Lizardfolk | 1% | Hot lowlands and deltas | Tough hunters; quarrels at home |
+| Otters | 1% | Rivers | River trade, small army |
+| Selkies | 1% | Cold coasts | Sailors; few will fight on land |
+| Bogfolk | 1% | Cold swamps | A land that swallows armies |
+| Salamanders | 1% | Hot hills and mountains | Pottery and fire |
+| Dryads | 0.75% | Old forests | Diplomats who will not sell timber |
+| Mushroom folk | 0.75% | Damp forests | Long memory, slow march |
+| Gardeners | 0.75% | Warm plains | Food and herbs, small army |
+| Snagfolk | 0.75% | Wet forests | Need little food, walk slowly |
+| Glass people | 0.75% | Sandy coasts | Honest envoys, brittle soldiers |
+| Cloud people | 0.75% | Wet mountains | Rain for the fields, few soldiers |
+| Antfolk | 0.6% | Savanna | Builders and soldiers, clumsy crafts |
+| Slimes | 0.6% | Swamps | Join lands easily, keep ranks badly |
+| Shellfolk | 0.6% | Warm shallow coasts | Pearls and patience |
+| Crawlers | 0.6% | Rainforest | Dig well, build roads slowly |
+| Knotfolk | 0.6% | Rivers and straits | Bridges and ropes; soft infantry |
 
 The undead are not part of the general draw; see section 7.
 
@@ -511,7 +550,7 @@ A world that fails the check is discarded or reworked.
 
 | Measure | Requirement |
 |---|---|
-| Living races out of 12 | At least 10 |
+| Living races out of 49 | At least 25 **[P]**; it is no loss if some die out **[D]** |
 | Largest country | No more than 12% of the world's population |
 | Number of countries | 300–1800 **[D]**; the script founds no more above that, and vanilla starts with 1566 |
 | Non-monarchies | 15–25% |
@@ -669,7 +708,7 @@ M0 showed that desktop control is not needed for runs: the game's own launch opt
 
 1. Intuitive magic: rumours spread like movements and come true.
 2. The necromantic revolution, man-made plague, public apotheosis.
-3. The remaining races, first groups 2–4, then the strange ones.
+3. The races on the bench: the strange ones and those with magic in place of blood; traits of their own for the 37 races of 26.12.2026.
 4. Own miracles for the aspects that still use their sphere's template.
 5. Demigods, artefacts, anomalous places, small cults within countries.
 6. International orders and cults, small antitheist heresies.

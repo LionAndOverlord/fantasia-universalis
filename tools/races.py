@@ -4,13 +4,18 @@ import peoples
 from worldfiles import block, join, loc_file
 
 
+YES = {"by_sea": "is_coastal", "river": "has_river"}        # true in the data -> the trigger of the game
+
+
 def home(race):
     """{field: values}: every field must match. Islands are only for the first settlers."""
     return race.get("home", {k: v for k, v in race["prefers"].items() if k != "island"})
 
 
 def condition(where):
-    return [f"OR = {{ {' '.join(f'{field} = {v}' for v in values)} }}" for field, values in where.items()]
+    lines = [f"{YES[field]} = yes" if field in YES else f"OR = {{ {' '.join(f'{field} = {v}' for v in values)} }}"
+             for field, values in where.items() if field != "or"]
+    return [block("OR", block("AND", *lines), block("AND", *condition(where["or"])))] if "or" in where else lines
 
 
 def triggers():

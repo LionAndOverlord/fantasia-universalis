@@ -32,7 +32,7 @@ def test_faiths_see_the_goods_of_the_world(made, monkeypatch):
 
 def test_race_counts_follow_the_shares():
     counts = spawns.race_counts()
-    assert sum(counts.values()) == spawns.COUNTRIES and counts["human"] == 120 and min(counts.values()) >= 5
+    assert sum(counts.values()) == spawns.COUNTRIES and counts["human"] == max(counts.values()) == 97 and min(counts.values()) == 5
 
 
 def test_fits():
@@ -42,6 +42,22 @@ def test_fits():
     assert spawns.fits(place, {"topography": ["mountains"]}) < 1
     assert spawns.fits(place, {"vegetation": ["desert"], "island": True}) == 1
     assert spawns.fits({**place, "coast": False}, {"coast": True}) < 1
+    inland, sea = {**place, "coast": False}, {"by_sea": True, "topography": ["hills"]}
+    assert spawns.fits(place, sea) == 1 and spawns.fits(inland, sea) < 1            # the coast is a must, not a bonus
+    assert spawns.fits({**place, "topography": "flatland"}, sea) < 1
+    assert spawns.fits(place, {"vegetation": ["desert"], "or": {"topography": ["hills"]}}) == 1
+    assert spawns.fits(place, {"vegetation": ["desert"], "or": {"topography": ["wetlands"]}}) < 1
+
+
+def test_a_small_race_has_a_homeland(made):
+    """Or its few countries lie alone among strangers on four continents."""
+    land, counts = mapdata.locations(), spawns.race_counts()
+    for world, countries in made:
+        near = []
+        for race in [r for r, n in counts.items() if n <= spawns.SMALL]:
+            own = [land[c["location"]] for c in countries if c["race"] == race]
+            near += [min(mapdata.distance(a, b) for b in own if b is not a) < 1500 for a in own]
+        assert sum(near) > 0.8 * len(near), world["seed"]
 
 
 def test_mistakes_are_caught(made):

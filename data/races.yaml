@@ -1,7 +1,9 @@
-# The 12 living races of v1 and the undead (SPEC 6.1, 7.2).
+# The living races and the undead (SPEC 6.1, 7.2).
 # share: per cent of spawn points. The undead take no part in the draw.
 # prefers: keys from in_game/map_data/location_templates.txt; a missing line means "any".
 #   island: true means that small islands suit the race too.
+#   by_sea: true means only the coast. or: another kind of land that suits as well as the first.
+#   river: true (only in home): the map tool does not know the rivers, the game does.
 
 # home: land with more room for the race, where settlers go twice as often. Every field must match; a missing line means
 #   the same as prefers (without the islands). bad: land with less room, half as often; one matching value is enough.
@@ -14,7 +16,7 @@
 
 races:
   human:
-    share: 20
+    share: 12.2
     name: {en: Humans, ru: Люди}
     desc: {en: "Versatile, stubborn and short-lived. They can worship ten contradictory things at once and see no problem in it.", ru: "Универсальны, упрямы и живут недолго. Могут поклоняться десятку противоречий сразу и не видеть в этом беды."}
     prefers: {climate: [oceanic, continental, mediterranean, subtropical]}
@@ -23,7 +25,7 @@ races:
     look: [western_european_gfx, european_gfx]
     modifiers: {tolerance_heathen: 1, diplomatic_reputation: 1}
   orc:
-    share: 13
+    share: 7.9
     name: {en: Orcs, ru: Орки}
     desc: {en: "Clans of warriors, herders and mercenaries bound by scars and oaths. A strong army, and a high price for order at home.", ru: "Кланы воинов, пастухов и наёмников, связанные шрамом и клятвой. Сильная армия и высокая цена порядка дома."}
     prefers: {topography: [flatland, hills, plateau], vegetation: [grasslands, sparse], climate: [continental, cold_semi_arid, hot_semi_arid]}
@@ -33,7 +35,7 @@ races:
     look: [central_asian_gfx, middle_east_gfx, afrasian_gfx]
     modifiers: {global_levy_size_modifier: 0.2, army_light_infantry_power: 0.1, stability_cost_efficiency: -0.2}
   goblin:
-    share: 12
+    share: 7.3
     name: {en: Goblins, ru: Гоблины}
     desc: {en: "Inventive, prolific and hard to be rid of. They will settle on land that others did not even count as land.", ru: "Изобретательны, плодовиты и живучи. Селятся на земле, которую другие и землёй не сочли."}
     prefers: {}
@@ -44,7 +46,7 @@ races:
     look: [south_american_gfx, american_gfx]
     modifiers: {global_max_rgo_size_modifier: -0.1}
   dwarf:
-    share: 10
+    share: 6
     name: {en: Dwarves, ru: Гномы}
     desc: {en: "Builders, miners and engineers. Stone, the debts of ancestors and exact accounts; few children.", ru: "Строители, рудокопы и инженеры. Камень, долги предков, точный учёт и мало детей."}
     prefers: {topography: [mountains]}
@@ -54,7 +56,7 @@ races:
     look: [north_german_gfx, german_gfx, european_gfx]
     modifiers: {global_max_rgo_size_modifier: 0.1, global_defensive: 0.2, fort_maintenance_efficiency: 0.2}
   halfling:
-    share: 10
+    share: 6
     name: {en: Halflings, ru: Полурослики}
     desc: {en: "Peaceful farmers and caravaners who keep the post, the inns and the smuggling. Good food, a weak army.", ru: "Мирные земледельцы и караванщики. Держат почту, трактиры и контрабанду. Сытная еда, слабая армия."}
     prefers: {topography: [flatland], vegetation: [farmland, grasslands, woods], climate: [oceanic, continental, mediterranean, subtropical]}
@@ -64,7 +66,7 @@ races:
     look: [french_gfx, western_european_gfx, european_gfx]
     modifiers: {global_monthly_food_modifier: 0.1, global_merchant_power: 0.1, global_levy_size_modifier: -0.2}
   elf:
-    share: 9
+    share: 5.5
     name: {en: Elves, ru: Эльфы}
     desc: {en: "Long-lived, with a long memory. Why the gods allow them so many years nobody can explain. Rulers sit for generations, children are rare.", ru: "Долгожители с долгой памятью. Почему боги отпускают им столько лет, никто не объяснит. Правят поколениями, дети редки."}
     prefers: {vegetation: [forest, woods]}
@@ -74,7 +76,7 @@ races:
     look: [east_asian_gfx]
     modifiers: {global_life_expectancy: 40, cultural_tradition_modifier: 0.2}
   kobold:
-    share: 8
+    share: 4.9
     name: {en: Kobolds, ru: Кобольды}
     desc: {en: "Small reptilians, masters of traps and of working together. Taking their hills by storm costs more than the hills.", ru: "Мелкие рептилоиды, мастера ловушек и общего труда. Штурм их холмов обходится дороже самих холмов."}
     prefers: {topography: [mountains, hills, plateau], vegetation: [desert, sparse], climate: [arid, cold_arid, hot_semi_arid, cold_semi_arid]}
@@ -84,7 +86,7 @@ races:
     look: [papuan_gfx, aboriginal_gfx, indian_gfx, afrasian_gfx]
     modifiers: {global_defensive: 0.2, global_hostile_attrition: 1, global_construction_speed: 0.1}
   troll:
-    share: 5
+    share: 3
     name: {en: Trolls, ru: Тролли}
     desc: {en: "Large and few. What does not kill a troll grows back by the end of the week.", ru: "Крупны и малочисленны. То, что не убило тролля, отрастает к концу недели."}
     prefers: {topography: [wetlands], climate: [subpolar, arctic, continental]}
@@ -94,7 +96,7 @@ races:
     look: [eastern_european_gfx, european_gfx]
     modifiers: {global_devastation_recovery: 0.0025, global_disease_resistance: 0.1}
   ogre:
-    share: 4
+    share: 2.4
     name: {en: Giants and ogres, ru: Великаны и огры}
     desc: {en: "The whole economy is built around lunch. Powerful regiments and an enormous appetite.", ru: "Всё хозяйство построено вокруг обеда. Мощные отряды и огромный аппетит."}
     prefers: {topography: [mountains, plateau], climate: [subpolar, arctic, cold_arid]}
@@ -104,7 +106,7 @@ races:
     look: [african_gfx, afrasian_gfx]
     modifiers: {army_heavy_infantry_power: 0.2, global_pop_food_consumption: 0.2}
   werebeast:
-    share: 4
+    share: 2.4
     name: {en: Werebeasts, ru: Оборотни}
     desc: {en: "A people with several equal shapes. Superb raiders; the neighbours count their sheep and do not trust them.", ru: "Народ с несколькими равноправными обличьями. Отличные налётчики, соседи пересчитывают овец и не доверяют."}
     prefers: {topography: [hills], vegetation: [forest, woods]}
@@ -114,7 +116,7 @@ races:
     look: [slavic_gfx, eastern_european_gfx, european_gfx]
     modifiers: {amount_looted_modifier: 0.25, army_movement_speed: 0.1, diplomatic_reputation: -1}
   fairy:
-    share: 3
+    share: 1.9
     name: {en: Fairies, ru: Феи}
     desc: {en: "A tiny people with intricate laws of hospitality and promises. Read their treaties twice.", ru: "Крошечный народ со сложными законами гостеприимства и обещаний. Их договоры читают дважды."}
     prefers: {vegetation: [forest, woods, jungle], island: true}
@@ -124,7 +126,7 @@ races:
     look: [indian_gfx]
     modifiers: {diplomatic_reputation: 2, diplomatic_capacity_modifier: 0.2, army_heavy_infantry_power: -0.1}
   vampire:
-    share: 2
+    share: 1.3
     outcast: true
     name: {en: Vampires, ru: Вампиры}
     desc: {en: "An undying aristocracy above subjects of other races, where blood is tax and currency. The gods have declared them a heresy.", ru: "Бессмертная аристократия над подданными других рас, где кровь служит налогом и валютой. Боги объявили их ересью."}
@@ -133,6 +135,383 @@ races:
     people: 18
     look: [eastern_european_gfx, european_gfx]
     modifiers: {global_life_expectancy: 40, diplomatic_reputation: -1}
+  witch:
+    share: 1.75
+    name: {en: Witches, ru: Ведьмы}
+    desc: {en: "Women rule here, and the men have learned to like it. A herb, a prayer and a long memory; the forest path leads to the door only if she wants it to.", ru: "Правят здесь женщины, и мужчины научились находить в этом хорошее. Трава, молитва и долгая память. Лесная тропа приводит к двери, только если хозяйка не против."}
+    prefers: {vegetation: [forest, woods], climate: [continental, oceanic, subpolar], or: {topography: [wetlands]}}
+    bad: {vegetation: [desert], climate: [arid, hot_semi_arid]}
+    lifestyles: {temple: 3, farmers: 2, warriors: 0.5}
+    people: 14
+    look: [celtic_gfx, gaelic_gfx, european_gfx]
+    modifiers: {global_medicaments_output_modifier: 0.15, global_disease_resistance: 0.05, global_levy_size_modifier: -0.1}
+  centaur:
+    share: 1.75
+    name: {en: Centaurs, ru: Кентавры}
+    desc: {en: "Cavalry that needs no stable and takes offence at the word horse. They measure a country in days of running, and see no point in stairs.", ru: "Кавалерия, которой не нужна конюшня и которая обижается на слово «лошадь». Страну меряют днями бега, а в лестницах не видят смысла."}
+    prefers: {topography: [flatland, plateau], vegetation: [grasslands, sparse], climate: [continental, cold_semi_arid, cold_arid]}
+    bad: {topography: [mountains, wetlands], vegetation: [jungle, forest]}
+    lifestyles: {horde: 4, warriors: 2, artisans: 0.5}
+    people: 14
+    look: [mongol_gfx, turkic_gfx, central_asian_gfx]
+    modifiers: {army_movement_speed: 0.1, army_light_cavalry_power: 0.1, global_defensive: -0.1}
+  minotaur:
+    share: 1.75
+    name: {en: Minotaurs, ru: Минотавры}
+    desc: {en: "They have never been lost, so they build cities where you will be. Sieges here end when the besiegers ask for directions.", ru: "Сами никогда не терялись, поэтому строят города, где потеряешься ты. Осада обычно кончается тем, что осаждающие спрашивают дорогу."}
+    prefers: {topography: [hills], climate: [mediterranean, subtropical], island: true}
+    bad: {topography: [wetlands], climate: [arctic, subpolar]}
+    lifestyles: {artisans: 3, warriors: 2, traders: 0.5}
+    people: 14
+    look: [greek_gfx, mediterranean_gfx, european_gfx]
+    modifiers: {global_defensive: 0.15, global_merchant_power: -0.1}
+  satyr:
+    share: 1.75
+    name: {en: Satyrs, ru: Сатиры}
+    desc: {en: "The harvest travels uphill to hear the band. Their laws are short, their feasts are long, and most treaties are signed on the second day.", ru: "Урожай сам поднимается в горку послушать музыку. Законы у них короткие, праздники длинные, а договоры обычно подписывают на второй день."}
+    prefers: {topography: [hills], vegetation: [woods, farmland, grasslands], climate: [mediterranean, subtropical, oceanic]}
+    bad: {topography: [wetlands], climate: [arctic, arid]}
+    lifestyles: {farmers: 3, traders: 2, temple: 2, warriors: 0.5}
+    people: 14
+    look: [south_italian_gfx, mediterranean_gfx, european_gfx]
+    modifiers: {global_beer_output_modifier: 0.15, stability_cost_efficiency: 0.1, global_pop_food_consumption: 0.1}
+  harpy:
+    share: 1.75
+    name: {en: Harpies, ru: Гарпии}
+    desc: {en: "Neighbours of heaven and owners of nothing level. They quarrel loudly, love their children fiercely and return stolen laundry only for a ransom.", ru: "Соседки неба, у которых нет ни одного ровного поля. Громко ругаются, яростно любят детей и возвращают украденное бельё только за выкуп."}
+    prefers: {topography: [mountains], vegetation: [sparse, grasslands, woods, forest]}
+    bad: {topography: [wetlands], vegetation: [jungle, desert], climate: [arctic]}
+    lifestyles: {warriors: 3, horde: 2, farmers: 0.5}
+    people: 11
+    look: [caucasian_gfx, european_gfx]
+    modifiers: {global_defensive: 0.15, amount_looted_modifier: 0.2, army_heavy_infantry_power: -0.2}
+  naga:
+    share: 1.75
+    name: {en: Nagas, ru: Наги}
+    desc: {en: "One river, one state, from the spring to the mouth. Everything that floats past is considered news, tribute or lunch.", ru: "Одна река, одно государство, от истока до устья. Всё, что проплывает мимо, считают новостью, данью или обедом."}
+    prefers: {topography: [flatland, wetlands], vegetation: [farmland, grasslands, jungle], climate: [tropical, subtropical]}
+    home: {river: true, climate: [tropical, subtropical]}
+    bad: {climate: [arctic, subpolar, cold_arid], topography: [mountains]}
+    lifestyles: {farmers: 3, temple: 3, horde: 0.2}
+    people: 15
+    look: [indochina_gfx, indian_gfx]
+    modifiers: {global_monthly_food_modifier: 0.1, cultural_tradition_modifier: 0.1, army_movement_speed: -0.05}
+  pony:
+    share: 1.1
+    name: {en: Ponies, ru: Пони}
+    desc: {en: "Small hoofed folk with no hands, so every craft of theirs is a friendship. Who holds the hammer is a question of trust.", ru: "Маленький копытный народ без рук, поэтому любое ремесло у них держится на дружбе. Кто сегодня подержит молоток, решает доверие."}
+    prefers: {topography: [flatland, hills], vegetation: [grasslands, farmland], climate: [oceanic, continental]}
+    bad: {topography: [mountains, wetlands], vegetation: [jungle, desert]}
+    lifestyles: {artisans: 3, farmers: 3, warriors: 0.3}
+    people: 15
+    look: [british_gfx, western_european_gfx, european_gfx]
+    modifiers: {global_production_efficiency: 0.1, army_heavy_infantry_power: -0.2}
+  ratkin:
+    share: 1.1
+    name: {en: Ratkin, ru: Раткины}
+    desc: {en: "Beneath each great port there is a second one, better informed. They know what is in your cellar and why you have not mentioned it.", ru: "Под каждым большим портом есть второй, и он лучше осведомлён. Там знают, что у тебя в погребе и почему ты об этом молчал."}
+    prefers: {by_sea: true, climate: [oceanic, continental, mediterranean, subtropical]}
+    home: {by_sea: true}
+    bad: {climate: [arctic, arid]}
+    lifestyles: {traders: 4, artisans: 2, temple: 0.5}
+    people: 20
+    look: [dutch_gfx, western_european_gfx, european_gfx]
+    modifiers: {spy_network_construction: 0.2, global_medicaments_output_modifier: 0.1, global_disease_resistance: -0.1}
+  spider:
+    share: 1.1
+    name: {en: Spiders, ru: Пауки}
+    desc: {en: "The city is a web, and it feels you arrive. Polite, patient and a little puzzled that guests always ask to sit near the exit.", ru: "Город сплетён как паутина и чувствует, когда ты вошёл. Вежливы, терпеливы и не понимают, почему гости всегда садятся поближе к выходу."}
+    prefers: {vegetation: [jungle, forest], climate: [tropical, subtropical]}
+    bad: {vegetation: [desert, sparse], climate: [arctic, subpolar]}
+    lifestyles: {artisans: 4, temple: 2, horde: 0.2}
+    people: 13
+    look: [indochina_gfx, austronesian_gfx]
+    modifiers: {global_silk_output_modifier: 0.2, global_construction_speed: 0.1, global_migration_attraction: -0.1}
+  catfolk:
+    share: 1.1
+    name: {en: Catfolk, ru: Кошколюди}
+    desc: {en: "Every cat rules exactly one place, completely. An empire is what they call a large number of cats who have not yet noticed each other.", ru: "Каждая кошка правит ровно одним местом, зато полностью. Империей здесь называют много кошек, которые пока друг друга не заметили."}
+    prefers: {vegetation: [woods, sparse, grasslands], climate: [tropical, hot_semi_arid]}
+    bad: {topography: [wetlands], climate: [arctic, subpolar]}
+    lifestyles: {warriors: 3, traders: 2, farmers: 0.5}
+    people: 14
+    look: [nubian_gfx, east_african_gfx, african_gfx]
+    modifiers: {army_light_infantry_power: 0.1, global_integration_speed_modifier: -0.2}
+  gnoll:
+    share: 1.1
+    name: {en: Gnolls, ru: Гноллы}
+    desc: {en: "The pack hunts by laughter, and everybody hears the pack. They finish what others leave: bones, wars and other people's sentences.", ru: "Стая охотится по смеху, и слышат её все. Доедают то, что бросили другие: кости, войны и чужие фразы."}
+    prefers: {topography: [hills, plateau], vegetation: [sparse, desert, grasslands], climate: [hot_semi_arid, arid, cold_semi_arid]}
+    bad: {topography: [wetlands], vegetation: [jungle, forest]}
+    lifestyles: {horde: 4, warriors: 2, artisans: 0.5}
+    people: 15
+    look: [amazigh_gfx, maghrebi_gfx, afrasian_gfx]
+    modifiers: {army_movement_speed: 0.1, amount_looted_modifier: 0.1, army_heavy_cavalry_power: -0.15}
+  bearfolk:
+    share: 1.1
+    name: {en: Bearfolk, ru: Медведелюди}
+    desc: {en: "The treasury spends the autumn buying six months of sleep. Whoever declares war on them in winter learns why nobody does.", ru: "Всю осень казна закупает полгода сна. Кто объявит им войну зимой, узнает, почему так никто не делает."}
+    prefers: {vegetation: [forest], climate: [subpolar, continental]}
+    bad: {vegetation: [desert, jungle], climate: [arid, hot_semi_arid, tropical]}
+    lifestyles: {farmers: 3, warriors: 2, horde: 0.5}
+    people: 11
+    look: [russian_gfx, east_slavic_gfx, european_gfx]
+    modifiers: {global_food_capacity_modifier: 0.25, army_heavy_infantry_power: 0.1, global_levy_size_modifier: -0.2}
+  foxfolk:
+    share: 1.1
+    name: {en: Foxfolk, ru: Лисолюди}
+    desc: {en: "Diplomats whose army may not be there. Half of the camp is painted canvas, and nobody has yet found out which half.", ru: "Дипломаты, у которых армии может и не быть. Половина лагеря нарисована на холсте, и ещё никто не выяснил, какая."}
+    prefers: {topography: [flatland, hills], vegetation: [woods], climate: [continental, oceanic, subtropical]}
+    bad: {vegetation: [desert, jungle], climate: [arctic]}
+    lifestyles: {traders: 4, temple: 1.5, warriors: 0.5}
+    people: 13
+    look: [japanese_gfx, east_asian_gfx]
+    modifiers: {global_merchant_power: 0.1, diplomatic_reputation: 1, discipline: -0.05}
+  ravenfolk:
+    share: 1.1
+    name: {en: Ravenfolk, ru: Воронолюди}
+    desc: {en: "They trade in stories and never forget the price. A secret is paid for with a secret, and change is given in rumours.", ru: "Торгуют историями и никогда не забывают цену. За тайну платят тайной, а сдачу выдают слухами."}
+    prefers: {by_sea: true, climate: [subpolar, oceanic, arctic]}
+    home: {climate: [subpolar, oceanic, arctic]}
+    bad: {vegetation: [jungle], climate: [tropical, arid]}
+    lifestyles: {temple: 3, traders: 2, horde: 0.3}
+    people: 11
+    look: [icelandic_gfx, norwegian_gfx, european_gfx]
+    modifiers: {global_books_output_modifier: 0.2, spy_network_construction: 0.1, global_levy_size_modifier: -0.15}
+  molefolk:
+    share: 1.1
+    name: {en: Molefolk, ru: Кротолюды}
+    desc: {en: "They map the world by listening to it. They have heard what lies under your capital and are choosing the right moment to mention it.", ru: "Составляют карту мира на слух. Уже услышали, что лежит под твоей столицей, и выбирают подходящий момент, чтобы сказать."}
+    prefers: {topography: [hills, plateau], vegetation: [grasslands, farmland, woods], climate: [continental, oceanic, cold_semi_arid]}
+    bad: {topography: [wetlands], vegetation: [desert]}
+    lifestyles: {artisans: 4, farmers: 2, horde: 0.1}
+    people: 15
+    look: [czech_gfx, west_slavic_gfx, european_gfx]
+    modifiers: {expand_rgo_mining_cost_modifier: -0.2, global_raw_material_output: 0.05, army_light_cavalry_power: -0.2}
+  mothfolk:
+    share: 1.1
+    name: {en: Mothfolk, ru: Мотыльки}
+    desc: {en: "They fly to any light, and light goes out. Where a great city shines there is a quarter of them, weaving, praying and looking up.", ru: "Летят на любой свет, а свет гаснет. Где сияет большой город, там есть и их квартал: ткут, молятся и смотрят вверх."}
+    prefers: {vegetation: [forest, woods], climate: [subtropical, mediterranean]}
+    bad: {climate: [arctic, subpolar], vegetation: [desert]}
+    lifestyles: {temple: 3, artisans: 2, warriors: 0.5}
+    people: 12
+    look: [persian_gfx, indian_gfx]
+    modifiers: {global_migration_speed_modifier: 0.2, global_cloth_output_modifier: 0.1, global_defensive: -0.1}
+  birdfolk:
+    share: 1.1
+    name: {en: Birdfolk, ru: Птицелюды}
+    desc: {en: "They cannot fly and would rather you did not ask. A stranger's whole life can be read on his feathers, so nobody here plays cards.", ru: "Летать не умеют и просят об этом не спрашивать. По перьям читается вся жизнь владельца, поэтому в карты здесь не играют."}
+    prefers: {topography: [flatland, plateau], vegetation: [grasslands, sparse], climate: [hot_semi_arid, tropical, subtropical]}
+    bad: {topography: [mountains, wetlands], vegetation: [jungle, forest]}
+    lifestyles: {horde: 3, farmers: 2, traders: 0.5}
+    people: 15
+    look: [bantu_gfx, african_gfx]
+    modifiers: {stability_cost_efficiency: 0.1, army_movement_speed: 0.05, global_merchant_power: -0.1}
+  hivefolk:
+    share: 1.1
+    name: {en: Hivefolk, ru: Роевики}
+    desc: {en: "One citizen is a whole swarm, and the orchards love them. Ask one of them for an opinion and you will get a vote.", ru: "Один житель здесь и есть целый рой, и сады их обожают. Спросишь мнение у одного, а получишь итоги голосования."}
+    prefers: {topography: [flatland, hills], vegetation: [grasslands, farmland], climate: [mediterranean, subtropical, oceanic]}
+    bad: {vegetation: [desert], climate: [arctic, subpolar, arid]}
+    lifestyles: {farmers: 4, artisans: 1.5, warriors: 0.5}
+    people: 16
+    look: [turkish_gfx, middle_east_gfx]
+    modifiers: {global_monthly_food_modifier: 0.1, global_disease_resistance: -0.1}
+  fishfolk:
+    share: 1
+    name: {en: Fishfolk, ru: Рыболюды}
+    desc: {en: "Strong beside great water, polite guests elsewhere. They measure friendship in how long you can hold your breath.", ru: "У большой воды сильны, в остальных местах вежливые гости. Дружбу меряют тем, на сколько ты можешь задержать дыхание."}
+    prefers: {by_sea: true, climate: [tropical, subtropical, mediterranean, oceanic]}
+    home: {by_sea: true}
+    bad: {topography: [mountains, plateau], vegetation: [desert]}
+    lifestyles: {traders: 3, farmers: 2, horde: 0.1}
+    people: 15
+    look: [polynesian_gfx, austronesian_gfx]
+    modifiers: {global_sailors_modifier: 0.2, global_fish_output_modifier: 0.2, army_heavy_cavalry_power: -0.2}
+  crabfolk:
+    share: 1
+    name: {en: Crabfolk, ru: Краболюды}
+    desc: {en: "One week a year they shed their shells, and everybody is at everybody's mercy. The other fifty-one they walk sideways and give way to nobody.", ru: "Одну неделю в году линяют, и тогда каждый во власти каждого. Остальную часть года ходят боком и никому не уступают дорогу."}
+    prefers: {by_sea: true, topography: [hills, mountains]}
+    home: {by_sea: true}
+    bad: {vegetation: [desert, jungle]}
+    lifestyles: {warriors: 3, artisans: 2, horde: 0.2}
+    people: 13
+    look: [basque_gfx, iberian_gfx, european_gfx]
+    modifiers: {global_defensive: 0.15, army_heavy_infantry_power: 0.1, army_movement_speed: -0.1}
+  frogfolk:
+    share: 1
+    name: {en: Frogfolk, ru: Лягушколюди}
+    desc: {en: "Swamp farmers and poisoners who need clean water. The evening council is held by the whole pond at once, and the loudest are in the right.", ru: "Болотные земледельцы и отравители, которым нужна чистая вода. Вечерний совет ведут всем прудом сразу, и правы те, кто громче."}
+    prefers: {topography: [wetlands], climate: [tropical, subtropical]}
+    bad: {climate: [arid, arctic, cold_arid], vegetation: [desert]}
+    lifestyles: {farmers: 4, temple: 2, horde: 0.2}
+    people: 15
+    look: [amazonian_gfx, south_american_gfx]
+    modifiers: {global_medicaments_output_modifier: 0.15, global_monthly_food_modifier: 0.05, army_heavy_infantry_power: -0.1}
+  lizardfolk:
+    share: 1
+    name: {en: Lizardfolk, ru: Ящеролюды}
+    desc: {en: "Every war is decided on the beach where the eggs lie. They wake late, on cloudy days not at all, and carry on the argument from where they stopped.", ru: "Любая война решается на том берегу, где лежат яйца. Просыпаются поздно, в пасмурный день никак, и продолжают спор с того же места."}
+    prefers: {topography: [wetlands, flatland], vegetation: [jungle, grasslands, woods], climate: [tropical]}
+    bad: {climate: [arctic, subpolar, continental, cold_arid]}
+    lifestyles: {warriors: 3, temple: 2, artisans: 0.5}
+    people: 15
+    look: [papuan_gfx, austronesian_gfx]
+    modifiers: {army_light_infantry_power: 0.1, global_disease_resistance: 0.05, stability_cost_efficiency: -0.1}
+  otter:
+    share: 1
+    name: {en: Otters, ru: Выдры}
+    desc: {en: "The toll collector sees only the upper half of their trade. They hold hands in their sleep, so that nobody drifts away with the accounts.", ru: "Сборщик пошлин видит только верхнюю половину их торговли. Спят, держась за руки, чтобы никто не уплыл вместе со счетами."}
+    prefers: {topography: [flatland, wetlands], vegetation: [woods, forest, grasslands], climate: [continental, oceanic]}
+    home: {river: true, climate: [continental, oceanic, subpolar]}
+    bad: {vegetation: [desert], climate: [arid, hot_semi_arid]}
+    lifestyles: {traders: 4, farmers: 2, warriors: 0.5}
+    people: 14
+    look: [finnish_gfx, baltic_gfx, european_gfx]
+    modifiers: {global_merchant_capacity_modifier: 0.1, global_fish_output_modifier: 0.1, global_levy_size_modifier: -0.15}
+  selkie:
+    share: 1
+    name: {en: Selkies, ru: Селки}
+    desc: {en: "Each citizen has a way out hanging in the wardrobe. Rule them badly, and one morning there are only seals in the bay.", ru: "У каждого жителя в шкафу висит запасной выход. Правь ими плохо, и однажды утром в бухте останутся одни тюлени."}
+    prefers: {by_sea: true, climate: [subpolar, arctic, oceanic]}
+    bad: {vegetation: [desert, jungle], climate: [arid, tropical]}
+    lifestyles: {traders: 2, temple: 2, horde: 0.2}
+    people: 10
+    look: [scottish_gfx, celtic_gfx, european_gfx]
+    modifiers: {global_sailors_modifier: 0.2, naval_morale_modifier: 0.1, global_levy_size_modifier: -0.2}
+  bogfolk:
+    share: 1
+    name: {en: Bogfolk, ru: Болотники}
+    desc: {en: "The bog keeps everything: butter, swords, grudges. A road through their land exists every year, but each year it is a different one.", ru: "Болото хранит всё: масло, мечи, обиды. Дорога через их землю есть каждый год, только каждый год другая."}
+    prefers: {topography: [wetlands], climate: [continental, subpolar, oceanic]}
+    bad: {topography: [mountains], climate: [arid, hot_semi_arid], vegetation: [desert]}
+    lifestyles: {farmers: 2, temple: 2, traders: 0.5}
+    people: 13
+    look: [belarusian_gfx, ruthenian_gfx, european_gfx]
+    modifiers: {global_defensive: 0.15, global_hostile_attrition: 0.5, global_production_efficiency: -0.1}
+  salamander:
+    share: 1
+    name: {en: Salamanders, ru: Саламандры}
+    desc: {en: "Potters who fire the bowl in their own hands. Ash is their snow, an eruption is good weather, and guests are asked not to touch the furniture.", ru: "Гончары, которые обжигают миску прямо в ладонях. Пепел им вместо снега, извержение вместо хорошей погоды, а гостей просят не трогать мебель."}
+    prefers: {topography: [hills, mountains], climate: [hot_semi_arid, arid, tropical]}
+    bad: {topography: [wetlands], climate: [arctic, subpolar, continental]}
+    lifestyles: {artisans: 4, warriors: 2, farmers: 0.5}
+    people: 13
+    look: [arabian_gfx, middle_east_gfx]
+    modifiers: {global_pottery_output_modifier: 0.2, army_artillery_power: 0.1, global_monthly_food_modifier: -0.05}
+  dryad:
+    share: 0.75
+    name: {en: Dryads, ru: Дриады}
+    desc: {en: "Each tree is an embassy with one very lively ambassador. Negotiations about firewood should begin with an apology.", ru: "Каждое дерево здесь посольство с одним очень подвижным послом. Переговоры о дровах следует начинать с извинений."}
+    prefers: {topography: [flatland, hills], vegetation: [forest], climate: [continental, oceanic, subtropical]}
+    bad: {vegetation: [desert, sparse, farmland]}
+    lifestyles: {temple: 4, farmers: 1.5, horde: 0.1}
+    people: 10
+    look: [baltic_gfx, european_gfx]
+    modifiers: {global_defensive: 0.1, diplomatic_capacity_modifier: 0.1, global_lumber_output_modifier: -0.2}
+  mushroom:
+    share: 0.75
+    name: {en: Mushroom folk, ru: Микониды}
+    desc: {en: "Nobody forgets anything here, because the floor remembers. A stranger is discussed in the next valley before he has wiped his feet.", ru: "Здесь никто ничего не забывает, потому что помнит сам пол. Чужака обсуждают в соседней долине раньше, чем он вытрет ноги."}
+    prefers: {topography: [flatland, wetlands, hills], vegetation: [forest, jungle], climate: [subtropical, oceanic, tropical]}
+    bad: {vegetation: [desert, sparse], climate: [arid, hot_semi_arid, cold_arid]}
+    lifestyles: {temple: 3, farmers: 3, horde: 0.1}
+    people: 13
+    look: [amazonian_gfx, american_gfx]
+    modifiers: {cultural_tradition_modifier: 0.15, global_pop_food_consumption: -0.1, army_movement_speed: -0.1}
+  gardener:
+    share: 0.75
+    name: {en: Gardeners, ru: Садовники}
+    desc: {en: "They grow what they need on their own shoulders. A sword arm costs a season and a working hand, so the war is asked to wait for autumn.", ru: "Всё нужное выращивают прямо на собственных плечах. Боевая рука стоит целого сезона и одной рабочей, поэтому войну просят подождать до осени."}
+    prefers: {topography: [flatland], vegetation: [farmland, grasslands], climate: [subtropical, mediterranean]}
+    bad: {topography: [mountains], vegetation: [desert], climate: [arctic, subpolar]}
+    lifestyles: {farmers: 5, artisans: 2, horde: 0.1}
+    people: 16
+    look: [persianate_gfx, indian_gfx]
+    modifiers: {global_monthly_food_modifier: 0.1, global_medicaments_output_modifier: 0.05, global_levy_size_modifier: -0.15}
+  snagfolk:
+    share: 0.75
+    name: {en: Snagfolk, ru: Коряжники}
+    desc: {en: "They live on sunshine and last year's leaves and stand still all winter. More than one army has made camp in the middle of theirs.", ru: "Живут на солнце и прошлогодних листьях, а всю зиму стоят неподвижно. Не одна армия разбивала лагерь прямо посреди чужой."}
+    prefers: {topography: [wetlands, hills], vegetation: [forest], climate: [subpolar, continental, oceanic]}
+    bad: {vegetation: [desert, sparse], climate: [arid, hot_semi_arid]}
+    lifestyles: {farmers: 2, temple: 2, traders: 0.5}
+    people: 11
+    look: [sami_gfx, finnish_gfx, european_gfx]
+    modifiers: {global_pop_food_consumption: -0.2, global_defensive: 0.1, army_movement_speed: -0.1}
+  glassfolk:
+    share: 0.75
+    name: {en: Glass people, ru: Стекляне}
+    desc: {en: "A lie can be seen on its way to the lips. Excellent envoys, careful dancers, and in a hailstorm the whole city stays at home.", ru: "Ложь у них видна ещё по дороге к губам. Прекрасные послы, осторожные танцоры, а в град весь город сидит дома."}
+    prefers: {by_sea: true, vegetation: [sparse, desert, grasslands], climate: [arid, hot_semi_arid, mediterranean, subtropical]}
+    bad: {topography: [wetlands, mountains], vegetation: [jungle, forest]}
+    lifestyles: {artisans: 4, traders: 2, warriors: 0.3}
+    people: 11
+    look: [levantine_gfx, middle_east_gfx]
+    modifiers: {global_glass_output_modifier: 0.15, diplomatic_reputation: 1, land_morale_modifier: -0.1}
+  cloudfolk:
+    share: 0.75
+    name: {en: Cloud people, ru: Облачники}
+    desc: {en: "Public opinion with a chance of rain. When they are content the fields below are green; when they are not, take an umbrella and a hostage.", ru: "Общественное мнение, местами дождь. Когда они довольны, поля внизу зеленеют, а когда нет, бери зонт и заложника."}
+    prefers: {topography: [mountains, plateau], climate: [tropical, subtropical, oceanic]}
+    bad: {climate: [arid, cold_arid], vegetation: [desert]}
+    lifestyles: {temple: 4, farmers: 2, horde: 0.2}
+    people: 10
+    look: [tibetan_gfx, east_asian_gfx]
+    modifiers: {global_monthly_food_modifier: 0.1, global_migration_speed_modifier: 0.1, global_levy_size_modifier: -0.2}
+  antfolk:
+    share: 0.6
+    name: {en: Antfolk, ru: Муравьиды}
+    desc: {en: "Perfect order, until the work changes. Then a committee of forty thousand discusses for a generation who will carry the leaf.", ru: "Идеальный порядок, пока не сменится работа. Тогда комитет из сорока тысяч целое поколение обсуждает, кто понесёт лист."}
+    prefers: {topography: [flatland, plateau], vegetation: [sparse, grasslands], climate: [hot_semi_arid, arid, cold_semi_arid]}
+    bad: {topography: [wetlands], climate: [arctic, subpolar]}
+    lifestyles: {farmers: 3, warriors: 2, traders: 0.3}
+    people: 22
+    look: [mande_gfx, african_gfx]
+    modifiers: {global_construction_speed: 0.1, global_levy_size_modifier: 0.1, global_production_efficiency: -0.1}
+  slime:
+    share: 0.6
+    name: {en: Slimes, ru: Слизни}
+    desc: {en: "Two become one, and both remember being right. Marriages, mergers and annexations are recorded in the same book.", ru: "Двое сливаются в одного, и оба помнят, что были правы. Браки, союзы и присоединения земель записывают в одну и ту же книгу."}
+    prefers: {topography: [wetlands], vegetation: [jungle, forest, woods, grasslands]}
+    bad: {vegetation: [desert, sparse], climate: [arid, cold_arid, arctic]}
+    lifestyles: {temple: 2, farmers: 2, warriors: 0.5}
+    people: 12
+    look: [negrito_gfx, papuan_gfx]
+    modifiers: {global_integration_speed_modifier: 0.15, global_disease_resistance: 0.1, discipline: -0.05}
+  shellfolk:
+    share: 0.6
+    name: {en: Shellfolk, ru: Ракушечники}
+    desc: {en: "The shell is a house, an heirloom and a mood. A visit begins by knocking and ends when the host closes the door from inside.", ru: "Раковина у них и дом, и наследство, и настроение. В гости стучатся, а визит кончается, когда хозяин закрывается изнутри."}
+    prefers: {by_sea: true, topography: [flatland, wetlands], climate: [mediterranean, subtropical, tropical]}
+    bad: {topography: [mountains, plateau], climate: [arctic, subpolar]}
+    lifestyles: {traders: 3, artisans: 2, horde: 0.1}
+    people: 12
+    look: [malagasy_gfx, austronesian_gfx]
+    modifiers: {global_jewelry_output_modifier: 0.1, global_defensive: 0.1, army_movement_speed: -0.1}
+  crawler:
+    share: 0.6
+    name: {en: Crawlers, ru: Ползуны}
+    desc: {en: "The older, the longer, the slower to turn. A dynasty is measured in paces, and a coronation needs a very straight street.", ru: "Чем старше, тем длиннее, чем длиннее, тем труднее развернуть. Знатность меряют в шагах, а для коронации нужна очень прямая улица."}
+    prefers: {topography: [flatland, wetlands, hills], vegetation: [jungle], climate: [tropical]}
+    bad: {vegetation: [desert, sparse], climate: [arctic, subpolar, cold_arid]}
+    lifestyles: {farmers: 2, artisans: 2, traders: 0.3}
+    people: 13
+    look: [amazonian_gfx, south_american_gfx]
+    modifiers: {global_raw_material_output: 0.1, army_heavy_infantry_power: 0.1, global_road_building_time: 0.15}
+  knotfolk:
+    share: 0.6
+    name: {en: Knotfolk, ru: Узловики}
+    desc: {en: "They can tie a bridge out of the bridge crew. Every promise is a knot, and an oath-breaker is quite literally undone.", ru: "Могут связать мост из тех, кто пришёл его строить. Каждое обещание здесь узел, а клятвопреступника развязывают в самом прямом смысле."}
+    prefers: {topography: [flatland, wetlands], vegetation: [woods, forest, jungle], climate: [subtropical, tropical, continental]}
+    home: {river: true}
+    bad: {topography: [mountains], vegetation: [desert], climate: [arctic]}
+    lifestyles: {artisans: 3, traders: 2, horde: 0.3}
+    people: 12
+    look: [dravidian_gfx, indian_gfx]
+    modifiers: {global_road_building_time: -0.15, global_naval_supplies_output_modifier: 0.1, army_heavy_infantry_power: -0.15}
   undead:
     share: 0
     name: {en: Undead, ru: Нежить}

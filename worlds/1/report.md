@@ -96,56 +96,93 @@ Likeliest schism: Orvuna against Velkudika (+10 and +16).
 | **Scales of Namilia** Весы Намилии | Traders | Forge of Namilia (Artisans); Furrow of Namilia (Farmers) | Silent Prayer of Namilia |
 | **Bell of Namilia** Колокол Намилии | Temple | Loom of Namilia (Artisans); Caravan of Namilia (Traders) | Unlit Shore of Namilia |
 
-## 600 countries of year 1
+## 800 countries of year 1
 
 | Race | Countries | Europe | Asia | Africa | America | Oceania |
 | --- | --- | --- | --- | --- | --- | --- |
-| **Humans** | 120 | 48 | 52 | 4 | 16 |  |
-| **Orcs** | 78 | 30 | 22 | 13 | 10 | 3 |
-| **Goblins** | 72 | 7 | 21 | 20 | 24 |  |
-| **Dwarves** | 60 | 6 | 32 | 3 | 19 |  |
-| **Halflings** | 60 | 34 | 22 | 1 | 3 |  |
-| **Elves** | 54 | 21 | 9 | 9 | 9 | 6 |
-| **Kobolds** | 48 |  | 32 | 3 | 11 | 2 |
-| **Trolls** | 30 | 8 | 12 |  | 10 |  |
-| **Giants and ogres** | 24 | 3 | 13 | 2 | 6 |  |
-| **Werebeasts** | 24 | 5 | 12 |  | 6 | 1 |
-| **Fairies** | 18 | 6 | 6 | 6 |  |  |
-| **Vampires** | 12 |  | 5 |  | 7 |  |
+| **Humans** | 97 | 39 | 24 | 7 | 25 | 2 |
+| **Orcs** | 63 | 18 | 24 | 11 | 9 | 1 |
+| **Goblins** | 58 | 2 | 24 | 10 | 20 | 2 |
+| **Halflings** | 48 | 40 | 5 | 2 |  | 1 |
+| **Dwarves** | 48 | 8 | 30 | 2 | 8 |  |
+| **Elves** | 44 | 15 | 1 | 8 | 19 | 1 |
+| **Kobolds** | 39 | 1 | 22 | 3 | 13 |  |
+| **Trolls** | 24 | 6 | 8 |  | 10 |  |
+| **Werebeasts** | 19 | 8 | 9 | 1 | 1 |  |
+| **Giants and ogres** | 19 |  | 19 |  |  |  |
+| **Fairies** | 15 |  | 15 |  |  |  |
+| **Satyrs** | 14 | 13 |  | 1 |  |  |
+| **Witches** | 14 | 1 | 9 |  | 4 |  |
+| **Centaurs** | 14 | 3 | 11 |  |  |  |
+| **Harpies** | 14 |  | 14 |  |  |  |
+| **Minotaurs** | 14 |  | 11 |  |  | 3 |
+| **Nagas** | 14 |  | 2 |  | 12 |  |
+| **Vampires** | 10 | 4 | 6 |  |  |  |
+| **Ratkin** | 9 | 9 |  |  |  |  |
+| **Ravenfolk** | 9 | 9 |  |  |  |  |
+| **Bearfolk** | 9 | 8 | 1 |  |  |  |
+| **Molefolk** | 9 | 5 | 1 | 3 |  |  |
+| **Gnolls** | 9 | 2 | 3 | 4 |  |  |
+| **Ponies** | 9 | 9 |  |  |  |  |
+| **Catfolk** | 9 |  | 1 | 3 | 5 |  |
+| **Birdfolk** | 9 |  | 9 |  |  |  |
+| **Foxfolk** | 9 |  | 9 |  |  |  |
+| **Mothfolk** | 9 |  |  |  | 9 |  |
+| **Spiders** | 9 |  |  |  | 9 |  |
+| **Bogfolk** | 8 | 6 |  |  | 2 |  |
+| **Crabfolk** | 8 | 5 | 2 |  |  | 1 |
+| **Otters** | 8 | 8 |  |  |  |  |
+| **Frogfolk** | 8 | 2 | 5 | 1 |  |  |
+| **Salamanders** | 8 |  | 7 | 1 |  |  |
+| **Hivefolk** | 8 |  | 8 |  |  |  |
+| **Fishfolk** | 8 |  | 7 | 1 |  |  |
+| **Lizardfolk** | 8 |  | 7 |  |  | 1 |
+| **Selkies** | 8 |  |  |  | 3 | 5 |
+| **Cloud people** | 6 | 2 |  | 4 |  |  |
+| **Glass people** | 6 |  | 2 | 2 | 2 |  |
+| **Gardeners** | 6 |  | 6 |  |  |  |
+| **Snagfolk** | 6 |  | 2 |  | 4 |  |
+| **Mushroom folk** | 6 |  |  | 6 |  |  |
+| **Dryads** | 6 |  |  | 5 | 1 |  |
+| **Slimes** | 5 | 5 |  |  |  |  |
+| **Shellfolk** | 5 | 3 |  | 2 |  |  |
+| **Antfolk** | 5 |  | 2 | 3 |  |  |
+| **Crawlers** | 5 |  | 3 |  |  | 2 |
+| **Knotfolk** | 5 |  |  | 3 | 2 |  |
 
 | Faith | Countries | Europe | Asia | Africa | America | Oceania |
 | --- | --- | --- | --- | --- | --- | --- |
-| **Caravan of Vorno** | 35 |  | 5 |  | 30 |  |
-| **Vigil of Orvuna** | 34 | 13 |  | 21 |  |  |
-| **Granary of Orvima** | 34 | 1 | 33 |  |  |  |
-| **Forge of Zarim** | 34 |  | 34 |  |  |  |
-| **Banner of Ostar** | 33 | 11 | 17 | 5 |  |  |
-| **Vigil of Ostar** | 33 |  | 33 |  |  |  |
-| **Chisel of Namilia** | 32 | 6 | 7 | 10 | 9 |  |
-| **Loom of Orvuna** | 31 | 18 | 1 |  | 12 |  |
-| **Scales of Namilia** | 31 | 3 |  |  | 28 |  |
-| **Bell of Namilia** | 31 |  | 19 |  |  | 12 |
-| **Sheaf of Zarim** | 29 | 28 |  | 1 |  |  |
-| **Loom of Orvima** | 28 | 4 | 24 |  |  |  |
-| **Caravan of Ostar** | 26 | 26 |  |  |  |  |
-| **Campfire of Vorno** | 24 | 10 | 14 |  |  |  |
-| **Hoof of Azhira** | 19 | 13 | 5 | 1 |  |  |
-| **Granary of Azhira** | 19 |  | 9 | 10 |  |  |
-| **Scales of Azhira** | 19 |  |  |  | 19 |  |
-| **Candle of Zarim** | 18 | 2 |  |  | 16 |  |
-| **Coin of Galia** | 16 | 15 |  | 1 |  |  |
-| **Hoof of Orvuna** | 16 |  | 16 |  |  |  |
-| **Coin of Orvima** | 16 |  | 16 |  |  |  |
-| **Orchard of Vorno** | 15 | 15 |  |  |  |  |
-| **Bell of Galia** | 15 | 3 |  | 12 |  |  |
-| **Blood Covenant** | 12 |  | 5 |  | 7 |  |
+| **Caravan of Vorno** | 47 | 2 | 29 |  | 2 | 14 |
+| **Forge of Zarim** | 46 | 3 | 41 | 2 |  |  |
+| **Vigil of Orvuna** | 46 | 3 |  | 43 |  |  |
+| **Granary of Orvima** | 46 | 6 | 40 |  |  |  |
+| **Banner of Ostar** | 45 | 8 | 10 | 27 |  |  |
+| **Vigil of Ostar** | 44 | 3 | 41 |  |  |  |
+| **Bell of Namilia** | 42 | 2 |  |  | 40 |  |
+| **Chisel of Namilia** | 42 | 2 | 21 | 4 | 15 |  |
+| **Loom of Orvuna** | 41 | 1 |  | 1 | 39 |  |
+| **Scales of Namilia** | 41 | 3 | 33 |  |  | 5 |
+| **Sheaf of Zarim** | 39 | 36 |  | 3 |  |  |
+| **Loom of Orvima** | 38 | 15 | 22 | 1 |  |  |
+| **Caravan of Ostar** | 35 | 34 |  | 1 |  |  |
+| **Campfire of Vorno** | 32 | 26 | 6 |  |  |  |
+| **Granary of Azhira** | 26 | 26 |  |  |  |  |
+| **Candle of Zarim** | 25 | 3 |  |  | 22 |  |
+| **Scales of Azhira** | 25 | 2 |  | 1 | 22 |  |
+| **Hoof of Azhira** | 25 | 3 | 22 |  |  |  |
+| **Hoof of Orvuna** | 22 | 3 | 19 |  |  |  |
+| **Coin of Galia** | 21 | 21 |  |  |  |  |
+| **Orchard of Vorno** | 21 | 21 |  |  |  |  |
+| **Coin of Orvima** | 21 | 2 | 19 |  |  |  |
+| **Bell of Galia** | 20 | 2 |  |  | 18 |  |
+| **Blood Covenant** | 10 | 4 | 6 |  |  |  |
 
 | Government | Countries | Europe | Asia | Africa | America | Oceania |
 | --- | --- | --- | --- | --- | --- | --- |
-| **monarchy** | 480 | 139 | 191 | 46 | 93 | 11 |
-| **steppe_horde** | 47 | 16 | 26 | 5 |  |  |
-| **republic** | 42 | 10 | 9 | 1 | 22 |  |
-| **theocracy** | 31 | 3 | 12 | 9 | 6 | 1 |
+| **monarchy** | 640 | 193 | 247 | 60 | 123 | 17 |
+| **steppe_horde** | 59 | 20 | 27 | 12 |  |  |
+| **theocracy** | 52 | 4 | 15 | 10 | 23 |  |
+| **republic** | 49 | 14 | 20 | 1 | 12 | 2 |
 
 ## Ties
 
