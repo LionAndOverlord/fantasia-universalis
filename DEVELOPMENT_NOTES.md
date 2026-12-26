@@ -31,6 +31,7 @@ python tools/segment.py NAME --mods fu_probe --months 301 --saves "2|26" --optio
 
 - 600 countries without graphics: 4–5.4 GB. With graphics: 12–13.4 GB. The computer has 16 GB.
 - `segment.py` stops its own game when less than 5 GB can still be promised to programs, counting the growth of the page file.
+- The page file grows on the disk, and the game itself makes it grow by 13–14 GB. So the free disk counts: with 20 GB kept free the guard ended two runs for nothing (26.12.2026); now it is 12 GB. `compact.exe /c "/s:<folder>" /exe:xpress16k /q /i` makes saves about 3 times smaller, and all tools still read them.
 
 ## Files and setup
 
@@ -205,6 +206,9 @@ python tools/validate.py accept --trend --name mixing
 - To play from a save of a run: `-loadsave NAME` with our `-userdir`, without `-handsoff` and `-nographics`.
 - A vanilla country knows 62 advances in 1337, not the 17 that `starting_technology_level` suggests.
 
+- **Results of 26.12.2026.** The full run 1–1337 took 10 hours in 8 parts and ended with 780 million people and 2305 cities, because the discounts of the young world let cities snowball. The years 1201–1337 again with disease growing with the population, shrinking towns and fading discounts: 421 million people, 684 cities, 951 towns, 75,329 building levels, tax base 34,336 (vanilla in 1338: 355 million, 265, 751, 49,404 and 12,671). No further tuning before the peoples of 5.7b (author).
+- `location_rank = location_rank:town` is also true or an error for seas and wasteland, which have no rank. The first rule for shrinking towns made 7700 of them into towns. Ask `is_ownable = yes` first.
+
 ## Export to 1337
 
 ```
@@ -230,6 +234,15 @@ python tools/export.py compare --seed 1                 the first day in the gam
 - Every country needs `marriage_law` and `heir_religion_law`; rebels that became countries do not have them in the save.
 - A town that shrank keeps buildings that a village cannot have. The setup refuses them, so the export drops them (9 hospitals).
 - Countries that were born during the history get tags of our own, because the game uses `AAA..` again in play.
+- **A world of 1337 is much larger than the trial:** `world.json` 75 MB, 62,444 persons, 1803 countries. Extraction takes 2 minutes (one of them for reading the save), the build 80 seconds, the start of the game 70 seconds and 4.9 GB.
+- What only the large world showed: land status `colonized` (our `colony`); reigns in the save that end before they begin; a crash from the subject type `colonial_nation` in `12_diplomacy.txt`; and one person of 62,444, `fu_c_167799481`, whose key the game took for a word of its own (`Unexpected token: name` at the next line, and the person is lost). `compare` reports such places, the number goes into `unlucky_persons` of `data/play.yaml`.
+- **Names after the history:** `placenames.make` names the places, then `tools/worldnames.py` lets `tools/facts.py` and `tools/naming.py` name countries, peoples and faiths once for each world. `python tools/worldnames.py --seed 1 --report names.md` writes all names with their reasons. `fu_sim` keeps the names of year 1.
+- **Russian forms of a country** are not in its name. The texts call `Custom('CL_GEN')`, `Custom('end_fem')`, `Custom('predlog_vvo')` and others, 19 blocks in `customizable_localization/ru_EU5_custom_loc.txt` that look for the tag. Our file of the same name has our tags instead. A country without an entry becomes "державы X" and feminine. Not seen in the game yet.
+- `CL_tt` in that file is the number of the country, for tooltips and clicks in Russian texts. It is the place in `setup/countries` after DUMMY, PIR and MER, checked in a save. So the order of `fu_countries.txt` and of the forms must be the same.
+- The Russian `_ADJ` of a country or a faith is a stem with a capital letter (`Шведск`), the game adds the ending.
+- To find what crashes a start: empty the files of `setup/fu_<seed>` one after another (`diplomacy_manager = { }`). One start is about a minute. The log ends too early to help, because the last lines are not written out at a crash.
+- **Power in 1337 against vanilla in 1338:** the largest country has 1.3% of the people (China 23.3%), the ten largest 9.8% (45.8%), the hundred largest 45.9% (72.1%). Tax base: 3.1% (4.6%), 15.1% (16.9%), 65.1% (51.8%). 5 countries have 100 locations or more (15).
+- An institution opens its advances at once when the game starts, also those that the history kept closed.
 - Do not run `export.py build`, `validate.py setup fu_play` or `validate.py build fu_play` while the game is reading the build.
 
 ## Removing vanilla content

@@ -180,3 +180,31 @@ def test_compare_sees_what_differs(data):
     assert export.compare(data, now | {"owner": lost})[0]
     assert export.compare(data, now | {"faith": Counter({(k, "faith_01"): n for (k, _), n in faith.items()})})[0]
     assert export.compare(data, now | {"wars": 1})[0]
+
+
+def test_reigns_follow_one_another():
+    def term(n, start, end):
+        return {"character": f"fu_c_{n}", "start": start, "end": end, "number": None}
+    held = [term(1, "849.3.1", "873.8.10"), term(2, "854.2.24", "849.3.1"), term(3, "873.8.11", "894.12.29"),
+            term(4, "890.1.1", "900.1.1"), term(5, "900.1.1", "900.1.1"), term(6, "900.1.1", None)]
+    text = "\n".join(playworld.terms({"terms": held, "ruler": "fu_c_6"}))
+    assert re.findall(r"character = fu_c_(\d)", text) == ["1", "3", "4", "6"]
+    assert re.findall(r"end_date = (\S+)", text) == ["873.8.10", "890.1.1", "900.1.1"]
+
+
+def test_what_the_game_could_not_read_is_found(tmp_path):
+    line = 'Error: "Unexpected token: name, near line: 251285" in file: "{}/05_characters.txt" near line: 251285\n'
+    (tmp_path / "debug.log").write_text(line.format("setup/fu_1") + line.format("common/cultures"), encoding="utf-8")
+    assert export.unread(tmp_path) == [("Unexpected token: name, near line: 251285", "setup/fu_1/05_characters.txt")]
+
+
+def test_some_institutions_stay_at_home():
+    tree = mapdata.hierarchy()
+    home = next(k for k, v in tree.items() if v[2] == "crescent_region")
+    near = next(k for k, v in tree.items() if v[1] == "middle_east" and v[2] != "crescent_region")
+    far = next(k for k, v in tree.items() if v[1] != "middle_east")
+    full = {"institutions": {"feudalism": 100, "meritocracy": 100}}
+    text = playworld.institutions({"institutions": {"feudalism": far, "meritocracy": home},
+                                   "locations": {home: full, near: full, far: full}})
+    known = {loc: set(re.findall(r"(\w+) = yes", body)) for loc, body in re.findall(r"(\w+) = \{ ([^{}]*) \}", text)}
+    assert known[home] == known[near] == {"feudalism", "meritocracy"} and known[far] == {"feudalism"}

@@ -31,6 +31,7 @@ import simworld
 import spawns
 import vanilla
 import worldgen
+import worldnames
 from paths import GAME_DIR, RESULTS, ROOT
 from worldread import World
 
@@ -249,7 +250,9 @@ def check_play(name, seed):
 
 def check_names(seed):
     data = export.load(seed)
-    return placenames.check(data, *placenames.make(data))
+    places, tags = placenames.make(data)
+    (wrong, towns), (false, countries) = placenames.check(data, places, tags), worldnames.check(data, places)
+    return wrong + false, f"{towns}; {countries}"
 
 
 def check_chronicle(seed):

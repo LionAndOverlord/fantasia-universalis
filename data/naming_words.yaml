@@ -1,0 +1,213 @@
+# Words that only tools/naming.py needs. The other dictionaries: country_names, faith_names, state_words.
+# Six Russian cases are in the order nominative, genitive, dative, accusative, instrumental, prepositional.
+# ru of an adjective: the masculine form; the other forms follow by rule.
+
+# --- peoples ------------------------------------------------------------------------------------
+# en, ru: the race in the plural; stem: the end of the adjective, горно- + оркск-; of: "syllables of the {of}".
+# endings: a made-up people is a start of the race + one of these: Gruk + an, Grukans, Груканы. They end in a hard
+#   consonant, so that every Russian form is regular: -ы (after г к х -и), -ов, -ам, -ов, -ами, -ах.
+races:
+  human: {en: Humans, ru: [люди, людей, людям, людей, людьми, людях], stem: людск, endings: [en, ar, ing]}
+  orc: {en: Orcs, ru: [орки, орков, оркам, орков, орками, орках], stem: оркск, endings: [an, ur, ozar]}
+  goblin: {en: Goblins, ru: [гоблины, гоблинов, гоблинам, гоблинов, гоблинами, гоблинах], stem: гоблинск, endings: [it, in, okar]}
+  dwarf: {en: Dwarves, ru: [гномы, гномов, гномам, гномов, гномами, гномах], stem: гномск, endings: [ar, und, orin]}
+  halfling: {en: Halflings, ru: [полурослики, полуросликов, полуросликам, полуросликов, полуросликами, полуросликах], stem: полурослицк, endings: [in, er, ott]}
+  elf: {en: Elves, ru: [эльфы, эльфов, эльфам, эльфов, эльфами, эльфах], stem: эльфийск, endings: [ir, en, elin]}
+  kobold: {en: Kobolds, ru: [кобольды, кобольдов, кобольдам, кобольдов, кобольдами, кобольдах], stem: кобольдск, endings: [at, ik, ixar]}
+  troll: {en: Trolls, ru: [тролли, троллей, троллям, троллей, троллями, троллях], stem: тролльск, endings: [um, ar, olun]}
+  ogre: {en: Ogres, ru: [огры, огров, ограм, огров, ограми, ограх], stem: огрск, endings: [or, un, ogan]}
+  werebeast: {en: Werebeasts, ru: [оборотни, оборотней, оборотням, оборотней, оборотнями, оборотнях], stem: оборотницк, endings: [an, ir, ulvar]}
+  fairy: {en: Fairies, ru: [феи, фей, феям, фей, феями, феях], stem: фейск, endings: [el, in, ivin]}
+  vampire: {en: Vampires, ru: [вампиры, вампиров, вампирам, вампиров, вампирами, вампирах], stem: вампирск, endings: [it, ar, esan]}
+  # A feminine singular: «Горная нежить», «Нехемская нежить».
+  undead: {en: Undead, ru: [нежить, нежити, нежити, нежить, нежитью, нежити], stem: нежитск, gender: f, endings: [em, ar, othan]}
+
+# --- special countries --------------------------------------------------------------------------
+# An adjective + a noun, 144 names each, so that they do not run out in a long history.
+committee:
+  first:
+    - {en: Provisional, ru: Временный}
+    - {en: General, ru: Общий}
+    - {en: Permanent, ru: Постоянный}
+    - {en: Extraordinary, ru: Чрезвычайный}
+    - {en: Posthumous, ru: Посмертный}
+    - {en: Unanimous, ru: Единогласный}
+    - {en: Emergency, ru: Экстренный}
+    - {en: Joint, ru: Совместный}
+    - {en: Internal, ru: Внутренний}
+    - {en: Deathless, ru: Бессмертный}
+    - {en: Adjourned, ru: Отложенный}
+    - {en: Final, ru: Итоговый}
+  second:
+    - {en: Quorum, ru: Кворум, gender: m, stem: кворумск}
+    - {en: Committee, ru: Комитет, gender: m, stem: комитетск}
+    - {en: Assembly, ru: Собрание, gender: n, stem: собранск}
+    - {en: Commission, ru: Комиссия, gender: f, stem: комиссийск}
+    - {en: Congress, ru: Съезд, gender: m, stem: съездовск}
+    - {en: Presidium, ru: Президиум, gender: m, stem: президиумск}
+    - {en: Secretariat, ru: Секретариат, gender: m, stem: секретариатск}
+    - {en: Session, ru: Сессия, gender: f, stem: сессийск}
+    - {en: Majority, ru: Большинство, gender: n, stem: большинск}
+    - {en: Resolution, ru: Резолюция, gender: f, stem: резолюцийск}
+    - {en: Protocol, ru: Протокол, gender: m, stem: протокольск}
+    - {en: Reading, ru: Чтение, gender: n, stem: чтецк}
+blood:
+  first:
+    - {en: Night, ru: Ночной}
+    - {en: Red, ru: Красный}
+    - {en: Old, ru: Старый}
+    - {en: Quiet, ru: Тихий}
+    - {en: Sealed, ru: Запечатанный}
+    - {en: Hereditary, ru: Родовой}
+    - {en: Unpaid, ru: Неоплаченный}
+    - {en: Velvet, ru: Бархатный}
+    - {en: Silver, ru: Серебряный}
+    - {en: Scarlet, ru: Алый}
+    - {en: Moonless, ru: Безлунный}
+    - {en: Polite, ru: Вежливый}
+  second:
+    - {en: Court, ru: Двор, gender: m, stem: дворовск}
+    - {en: Tithe, ru: Десятина, gender: f, stem: десятинск}
+    - {en: Cellar, ru: Погреб, gender: m, stem: погребск}
+    - {en: Debt, ru: Долг, gender: m, stem: долговск}
+    - {en: Threshold, ru: Порог, gender: m, stem: порожск}
+    - {en: Tribute, ru: Дань, gender: f, stem: данническ}
+    - {en: Inheritance, ru: Наследство, gender: n, stem: наследнинск}
+    - {en: Treasury, ru: Казна, gender: f, stem: казначейск}
+    - {en: Seal, ru: Печать, gender: f, stem: печатницк}
+    - {en: Chalice, ru: Чаша, gender: f, stem: чашинск}
+    - {en: Thirst, ru: Жажда, gender: f, stem: жаждинск}
+    - {en: Audit, ru: Ревизия, gender: f, stem: ревизийск}
+
+# --- families -----------------------------------------------------------------------------------
+# What a daughter puts before the word of its parent. for: how it was born; without it: any birth.
+# Only before a word that means nothing else: a hill cannot be wayward.
+# The words of a direction or a distance are in country_names.yaml, by their "for".
+kin:
+  - {id: overseas, en: Overseas, ru: Заморский, for: [overseas]}
+  - {id: detached, en: Detached, ru: Обособленный, for: [collapse]}
+  - {id: breakaway, en: Breakaway, ru: Отпавший, for: [collapse]}
+  - {id: free, en: Free, ru: Вольный, for: [control]}
+  - {id: wayward, en: Wayward, ru: Своенравный, for: [control]}
+ordinals:
+  - {en: Second, ru: Второй}
+  - {en: Third, ru: [Третий, Третья, Третье, Третьи]}
+  - {en: Fourth, ru: Четвёртый}
+  - {en: Fifth, ru: Пятый}
+  - {en: Sixth, ru: Шестой}
+  - {en: Seventh, ru: Седьмой}
+
+# --- the short name of a country called after its capital ---------------------------------------
+# The first ending that fits is replaced. null: the town gives no such name, and the country takes another kind.
+# Russian: -ье after the endings that sound like a land already, -ия after the others; Сандестовье, Халолундия.
+territory:
+  en: [[ia, null], [ai, ia], [ey, ia], [ow, owland], [ov, ovland], [or, orland], [ar, arland], [ir, irland], [ard, ardland],
+       [rad, radland], [a, ia], [e, ia], [i, ia], [o, null], [y, ia], ["", ia]]
+  ru: [[ия, null], [ай, ия], [ей, ия], [ой, null], [ов, овье], [ев, евье], [бор, борье], [гар, гарье], [мар, марье], [мир, мирье],
+       [град, градье], [а, ия], [е, ия], [и, ия], [о, null], [у, null], ["", ия]]
+
+# --- real names of the Earth, besides those in country_names.yaml -------------------------------
+earth:
+  en: [Marble Sea, North Sea, Northern Sea, Eastern Sea, Golden Shore, Seven Rivers, Dry Sea, Deep South]
+  ru: [Мраморное Море, Мраморноморье, Северное Море, Североморье, Золотой Берег, Семиречье, Златобережье, Восточное Море]
+
+# --- faiths -------------------------------------------------------------------------------------
+# Pairs of side words that answer each other; the words are in faith_names.yaml.
+side_pairs: [["True", Other], [Original, Corrected], [Strict, Free], [Former, New], [Exact, Better], [Lawful, Honest]]
+
+# Six teachings, but many heresies: the first one gets the name in heresies.yaml, the next ones these.
+teachings:
+  mortal_cradle:
+    - {en: Swaddling Cloth, ru: Пелёнка, gender: f}
+    - {en: Cradle Song, ru: Колыбельная Песнь, gender: f}
+    - {en: Mortal Kin, ru: Смертная Родня, gender: f}
+    - {en: Common Birth, ru: Общее Рождение, gender: n}
+  no_priests:
+    - {en: Empty Pulpit, ru: Пустая Кафедра, gender: f}
+    - {en: Direct Appeal, ru: Прямое Обращение, gender: n}
+    - {en: Untaken Tithe, ru: Невзятая Десятина, gender: f}
+    - {en: Private Prayer, ru: Личная Молитва, gender: f}
+  open_question:
+    - {en: Second Asking, ru: Повторный Вопрос, gender: m}
+    - {en: Louder Voice, ru: Громкий Голос, gender: m}
+    - {en: Pending Answer, ru: Отложенный Ответ, gender: m}
+    - {en: Doubt, ru: Сомнение, gender: n}
+  equal_share:
+    - {en: Common Miracle, ru: Общее Чудо, gender: n}
+    - {en: Fair Division, ru: Честный Раздел, gender: m}
+    - {en: Share of Tears, ru: Доля Слёз, gender: f}
+    - {en: Common Right, ru: Общее Право, gender: n}
+  empty_beyond:
+    - {en: Empty Boat, ru: Пустая Лодка, gender: f}
+    - {en: Blank Map, ru: Чистая Карта, gender: f}
+    - {en: Far Bank, ru: Дальний Берег, gender: m}
+    - {en: Missing Witness, ru: Пропавший Свидетель, gender: m}
+  old_letter:
+    - {en: First Copy, ru: Первая Копия, gender: f}
+    - {en: Faithful Line, ru: Верная Строка, gender: f}
+    - {en: Scribe's Error, ru: Ошибка Переписчика, gender: f}
+    - {en: Elder Text, ru: Древний Текст, gender: m}
+
+# Names of aspects that are a phrase and not a thing. They never change by case, and one of a pantheon is enough.
+phrases: [Без Исключений, Всё На Виду, Перед Рассветом, Кто Кого Ест, Дров Всегда Мало, Всегда Мимоходом, После Грозы, Дальше Дали,
+  Все По Росту, Всё Уже Решено, Дважды Проверено, Если Погода Позволит, Всё Переделать, Обе Стороны Довольны, Сойдёмся В Цене,
+  По Заслугам, Под Одной Крышей, С Процентами, Передай Дальше, На Посошок, Много Верных Ответов, Угадай Ещё Раз, Сказано Сгоряча,
+  Всё Как Было, Вылетело Из Головы, Ещё Не Решено, Вытирайте Ноги, Да И Нет, Не Спрашивайте, На Полпути, Рано Или Поздно,
+  Бежать Бесполезно, Пока Держится, Лево И Право, Взаимно, За Последним Поворотом, Кресло Всё Помнит, Ничего Лишнего,
+  Один Раз Можно, Впервые В Жизни, До Следующего Угла, Ну Такое, Раньше Было Лучше, До Десяти Досчитали, Сквозь Пол,
+  Не Могу Смотреть, Мы Незнакомы, Слишком Тихо, Проверь Замок, Может Быть Завтра, Нечего Терять, Махнули Рукой, Одним Глазком,
+  А Почему, Совершенно Случайно, Всё Нормально, Сами Догадайтесь, Ну И Ладно, Сами Знают Почему, Что Там Сложного,
+  Уже На Лестнице, Ещё Пять Минут, Уже Встаю, Да Неважно, Где-то В Пути, Ждём Ответа, Тебе Идёт, Никто Не Мучился,
+  Давайте Сначала, Раньше Ворон, Никто Не Заговорит, Пока Без Плаща, На Палец Мимо, Почти Получилось, Хоть Не Последние,
+  Главное Участие, Отдам В Четверг, Все Говорят, Только Между Нами, Кто Последний, Приходите Завтра, Мы На Минутку,
+  Только Что Было, Весной Доделаем, Ради Узора, Но Ведь Сработало, Не Повторять, Подпишите Здесь, Вдвое Дешевле, Всем Известно,
+  Лучше Не Надо, На Карте Есть, Основатель Опаздывает, Пока Никого Нет, Отменённое Завтра, Есть Кто Наверху, Кто-то Отвечает,
+  Место Вакантно, Сколько Можно, Как Сейчас Помню, Сначала Ответ, Никто Не Звал, Раз Два Три, Ещё Не Грянуло, Спросите Иначе,
+  Не Оборачивайтесь, Краем Глаза, Пока Ничьё Имя, Спросить Уже Некого, Причина Будет Позже, Задним Числом, Семь И Хватит,
+  Только Не Восемь, Другие Тоже Есть]
+
+# Nouns whose cases do not follow the simple rules of tools/naming.py: the five cases after the nominative.
+irregular:
+  Список: [Списка, Списку, Список, Списком, Списке]
+  Свеча: [Свечи, Свече, Свечу, Свечой, Свече]
+  Меч: [Меча, Мечу, Меч, Мечом, Мече]
+  Полдень: [Полудня, Полудню, Полдень, Полуднем, Полудне]
+  Камень: [Камня, Камню, Камень, Камнем, Камне]
+  Пепел: [Пепла, Пеплу, Пепел, Пеплом, Пепле]
+  Беспорядок: [Беспорядка, Беспорядку, Беспорядок, Беспорядком, Беспорядке]
+  Зевок: [Зевка, Зевку, Зевок, Зевком, Зевке]
+  Носок: [Носка, Носку, Носок, Носком, Носке]
+  Смешок: [Смешка, Смешку, Смешок, Смешком, Смешке]
+  Кашель: [Кашля, Кашлю, Кашель, Кашлем, Кашле]
+  Враг: [Врага, Врагу, Врага, Врагом, Враге]
+  Свидетель: [Свидетеля, Свидетелю, Свидетеля, Свидетелем, Свидетеле]
+  Станок: [Станка, Станку, Станок, Станком, Станке]
+  Резец: [Резца, Резцу, Резец, Резцом, Резце]
+  Венец: [Венца, Венцу, Венец, Венцом, Венце]
+  Костёр: [Костра, Костру, Костёр, Костром, Костре]
+  Фонарь: [Фонаря, Фонарю, Фонарь, Фонарём, Фонаре]
+  Алтарь: [Алтаря, Алтарю, Алтарь, Алтарём, Алтаре]
+  Плащ: [Плаща, Плащу, Плащ, Плащом, Плаще]
+  Копьё: [Копья, Копью, Копьё, Копьём, Копье]
+  Мастерская: [Мастерской, Мастерской, Мастерскую, Мастерской, Мастерской]
+  Весы: [Весов, Весам, Весы, Весами, Весах]
+  Ничей: [Ничьего, Ничьему, Ничей, Ничьим, Ничьём]
+  Шторы: [Штор, Шторам, Шторы, Шторами, Шторах]
+  Слова: [Слов, Словам, Слова, Словами, Словах]
+  Соседи: [Соседей, Соседям, Соседей, Соседями, Соседях]
+  Глаза: [Глаз, Глазам, Глаза, Глазами, Глазах]
+  Уши: [Ушей, Ушам, Уши, Ушами, Ушах]
+  Часы: [Часов, Часам, Часы, Часами, Часах]
+  Улицы: [Улиц, Улицам, Улицы, Улицами, Улицах]
+  Тёзки: [Тёзок, Тёзкам, Тёзок, Тёзками, Тёзках]
+  Неподвижные: [Неподвижных, Неподвижным, Неподвижных, Неподвижными, Неподвижных]
+  Неспешные: [Неспешных, Неспешным, Неспешных, Неспешными, Неспешных]
+  Косноязычные: [Косноязычных, Косноязычным, Косноязычных, Косноязычными, Косноязычных]
+  Названные По Имени: [Названных По Имени, Названным По Имени, Названных По Имени, Названными По Имени, Названных По Имени]
+  Обе Правды: [Обеих Правд, Обеим Правдам, Обе Правды, Обеими Правдами, Обеих Правдах]
+  Все Дороги: [Всех Дорог, Всем Дорогам, Все Дороги, Всеми Дорогами, Всех Дорогах]
+  Не Те Уши: [Не Тех Ушей, Не Тем Ушам, Не Те Уши, Не Теми Ушами, Не Тех Ушах]
+  Те Же Грабли: [Тех Же Граблей, Тем Же Граблям, Те Же Грабли, Теми Же Граблями, Тех Же Граблях]
+  То Самое Лето: [Того Самого Лета, Тому Самому Лету, То Самое Лето, Тем Самым Летом, Том Самом Лете]
+  Своё Место: [Своего Места, Своему Месту, Своё Место, Своим Местом, Своём Месте]
+  Другая Жизнь: [Другой Жизни, Другой Жизни, Другую Жизнь, Другой Жизнью, Другой Жизни]

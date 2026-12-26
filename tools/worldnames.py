@@ -1,0 +1,127 @@
+"""The names of tools/naming.py in a world that the export makes (PLAN 5.7c, 5.7d), and what the Russian of the game needs.
+
+    python tools/worldnames.py --seed 1 --report names.md
+
+make(data) returns {"countries": {tag: name}, "peoples": {slot: name}, "faiths": {id: name}, "births": {number of the line
+in data["events"]: name}}. A name is what tools/naming.py makes: en, adjective, ru (six cases), gender, stem, reason.
+The last ones are the countries that had a tag before others, as far as somebody needed their names.
+"""
+import argparse
+import re
+from pathlib import Path
+
+import content
+import naming
+from paths import GAME_DIR
+from worldfiles import block, join
+
+GRAMMAR = "in_game/common/customizable_localization/ru_EU5_custom_loc.txt"
+FORMS = "main_menu/localization/russian/fu_grammar_l_russian.yml"
+CASES = {"CL_GEN": 1, "CL_DAT": 2, "CL_ACC": 3, "CL_INST": 4, "CL_PREP": 5}
+# What the verb of a country ends with: he, she, it, they.
+ENDINGS = {"end_fem": ["", "а", "о", "и"], "end_enna": ["ен", "ена", "ено", "ены"], "end_assya": ["ся", "ась", "ось", "ись"],
+           **{f"end_{one}": [a, a, a, b] for one, a, b in [("etyut", "ет", "ют"), ("etut", "ет", "ут"), ("gegu", "же", "гу"),
+                                                          ("itat", "ит", "ат"), ("ityat", "ит", "ят")]}}
+PREPOSITIONS = {"predlog_kko": ("к", "ко", "вт|вс"), "predlog_sso": ("с", "со", "[сзшж][^аеёиоуыэюя]|вт|вс|льн|щ"),
+                "predlog_obo": ("о", "об", "[аиоуэ]"), "predlog_vvo": ("в", "во", "[вф][^аеёиоуыэюя]")}
+FIRST_NUMBER = 3                # DUMMY, PIR and MER of _default.txt come before ours
+
+_last = (None, None)
+
+
+def make(data, places=None):
+    """places: the first half of placenames.make, if it is there already."""
+    global _last
+    if _last[0] is not data:
+        import facts
+        known = facts.make(data, places)
+        _last = (data, {**sorted_out(data, known, naming.name_all(known)), "facts": known})
+    return _last[1]
+
+
+def sorted_out(data, known, made):
+    names = made["countries"]
+    births = {i: names[key] for i, key in lives(data).items() if key in names}
+    return {"made": made, "births": births, "faiths": made["faiths"],
+            "countries": {c["tag"]: names[key] for key, c in known["countries"].items() if c["alive"]},
+            "peoples": {key: name for key, name in made["peoples"].items() if known["peoples"][key]["alive"]}}
+
+
+def lives(data):
+    """{number of a SPAWN line: the key of this country in tools/facts.py}"""
+    out = {}
+    for i, e in enumerate(data["events"]):
+        if e[3] == "SPAWN":
+            out[i] = f"c{e[7].split()[1]}" if data.get("lives") else f"c{len(out) + 1}"
+    return out
+
+
+def short(name):
+    return {"en": name["en"], "ru": name["ru"][0]}
+
+
+def adjective(name):
+    """The game adds the Russian ending itself: Шведск."""
+    return {"en": name["adjective"], "ru": naming.capital(name["stem"])}
+
+
+# --- Russian --------------------------------------------------------------------------------------
+
+def preposition(kind, word):
+    short_form, long_form, before = PREPOSITIONS[kind]
+    return long_form if re.match(before, word.lower()) else short_form
+
+
+def forms(name):
+    """{block of the file of the game: text} for one country."""
+    gender = naming.GENDERS.index(name["gender"])
+    case = {"predlog_kko": 2, "predlog_sso": 4, "predlog_obo": 5, "predlog_vvo": 5}
+    return {**{k: name["ru"][i] for k, i in CASES.items()}, **{k: v[gender] for k, v in ENDINGS.items()},
+            **{k: preposition(k, name["ru"][i]) for k, i in case.items()}}
+
+
+def grammar(names):
+    """{path: text}: the file of the game with cases and endings for our countries instead of its own.
+
+    names: {tag: name} in the order of the file with the countries, because CL_tt is the number of a country."""
+    text = (GAME_DIR / GRAMMAR).read_text(encoding="utf-8-sig")
+    rows, out = [], []
+    for part in re.split(r"^(?=\w+ = \{)", text, flags=re.M):
+        kind = part.split(" ", 1)[0]
+        if "type = country\n" not in part:
+            out.append(part)                                            # ranks of places, unions
+            continue
+        if kind != "CL_tt" and kind not in forms(next(iter(names.values()))):
+            raise ValueError(f"{GRAMMAR} has a new block {kind}")
+        default = re.search(r"localization_key = (\w+) fallback = yes", part)[1]
+        out.append(block(kind, "type = country", "log_loc_errors = no",
+                         *(f"text = {{ localization_key = {tag}_FU_{kind} trigger = {{ tag = {tag} }} }}" for tag in names),
+                         f"text = {{ localization_key = {default} fallback = yes }}", "if_invalid_loc = return_empty") + "\n")
+    for i, (tag, name) in enumerate(names.items()):
+        rows += [f' {tag}_FU_{kind}: "{form}"\n' for kind, form in {"CL_tt": i + FIRST_NUMBER, **forms(name)}.items()]
+    return {GRAMMAR: "".join(out), FORMS: "l_russian:\n" + "".join(rows)}
+
+
+# --- the check ------------------------------------------------------------------------------------
+
+def check(data, places):
+    """(errors, summary): the names are true, and no country, people or faith is called like a place of any kind."""
+    named = make(data, places)
+    errors = naming.check(named["facts"], named["made"])
+    errors += [f"{tag}: no name" for tag in data["countries"] if tag not in named["countries"]]
+    kinds = {}
+    for n in named["countries"].values():
+        kinds[n["why"]["kind"]] = kinds.get(n["why"]["kind"], 0) + 1
+    return errors, (f"{len(named['countries'])} countries, {len(named['peoples'])} peoples, {len(named['faiths'])} faiths; "
+                    + ", ".join(f"{k} {n}" for k, n in sorted(kinds.items(), key=lambda x: -x[1])))
+
+
+if __name__ == "__main__":
+    import export
+    p = argparse.ArgumentParser()
+    p.add_argument("--seed", type=int, default=1)
+    p.add_argument("--report", type=Path, required=True)
+    a = p.parse_args()
+    world = make(export.load(a.seed))
+    a.report.write_text(naming.report(world["facts"], world["made"]), encoding="utf-8")
+    print(f"{len(world['countries'])} countries, {len(world['peoples'])} peoples, {len(world['faiths'])} faiths: {a.report}")

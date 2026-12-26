@@ -298,13 +298,22 @@ Decided by the author on 25.12.2026: the history lasts 1000 years, and countries
 - [ ] **5.7c 🎮 Names of countries and peoples**
   - Decided by the author on 26.12.2026. Now every country is called like a town. One generator with one dictionary names both the peoples of 5.7b and the countries, after the history, when the world is exported.
   - **Order of work.** The log lines below have to be ready before the full run of 5.9: what the log does not record is lost. The names themselves may be made later.
-  - **Log.** Added: the ruling house at the founding of a country, the end of a country, moves of the capital. The birth and the end of a people are in 5.7b.
+  - **Log, for M5, before the full run of 5.9.** Checked on 26.12.2026 on the logs of world 1; the hooks were only read in the files, not tried. The lines `PEOPLE`, `SCHISM`, `HERESY` and `CONVERT` are enough as they are.
+    1. **A number for the life of a country.** The game gives the tag of a dead country to a new one: in the long run about 3 of 4 tags were used again, some 20 times. A counter gives every country a number at its birth; it is kept in a variable of the country, stands in the lines of its birth and end, and goes into `world.json`.
+    2. **Every birth has a line.** 12 of the 607 countries of year 101 have none, because the game made them and not our script, and 6 more have a first ruler much younger than their line, so the tag seems to have changed hands. The yearly pulse can give a number and a `SPAWN` line with the reason "other" to each country without one.
+    3. **People and faith of the country** in the line of its birth.
+    4. **The end of a country:** number, people, last capital, who took it, how, and the largest number of locations it ever had. The last one is a variable that the yearly pulse raises. Hook: `on_annex`, which comes before the annexation (`scope:target` is the victim); to check whether it also comes for a civil war and for a country without land.
+    5. **Moves of the capital:** `on_capital_moved`, with the old and the new place.
+    6. **The ruling house** needs no line: the save of 1337 still has the first ruler, also of countries from year 1. Checked on 26.12.2026: for 1,598 of 1,803 countries the first ruler begins on the day of the birth line. The other 205 have no line of their own (9) or took over the tag of a dead country without a line (196: the first ruler is younger and the country began in another place). That is point 2. About 4% of the first rulers have no house.
+    7. **Great battles and sieges,** for the works of art (see the ideas at the end): date, place, winner, loser, both commanders and the losses. Hooks: `on_great_battle_won` (scopes `actor` and `target` are the two armies, with the killed and the lost) and `on_siege_won` (country, place, leading general). Only read in the files. To check: how many lines 1,336 years give; if too many, only the battles above a number of dead and only the sieges of capitals **[P]**.
+    8. **New towns and the terms of peace,** also for the works of art. A line when a village becomes a town or a town a city (`on_location_changed_rank`). `WAR_END` has only the winner and the loser: add how many places changed hands and one of them, the largest **[P]** (`on_took_location_in_peace_treaty`: root = winner, `scope:location`, `scope:loser`). Only read in the files.
+    9. **Subjects** (author, 26.12.2026): a country becomes the subject of another, with the kind of subject; it gets a new overlord, or is free again. Hooks: `on_dependency_gained` (root = the subject, `scope:overlord`) and `on_transfer_subject`. No hook for freedom was found, so the yearly pulse has to notice it **[P]**. The destruction of a country is the line `END` of point 4. Only read in the files.
   - **Rules:**
     - peoples are named first, then countries, from the oldest to the youngest, also those that are gone, because heirs need their names;
     - a name is given once, from facts dated up to the founding, and the reason is stored as one sentence;
     - a fact gives a name only when the neighbours do not share it;
-    - a country never has the name of a town, and made-up country words have endings that towns cannot have;
-    - a name survives a new capital, dynasty, race, faith and rank. Two exceptions: a necromancer revolution renames the country, and one nickname may replace the first name before 1337.
+    - a country never has the bare name of a town (the kind "Capital" below makes an adjective of it), and made-up country words have endings that towns cannot have;
+    - a name survives a new capital, dynasty, race, faith and rank. Two exceptions: a necromancer revolution renames the country, and one nickname or name after the capital may replace the first name before 1337.
   - **Kinds of the first step:**
 
     | Kind | Example | Who |
@@ -314,13 +323,21 @@ Decided by the author on 25.12.2026: the history lasts 1000 years, and countries
     | Family | First Field founds Sea Field / Первополье, Мореполье | Daughter countries and colonies |
     | Old name | Third Orremar / Третий Орремар; Undergimmar / Подгиммарье | Heirs of a dead country; a new race in its ruins |
     | People | Grukans / Груканы | A country where almost everybody is of one people; hordes more often |
+    | Capital | Saltford Empire / Солебродская Империя, like the Roman Empire: the adjective of the city and the word of the state | A state that grew out of one city, or a large one whose capital stands far above its other towns; for the second this replaces the first name **[P]** |
 
   - Later, when the map of the first step is clear: names from the faith, from the ruling house (vampires), office words of the necromancers, events, nicknames of countries and dry clauses in long names.
+  - **A rare fact nearly always wins** (author, 26.12.2026; the principle is from Stellaris). Every kind has a weight, and a special fact, such as a republic of necromancers, the rule of vampires or the ruins of a foreign capital, weighs many times more than the usual kinds. The limits on shares do not apply to it **[P]**.
+  - **Word of the state** (author, 26.12.2026). The long name gets a word by the way of life and the government: Trade League / Торговая Лига for traders, Cloister / Обитель for a temple, Grukan Horde / Груканская Орда for a horde. The words are examples **[P]**. The name of the country stays when the word changes.
+    - The game has this already: `customizable_localization/country_ranks.txt` picks the word by rank, government, reform, culture and religion, `country_name_construction.txt` the order of the words. Each word needs its Russian gender and cases.
+    - Check first, in the game: whether a mod can add its own words without replacing the whole file, and whether the word changes after a change of government.
+    - Not taken from Stellaris: descriptions such as Great or United, which say nothing.
+  - **Names after the capital** (author, 26.12.2026). Such a name also stays when the city is lost: a Saltford Empire without Saltford is a story of its own. The game needs a short name too, for texts without the word of the state; which one is open.
   - The shares of the kinds are upper limits, not targets **[P]**: in world 1 only 46 of 607 countries have a known parent, so what is missing goes to land and made-up words.
   - **Russian.** The long name keeps the name in the nominative, as the game does. The adjective is a stem on -ск, to which the game adds the ending; now it is the bare name. The build writes the gender and the cases of every country, or the game says "Первополье объявила".
   - **Rude syllables stay** (author, 26.12.2026): they add flavour. `data/names.yaml` is not changed, and the generator does not reject a name because it sounds rude.
-  - The dictionary in both languages is ordered: landforms, front words, words for peoples, endings of country words.
-  - Result: no country has the name of a town; no two names are the same in either language; every name has a stored reason, an adjective, a gender and all Russian cases. The author looks at the map of a world and approves it.
+  - **How it is built.** `tools/facts.py` turns the world, the log and the map into one file of facts: lives of countries, peoples, faiths, places. `tools/naming.py` turns the facts into names and never reads a save, the log or the files of the game, so it can be written and tested without the game. It names peoples, countries and faiths (5.7d) in one go, and the same seed gives the same names.
+  - **State on 26.12.2026.** The dictionaries, `tools/facts.py` and `tools/naming.py` are ready, and `tools/worldnames.py` puts the names of countries, their adjectives, genders and Russian cases into `fu_play`; the reason is the first sentence of the description of a country. Tried on the world of 1337 without the game. Still to do: names of the peoples in the game (`race_files`, after 5.7b), the words of the state, the check in the game.
+  - Result: no country has the bare name of a town; no two names are the same in either language; every name has a stored reason, an adjective, a gender and all Russian cases. Every way of life has its own word of the state. The author looks at the map of a world and approves it.
   - Verify: `python tools/validate.py names --seed 1`
 - [ ] **5.7d 🎮 Names of faiths**
   - Decided by the author on 26.12.2026. Now all faiths follow one pattern, "<object> of <god>" (Sheaf of Zarim, Forge of Zarim), so they look alike and do not show what is special about the god.
@@ -338,9 +355,10 @@ Decided by the author on 25.12.2026: the history lasts 1000 years, and countries
     - a name is given once. The name of a schism or its description shows from whom it parted;
     - the strangest aspect gives the name, not the strongest: "Useful emptiness" is better than "Death";
     - no two faiths of a world share a name in either language;
+    - at most one name that is a whole phrase for each pantheon, and no name after the god for goddesses called Sharia or Maria **[P]**;
     - names are given after the history, when the world is exported, like those of countries. Then it is known which faith is the largest. The spare faiths that may still wake up in play get names too **[P]**.
   - **Russian.** Every faith and pantheon needs the stem of an adjective, because the game adds the ending (292 of 293 vanilla faiths have a stem on -к). Now it is the bare name, which gives "Сноп Заримаой". The stem of a name of several words is short and written by hand.
-  - The dictionary is ordered: two names for each of the 114 aspects, the rule for a faith named after a god, words for the sides of a schism, stems for the heresies and the outcasts. The phrases for the aspects may also help with the descriptions of the gods (`TODO.md`).
+  - **State on 26.12.2026.** The dictionary and the generator are ready, and the names, adjectives and reasons are in `fu_play`. Still to do: the adjectives of pantheons and outcast faiths, the check in the game. The phrases for the aspects may also help with the descriptions of the gods (`TODO.md`).
   - Result: every faith, pantheon, heresy and outcast faith of a world has a name of its own and an adjective stem in Russian; the author reads the list of world 1 and approves it.
   - Verify: `python tools/validate.py names --seed 1`
 - [ ] **5.8 🎮 Tuning, 100 years**
@@ -420,6 +438,13 @@ Collected on 25.12.2026 from the author's draft of the setting. Nothing here is 
 - [ ] Events between gods (for M7), such as a god who leaves its pantheon: see `TODO.md`. Quarrels over the wars of their followers are stage 5.7a.
 - [ ] Content for a country from its own history (author, 26.12.2026). Example: famines struck a country in the history, so it learned to farm better and has an advance of its own with +10% food. The same for wars, crafts, trade and so on. The game has advances for single countries (`country_*.txt`), so the export can write them **[P]**.
 - [ ] More unique places, with counters, buildings, goods and decisions of their own, from the list of ideas. The first eleven plain ones are stage 5.3b.
+
+- [ ] **Art that remembers** (author, 26.12.2026). Paintings, statues and chronicles show what happened in the history: "our army at A beats the army of B in the year C". Such facts are mixed with the general texts of the game.
+  - Not only battles (author, 26.12.2026): the founding of a country or a town, a cataclysm, a peace treaty and so on.
+  - Before 1337: the game places works of art at the start from `main_menu/setup/1337/11_art.txt` (type, place, origin, quality, date, key), so the export can give each one a name and a description of its own **[P]**. In play a work made by script (`create_art`) takes a key too; whether its text can name a country or a place is to be checked **[?]**.
+  - Needs the battles and sieges in the log: stage 5.7c.
+  - The log has the names of commanders in English only. The Russian name comes from the lists of names; one that is not there is transliterated by the script (author, 26.12.2026).
+- [ ] **Special bonuses** by race, people, language, faith, customs and history, strong rituals for favour, and larger mechanics (author, 26.12.2026). Being collected; nothing is chosen yet.
 
 **For the first version**
 

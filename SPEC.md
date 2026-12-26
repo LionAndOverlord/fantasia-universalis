@@ -439,7 +439,7 @@ seed + data/*.yaml
 | Period | Years 1 to 1337 **[D]**. The first and the last year are in one place, `calendar` in `data/simulation.yaml`; the bookmark, the rules and the checks follow it |
 | Mixing | Countries and peoples mix about 10 times as much as at the normal pace **[D]**. One number, `mixing: 10`, drives it: settling, new countries, collapses, civil wars and disasters run in 10 months of a year, emptied land fills 10 times sooner, and people grow and crowd faster in step **[P]**. Research, wars, the gods, heresies and the lives of people keep their pace |
 | Technology | Starts from zero. Research speed is tuned so that by 1337 countries know the same as vanilla countries do at the start **[D]**: 62 advances, measured in the unmodified game (`data/start_advances.yaml`). Advances that vanilla countries learn later are closed, and so are later ages |
-| Institutions | Feudalism and legalism pass from neighbour to neighbour by script, because a third of those 62 advances needs them and the game spreads them too slowly **[P]** |
+| Institutions | Feudalism and legalism pass from neighbour to neighbour by script, because a third of those 62 advances needs them and the game spreads them too slowly **[P]**. When the world is exported, Meritocracy stays only in the subcontinent where it began, because in vanilla only East Asia has it **[D]** |
 | Settlement | Script: a country with surplus population takes a neighbouring empty location. Vanilla colonisation is not designed for this **[P]** |
 | New countries | Some settlers found a country of their own with the race, faith and government of the old one; a coastal country can do it across the sea **[P]** |
 | Room for people | A place has 40% of the population capacity of the game **[P]**, in the history only **[D]**. Near it people multiply more slowly, above it not at all; towns, cities and good land have more |
@@ -499,7 +499,7 @@ The last save provides location owners, population, countries, capitals, rulers 
 
 - **Chronicle.** Events are weighted by scale. The 100–200 most important go into the world's history, and 3–7 into each country's description, in both languages.
 - **Where it is read.** The world's history is in the encyclopedia, in pages of 20 events; a country's is in its description before the start. The chronicler tells what mortals saw and does not know what the gods are **[P]**.
-- **Names.** Locations, provinces and regions get names in the language of the dominant race. A location that was a country's first one keeps the name of that country. Earth names are not shown to the player **[P]**.
+- **Names.** Locations, provinces and regions get names in the language of the dominant race. A location that was a country's first one keeps the name of that country. Earth names are not shown to the player **[P]**. Countries and faiths get their final names here, after the history (PLAN 5.7c, 5.7d).
 - **What is absent at the start.** Active wars are ended with a truce of 5 years; the land stays with its owners **[P]**. Armies, loans and constructions are not carried over. Literacy is set by the game itself.
 - **What waits for M6.** The gods' power is kept in the exported data, but nothing in play uses it yet.
 

@@ -8,6 +8,8 @@ Ideas the author wants to come back to. Ideas that wait for a stage are at the e
   - Why it is wanted: about half of the pantheons have a single god able to lead, so no god can split off from them.
 - [ ] **How the gods behave** (for 6.3 and 6.6). Refusals, bargains, acting unasked, temper by aspects. **[P]** Three plain lines for each god: which deeds it counts, what it remembers and for how long, and what it takes instead of favour.
 - [ ] **Descriptions of the gods.** The author wants them clear and built from the aspects. **[P]** One short phrase about a habit for each of the 114 aspects, with the image of its demand in `data/demands.yaml`; the description of a god puts two or three together.
+  - They also show the ties of the god (author, 26.12.2026): spouses and former spouses, relatives, friends, betrayals, quarrels over a shared aspect. Example: "Namilia, wife of Vornan, with whom she cannot share Useful emptiness". The ties are in `world.yaml`, but only `report.md` shows them now; the game gets the numbers alone.
+  - The history changes the numbers and not the ties, so the text must not call two gods good friends when they have become enemies **[P]**.
 - [ ] **Other events between gods** (for M7), besides quarrels over the wars of their followers.
 - [ ] **Magical weather for play:** kinds with a name and a choice for the ruler. Plain good and bad years of the history are stage 5.7.
 - [ ] **More goods** from the list of ideas, besides those already in the game.

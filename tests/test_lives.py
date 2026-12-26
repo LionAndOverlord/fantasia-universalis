@@ -1,3 +1,6 @@
+import json
+
+import export
 import lives
 from eventlog import Event
 
@@ -54,3 +57,8 @@ def test_a_slot_used_again_is_another_people():
     assert first == {"slot": "orc_1", "born": [1, 1, 1], "parent": None, "home": "old_town", "ended": [400, 1, 1], "into": 2}
     assert second["parent"] == 0 and second["into"] == 0 and second["ended"] == [200, 1, 1]
     assert third["home"] == "bay" and "ended" not in third
+
+
+def test_lives_can_be_written_and_read():
+    found = lives.countries(LOG)
+    assert json.loads(export.dump({"lives": found}))["lives"] == {str(n): v for n, v in found.items()}

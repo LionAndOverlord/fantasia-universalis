@@ -15,6 +15,7 @@ import placenames
 import simworld
 import vanilla
 import worldfiles
+import worldnames
 from paths import GAME_DIR
 from worldfiles import block, join, rgb, shade
 
@@ -65,6 +66,10 @@ def dynasties(data):
         for k, d in data["dynasties"].items())) + "\n"
 
 
+# The game crashes while loading when the setup has a colonial nation (tried on 26.12.2026 with 8 of them).
+SETUP_KIND = {"colonial_nation": "vassal"}
+
+
 def characters(data):
     kinds, out = trait_kinds(), []
     for k, p in data["characters"].items():
@@ -83,11 +88,16 @@ def characters(data):
 
 def terms(g):
     """Everyone who ruled. Only the one who rules now has no end; reigns do not overlap."""
+    from export import order
     out, last = [], g["terms"][-1] if g["terms"] else None
-    for t, after in zip(g["terms"], [*g["terms"][1:], None]):
-        if t is not last and (t["start"] == t["end"] or t["start"] == after["start"]):
-            continue                                    # ruled for less than a day
+    # A save also has reigns that end before they begin, and some of less than a day.
+    held = [t for t in g["terms"] if t is last or t["end"] is None or order(t["start"]) < order(t["end"])]
+    for t, after in zip(held, [*held[1:], None]):
+        if t is not last and t["start"] == after["start"]:
+            continue
         end = t["end"]
+        if end is not None and after and order(end) > order(after["start"]):
+            end = after["start"]
         if end is None and t["character"] != g.get("ruler"):
             end = after["start"] if after else g["regency"]["start"] if "regency" in g else t["start"]
         out.append(row("ruler_term", character=t["character"], start_date=t["start"], end_date=end, regnal_number=t["number"]))
@@ -167,9 +177,19 @@ def unfit():
     return out
 
 
+def at_home(data, institution, loc):
+    """Whether a place may start with an institution: some stay around their birthplace (home_only in data/play.yaml)."""
+    level = content.load("play")["home_only"].get(institution)
+    if level is None or institution not in data["institutions"]:
+        return True
+    tree = mapdata.hierarchy()
+    return tree[loc][level] == tree[data["institutions"][institution]][level]
+
+
 def institutions(data):
     return block("locations", *(row(loc, **dict.fromkeys(known, "yes")) for loc, v in data["locations"].items()
-                                if (known := [k for k, x in v.get("institutions", {}).items() if x >= 100]))) + "\n"
+                                if (known := [k for k, x in v.get("institutions", {}).items()
+                                              if x >= 100 and at_home(data, k, loc)]))) + "\n"
 
 
 def core(data):
@@ -195,7 +215,7 @@ def diplomacy(data):
     r = data["relations"]
     return block(
         "diplomacy_manager",
-        *(row("dependency", first=a, second=b, subject_type=kind, start_date=since) for a, b, kind, since in r["subjects"]),
+        *(row("dependency", first=a, second=b, subject_type=SETUP_KIND.get(kind, kind), start_date=since) for a, b, kind, since in r["subjects"]),
         *(row("scripted_mutual", first=a, second=b, type=kind, start_date=since) for a, b, kind, since in r["mutual"]),
         *(row("scripted_oneway", first=a, second=b, type=kind, start_date=since) for a, b, kind, since in r["oneway"]),
         *(marriage(data, *m) for m in r["marriages"]),
@@ -237,9 +257,13 @@ def generate(seed=1):
     data, settings, folder = export.load(seed), content.load("play"), setup_folder(seed)
     world = world_now(data)
     places, tags = placenames.make(data)
+    named = worldnames.make(data, places)
+    faiths = {k: (worldnames.short(n), worldnames.adjective(n), n["reason"]) for k, n in named["faiths"].items()}
+    adjectives = {f"{tag}_ADJ": worldnames.adjective(n) for tag, n in named["countries"].items()}
     story = chronicle.make(data, places, tags)
-    f = {**worldfiles.race_files(), **worldfiles.faith_files(world, data["awake"]), **placenames.loc_files(data, places),
-         **chronicle.files(data, story)}
+    f = {**worldfiles.race_files(), **worldfiles.faith_files(world, data["awake"], faiths), **placenames.loc_files(data, places),
+         **chronicle.files(data, story, {tag: n["reason"] for tag, n in named["countries"].items()}),
+         **worldnames.grammar({tag: named["countries"][tag] for tag in data["countries"]})}
     f["in_game/setup/countries/_default.txt"] = (       # pirates, mercenaries, dummy
         GAME_DIR / "in_game/setup/countries/_default.txt").read_text(encoding="utf-8-sig")
     number = {c["tag"]: i for i, c in enumerate(simworld.load(seed)[1])}
@@ -248,7 +272,7 @@ def generate(seed=1):
               f"color2 = {rgb(shade(number.get(tag, i) + 7, max(len(tags), len(number)), 5))}",
               f"culture_definition = {peoples.key(c['race'], c['people'])}", f"religion_definition = fu_{c['faith']}")
         for i, (tag, c) in enumerate(data["countries"].items()))
-    f.update(worldfiles.loc_file("fu_countries", {key: n for tag, n in tags.items() for key in (tag, tag + "_ADJ")}))
+    f.update(worldfiles.loc_file("fu_countries", {**tags, **adjectives}))
     for name, text in {
             "02_core": core(data), "03_markets": block("market_manager", *(f"add_market = {m}" for m in data["markets"])) + "\n",
             "04_dynasties": dynasties(data), "05_characters": characters(data), "06_pops": pops(data),

@@ -107,12 +107,15 @@ def main_sphere(god):
     return aspects[max(god["aspects"], key=lambda a: aspects[a]["price"])]["sphere"]
 
 
-def faith_files(world, awake=()):
-    """awake: faiths that slept in year 1 and are there from the first day of this build."""
+def faith_files(world, awake=(), called=None):
+    """awake: faiths that slept in year 1 and are there from the first day of this build.
+    called: {faith: (name, adjective, why it is called so)} after a history; without it the names of year 1."""
     gods = {g["id"]: g for g in world["gods"]}
     styles, heresies = content.load("lifestyles")["lifestyles"], content.load("heresies")["heresies"]
     outcasts, aspects = content.load("outcasts"), content.aspects()
     faiths, texts, religions = world["faiths"], {}, []
+    called = called or {f["id"]: (f["name"], f["name"], None) for f in faiths}
+    names_of = {k: v[0] for k, v in called.items()}
     speed = content.load("peoples")["assimilation"]             # slow between races, quick inside one (SPEC 3.2)
     fixed = {"global_pop_assimilation_speed_modifier": speed["faiths"]}
     never = {"global_pop_assimilation_speed_modifier": speed["never"]}
@@ -126,8 +129,9 @@ def faith_files(world, awake=()):
                                               **styles[f["lifestyle"]]["modifiers"]}),
             block("opinions", *(f"{k} = {v}" for k, v in opinions.items() if v != "neutral")),
             "tags = { pagan_gfx }"))
-        texts[f"fu_{f['id']}"] = texts[f"fu_{f['id']}_ADJ"] = f["name"]
-        texts[f"fu_{f['id']}_desc"] = (heresies[f["heresy"]] if f["heresy"] else styles[f["lifestyle"]])["desc"]
+        texts[f"fu_{f['id']}"], texts[f"fu_{f['id']}_ADJ"], why = called[f["id"]]
+        desc = (heresies[f["heresy"]] if f["heresy"] else styles[f["lifestyle"]])["desc"]
+        texts[f"fu_{f['id']}_desc"] = desc if why in (None, desc) else {lang: f"{desc[lang]} {why[lang]}" for lang in content.LANGUAGES}
     for key, f in outcasts["faiths"].items():
         religions.append(block(
             f"fu_{key}", f"color = {rgb(f['color'])}", "group = fu_godless", f"enable = {NEVER}" if f.get("dormant") and key not in awake else "",
@@ -144,7 +148,7 @@ def faith_files(world, awake=()):
         head = gods[p["head"]]["name"]
         texts[f"fu_{p['id']}"] = texts[f"fu_{p['id']}_ADJ"] = {
             "en": f"Pantheon of {head['en']}", "ru": f"Пантеон {names.genitive(head['ru'])}"}
-        members = [f["name"] for f in faiths if f["pantheon"] == p["id"] and f["kind"] == "active"]
+        members = [names_of[f["id"]] for f in faiths if f["pantheon"] == p["id"] and f["kind"] == "active"]
         texts[f"fu_{p['id']}_desc"] = {
             "en": f"Faiths that honour {head['en']} as the head of the gods: {', '.join(m['en'] for m in members)}.",
             "ru": f"Веры, для которых глава богов — {head['ru']}: {', '.join(m['ru'] for m in members)}."}
