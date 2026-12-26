@@ -6,6 +6,7 @@
 import argparse
 import json
 import shutil
+import sys
 from pathlib import Path
 
 import fast_ticks
@@ -14,7 +15,7 @@ import playworld
 import probe_world
 import simworld
 import vanilla
-from paths import MOD_DIR, MOD_SRC
+from paths import MOD_DIR, MOD_SRC, ROOT
 
 BOM = b"\xef\xbb\xbf"
 SCRIPT_SUFFIXES = {".txt", ".yml", ".gui"}
@@ -39,6 +40,19 @@ GENERATED = {"common": goods.generate, "sim": simworld.generate, "play": playwor
              "flood": probe_world.generate_flood,
              "fast": fast_ticks.generate,
              "dense": probe_world.generate_dense}     # layer -> function returning {path: text or bytes}
+
+
+def newer_sources(name, mod_dir=MOD_DIR):
+    """Files of the sources that were changed after the build was made: a run would test the old rules without a word."""
+    marker = mod_dir / name / MARKER
+    if name not in BUILDS or not marker.exists():
+        return []
+    made = marker.stat().st_mtime
+    files = [f for layer in BUILDS[name] if (MOD_SRC / layer).exists() for f in (MOD_SRC / layer).rglob("*") if f.is_file()]
+    files += (ROOT / "data").glob("*.yaml")
+    files += {f for m in list(sys.modules.values()) if (f := Path(getattr(m, "__file__", None) or ".")).parent == ROOT / "tools"
+              and f.name not in ("segment.py", "game.py", "logcopy.py", "watch_run.py", "long_run.py", "validate.py")}
+    return sorted(f.name for f in files if f.stat().st_mtime > made)
 
 
 def metadata(name, layer_dirs):

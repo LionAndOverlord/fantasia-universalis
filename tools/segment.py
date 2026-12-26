@@ -10,6 +10,7 @@ import shutil
 import time
 from pathlib import Path
 
+import build
 import game
 import logcopy
 import watch_run
@@ -95,6 +96,11 @@ if __name__ == "__main__":
     p.add_argument("--priority", default="BelowNormal", choices=["BelowNormal", "Normal", "AboveNormal", "High"])
     p.add_argument("--setting", action="append", default=[], help="Group.name=value, for this run only")
     p.add_argument("--graphics", action="store_true", help="draw the game")
+    p.add_argument("--old-build", action="store_true", help="run although the sources are newer than the build")
     a = p.parse_args()
+    changed = {} if a.old_build else {m: found for m in a.mods if (found := build.newer_sources(m))}
+    if changed:
+        raise SystemExit("\n".join(f"{m} is older than {', '.join(files[:5])}: build it again (validate.py setup {m})"
+                                   for m, files in changed.items()))
     print(json.dumps(run(a.name, a.mods, a.months, a.saves, a.load, a.interval, a.limit * 3600,
                          " ".join(a.option).split(), a.priority, a.setting, a.graphics)))
