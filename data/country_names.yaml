@@ -154,15 +154,15 @@ front_words:
   - {id: gold, en: Golden, ru: Злато-, apart: [Золотой, Золотая, Золотое, Золотые], when: {goods: [goods_gold]}}
   - {id: coal, en: Coal, ru: Угле-, apart: [Угольный, Угольная, Угольное, Угольные], when: {goods: [coal]}, not_with: [sea, shoal, snow, glade, meadow, orchard, grass]}
   - {id: stone, en: Stone, ru: Каменно-, apart: [Каменный, Каменная, Каменное, Каменные], when: {goods: [stone]}, not_with: [stone]}
-  - {id: marble, en: Marble, ru: Мраморно-, apart: [Мраморный, Мраморная, Мраморное, Мраморные], when: {goods: [marble]}}
+  - {id: marble, en: Marble, ru: Мраморно-, apart: [Мраморный, Мраморная, Мраморное, Мраморные], when: {goods: [marble]}, not_with: [snow, sea, mire, marsh, reeds, grass]}
   - {id: clay, en: Clay, ru: Глино-, apart: [Глиняный, Глиняная, Глиняное, Глиняные], when: {goods: [clay]}, not_with: [sea, snow, grass, wood, crag]}
   - {id: salt, en: Salt, ru: Соле-, apart: [Соляной, Соляная, Соляное, Соляные], when: [{goods: [salt]}, {topography: [salt_pans]}], not_with: [saltpan, snow, wood, pines]}
   - {id: amber, en: Amber, ru: Янтарно-, apart: [Янтарный, Янтарная, Янтарное, Янтарные], when: {goods: [amber]}}
   - {id: pearl, en: Pearl, ru: Жемчужно-, apart: [Жемчужный, Жемчужная, Жемчужное, Жемчужные], when: {goods: [pearls]}}
-  - {id: bread, en: Bread, ru: Хлебо-, apart: [Хлебный, Хлебная, Хлебное, Хлебные], when: {goods: [wheat, millet]}, not_with: [sea, shoal, snow, dune, cavern, ledge, crag, lagoon, moor, mire, marsh, stone, desert]}
-  - {id: flax, en: Flax, ru: Льно-, apart: [Льняной, Льняная, Льняное, Льняные], when: {goods: [fiber_crops]}, not_with: [sea, shoal, snow, dune, cavern, ledge, crag, lagoon, stone, desert, gorge, pass]}
+  - {id: bread, en: Bread, ru: Хлебо-, apart: [Хлебный, Хлебная, Хлебное, Хлебные], when: {goods: [wheat, millet]}, with: [field, acre, valley, hill, meadow, upland, steppe, haven, shore, grove]}
+  - {id: flax, en: Flax, ru: Льно-, apart: [Льняной, Льняная, Льняное, Льняные], when: {goods: [fiber_crops]}, with: [field, acre, valley, hill, meadow, upland, glade, haven, shore]}
   - {id: wine, en: Wine, ru: Вино-, apart: [Винный, Винная, Винное, Винные], when: {goods: [wine]}, not_with: [vineyard, sea, shoal, snow, cavern]}
-  - {id: honey, en: Honey, ru: Медо-, apart: [Медовый, Медовая, Медовое, Медовые], when: {goods: [beeswax]}, not_with: [sea, shoal, snow, lagoon, ledge, cavern, dune]}
+  - {id: honey, en: Honey, ru: Медо-, apart: [Медовый, Медовая, Медовое, Медовые], when: {goods: [beeswax]}, not_with: [sea, shoal, snow, lagoon, ledge, cavern, dune, stone, crag, peak, pass, gorge, desert, lode]}
   - {id: pepper, en: Pepper, ru: Перечно-, apart: [Перечный, Перечная, Перечное, Перечные], when: {goods: [pepper, chili]}, not_with: [shoal, snow, dune, cavern, stone]}
   - {id: tea, en: Tea, ru: Чайно-, apart: [Чайный, Чайная, Чайное, Чайные], when: {goods: [tea]}, not_with: [sea, shoal, snow, dune, cavern, ledge, desert, stone]}
   - {id: coffee, en: Coffee, ru: Кофейно-, apart: [Кофейный, Кофейная, Кофейное, Кофейные], when: {goods: [coffee]}, not_with: [sea, shoal, snow, dune, cavern, ledge, stone]}
@@ -178,17 +178,17 @@ front_words:
   - {id: frost, en: Frost, ru: Морозно-, apart: [Морозный, Морозная, Морозное, Морозные], when: {climate: [arctic, subpolar]}, not_with: [snow]}
   - {id: cold, en: Cold, ru: Холодно-, apart: [Холодный, Холодная, Холодное, Холодные], when: {climate: [arctic, subpolar, cold_arid, cold_semi_arid]}, not_with: [snow]}
   - {id: winter, en: Winter, ru: Зимне-, apart: [Зимний, Зимняя, Зимнее, Зимние], when: {climate: [arctic, subpolar, continental]}, not_with: [snow]}
-  - {id: dry, en: Dry, ru: Сухо-, apart: [Сухой, Сухая, Сухое, Сухие], when: {climate: [arid, cold_arid, hot_semi_arid, cold_semi_arid]}}
+  - {id: dry, en: Dry, ru: Сухо-, apart: [Сухой, Сухая, Сухое, Сухие], when: {climate: [arid, cold_arid, hot_semi_arid, cold_semi_arid]}, not_with: [mire, marsh, reeds, sea, lagoon, shoal, snow]}
   - {id: sunny, en: Sunny, ru: Солнце-, apart: [Солнечный, Солнечная, Солнечное, Солнечные], when: {climate: [mediterranean, hot_semi_arid, arid]}, not_with: [cavern, snow]}
-  - {id: warm, en: Warm, ru: Тепло-, apart: [Тёплый, Тёплая, Тёплое, Тёплые], when: {climate: [subtropical, mediterranean, tropical]}}
-  - {id: rain, en: Rainy, ru: Дожде-, apart: [Дождливый, Дождливая, Дождливое, Дождливые], when: {climate: [oceanic, tropical]}, not_with: [snow]}
+  - {id: warm, en: Warm, ru: Тепло-, apart: [Тёплый, Тёплая, Тёплое, Тёплые], when: {climate: [subtropical, mediterranean, tropical]}, not_with: [snow, cavern, mire]}
+  - {id: rain, en: Rainy, ru: Дожде-, apart: [Дождливый, Дождливая, Дождливое, Дождливые], when: {climate: [oceanic, tropical]}, not_with: [snow, cavern, desert, dune]}
   - {id: mist, en: Misty, ru: Туманно-, apart: [Туманный, Туманная, Туманное, Туманные], when: {climate: [oceanic]}, not_with: [snow]}
   - {id: wind, en: Windy, ru: Ветро-, apart: [Ветреный, Ветреная, Ветреное, Ветреные], when: [{vegetation: [sparse]}, {coast: true}]}
-  - {id: sea, en: Sea, ru: Море-, apart: [Морской, Морская, Морское, Морские], when: {coast: true}, for: colony, not_with: [sea, desert, field, acre, mountain, pass, orchard, hollow, steppe, upland]}
+  - {id: sea, en: Sea, ru: Море-, apart: [Морской, Морская, Морское, Морские], when: {coast: true}, for: colony, not_with: [sea, desert, field, acre, mountain, pass, orchard, hollow, steppe, upland, meadow, cavern, vineyard, shore, wood, glade, grove, marsh, mire, lode, root, snow, dune, hill, grass, moor, wilds, pines]}
   - {id: high, en: High, ru: Высоко-, apart: [Высокий, Высокая, Высокое, Высокие], when: {topography: [mountains, plateau]}, not_with: [acre, orchard, vineyard, field, shoal, lagoon]}
-  - {id: steep, en: Steep, ru: Круто-, apart: [Крутой, Крутая, Крутое, Крутые], when: {topography: [hills, mountains]}, not_with: [sea, shoal, snow, field, acre, grass, haven, lagoon, dune, desert, meadow]}
-  - {id: flat, en: Flat, ru: Ровно-, apart: [Ровный, Ровная, Ровное, Ровные], when: {topography: [flatland]}, not_with: [sea, shoal, pines, desert, orchard, acre, haven, snow, lagoon]}
-  - {id: deep, en: Deep, ru: Глубоко-, apart: [Глубокий, Глубокая, Глубокое, Глубокие], when: {topography: [mountains, wetlands]}, not_with: [acre, orchard, field, moor, glade, dune, meadow, shoal, reeds]}
+  - {id: steep, en: Steep, ru: Круто-, apart: [Крутой, Крутая, Крутое, Крутые], when: {topography: [hills, mountains]}, not_with: [sea, shoal, snow, field, acre, grass, haven, lagoon, dune, desert, meadow, steppe, marsh, mire, reeds, pines, orchard, lode]}
+  - {id: flat, en: Flat, ru: Ровно-, apart: [Ровный, Ровная, Ровное, Ровные], when: {topography: [flatland]}, not_with: [sea, shoal, pines, desert, orchard, acre, haven, snow, lagoon, peak, gorge, crag, pass, ledge, ridge, hill, upland, cavern, mountain, hollow, valley]}
+  - {id: deep, en: Deep, ru: Глубоко-, apart: [Глубокий, Глубокая, Глубокое, Глубокие], when: {topography: [mountains, wetlands]}, not_with: [acre, orchard, field, moor, glade, dune, meadow, shoal, reeds, peak, mountain, steppe, upland, ledge, crag, hill, ridge, stone, desert, grass]}
   - {id: green, en: Green, ru: Зелено-, apart: [Зелёный, Зелёная, Зелёное, Зелёные], when: {vegetation: [forest, woods, jungle, grasslands]}, not_with: [snow, stone, ledge]}
   - {id: motley, en: Motley, ru: Пёстро-, apart: [Пёстрый, Пёстрая, Пёстрое, Пёстрые], when: {goods: [dyes]}}
   - {id: white, en: White, ru: Бело-, apart: [Белый, Белая, Белое, Белые], when: [{climate: [arctic, subpolar]}, {goods: [marble, salt]}]}
@@ -394,7 +394,7 @@ adjective_endings:
 # declines well (б в д л м н п р т), or in -ия.
 country_endings:
   human: [emar, oria, ebran, evan, olan, urin, emond, avia,
-    amund, enia, orth, ister, ovia, elmar, aven, olen]
+    amund, onia, orth, ister, ovia, elmar, aven, olen]
   orc: [agan, ukan, ozor, umor, oram, ugon, ezar, azgan,
     und, urat, orud, azum, ural, ogot, akhar, uzgun]
   goblin: [at, anin, uvar, opit, igar, uzen, abur, itan,

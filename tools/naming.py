@@ -329,6 +329,7 @@ def join(front_id, land_id):
         cases = two(adjective_cases(front["apart"][GENDERS.index(noun["gender"])]), noun["cases"])
         out.append({"en": en, "ru": cases, "gender": noun["gender"], "stem": land.get("word_stem", land["stem"]).lower()})
         seam = left[-1] in "аеёиоу" and right[0] in "аеёиоу"            # Медоуступье
+        seam = seam or land_id in rules()["apart"]["lands"] or front_id in rules()["apart"]["fronts"]
         if len(out) == 2 and (seam or len(out[0]["ru"][0]) > rules()["longest_joined"]):
             out.reverse()
     famous = {plain(n) for source in [data["bad_fragments"]["names"], words()["earth"]] for lang in LANGUAGES for n in source[lang]}
@@ -363,8 +364,17 @@ def made_word(start, middle, ending):
 
 
 def stammers(word):
-    """Grukukan, Shagagan"""
-    return re.search(r"(\w\w)\1", word.lower()) is not None
+    """Grukukan, Shagagan, Thrundorund"""
+    return re.search(r"(\w\w)\1|(\w{3})\w{0,2}\2", word.lower()) is not None
+
+
+def syllables(word):
+    return len(re.findall("[aeiouy]+", word.lower()))
+
+
+def nearly(word):
+    """What all words have in common that differ from this one in one letter: *aremar, B*remar..."""
+    return {word[:i] + "*" + word[i + 1:] for i in range(len(word))}
 
 
 def territory(town):
@@ -372,7 +382,7 @@ def territory(town):
     out = {}
     for lang in LANGUAGES:
         ending, new = next(rule for rule in words()["territory"][lang] if town[lang].endswith(rule[0]))
-        if new is None or len(town[lang]) > rules()["capital_rules"]["longest_town"]:
+        if new is None or len(town[lang]) > rules()["capital_rules"]["longest_town"] or syllables(town["en"]) >= rules()["most_syllables"]:
             return None
         out[lang] = town[lang][:len(town[lang]) - len(ending)] + new
     gender = "n" if out["ru"].endswith("ье") else "f"
@@ -407,7 +417,7 @@ class Naming:
         self.world = World(facts)
         self.taken = {lang: set() for lang in LANGUAGES}                # besides the towns
         self.countries, self.peoples, self.faiths = {}, {}, {}
-        self.uses, self.living_kinds = Counter(), Counter()
+        self.uses, self.nearly = Counter(), set()                       # of made-up countries
 
     # --- used by all ---
 
@@ -725,20 +735,28 @@ class Naming:
                                   "place": place, "lacking": lacking, "places": compared}
         return None
 
+    @cache
+    def endings(self, race, start):
+        """Every start has endings of its own, or a world has a Baremar, a Daremar, a Garemar and a Taremar."""
+        every = content.load("country_names")["country_endings"][race]
+        return sorted(every, key=lambda e: self.world.rng("ending", race, start, e).random())[:rules()["endings_of_a_start"]]
+
     def country_made(self, key, r):
         w, race = self.world, self.world.race(key)[0]
-        parts, endings = content.load("names")["races"][race], content.load("country_names")["country_endings"][race]
+        parts = content.load("names")["races"][race]
         for attempt in range(5000):                                     # a free short word, then one with a middle, then with two
-            start, ending = r.pick(parts["start"]), r.pick(endings)
-            middle = r.pick(parts["middle"]) if attempt >= 60 else ""
-            if attempt >= 2000:
+            start = r.pick(parts["start"])
+            ending, middle = r.pick(self.endings(race, start)), r.pick(parts["middle"]) if attempt >= 60 else ""
+            if attempt >= 3000:
                 middle += r.pick(parts["middle"])
             name = made_word(start, middle, ending)
             used = [("start", start), ("ending", ending)]
             if not name["ru"][0].startswith(names.cyrillic(start)[:-1]):    # Dalevan would be Дейлван, and Dalia Далия
                 continue
-            if self.free(name) and not stammers(name["en"]) and all(self.open(key, word) for word in used):
+            twin = start[-1].lower() == ending[1] or attempt < 2000 and nearly(name["en"]) & self.nearly
+            if self.free(name) and not twin and not stammers(name["en"]) and all(self.open(key, word) for word in used):
                 name["root"] = {"key": name["en"], "word": [name["en"], name["ru"][0]]}
+                self.nearly |= nearly(name["en"])
                 return name, {"words": listed(used), "start": start, "end": middle + ending, "race": race}
         raise ValueError(f"no words are left for the {race}")
 
@@ -760,7 +778,7 @@ class Naming:
                 rank = 0 if w.distinct(c["founded_at"], ("front", f)) or f == "sea" and c["why"] == "overseas" else 1
                 choices.append((rank + r.random(), f, join(f, root["land"])))
         base = self.base(root)
-        for word in words()["kin"]:
+        for word in words()["kin"] if "land" not in root else []:
             if c["why"] in word["for"]:
                 choices.append((r.random(), word["id"], [spaced(word["en"], word["ru"], base)]))
         if "land" not in root:
@@ -821,8 +839,7 @@ class Naming:
         name = old and under(old)
         if not name or not self.free(name):
             return None
-        root = {"key": name["en"], "word": [name["en"], name["ru"][0]], "gender": "n", "stem": name["stem"]}
-        return {**name, "root": root}, {"old": self.older(key)}
+        return name, {"old": self.older(key)}                           # no root: "Near Undergimmar" says too much at once
 
     def country_people(self, key, r):
         """Груканы: Грукания. Горные орки: Земля Горных Орков."""

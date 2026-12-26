@@ -81,13 +81,14 @@ blood:
 
 # --- families -----------------------------------------------------------------------------------
 # What a daughter puts before the word of its parent. for: how it was born; without it: any birth.
+# Only before a word that means nothing else: a hill cannot be wayward.
 # The words of a direction or a distance are in country_names.yaml, by their "for".
 kin:
   - {id: overseas, en: Overseas, ru: Заморский, for: [overseas]}
-  - {id: separate, en: Separate, ru: Отдельный, for: [collapse]}
-  - {id: parted, en: Parted, ru: Отпавший, for: [collapse]}
+  - {id: detached, en: Detached, ru: Обособленный, for: [collapse]}
+  - {id: breakaway, en: Breakaway, ru: Отпавший, for: [collapse]}
   - {id: free, en: Free, ru: Вольный, for: [control]}
-  - {id: unruly, en: Unruly, ru: Непослушный, for: [control]}
+  - {id: wayward, en: Wayward, ru: Своенравный, for: [control]}
 ordinals:
   - {en: Second, ru: Второй}
   - {en: Third, ru: [Третий, Третья, Третье, Третьи]}

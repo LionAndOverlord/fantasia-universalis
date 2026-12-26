@@ -42,6 +42,13 @@ family_rules: {per_root: 4, far: 400, near: 140, direction: 60}
 uses: {landform: 0.015, front: .015, kin: .015}
 longest: 22
 longest_joined: 12                         # a longer Russian word is written as two, if the front word allows it
+# Russian words that sound wrong when they are joined: Чёрная Гавань and not Черногаванье, Морской Луг and not Морелужье.
+apart:
+  lands: [acre, haven, cavern, dune, hollow, glade, orchard, mire, crag, peak, desert, moor, wilds, grove, reeds, lode, lagoon, ledge,
+          shoal, snow, stone, ridge, pass, vineyard]
+  fronts: [sea, rain, sunny, sheep, deer, mist, pepper, frost]
+endings_of_a_start: 8                      # of the sixteen endings of its race; which ones, the seed says
+most_syllables: 5
 
 # Front words of country_names.yaml that no country gets. The first ones say nothing, the others the facts cannot prove.
 unused_fronts: [great, old, little, upper, lower, under, over, beside, between, two, three, four, five, six, seven]
