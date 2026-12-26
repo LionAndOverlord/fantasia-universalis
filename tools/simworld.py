@@ -200,7 +200,7 @@ def generate(seed=1):
     f[f"{SETUP}/10_countries.txt"] = "current_age = age_1_traditions\n" + block("countries", block("countries", *(
         block(c["tag"], f"own_control_core = {{ {c['location']} }}", f"capital = {c['location']}",
               f"include = \"{template_name(*template(c, styles))}\"", "government = { ruler = random }",
-              f"discovered_areas = {{ {' '.join(areas[c['tag']])} }}", f"court_language = fu_{c['race']}_language")
+              f"discovered_areas = {{ {' '.join(areas[c['tag']])} }}", f"court_language = {people[c['tag']]}_dialect")
         for c in countries))) + "\n"
 
     f[RULES_FILE] = game_rules()

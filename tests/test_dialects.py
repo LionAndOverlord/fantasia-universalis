@@ -39,3 +39,14 @@ def test_specialties(monkeypatch):
         body = files[CULT].split(f"fu_orc_{n} = {{")[1].split("\n}")[0]
         assert f"local_{good}_output_modifier = 0.1" in body
     assert 'fu_orc_1_dialect: "Степнооркский говор"' in files["main_menu/localization/russian/fu_races_l_russian.yml"]
+
+
+def test_court_languages_are_dialects():
+    """A language with dialects is no key for the setup of a country."""
+    import re
+    import simworld
+    world, countries = simworld.load(1)
+    files = simworld.generate(1)
+    spoken = set(re.findall(r"^\t\t(\w+_dialect) = \{", files["in_game/common/languages/fu_languages.txt"], re.M))
+    court = re.findall(r"court_language = (\w+)", files[f"{simworld.SETUP}/10_countries.txt"])
+    assert len(court) == len(countries) and set(court) <= spoken
