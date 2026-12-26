@@ -1,0 +1,24 @@
+# What the gods think of slavery (SPEC 4.6). Only in play: the history before 1337 does not know these rules.
+# aspects: the view of an aspect, a key of views. Of all gods of a faith, the head speaks first, then the others; each god
+# speaks for its dearest aspect that has a view. The first word decides whether slaves are allowed at all; if they are, all
+# views that allow them add up. A faith without such an aspect keeps the rules of the game.
+# views: definition_modifier of the faith.
+
+views:
+  forbidden: {slavery_blocked: true, ban_exports_of_slaves_goods: true, ban_imports_of_slaves_goods: true}
+  own_people: {any_pop_can_be_slave: true}                    # also people of the same faith
+  captives: {auto_slave_raid_different_religion: true}        # an army that occupies a place of another pantheon takes slaves
+  labour: {allow_rgo_slave_demand: true}                      # slaves work in fields and mines, not only in buildings
+
+aspects:
+  life: forbidden
+  love: forbidden
+  justice: forbidden
+  second_chance: forbidden
+  respect_for_enemy: forbidden
+  names: forbidden                      # whoever has a name is not a thing
+  debt: own_people                      # whoever cannot pay with money pays with himself
+  suspiciously_good_deals: own_people   # it was in the contract
+  war: captives
+  revenge: captives
+  trade: labour

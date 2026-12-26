@@ -92,8 +92,22 @@ def main_sphere(god):
     return aspects[max(god["aspects"], key=lambda a: aspects[a]["price"])]["sphere"]
 
 
-def faith_files(world, awake=(), called=None):
-    """awake: faiths that slept in year 1 and are there from the first day of this build.
+def slavery(faith, gods):
+    """Modifiers of a faith from the views of its gods (data/slavery.yaml)."""
+    data, aspects = content.load("slavery"), content.aspects()
+    said = []
+    for g in sorted(faith["gods"], key=lambda g: g != faith["head"]):
+        own = [a for a in gods[g]["aspects"] if a in data["aspects"]]
+        if own:
+            said.append(data["aspects"][max(own, key=lambda a: aspects[a]["price"])])
+    if said[:1] == ["forbidden"]:
+        return data["views"]["forbidden"]
+    return {k: v for view in said if view != "forbidden" for k, v in data["views"][view].items()}
+
+
+def faith_files(world, awake=(), called=None, slaves=False):
+    """slaves: write what the gods think of slavery, for play only.
+    awake: faiths that slept in year 1 and are there from the first day of this build.
     called: {faith: (name, adjective, why it is called so)} after a history; without it the names of year 1."""
     gods = {g["id"]: g for g in world["gods"]}
     styles, heresies = content.load("lifestyles")["lifestyles"], content.load("heresies")["heresies"]
@@ -111,7 +125,8 @@ def faith_files(world, awake=(), called=None):
             f"fu_{f['id']}", f"color = {rgb(shade(i, len(faiths)))}", f"group = fu_{f['pantheon']}",
             "" if f["kind"] == "active" or f["id"] in awake else f"enable = {NEVER}", "has_religious_influence = yes",
             modifiers("definition_modifier", {**fixed, "maximum_religious_influence": 100,
-                                              **styles[f["lifestyle"]]["modifiers"]}),
+                                              **styles[f["lifestyle"]]["modifiers"],
+                                              **(slavery(f, gods) if slaves else {})}),
             block("opinions", *(f"{k} = {v}" for k, v in opinions.items() if v != "neutral")),
             "tags = { pagan_gfx }"))
         texts[f"fu_{f['id']}"], texts[f"fu_{f['id']}_ADJ"], why = called[f["id"]]

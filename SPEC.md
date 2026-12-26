@@ -249,6 +249,14 @@ A lifestyle is the "culture" from the author's decision: the character of a peop
 | Warrior nobility | Army, fortresses, strong aristocracy | Monarchy, order |
 | Temple | Priests, literacy, favour | Theocracy, monarchy |
 
+### 4.6. Slavery
+
+Whether a country keeps slaves depends on its faith and its people **[D]** (author, 27.12.2026).
+
+- **Faith.** Some aspects have a view of slavery **[P]**: Life, Love, Justice, Second chances, Respect for the enemy and Names forbid it; Debt and Suspiciously good deals allow it over people of the same faith too; War and Revenge take captives; Trade lets slaves work in fields and mines. The head of the pantheon speaks first, and its word decides whether slaves are allowed. A faith whose gods have no view keeps the rules of the game. Data: `data/slavery.yaml`.
+- **People.** Not decided. The author's idea: some peoples get a habit of it at random. See stage 5.10.
+- These rules work in play only. The history before 1337 stays without them.
+
 ---
 
 ## 5. Power and favour

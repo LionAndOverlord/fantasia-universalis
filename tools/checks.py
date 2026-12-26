@@ -205,6 +205,10 @@ def check_races():
     for key, f in content.load("outcasts")["faiths"].items():
         errors += check_text(f"{key} name", f["name"]) + check_text(f"{key} desc", f["desc"])
 
+    slavery = content.load("slavery")
+    errors += [f"slavery: no aspect {a}" for a in slavery["aspects"] if a not in content.aspects()]
+    errors += [f"slavery: no view {v}" for v in slavery["aspects"].values() if v not in slavery["views"]]
+
     generators = content.load("names")
     if set(generators["races"]) != set(races):
         errors.append("names.yaml and races.yaml list different races")

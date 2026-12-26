@@ -407,6 +407,17 @@ Decided by the author on 25.12.2026: the history runs from year 1 to 1337, and c
   - First run, 25–26.12.2026: years 1 to 1101 in 7 hours, without 5.5, 5.6 and 5.7a–5.7e. Stopped there by the author's decision; the last 236 years were left out. Year 1101 passes every limit of SPEC 9.5, after the author raised the one for countries from 1500 to 1800. Not exported.
   - Result: the world passes acceptance, with towns, at least 25 living races, 2 necromancer republics and at least one schism; the run time is measured. The world is exported again with the commands of M4. SPEC 9.2, KNOWN_ISSUES and DEVELOPMENT_NOTES describe this run.
   - Verify: `python tools/validate.py accept --seed 1`
+- [ ] **5.10 🎮 Other kinds of country, tribes and slaves in 1337**
+  - Ordered by the author on 27.12.2026, before the gods. Three kinds of country that do not live by land, and tribes. The facts are in `TODO.md`.
+  - They are placed when the world is exported, not in the history, so 5.9 does not wait for them and is not run again **[P]**. Vanilla writes all of them into `10_countries.txt`: a society of pops has `type = pop` and `add_pops_from_locations`, the others `type = building` and `type = army`.
+  - **Societies of Pops** on land without an owner: one for each people that lives side by side there, with the people of these places. Many of them are tribes.
+  - **Tribes** **[P]**: part of the people on empty land and in the poorest countries become tribesmen, and some small countries get the government `tribe`. Vanilla has 20% tribesmen.
+  - **Extraterritorial countries** **[P]**: a few leagues, banks and orders in the richest market towns and in the places of a faith.
+  - **Army based countries** **[P]**: a few hordes without a home, best the remains of a large country that fell in the last century of the history.
+  - **Slaves.** The views of the gods are ready (SPEC 4.6, `data/slavery.yaml`), not checked in the game. Still to do: the first slaves of 1337, in countries that may keep them.
+  - **Slaves and peoples**, to be decided with the author, whose idea is to give the habit to some peoples at random. **[P]** About one people in eight, drawn from the seed of the world, never one whose main faith forbids slavery; more likely for a people that has won many wars. The bonus belongs to the culture, so the player sees which neighbour comes for captives.
+  - Result: the world of 1337 has all four kinds; the numbers and the speed of the game are measured; after 10 years most of them still exist, and the AI does not leave them idle.
+  - Verify: `python tools/validate.py kinds --seed 1`
 
 ## M6. Gods in play
 

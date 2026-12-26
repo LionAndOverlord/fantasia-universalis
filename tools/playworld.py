@@ -268,7 +268,7 @@ def generate(seed=1):
     faiths = worldnames.faith_names(named)
     adjectives = {f"{tag}_ADJ": worldnames.adjective(n) for tag, n in named["countries"].items()}
     f = {**worldfiles.race_files(worldnames.cultures(named), data["locations"], data.get("views")),
-         **worldfiles.faith_files(world, data["awake"], faiths), **placenames.loc_files(data, places),
+         **worldfiles.faith_files(world, data["awake"], faiths, slaves=True), **placenames.loc_files(data, places),
          **chronicle.files(data, story, {tag: n["reason"] for tag, n in named["countries"].items()}),
          **people_events.generate(), **endings.generate(),
          **worldnames.grammar({tag: named["countries"][tag] for tag in data["countries"]}, world)}
