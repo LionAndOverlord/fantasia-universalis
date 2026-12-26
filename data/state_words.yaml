@@ -1,0 +1,81 @@
+# The word of the state: Trade League, Cloister, Horde. The game puts it before the name of a country and changes it with the
+# government; tools/naming.py needs it only for a country called after its capital: Sandestow Empire, Сандестовская Империя.
+#
+# words: English: {gender: m, f or n, ru: six cases, from the nominative to the prepositional}
+# states: for a government the words for the ranks county, duchy, kingdom, empire. "default" is for every way of life that is
+#   not named, and for a country without one; "-" means the word of "default".
+
+words:
+  Manor: {gender: n, ru: [Поместье, Поместья, Поместью, Поместье, Поместьем, Поместье]}
+  County: {gender: n, ru: [Графство, Графства, Графству, Графство, Графством, Графстве]}
+  Domain: {gender: m, ru: [Удел, Удела, Уделу, Удел, Уделом, Уделе]}
+  March: {gender: f, ru: [Марка, Марки, Марке, Марку, Маркой, Марке]}
+  Duchy: {gender: n, ru: [Герцогство, Герцогства, Герцогству, Герцогство, Герцогством, Герцогстве]}
+  Principality: {gender: n, ru: [Княжество, Княжества, Княжеству, Княжество, Княжеством, Княжестве]}
+  Kingdom: {gender: n, ru: [Королевство, Королевства, Королевству, Королевство, Королевством, Королевстве]}
+  Crown: {gender: f, ru: [Корона, Короны, Короне, Корону, Короной, Короне]}
+  Khanate: {gender: n, ru: [Ханство, Ханства, Ханству, Ханство, Ханством, Ханстве]}
+  Empire: {gender: f, ru: [Империя, Империи, Империи, Империю, Империей, Империи]}
+  Realm: {gender: f, ru: [Держава, Державы, Державе, Державу, Державой, Державе]}
+  Commune: {gender: f, ru: [Община, Общины, Общине, Общину, Общиной, Общине]}
+  Assembly: {gender: n, ru: [Вече, Веча, Вечу, Вече, Вечем, Вече]}
+  Republic: {gender: f, ru: [Республика, Республики, Республике, Республику, Республикой, Республике]}
+  Commonwealth: {gender: n, ru: [Содружество, Содружества, Содружеству, Содружество, Содружеством, Содружестве]}
+  Guild: {gender: f, ru: [Гильдия, Гильдии, Гильдии, Гильдию, Гильдией, Гильдии]}
+  Chamber: {gender: f, ru: [Палата, Палаты, Палате, Палату, Палатой, Палате]}
+  Council: {gender: m, ru: [Совет, Совета, Совету, Совет, Советом, Совете]}
+  Trade League: {gender: f, ru: [Торговая Лига, Торговой Лиги, Торговой Лиге, Торговую Лигу, Торговой Лигой, Торговой Лиге]}
+  League: {gender: f, ru: [Лига, Лиги, Лиге, Лигу, Лигой, Лиге]}
+  Federation: {gender: f, ru: [Федерация, Федерации, Федерации, Федерацию, Федерацией, Федерации]}
+  Parish: {gender: m, ru: [Приход, Прихода, Приходу, Приход, Приходом, Приходе]}
+  Temple: {gender: m, ru: [Храм, Храма, Храму, Храм, Храмом, Храме]}
+  Shrine: {gender: n, ru: [Святилище, Святилища, Святилищу, Святилище, Святилищем, Святилище]}
+  Cloister: {gender: f, ru: [Обитель, Обители, Обители, Обитель, Обителью, Обители]}
+  Chapter: {gender: m, ru: [Капитул, Капитула, Капитулу, Капитул, Капитулом, Капитуле]}
+  Brotherhood: {gender: n, ru: [Братство, Братства, Братству, Братство, Братством, Братстве]}
+  Order: {gender: m, ru: [Орден, Ордена, Ордену, Орден, Орденом, Ордене]}
+  Theocracy: {gender: f, ru: [Теократия, Теократии, Теократии, Теократию, Теократией, Теократии]}
+  Holy Throne: {gender: m, ru: [Святой Престол, Святого Престола, Святому Престолу, Святой Престол, Святым Престолом, Святом Престоле]}
+  Camp: {gender: n, ru: [Кочевье, Кочевья, Кочевью, Кочевье, Кочевьем, Кочевье]}
+  Caravan: {gender: m, ru: [Караван, Каравана, Каравану, Караван, Караваном, Караване]}
+  Banner: {gender: n, ru: [Знамя, Знамени, Знамени, Знамя, Знаменем, Знамени]}
+  Horde: {gender: f, ru: [Орда, Орды, Орде, Орду, Ордой, Орде]}
+  Host: {gender: n, ru: [Войско, Войска, Войску, Войско, Войском, Войске]}
+  Clan: {gender: m, ru: [Клан, Клана, Клану, Клан, Кланом, Клане]}
+  Tribe: {gender: n, ru: [Племя, Племени, Племени, Племя, Племенем, Племени]}
+  Circle: {gender: m, ru: [Круг, Круга, Кругу, Круг, Кругом, Круге]}
+  Tribal League: {gender: m, ru: [Союз Племён, Союза Племён, Союзу Племён, Союз Племён, Союзом Племён, Союзе Племён]}
+
+ranks: [rank_county, rank_duchy, rank_kingdom, rank_empire]
+
+states:
+  monarchy:
+    default: [County, Duchy, Kingdom, Empire]
+    farmers: [Manor, "-", "-", "-"]
+    artisans: [Domain, Principality, "-", "-"]
+    traders: ["-", Principality, "-", "-"]
+    horde: [Camp, Khanate, Khanate, "-"]
+    warriors: [March, "-", "-", "-"]
+    temple: [Domain, Principality, Crown, "-"]
+  republic:
+    default: [Commune, Republic, Commonwealth, Federation]
+    artisans: [Guild, Chamber, League, "-"]
+    traders: [Council, Trade League, Trade League, "-"]
+    horde: [Circle, Assembly, "-", "-"]
+    warriors: [Council, League, "-", "-"]
+    temple: [Chapter, Council, "-", "-"]
+  theocracy:
+    default: [Shrine, Temple, Theocracy, Holy Throne]
+    farmers: [Parish, "-", "-", "-"]
+    artisans: [Brotherhood, Order, "-", "-"]
+    traders: [Brotherhood, Chapter, "-", "-"]
+    warriors: [Order, Order, "-", "-"]
+    temple: [Cloister, "-", "-", "-"]
+  steppe_horde:
+    default: [Camp, Horde, Horde, Horde]
+    traders: [Caravan, "-", "-", "-"]
+    warriors: [Banner, Host, "-", "-"]
+  tribe:
+    default: [Clan, Tribe, Tribal League, Tribal League]
+    warriors: [Clan, Host, "-", "-"]
+    temple: [Circle, Tribe, "-", "-"]
