@@ -1,0 +1,48 @@
+# Places in the log (SPEC 9.3): villages, towns and cities that rise or fall, and places taken in a peace.
+# Global variables of their own, as in fu_lives.txt.
+
+# root = location, scope:old_rank
+fu_note_rank = {
+	if = {
+		limit = { exists = owner exists = scope:old_rank NOT = { location_rank = scope:old_rank } }
+		set_global_variable = { name = fu_rank_who value = owner }
+		set_global_variable = { name = fu_rank_where value = this }
+		if = {
+			limit = { location_rank = location_rank:rural_settlement }
+			fu_rank_line = { what = village way = down }
+		}
+		else_if = {
+			limit = { location_rank = location_rank:town scope:old_rank = location_rank:rural_settlement }
+			fu_rank_line = { what = town way = up }
+		}
+		else_if = {
+			limit = { location_rank = location_rank:town }
+			fu_rank_line = { what = town way = down }
+		}
+		else_if = {
+			limit = { location_rank = location_rank:city scope:old_rank = location_rank:megalopolis }
+			fu_rank_line = { what = city way = down }
+		}
+		else_if = {
+			limit = { location_rank = location_rank:city }
+			fu_rank_line = { what = city way = up }
+		}
+		else = { fu_rank_line = { what = megalopolis way = up } }
+	}
+}
+
+fu_rank_line = {
+	debug_log = "FU|[GetDateString]|RANK|[GetGlobalVariable('fu_rank_who').GetCountry.GetTag]||[GetGlobalVariable('fu_rank_where').GetLocation.GetTag]| $what$ $way$"
+}
+
+# scope:location, scope:winner = the new owner, scope:loser = the old one
+fu_note_taken = {
+	if = {
+		limit = { exists = scope:winner exists = scope:loser }
+		set_global_variable = { name = fu_taken_who value = scope:winner }
+		set_global_variable = { name = fu_taken_whom value = scope:loser }
+		set_global_variable = { name = fu_taken_where value = scope:location }
+		set_global_variable = { name = fu_taken_people value = scope:location.population }
+		debug_log = "FU|[GetDateString]|TAKEN|[GetGlobalVariable('fu_taken_who').GetCountry.GetTag]|[GetGlobalVariable('fu_taken_whom').GetCountry.GetTag]|[GetGlobalVariable('fu_taken_where').GetLocation.GetTag]|[GetGlobalVariable('fu_taken_people').GetValue]"
+	}
+}

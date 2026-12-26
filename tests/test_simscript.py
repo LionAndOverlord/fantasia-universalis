@@ -87,7 +87,7 @@ def test_log_lines_follow_the_format(script):
     assert len(lines) >= 13
     seen = set()
     for line in lines:
-        flat = re.sub(r"\[[^\]]*\]", "x", line).replace("$tier$", "x").replace("$why$", "x").replace("$kind$", "x").replace("$what$", "x")
+        flat = re.sub(r"\[[^\]]*\]", "x", line).replace("$tier$", "x").replace("$why$", "x").replace("$kind$", "x").replace("$what$", "x").replace("$way$", "x")
         parts = flat.split("|")
         assert len(parts) == 6 and parts[1] in eventlog.TYPES, line
         assert "SCOPE" not in line and "ROOT" not in line and "|$" not in line     # the game loses these

@@ -17,6 +17,8 @@ on_annex = { on_actions = { fu_on_annex } }
 on_capital_moved = { on_actions = { fu_on_capital_moved } }
 on_great_battle_won = { on_actions = { fu_on_great_battle } }
 on_siege_won = { on_actions = { fu_on_siege } }
+on_location_changed_rank = { on_actions = { fu_on_rank } }
+on_took_location_in_peace_treaty = { on_actions = { fu_on_taken } }
 
 fu_on_start = {
 	effect = {
@@ -120,6 +122,8 @@ fu_on_annex = { effect = { fu_end_country = { how = annexed } } }
 
 fu_on_great_battle = { effect = { fu_note_battle = yes } }
 fu_on_siege = { effect = { fu_note_siege = yes } }
+fu_on_rank = { effect = { fu_note_rank = yes } }
+fu_on_taken = { effect = { fu_note_taken = yes } }
 
 # root = country, scope:old_capital, scope:new_capital
 fu_on_capital_moved = {
