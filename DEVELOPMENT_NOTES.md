@@ -250,6 +250,7 @@ python tools/export.py compare --seed 1                 the first day in the gam
 - One unread person breaks far more than itself: marriages name persons by their place in the file, so 506 of 669 were lost behind person 33583896. Look at `unlucky_persons` after every new export.
 - `validate.py setup fu_play` writes the mod folder anew. Started together with the game, it made the game load half of vanilla and crash (26.12.2026).
 - The world of year 233, the first one with peoples, passes `compare` in full: race off by 0.26%, all 669 marriages.
+- The Russian name of a culture is a stem, and the texts of the game add the ending. 20 or so interface files and a few texts forget it, in vanilla as well ("Шведск"). `tools/endings.py` adds "ая" there, through a text that is empty in English.
 - An institution opens its advances at once when the game starts, also those that the history kept closed. So only the subcontinent of its birthplace starts with Meritocracy (`home_only` in `data/play.yaml`); checked in the game: 99.8% of the advances agree with the export.
 - Do not run `export.py build`, `validate.py setup fu_play` or `validate.py build fu_play` while the game is reading the build.
 
