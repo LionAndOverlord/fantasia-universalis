@@ -1,23 +1,54 @@
 import re
 
 import endings
+import peoples
+import worldfiles
 from paths import GAME_DIR
 
+ENDINGS = "ая|ой|ую|ые|ие|их|ого|ое|ий|им|ими|ому|ом|о"
 
-def test_every_bare_name_of_a_people_gets_its_ending():
+
+def test_no_text_adds_an_ending_to_a_whole_name():
     files = endings.generate()
-    gui = {k: v for k, v in files.items() if k.endswith(".gui")}
-    assert len(gui) > 15
-    for rel, text in gui.items():
-        assert not endings.NAME.search(text), rel
-        plain = text.replace(f"[Localize('{endings.KEY}')]", "")
-        assert plain == endings.read(GAME_DIR / rel), rel             # nothing else has changed
-        assert "Language.GetName[" not in text
-    russian = files["main_menu/localization/russian/fu_endings_l_russian.yml"]
-    assert russian.endswith('"ая"\n')
+    assert len(files) > 90
+    for path in sorted((GAME_DIR / endings.FOLDER).rglob("*.yml")):
+        text = files.get(path.relative_to(GAME_DIR).as_posix()) or endings.read(path)
+        for m in re.finditer(rf"\[([^\[\]]*)\.GetName(?:WithNoTooltip)?(?:\|\w+)?\](?:#!)?(?:{ENDINGS})(?![а-яё])", text):
+            assert endings.kind_of(m[1]) in (None, "family"), f"{path.name}: {m[0]}"
 
 
-def test_texts_of_the_game_agree():
-    text = endings.generate()["main_menu/localization/russian/triggers_l_russian.yml"]
-    assert "[TARGET_CULTURE.GetName|l]ого народа" in text and "[CULTURE.GetName]ая культура НЕ является" in text
-    assert not re.search(r"\[(TARGET_)?CULTURE(_GROUP)?\.GetName\](?![а-я]|ая)", text)
+def test_only_names_change():
+    """Lines, keys and marks of colour stay as they were."""
+    for rel, text in endings.generate().items():
+        old = endings.read(GAME_DIR / rel)
+        keys = [re.findall(r"^ *([\w.]+):", x, re.M) for x in (old, text)]
+        assert keys[0] == keys[1], rel
+        for a, b in zip(old.split("\n"), text.split("\n")):
+            if a != b:
+                assert b.count("[") == b.count("]") and b.count('"') == a.count('"'), b
+                opened = [len(re.findall(r"#(?!!)[A-Za-z]+[ :;]", x)) - x.count("#!") for x in (a, b)]
+                assert opened[0] == opened[1], b
+
+
+def test_examples():
+    c = endings.convert
+    stem = "[Localize(Concatenate('fu_stem_',{}.GetKey)){}]"
+    assert c('"[CULTURE.GetName]ая культура"') == '"[CULTURE.GetName] культура"'
+    assert c("из [target_culture.GetNameWithNoTooltip|l]ой культуры") == f"из {stem.format('target_culture', '|l')}ой культуры"
+    assert c("#L [X.GetCulture.GetName|l]ий#! народ") == \
+        f"#L #TOOLTIP:CULTURE,[X.GetCulture.GetID], #L {stem.format('X.GetCulture', '|l')}#!#!ий#! народ"
+    assert c("говорит на #L [LANGUAGE.GetName|l]ом#! языке хорошо") == "говорит на языке #L «[LANGUAGE.GetName]»#! хорошо"
+    assert c("[LANGUAGE.GetName]ий язык") == "[LANGUAGE.GetName] язык"
+    assert c('"[DIALECT.GetName]ий диалект"') == '"Диалект «[DIALECT.GetName]»"'
+    assert c("из #L [CULTURE_GROUP.GetName|l]их#! групп населения") == "из населения группы #L «[CULTURE_GROUP.GetName]»#!"
+    assert c("[RELIGION.GetAdjective|l]ой") == "[RELIGION.GetAdjective|l]ой"
+
+
+def test_the_names_are_whole_and_every_people_has_its_stem():
+    last = peoples.slots()["orc"]
+    files = worldfiles.race_files({f"orc_{last}": ({"en": "Bold Orc", "ru": "Смелооркск"}, {"en": "Why.", "ru": "Почему."})})
+    text = files["main_menu/localization/russian/fu_races_l_russian.yml"]
+    assert f' fu_orc_{last}: "Смелооркская"' in text and ' fu_orc_group: "Оркская"' in text and ' fu_orc_language: "Оркский"' in text
+    order = re.findall(r"^(fu_\w+) = \{", files["in_game/common/cultures/fu_cultures.txt"], re.M)
+    assert f' fu_stem_{order.index(f"fu_orc_{last}")}: "Смелооркск"' in text
+    assert len(re.findall(r"^ fu_stem_\d+:", text, re.M)) == len(order)

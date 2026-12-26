@@ -3,6 +3,7 @@
 Every function returns {path in the mod: text}. All keys begin with fu_.
 """
 import content
+import endings
 import names
 import naming
 import peoples
@@ -31,7 +32,8 @@ def dialect_names(dialect, lists):
 
 def race_files(called=None, locations=None, views=None):
     """called: {slot of a people, such as orc_2: (name, why it is called so)} after a history (worldnames.cultures); without
-    it a people has the name of its race and a number. views: {slot: {slot: what it thinks of it}} at the end of a history. In Russian the game adds the ending itself: Гномск + ая культура."""
+    it a people has the name of its race and a number. views: {slot: {slot: what it thinks of it}} at the end of a history. In Russian the names are whole words, and the texts
+    of the game get the stems from fu_stem_<number> (endings.py)."""
     races, generators = content.load("races")["races"], content.load("names")["races"]
     stems = {key: r["stem"][0].upper() + r["stem"][1:] for key, r in content.load("naming_words")["races"].items()}
     texts, languages, cultures, groups = {}, [], [], []
@@ -61,10 +63,12 @@ def race_files(called=None, locations=None, views=None):
             given = (called or {}).get(f"{key}_{n}")
             name, why = given or ({lang: f"{race['name'][lang]} {n}" for lang in content.LANGUAGES}, None)
             texts[dialect] = {"en": name["en"] + " dialect", "ru": name["ru"] + "ий говор" if given else f"{stems[key]}ий говор {n}"}
-            texts.update({culture: name, f"{culture}_desc": {
+            texts[culture] = {**name, "ru": name["ru"] + "ая"} if given else name      # whole on the map; the stem is for texts
+            texts[f"{endings.STEM}{len(cultures) - 1}"] = name
+            texts.update({f"{culture}_desc": {
                 lang: f"{race['desc'][lang]} {why[lang]}" if why else race["desc"][lang] for lang in content.LANGUAGES}})
         languages.append(block(f"fu_{key}_language", f"color = {color}", *name_lists(lists), block("dialects", *dialects)))
-        texts.update({f"fu_{key}_language": {**race["name"], "ru": stems[key] + "ий"}, peoples.group(key): {**race["name"], "ru": stems[key]},
+        texts.update({f"fu_{key}_language": {**race["name"], "ru": stems[key] + "ий"}, peoples.group(key): {**race["name"], "ru": stems[key] + "ая"},
                       f"{peoples.group(key)}_desc": race["desc"]})
     return {"in_game/common/languages/fu_languages.txt": join(languages),
             "in_game/common/culture_groups/fu_culture_groups.txt": join(groups),

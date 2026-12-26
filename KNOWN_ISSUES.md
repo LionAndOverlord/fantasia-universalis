@@ -68,3 +68,4 @@ Problems found but not solved, and things not yet checked. When one is solved, m
 - Whether the mammoth hunters work in the test build now that it takes unsold ivory off the market. Before that they stood idle in most runs, because nobody buys ivory in the first decades.
 - The game's console, opened by hand. Launch options were enough.
 - Memory and speed of the "play" build with graphics on 16 GB of memory.
+- Whether every rewritten Russian text finds the stem of its people. `GetKey` exists for a living culture; for a culture definition the list of functions has only `GetName`, and which of the two a trigger text gets is not known. A text that fails would show `ERROR` or the script itself.
