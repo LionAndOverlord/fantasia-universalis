@@ -24,6 +24,16 @@ def test_events_that_never_happened_are_reported(monkeypatch):
     assert facts == "WAR_START 1, WAR_END 0"
 
 
+def test_dormant_faiths_are_those_of_the_world_of_the_run(monkeypatch):
+    worlds = {1: ["a", "b"], 2: ["b", "c"]}
+    monkeypatch.setattr(history.simworld, "load", lambda seed: ({"faiths": [{"id": f, "kind": "heresy"} for f in worlds[seed]]}, []))
+    monkeypatch.setattr(history.accept, "measure", lambda world: history.accept.Facts(year=100, faiths={"c": 5.0}))
+    monkeypatch.setattr(eventlog, "of_run", lambda name: ([Event((2, 1, 1), "HERESY", "A0A")], []))
+    monkeypatch.setattr(history, "ends", lambda name: (None, None))
+    assert history.check_events("x", ["HERESY"], seed=2) == ([], "HERESY 1, 1 of 2 dormant faiths have followers")
+    assert history.check_events("x", ["HERESY"], seed=1)[0] == ["no dormant faith has followers"]
+
+
 def test_collapse_rates_compare_the_halves(monkeypatch):
     class Save:
         date = "5.1.1"

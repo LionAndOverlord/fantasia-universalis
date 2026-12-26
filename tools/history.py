@@ -46,8 +46,8 @@ def people_by_region(world):
     return out
 
 
-def check_events(name, types):
-    """The events happened, and the save shows what they should have changed."""
+def check_events(name, types, seed=1):
+    """The events happened, and the save shows what they should have changed. seed: of the world that the run was made from."""
     events, bad = eventlog.of_run(name)
     errors = [f"unreadable line: {b}" for b in bad[:3]]
     count = Counter(e.type for e in events)
@@ -95,7 +95,7 @@ def check_events(name, types):
     if "GOD_REL" in types:
         errors += check_grudges((first, last), events, facts)
     if "SCHISM" in types or "HERESY" in types:
-        errors += check_reserve(last, facts)
+        errors += check_reserve(last, seed, facts)
     return errors, ", ".join(facts)
 
 
@@ -192,9 +192,8 @@ def check_grudges(ends_of_run, events, facts):
         [f"{len(off)} grudges differ from the log: {[(k, round(now[k]['grudge'], 1), round(wanted.get(k, 0), 1)) for k in off[:4]]}"] if off else [])
 
 
-def check_reserve(world, facts):
+def check_reserve(world, seed, facts):
     """Dormant faiths woke up and have followers; at least half of them sleep on."""
-    seed = 1
     made = simworld.load(seed)[0]
     asleep = [f["id"] for f in made["faiths"] if f["kind"] != "active"]
     people = accept.measure(world).faiths

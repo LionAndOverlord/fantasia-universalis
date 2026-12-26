@@ -487,6 +487,7 @@ def main(argv=None):
     ev = sub.add_parser("events")
     ev.add_argument("types", nargs="+", choices=history.eventlog.TYPES)
     ev.add_argument("--name", default=history.QUICK, help="run in .run/results")
+    ev.add_argument("--seed", type=int, default=1, help="of the world that the run was made from")
     for cmd, run in [("tech", history.TRIAL), ("outcasts", history.QUICK), ("peoples", history.TRIAL)]:
         sub.add_parser(cmd).add_argument("--name", default=run)
     ac = sub.add_parser("accept")
@@ -502,7 +503,7 @@ def main(argv=None):
                        "goods": lambda: check_goods(a.seed, a.name, a.special),
                        "places": lambda: check_places(a.seed, a.name),
                        "errorlog": check_errorlog, "run": lambda: check_run(a.name, a.until),
-                       "events": lambda: with_errors(a.name, history.check_events(a.name, a.types)),
+                       "events": lambda: with_errors(a.name, history.check_events(a.name, a.types, a.seed)),
                        "tech": lambda: history.check_tech(a.name),
                        "outcasts": lambda: history.check_outcasts(a.name),
                        "peoples": lambda: joined(history.check_assimilation(a.name), history.check_views(a.name)),
