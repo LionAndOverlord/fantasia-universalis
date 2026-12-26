@@ -1,6 +1,6 @@
 # Fantasia Universalis: specification
 
-A fantasy mod for Europa Universalis V. Document version: 0.8, 25.12.2026. Corrected after milestone M0; the evidence is in [tests/M0.md](tests/M0.md). Version 0.7 adds the rules that the generator of M1 needed, version 0.8 those of the export (9.4, 10.2); all of them are **[P]**.
+A fantasy mod for Europa Universalis V. Document version: 0.9, 26.12.2026. Corrected after milestone M0; the evidence is in [tests/M0.md](tests/M0.md). Version 0.7 adds the rules that the generator of M1 needed, version 0.8 those of the export (9.4, 10.2); all of them are **[P]**. Version 0.9 follows the author's decisions of 26.12.2026: peoples inside the races, more races.
 Canon source: "Фиксированные точки сеттинга.txt" (hereafter "the draft"). The full lists of races and aspects are kept there.
 This is the working version of the specification. The Russian original, version 0.4, is kept in `SPEC.ru.md` as an archive.
 
@@ -27,14 +27,14 @@ A total conversion on the map of Earth. The gods are real, feed on the emotions 
 | Map | Vanilla Earth, fully populated |
 | Generation | Hybrid: external generator, in-game simulation, export back |
 | Delivery | The player receives finished, hand-picked worlds and does not need the generator |
-| First version | Vertical slice: the whole path from generation to play; few races, lifestyles and crises, but all aspects |
+| First version | Vertical slice: the whole path from generation to play; few lifestyles and crises, but all aspects and nearly all races |
 | Aspects in v1 | All 114 |
 | Gods | Active forces with power, relations and demands |
 | Magic | A god has a finite pool of power; countries spend favour to draw on it |
 | Shared pool | Countries of the same god compete for its power |
-| Race and culture | Separate parameters: race uses the game's culture slot, culture uses the religion slot |
+| Race and culture | Separate parameters: a race is a culture group of the game, a people of that race is a culture, and the way of life belongs to the faith, the religion slot |
 | Undead | One separate race; conversion erases the original race |
-| Races in v1 | 12 classic races and the undead |
+| Races in v1 | 47 living races and the undead; until stage 5.5a of `PLAN.md` is done, 12 classic races and the undead |
 | Necromancers | Not a race but an ideology: undead and living citizens with a shared faith. Playable, present from the start; no new ones appear during a game |
 | Vampires | Outcasts among the sacral states; they have no gods |
 | Crisis in v1 | Pantheon schism |
@@ -44,7 +44,7 @@ A total conversion on the map of Earth. The gods are real, feed on the emotions 
 
 ### 1.2. Not in v1
 
-Intuitive magic of the masses, the necromantic revolution, man-made plague, public apotheosis, playing as a god, races from groups 2–10, demigods, artefacts and anomalous places, a generator for players, a custom map, new 3D models.
+Intuitive magic of the masses, the necromantic revolution, man-made plague, public apotheosis, playing as a god, the most esoteric races, demigods, artefacts, a generator for players, a custom map, new 3D models.
 
 ---
 
@@ -95,7 +95,8 @@ For a population, script sets only culture, religion, type, literacy and size. T
 
 | Mod concept | EU5 object | What it defines |
 |---|---|---|
-| **Race** | `culture` | Biology: population growth, climate, terrain, appearance, language, names |
+| **Race** | `culture_group` | Biology: climate, terrain, appearance, language, bonuses |
+| **People** | `culture` | A part of a race with a name of its own; relations with other peoples |
 | **Faith**: gods and lifestyle together | `religion` | Whom people worship and how they live: craftsmen, horde nomads, traders |
 | Faith family | `religion_group` | Shared pantheon |
 | God | `god` | Aspects, miracles |
@@ -104,11 +105,12 @@ Example: peaceful northern orc craftsmen and southern orc nomads belong to the s
 
 **Consequences**
 
-- Race does not change through assimilation. `culture_locked = yes` does **not** ensure this: it only protects people who have not yet taken the owner's faith. Instead, every faith gets `global_pop_assimilation_speed_modifier = -10` in its `definition_modifier`. With it, races stayed put for 25 years while faith changed freely.
-- After a conquest the AI may change its primary race with the vanilla action `change_primary_culture` (`generic_actions/culture.txt`): 5 of 600 countries did so in 25 years. Other vanilla scripts do the same: the subject types `dominion` and `uc_bey`, `lordship_of_ireland` and a few event effects. All of them must be removed or overridden.
+- **Peoples [D].** A race has several peoples, about 60 in the whole world in year 1. A new one is born only where a country has lost control of its land, and none after 1337. The rules are in stage 5.7b of `PLAN.md`.
+- **Assimilation is on [D]**, between races too: an elf can become an orc in the second generation. Between races it has about 10% of the usual speed and inside one about 180% **[P]**, not measured yet: every faith gets `global_pop_assimilation_speed_modifier = -0.9` in its `definition_modifier`, and a shared culture group gives 1.2 back. The faiths of vampires and necromancers keep -10, because nobody becomes a vampire or an undead by living under them. The numbers are in `data/peoples.yaml`.
+- `culture_locked = yes` does not stop assimilation: it only protects people who have not yet taken the owner's faith.
+- **The main people of a country** is not changed by the game: the vanilla action `change_primary_culture` and all other vanilla scripts that do it are removed (10.3). A change to another people of the same race is still to come **[P]** (PLAN 5.7b).
 - Faith, and the lifestyle with it, can be changed. An orc can adopt the elven lifestyle and remain an orc.
-- To the engine, two orc countries have the same primary culture. In M0 such countries allied more often (66 alliances against 11 in regions of mixed races) and survived longer (176 of 300 against 112), but still fought each other and did not merge through unions.
-- **Changed by the author on 26.12.2026 [D]:** a race becomes a culture group, and each culture in it is a people of that race. Assimilation is switched on, slower between races than inside one. Stage 5.7b of `PLAN.md` has the rules; until it is done, the points above describe the mod. No new peoples appear after 1337 **[D]**.
+- In M0, when a race was one culture, countries of one race allied more often and survived longer. Whether that still holds with several peoples in a race is not measured.
 - In the interface, "culture" is renamed to "race" and "religion" to "faith".
 - The cultural schism from the draft becomes a schism of faith.
 
@@ -306,18 +308,20 @@ The AI uses the same system. It asks for a miracle at favour 60 or above, or, in
 
 ### 6.1. The v1 set
 
+The author decided on 26.12.2026 to add 35 more races **[D]**. They are listed in stage 5.5a of `PLAN.md` with their numbers of countries; the shares below then hold for the old races among themselves **[P]**. No race has a bonus or a penalty to the growth of people **[D]**.
+
 Spawn shares **[P]**: the stranger the race, the fewer of them there are **[D]**.
 
 | Race | Share | Prefers | Special trait |
 |---|---|---|---|
 | Humans | 20% | Any temperate land | Versatile, tolerate other faiths more easily |
 | Orcs | 13% | Steppes, hills | Strong army, high cost of stability |
-| Goblins | 12% | Any land, including poor land | Fast growth, low productivity |
-| Dwarves | 10% | Mountains | Mining, fortresses; slow growth |
+| Goblins | 12% | Any land, including poor land | Low output of raw goods |
+| Dwarves | 10% | Mountains | Mining, fortresses |
 | Halflings | 10% | Plains | Food and trade, weak army |
-| Elves | 9% | Forests | Long-lived rulers, very slow growth |
+| Elves | 9% | Forests | Long-lived rulers, strong traditions |
 | Kobolds | 8% | Mountains, arid lands | Cheap defence, collective labour |
-| Trolls | 5% | Swamps, cold | Recover losses quickly, few in number |
+| Trolls | 5% | Swamps, cold | Devastated land recovers quickly, few in number |
 | Giants and ogres | 4% | Mountains, tundra | Powerful units, enormous food consumption |
 | Werebeasts | 4% | Forests, hills | Strong at raiding, distrusted by neighbours |
 | Fairies | 3% | Forests, islands | Diplomacy and treaties, tiny population |
@@ -327,8 +331,8 @@ The undead are not part of the general draw; see section 7.
 
 ### 6.2. Implementation
 
-- Each race is one culture in its own culture group, with its own language and name lists.
-- A culture has its own `country_modifier`, `location_modifier` and `character_modifier` (`00_cultures.info`). Country bonuses of a race go into `country_modifier`; M0 confirmed that it works. The other two have not been tested yet **[?]**. Script is needed only for what depends on terrain: a location modifier based on the dominant race and terrain, recalculated once a year and on a change of owner **[?]**.
+- Each race is a culture group with one language. Its peoples are cultures of that group, prepared before the game starts, because cultures cannot be made in a running game.
+- The bonuses of a race are the `country_modifier` of its group (`data/races.yaml`). `location_modifier` and `character_modifier` are not used and not tested **[?]**. What depends on the land comes from script, as a location modifier (`data/race_traits.yaml`).
 - Appearance: the closest vanilla human models. This is a v1 limitation; an icon and a flag show the race in place of models **[P]**.
 
 ### 6.3. Vampires as outcasts
@@ -373,7 +377,7 @@ Changed by the author on 26.12.2026; it replaces the single scale of purity. The
 ### 7.4. Place in the world
 
 - The gods demand that their followers fight the necromancers, but sacral countries are more occupied with each other.
-- 5 republics appear at the start of the simulation. At least 2 must survive to the start of the game, with a combined population of no more than 15% of the world **[P]**.
+- 5 republics appear in the history, from year 60 on. At least 2 must survive to the start of the game, with a combined population of no more than 15% of the world **[P]**.
 - No new republics appear during a game in v1 **[D]**.
 
 ---
@@ -447,7 +451,7 @@ seed + data/*.yaml
 | Room for people | A place has 40% of the population capacity of the game **[P]**, in the history only **[D]**. Near it people multiply more slowly, above it not at all; towns, cities and good land have more |
 | Against giants | Only when the ten richest countries hold more than 30% of the tax base of the world **[D]**, chance may break them **[D]**: the larger the country, the higher the chance of civil war and collapse. A fallen country breaks up by areas. The author kept the 30% on 26.12.2026, knowing that this will probably never happen: they held 9% to 17% in the years 1 to 233, and 16.9% in vanilla. At other times countries break only for a reason: lost reach, disasters, wars, unrest |
 | Idle raw goods | A location whose raw goods have a whole level without workers loses one level **[D]**: with a chance of 10% a year, on ownerless land every year **[P]** |
-| Lost reach | A country that has no control over a part of its land loses it **[D]**. Three or more locations of one area with less than 5% control first become a people of their own if at least 30 thousand live there (2% a year), then leave as a separatist country (1% a year; 5% for ten years after a disaster in the country, and during a civil war) **[P]**. Land where another people lives only has to leave. If no name is free for a new people, the land leaves without one. This is the only way a new people is born **[D]**; the rule by distance is still in the code until it is removed (PLAN 5.7b) |
+| Lost reach | A country that has no control over a part of its land loses it **[D]**. Three or more locations of one area with less than 5% control first become a people of their own if at least 30 thousand live there (2% a year), then leave as a separatist country (1% a year; 5% for ten years after a disaster in the country, and during a civil war) **[P]**. Land where another people lives only has to leave. If no name is free for a new people, the land leaves without one. This is the only way a new people is born **[D]** |
 | Unrest far away | A location with less than 5% control has more unrest and separatism **[D]**, so the rebels of the game come sooner |
 | Disasters and reach | A location that a disaster strikes loses 20 points of control at once, and for ten years it can have 30 points less **[P]**; capitals are spared. So a famine or a plague makes a country come apart at its edges **[D]** |
 | Governments | When fewer than 18% or more than 22% of countries are non-monarchies, one country a year changes its government to one that suits its faith **[P]** |
@@ -512,7 +516,7 @@ A world that fails the check is discarded or reworked.
 
 | Measure | Requirement |
 |---|---|
-| Living races out of 12 | At least 10 |
+| Living races | At least 10. Set when there were 12; to be looked at again with the 47 of PLAN 5.5a |
 | Largest country | No more than 12% of the world's population |
 | Number of countries | 300–1800 **[D]**; the script founds no more above that, and vanilla starts with 1566 |
 | Non-monarchies | 15–25% |
@@ -649,10 +653,10 @@ The crisis, texts in two languages, selection of worlds.
 
 | Risk | Consequence | Response |
 |---|---|---|
-| 1336 years of simulation take too long: 4.6 hours in M0, with only Europe being settled and before our own scripts are added | One world per night | Shorten to 500 years; fewer spawn points |
+| A full history takes about 10 hours | One world per night | Runs in parts that go on from the last save (`tools/long_run.py`) |
 | The AI cannot cope with an empty world | Extinction or stagnation | Scripted settlement and initial help |
-| Assimilation is blocked by a modifier, which other bonuses could outweigh | Races assimilate | Check the race counts in each run; a yearly correction by script as a reserve |
-| A shared culture brings countries of one race together | More alliances, slower conquest inside a race | Lower the opinion bonus for a shared culture; peoples within a race, stage 5.7b |
+| Assimilation is on, and its real speed is not measured | A race or many peoples disappear | Check the race counts in each run; change the numbers in `data/peoples.yaml` |
+| A shared people brings countries together | More alliances, slower conquest inside a people | Lower the opinion bonus for a shared culture |
 | 114 aspects: a lot of text in two languages | M1 and M7 drag on | Sphere templates; texts can be added in parts, as the mechanics do not depend on them |
 | A game update breaks the mod | Rework | Pin the game version for the duration of a milestone |
 | The development computer has about 16 GB of memory | The vanilla world with graphics takes about 13.5 GB and can crowd out other programs | Simulate without graphics (`-nographics`): 600 countries take about 4 GB. Check the play build with other programs closed |
