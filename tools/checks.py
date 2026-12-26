@@ -3,6 +3,7 @@
 The limits are written out here again on purpose: a mistake in the generator must not excuse itself.
 """
 import re
+from collections import Counter
 from itertools import combinations
 
 import content
@@ -148,6 +149,9 @@ def check_races():
         for kind, values in s["places"].items():
             if kind != "coast" and known and set(values) - known[{"goods": "raw_material"}.get(kind, kind)]:
                 errors.append(f"{key}: the game has no such {kind}: {values}")
+    for form, looks in content.load("god_forms").items():
+        for aspect, look in looks.items() if form != "others" else []:
+            errors += check_text(f"{form} {aspect}", look) + [f"{form}: no aspect {aspect}"] * (aspect not in content.aspects())
     for key, f in content.load("outcasts")["faiths"].items():
         errors += check_text(f"{key} name", f["name"]) + check_text(f"{key} desc", f["desc"])
 
@@ -155,7 +159,7 @@ def check_races():
     if set(generators["races"]) != set(races):
         errors.append("names.yaml and races.yaml list different races")
     for key, parts in {"gods": generators["gods"], **generators["races"]}.items():
-        kinds = ["male", "female"] if key == "gods" else ["male", "female", "dynasty", "place"]
+        kinds = ["male", "female", "neuter"] if key == "gods" else ["male", "female", "dynasty", "place"]
         for kind in kinds:
             made = names.every(parts, kind)
             if len(made) < 1000:
@@ -195,6 +199,14 @@ def check_gods(world):
             errors.append(f"{g['id']}: audience {g['audience']}")
         if g["esoteric"] != (strange > g["budget"] / 2 + 1e-6):
             errors.append(f"{g['id']}: wrong esoteric mark")
+    looks = content.load("god_forms")
+    if Counter(g["form"] for g in gods if g["form"] != "human") != {"beast": 1, "bodiless": 1}:
+        errors.append(f"forms of the gods: {[g['form'] for g in gods]}")
+    for g in gods:
+        if g["form"] != "human" and g["look"] not in [looks[g["form"]].get(a) for a in g["aspects"]]:
+            errors.append(f"{g['id']}: the look has nothing to do with its aspects")
+        if (g["form"] == "bodiless") != g["name"]["en"].endswith("o") or g["form"] == "bodiless" and g["female"]:
+            errors.append(f"{g['id']}: {g['name']['en']} is not a name for this form")
     if sum(g["esoteric"] for g in gods) > 4:
         errors.append("more than 4 esoteric gods")
     return errors

@@ -8,13 +8,13 @@ Made by `tools/worldgen.py`. A is how wide a range of emotions feeds the god.
 | --- | --- | --- | --- | --- | --- | --- |
 | **Balen** Бален | god | Names; The point of no return; A fleeting crush; Letters that never arrived; Belief in other gods | 2.44 | 2.35 | 0.47 |  |
 | **Orvima** Орвима | goddess | Nature; Knowledge and wisdom | 1.98 | 1.80 | 0.90 |  |
-| **Vornan** Ворнан | god | Time; Contradictions; The memory of objects; Useful emptiness | 3.04 | 2.80 | 0.70 |  |
+| **Vorno** Ворно | bodiless | Time; Contradictions; The memory of objects; Useful emptiness | 3.04 | 2.80 | 0.70 | a ticking in a house without clocks |
 | **Galia** Галия | goddess | Secrets; Relief after giving up a dream | 1.24 | 1.05 | 0.53 |  |
 | **Ostar** Остар | god | Borders, thresholds and doors; A grudge whose cause everyone has forgotten; Gossip; Bad ideas that worked; Coincidences; An echo without a source; Causes that arose after their effects | 2.70 | 2.50 | 0.36 |  |
 | **Galena** Галена | goddess | The point of no return; Anger; Petty revenge; A grudge whose cause everyone has forgotten | 2.15 | 1.95 | 0.49 |  |
 | **Balolim** Балолим | god | Shame; Hope; A grudge whose cause everyone has forgotten; "Five more minutes"; Debt; Gossip; Coincidences | 2.99 | 2.95 | 0.42 |  |
 | **Narela** Нарела | goddess | Fertility and harvest; Revenge; Useful emptiness | 2.40 | 2.20 | 0.73 |  |
-| **Telion** Телион | god | Craft and smithing; Memory; Endings; Exceptions to the rules | 3.01 | 2.80 | 0.70 |  |
+| **Telion** Телион | beast | Craft and smithing; Memory; Endings; Exceptions to the rules | 3.01 | 2.80 | 0.70 | a tortoise with a tally on its shell |
 | **Zarim** Зарим | god | Fertility and harvest; Riddles | 1.87 | 1.60 | 0.80 |  |
 | **Orvuna** Орвуна | goddess | Death; Time; Dreams | 3.09 | 2.80 | 0.93 |  |
 | **Velkudika** Велькудика | goddess | Useful emptiness; Hope; Uninvited guests; Bad ideas that worked; Maps of places that do not exist yet; Shadows cast by nothing; The last one who remembers; Causes that arose after their effects | 2.82 | 2.75 | 0.34 |  |
@@ -43,15 +43,15 @@ Likeliest schism: Orvima against Telion (+51 and +44).
 | **Granary of Orvima** Житница Орвимы | Farmers | Furrow of Orvima; Furrow of Telion | Equal Share of Orvima |
 | **Loom of Orvima** Станок Орвимы | Artisans | Workshop of Orvima; Chisel of Telion | Question of Orvima |
 
-### Vornan with Galena
+### Vorno with Galena
 
-Likeliest schism: Vornan against Galena (+47 and +44).
+Likeliest schism: Vorno against Galena (+47 and +44).
 
 | Faith | Lifestyle | Dormant successors | Dormant heresy |
 | --- | --- | --- | --- |
-| **Caravan of Vornan** Караван Ворнана | Traders | Scales of Vornan; Lantern of Galena | Silent Prayer of Vornan |
-| **Campfire of Vornan** Костёр Ворнана | Horde nomads | Herd of Vornan; Whip of Galena | Question of Vornan |
-| **Orchard of Vornan** Сад Ворнана | Farmers | Sheaf of Vornan; Sheaf of Galena | Unlit Shore of Vornan |
+| **Caravan of Vorno** Караван Ворно | Traders | Scales of Vorno; Lantern of Galena | Silent Prayer of Vorno |
+| **Campfire of Vorno** Костёр Ворно | Horde nomads | Herd of Vorno; Whip of Galena | Question of Vorno |
+| **Orchard of Vorno** Сад Ворно | Farmers | Sheaf of Vorno; Sheaf of Galena | Unlit Shore of Vorno |
 
 ### Galia
 
@@ -115,7 +115,7 @@ Likeliest schism: Orvuna against Velkudika (+10 and +16).
 
 | Faith | Countries | Europe | Asia | Africa | America | Oceania |
 | --- | --- | --- | --- | --- | --- | --- |
-| **Caravan of Vornan** | 35 |  | 5 |  | 30 |  |
+| **Caravan of Vorno** | 35 |  | 5 |  | 30 |  |
 | **Vigil of Orvuna** | 34 | 13 |  | 21 |  |  |
 | **Granary of Orvima** | 34 | 1 | 33 |  |  |  |
 | **Forge of Zarim** | 34 |  | 34 |  |  |  |
@@ -128,7 +128,7 @@ Likeliest schism: Orvuna against Velkudika (+10 and +16).
 | **Sheaf of Zarim** | 29 | 28 |  | 1 |  |  |
 | **Loom of Orvima** | 28 | 4 | 24 |  |  |  |
 | **Caravan of Ostar** | 26 | 26 |  |  |  |  |
-| **Campfire of Vornan** | 24 | 10 | 14 |  |  |  |
+| **Campfire of Vorno** | 24 | 10 | 14 |  |  |  |
 | **Hoof of Azhira** | 19 | 13 | 5 | 1 |  |  |
 | **Granary of Azhira** | 19 |  | 9 | 10 |  |  |
 | **Scales of Azhira** | 19 |  |  |  | 19 |  |
@@ -136,7 +136,7 @@ Likeliest schism: Orvuna against Velkudika (+10 and +16).
 | **Coin of Galia** | 16 | 15 |  | 1 |  |  |
 | **Hoof of Orvuna** | 16 |  | 16 |  |  |  |
 | **Coin of Orvima** | 16 |  | 16 |  |  |  |
-| **Orchard of Vornan** | 15 | 15 |  |  |  |  |
+| **Orchard of Vorno** | 15 | 15 |  |  |  |  |
 | **Bell of Galia** | 15 | 3 |  | 12 |  |  |
 | **Blood Covenant** | 12 |  | 5 |  | 7 |  |
 
@@ -149,18 +149,18 @@ Likeliest schism: Orvuna against Velkudika (+10 and +16).
 
 ## Ties
 
-- Vornan betrayed Balen (-40)
+- Vorno betrayed Balen (-40)
 - Balen and Galena share The point of no return as allies (+40)
 - Balen is a parent of Balolim (+26)
 - Orvima betrayed Balolim (-37)
 - Orvima is a parent of Telion (+40)
 - Orvima and Orvuna used to be married (-33)
-- Vornan is a parent of Galena (+31)
-- Vornan and Narela are rivals over Useful emptiness (-40)
-- Vornan and Orvuna are rivals over Time (-40)
-- Vornan and Velkudika are rivals over Useful emptiness (-40)
-- Vornan and Namilia are married (+40)
-- Vornan and Namilia are rivals over Useful emptiness (-40)
+- Vorno is a parent of Galena (+31)
+- Vorno and Narela are rivals over Useful emptiness (-40)
+- Vorno and Orvuna are rivals over Time (-40)
+- Vorno and Velkudika are rivals over Useful emptiness (-40)
+- Vorno and Namilia are married (+40)
+- Vorno and Namilia are rivals over Useful emptiness (-40)
 - Ostar and Galena are rivals over A grudge whose cause everyone has forgotten (-40)
 - Ostar and Balolim are rivals over A grudge whose cause everyone has forgotten; Gossip; Coincidences (-40)
 - Ostar betrayed Orvuna (-29)
@@ -182,11 +182,11 @@ Likeliest schism: Orvuna against Velkudika (+10 and +16).
 
 How the god in the row feels about the god in the column, from -100 to 100.
 
-|  | Balen | Orvima | Vornan | Galia | Ostar | Galena | Balolim | Narela | Telion | Zarim | Orvuna | Velkudika | Namilia | Azhira |
+|  | Balen | Orvima | Vorno | Galia | Ostar | Galena | Balolim | Narela | Telion | Zarim | Orvuna | Velkudika | Namilia | Azhira |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | **Balen** |  | 10 | -28 | -6 | 9 | 33 | 36 | -5 | 11 | 25 | 7 | 5 | -9 | 1 |
 | **Orvima** | 5 |  | 9 | -53 | 6 | 10 | -5 | -4 | 51 | 37 | -18 | 15 | 2 | -13 |
-| **Vornan** | 15 | 3 |  | 17 | 18 | 47 | 22 | -54 | -4 | -6 | -60 | -20 | 18 | 10 |
+| **Vorno** | 15 | 3 |  | 17 | 18 | 47 | 22 | -54 | -4 | -6 | -60 | -20 | 18 | 10 |
 | **Galia** | -23 | -50 | -2 |  | -1 | 24 | -8 | 14 | -6 | 17 | 22 | -10 | -2 | 16 |
 | **Ostar** | 0 | 14 | -2 | -15 |  | -5 | -9 | 5 | 16 | -15 | 13 | -28 | 16 | -38 |
 | **Galena** | 28 | 17 | 44 | 20 | -21 |  | 53 | -5 | 16 | 31 | 11 | 18 | -1 | -11 |

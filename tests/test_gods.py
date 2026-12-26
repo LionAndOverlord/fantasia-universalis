@@ -35,6 +35,21 @@ def test_gods_differ(worlds):
     assert {g["female"] for g in gods} == {True, False}
 
 
+def test_forms_change_nothing_else(worlds, monkeypatch):
+    """The history of a world survives a change of the forms: only the look and one name differ."""
+    monkeypatch.setattr(worldgen, "give_forms", lambda seed, gods: gods)
+    for w in worlds[:10]:
+        for old, new in zip(worldgen.make_gods(w["seed"]), w["gods"]):
+            assert all(old[k] == new[k] for k in ("id", "aspects", "budget", "esoteric"))
+            assert new["form"] == "bodiless" or (old["name"], old["female"]) == (new["name"], new["female"])
+
+
+def test_forms_are_varied(worlds):
+    looks = [g["look"]["en"] for w in worlds for g in w["gods"] if "look" in g]
+    assert len(set(looks)) > 35
+    assert max(looks.count(x) for x in looks) <= 15             # of 100 worlds
+
+
 @pytest.mark.parametrize("profile", worldgen.PROFILES)
 def test_no_affordable_aspect_is_left(profile):
     for i in range(50):
@@ -57,3 +72,5 @@ def test_mistakes_are_caught(worlds):
     assert broken(lambda gods: gods[0].update(aspects=list(content.aspects())[:5]))
     assert broken(lambda gods: gods[0].update(esoteric=not gods[0]["esoteric"]))
     assert broken(lambda gods: gods[0].update(name=gods[1]["name"]))
+    assert broken(lambda gods: next(g for g in gods if g["form"] == "beast").update(form="human"))
+    assert broken(lambda gods: next(g for g in gods if g["form"] == "bodiless").update(female=True))

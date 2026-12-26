@@ -18,7 +18,7 @@ SIDE_ENDINGS = {"m": ("ый", "ий", "ой"), "f": ("ая", "яя"), "n": ("о�
 def god_names():
     """Every possible name of a god, in both languages."""
     parts = content.load("names")["gods"]
-    return [{"en": n, "ru": names.cyrillic(n)} for n in sorted(names.every(parts, "male") | names.every(parts, "female"))]
+    return [{"en": n, "ru": names.cyrillic(n)} for n in sorted(names.every(parts, "male") | names.every(parts, "female") | names.every(parts, "neuter"))]
 
 
 def after_god(god, data):

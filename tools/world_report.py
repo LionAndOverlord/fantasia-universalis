@@ -10,6 +10,8 @@ TIE_TEXT = {"spouses": "{0} and {1} are married", "siblings": "{0} and {1} are s
             "former spouses": "{0} and {1} used to be married", "betrayal": "{0} betrayed {1}",
             "allies in aspect": "{0} and {1} share {2} as allies", "rivals in aspect": "{0} and {1} are rivals over {2}"}
 
+KINDS = {"beast": "beast", "bodiless": "bodiless"}         # a god like a person is a god or a goddess
+
 
 def table(head, rows):
     lines = [head, ["---"] * len(head), *rows]
@@ -27,9 +29,9 @@ def report(world, countries):
     out = [f"# World {world['seed']}", "", "Made by `tools/worldgen.py`. A is how wide a range of emotions feeds the god.",
            "", "## Gods", ""]
     out += table(["God", "", "Aspects", "Budget", "Spent", "A", "Note"], [
-        [f"**{g['name']['en']}** {g['name']['ru']}", "goddess" if g["female"] else "god",
+        [f"**{g['name']['en']}** {g['name']['ru']}", KINDS.get(g["form"]) or ("goddess" if g["female"] else "god"),
          "; ".join(aspects[a]["name"]["en"] for a in g["aspects"]), f"{g['budget']:.2f}", f"{g['spent']:.2f}",
-         f"{g['audience']:.2f}", "esoteric" if g["esoteric"] else ""] for g in gods.values()])
+         f"{g['audience']:.2f}", ", ".join(["esoteric"] * g["esoteric"] + ([g["look"]["en"]] if "look" in g else []))] for g in gods.values()])
 
     out += ["## Pantheons and faiths", ""]
     for p in world["pantheons"]:

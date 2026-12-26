@@ -161,7 +161,8 @@ def faith_files(world, awake=(), called=None):
             f"fu_{g['id']}", f"icon = god_folk_{ICONS[main_sphere(g)]}", "is_female = yes" if g["female"] else "",
             *(f"religion = {{ religion = fu_{f['id']} name_key = fu_{g['id']} }}" for f in faiths if g["id"] in f["gods"])))
         texts[f"fu_{g['id']}"] = g["name"]
-        texts[f"fu_{g['id']}_desc"] = {lang: ". ".join(aspects[a]["name"][lang].strip("«»\"") for a in g["aspects"]) + "."
+        look = {lang: f"{word}: {g['look'][lang]}. " if "look" in g else "" for lang, word in [("en", "Seen as"), ("ru", "Облик")]}
+        texts[f"fu_{g['id']}_desc"] = {lang: look[lang] + ". ".join(aspects[a]["name"][lang].strip("«»\"") for a in g["aspects"]) + "."
                                        for lang in content.LANGUAGES}
     return {"in_game/common/religions/fu_religions.txt": join(religions),
             "in_game/common/religion_groups/fu_religion_groups.txt": join(groups),

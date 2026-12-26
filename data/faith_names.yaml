@@ -373,6 +373,7 @@ gods:
   - {after: {en: ia, ru: ия}, noun: {en: ianity, ru: ианизм}, adjective: {en: ianite, ru: ийск}, gender: m}    # Selmia, Selmianity
   - {after: {en: a, ru: а}, noun: {en: aism, ru: аизм}, adjective: {en: aite, ru: аитск}, gender: m}           # Azhira, Azhiraism
   - {after: {en: n, ru: н}, noun: {en: nism, ru: низм}, adjective: {en: nist, ru: нск}, gender: m}             # Velkan, Velkanism
+  - {after: {en: o, ru: о}, noun: {en: oism, ru: оизм}, adjective: {en: oist, ru: оистск}, gender: m}         # Velkudo, Velkudoism
   - {after: {en: "", ru: ""}, noun: {en: ianism, ru: ианство}, adjective: {en: ian, ru: ианск}, gender: n}     # Ostar, Ostarianism
 
 # Words for the sides of a schism, before the noun of the god. ru: the forms for m, f, n, pl.

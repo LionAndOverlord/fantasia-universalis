@@ -98,6 +98,30 @@ def make_gods(seed):
         taken.add(name["en"])
         gods.append({"id": f"god_{len(gods) + 1:02}", "name": name, "female": female, "budget": budget,
                      **facts, "profile": profile, "aspects": aspects})
+    return give_forms(seed, gods)
+
+
+def give_forms(seed, gods):
+    """Most gods look like people. One of each other form in data/god_forms.yaml is chosen by its aspects.
+
+    It draws from a list of random numbers of its own, so nothing else in a world depends on it."""
+    rng, data, parts = Rng(seed, "god forms"), content.load("god_forms"), content.load("names")["gods"]
+    for g in gods:
+        g["form"] = "human"
+    forms = [f for f in data if f != "others"]
+    for form in forms[:data["others"]]:
+        fits = {(g["id"], a): content.aspects()[a]["price"] / g["spent"]
+                for g in gods if g["form"] == "human" for a in g["aspects"] if a in data[form]}
+        if not fits:
+            continue
+        chosen, aspect = rng.weighted(fits)
+        god = next(g for g in gods if g["id"] == chosen)
+        god |= {"form": form, "look": data[form][aspect]}
+        if form == "bodiless":
+            old = max((e for e in parts["female" if god["female"] else "male"] if god["name"]["en"].endswith(e)), key=len)
+            taken = {g["name"]["en"] for g in gods}
+            new = [n for e in parts["neuter"] if (n := god["name"]["en"].removesuffix(old) + e) not in taken]
+            god |= {"name": {"en": new[0], "ru": names.cyrillic(new[0])}, "female": False}
     return gods
 
 

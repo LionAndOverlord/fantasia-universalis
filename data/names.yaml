@@ -2,13 +2,15 @@
 # Only the English spelling is written here; the Russian one is transliterated by tools/names.py.
 # "on" is in quotes because YAML reads it as "true" otherwise.
 # A start and a middle end in a consonant, a middle and an ending begin with a vowel.
-# Male gods' names end in a consonant and female ones in -a, so that Russian cases stay simple.
+# Male gods' names end in a consonant and female ones in -a, so that Russian cases stay simple. Those of bodiless gods
+# (data/god_forms.yaml) end in -o and are never declined.
 
 gods:
   start: [Akh, Alz, Azh, Bal, Belm, Davr, Eld, Er, Gal, Ish, Kar, Kelm, Lum, Mar, Meld, Nam, Nar, Orv, Ost, Rakh, Sar, Selm, Shar, Temr, Tel, Ulm, Umbr, Vorn, Velk, Yar, Zar, Zelv]
   middle: [ad, al, am, an, ar, av, el, en, er, il, im, ir, od, ol, "on", or, ud, ul, un, ur]
   male: [ad, an, ar, el, en, esh, il, im, ion, ir, "on", or, oth, um, ur, ush]
   female: [ana, ara, ela, ena, esha, ia, ika, ila, ima, ira, ona, ora, una, ura]
+  neuter: [o, eno, uno]
 
 races:
   human:
