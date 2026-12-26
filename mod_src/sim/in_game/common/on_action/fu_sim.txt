@@ -26,6 +26,7 @@ on_subject_created = { on_actions = { fu_on_subject } }
 fu_on_start = {
 	effect = {
 		fu_prepare_world = yes
+		fu_prepare_grudges = yes
 		fu_prepare_peoples = yes
 		set_global_variable = { name = fu_lives value = 0 }
 		every_country = {
@@ -62,6 +63,11 @@ fu_yearly_world = {
 		fu_found_markets = yes
 		fu_idle_works = yes
 		fu_shrink_towns = yes
+		if = {									# at the start, and in saves from before this rule
+			limit = { NOT = { has_global_variable = fu_grudges } }
+			fu_prepare_grudges = yes
+		}
+		else = { fu_forget = yes }
 		fu_quarrels = yes
 		fu_limit_pools = yes
 		fu_schisms = yes
@@ -126,7 +132,7 @@ fu_on_civil_war_annex = { effect = { fu_end_country = { how = civil_war } } }
 fu_on_colonize_annex = { effect = { fu_end_country = { how = colonize } } }
 fu_on_annex = { effect = { fu_end_country = { how = annexed } } }
 
-fu_on_great_battle = { effect = { fu_note_battle = yes } }
+fu_on_great_battle = { effect = { fu_note_battle = yes fu_blame_gods = yes } }
 fu_on_siege = { effect = { fu_note_siege = yes } }
 fu_on_rank = { effect = { fu_note_rank = yes } }
 fu_on_taken = { effect = { fu_note_taken = yes } }

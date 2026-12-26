@@ -90,6 +90,8 @@ def check_events(name, types):
         a, b = pools(first), pools(last)
         errors += [] if any(b) and a != b else ["the pools of the gods do not change"]
         facts.append(f"power of the gods {min(b, default=0):.0f} to {max(b, default=0):.0f}")
+    if "GOD_REL" in types:
+        errors += check_grudges(name, facts)
     if "SCHISM" in types or "HERESY" in types:
         errors += check_reserve(last, facts)
     return errors, ", ".join(facts)
@@ -138,6 +140,55 @@ def pools(world):
     text = world.save.raw("variables") if "variables" in world.save.sections else ""
     m = re.search(r"\bfu_power\b(.*?)(?=\bflag=|\bname=|\Z)", text, re.S)
     return [int(x) / 100000 for x in re.findall(r"type=value\s+identity=(-?\d+)", m[1])] if m else []
+
+
+def minds(world):
+    """{(god, other): {"opinion", "nature", "strife", "grudge"}}, what each god thinks of each other. Older saves have only the opinion."""
+    import export
+    out = defaultdict(dict)
+    for m in world.save["variables"].get("map_data", []):
+        found = re.fullmatch(r"fu_(opinion|nature|strife|grudge)_(\d+)", str(m["name"]))
+        for x in m["list"] if found else []:
+            out[f"god_{found[2]}", export.bare(x["key"]["object"])][found[1]] = export.fixed(x["value"].get("identity", 0))
+    return dict(out)
+
+
+def grown(grudge, dead, rates):
+    """A grudge after a battle."""
+    limit = rates["grudge_limit"]
+    return min(limit, grudge + dead / 1000 * rates["grudge_per_thousand"] * (1 - grudge / limit))
+
+
+def recounted(start, events, first, last, rates):
+    """Grudges at the date `last` from those at the date `first` and the GRUDGE lines between; each January they fade."""
+    now, year = dict(start), first[0]
+    for e in sorted((e for e in events if first <= e.date < last), key=lambda e: e.date):
+        while year < e.year:
+            now, year = {k: v * rates["grudge_kept"] for k, v in now.items()}, year + 1
+        now[e.who, e.whom] = grown(now.get((e.who, e.whom), 0), float(e.details), rates)
+    return {k: v * rates["grudge_kept"] ** (last[0] - year) for k, v in now.items()}
+
+
+def check_grudges(name, facts):
+    """What the gods hold against each other is what the battles of the log give, and the opinion is the sum of its parts."""
+    events, rates = [e for e in eventlog.of_run(name)[0] if e.type == "GRUDGE"], simscript.rates()
+    worlds = [(w, minds(w)) for w in ends(name)]
+    (a, _), (b, now) = worlds
+    if not all("grudge" in v for v in now.values()):
+        return ["the last save has no grudges"]
+    sums = [k for k, v in now.items() if abs(max(-100, min(100, v["nature"] + v["strife"] - v["grudge"])) - v["opinion"]) > 0.01]
+    dates = [tuple(int(n) for n in str(w.date).split(".")) for w in (a, b)]
+    began = {k: v.get("grudge", 0) for k, v in worlds[0][1].items()}
+    wanted = recounted(began, events, *dates, rates)
+    # A save is made before or after the pulse of its January, so one year of forgetting more or less is right as well.
+    off = [k for k, v in now.items() if abs(v["grudge"] - wanted.get(k, 0)) > 1 + 0.05 * wanted.get(k, 0)]
+    seen = [v["opinion"] for v in now.values()]
+    worst = sorted(now, key=lambda k: -now[k]["grudge"])[:3]
+    facts.append(f"{len(events)} battles gave a grudge; relations of {len(seen)}: mean {sum(seen) / len(seen):.0f}, "
+                 f"{sum(x <= -40 for x in seen)} at -40 or lower, {sum(x <= -99 for x in seen)} at -100; greatest grudges "
+                 + ", ".join(f"{x} at {y} {now[x, y]['grudge']:.0f}" for x, y in worst))
+    return ([f"{len(sums)} opinions are not the sum of their parts: {sums[:3]}"] if sums else []) + (
+        [f"{len(off)} grudges differ from the log: {[(k, round(now[k]['grudge'], 1), round(wanted.get(k, 0), 1)) for k in off[:4]]}"] if off else [])
 
 
 def check_reserve(world, facts):

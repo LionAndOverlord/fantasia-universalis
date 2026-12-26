@@ -150,12 +150,42 @@ def world_effects(world):
             f"set_variable = {{ name = fu_{name} value = religion:fu_{child[f['id'], end]} }}"
             for name, end in [("successor_a", "a"), ("successor_b", "b"), ("heresy", "h")])))
 
-    opinion = [block("if", f"limit = {{ scope:fu_first = {key[g]} }}", block(
-        "set_local_variable", "name = fu_new", block(
-            "value", f'value = "global_variable_map(fu_opinion_{n}|scope:fu_second)"', "add = $amount$", "min = -100", "max = 100")),
-        f"remove_from_global_variable_map = {{ name = fu_opinion_{n} key = scope:fu_second }}",
-        f"add_to_global_variable_map = {{ name = fu_opinion_{n} key = scope:fu_second value = local_var:fu_new }}")
-        for g, n in number.items()]
+    # The name of a map cannot be an argument, so what a god thinks is written out for each god.
+    def of(name, n):
+        return f'"global_variable_map(fu_{name}_{n}|scope:fu_second)"'
+
+    def put(name, n, *value):
+        return "\n".join([block("set_local_variable", "name = fu_new", block("value", *value)),
+                          f"remove_from_global_variable_map = {{ name = fu_{name}_{n} key = scope:fu_second }}",
+                          f"add_to_global_variable_map = {{ name = fu_{name}_{n} key = scope:fu_second value = local_var:fu_new }}"])
+
+    def weigh(n):
+        return put("opinion", n, f"value = {of('nature', n)}", f"add = {of('strife', n)}", f"subtract = {of('grudge', n)}",
+                   "min = -100", "max = 100")
+
+    def strife(n, *change):                     # never more than nature leaves room for, or it would be forgotten too late
+        return put("strife", n, f"value = {of('strife', n)}", *change, f"min = {{ value = -100 subtract = {of('nature', n)} }}",
+                   f"max = {{ value = 100 subtract = {of('nature', n)} }}")
+
+    def by_god(*body):
+        return [block("if", f"limit = {{ scope:fu_first = {key[g]} }}", *(part(n) for part in body)) for g, n in number.items()]
+
+    opinion = by_god(lambda n: strife(n, "add = $amount$"), weigh)
+    grudge = by_god(lambda n: put(
+        "grudge", n, "value = 1", f"subtract = {{ value = {of('grudge', n)} divide = fu_grudge_limit }}",
+        "multiply = local_var:fu_dead", "multiply = fu_grudge_per_thousand", f"add = {of('grudge', n)}", "max = fu_grudge_limit"), weigh)
+    forget = [block("every_in_global_list", "variable = fu_gods", f"limit = {{ NOT = {{ this = {key[g]} }} }}",
+                    "save_scope_as = fu_second", put("grudge", n, f"value = {of('grudge', n)}", "multiply = fu_grudge_kept"),
+                    strife(n, "multiply = fu_quarrel_kept"), weigh(n)) for g, n in number.items()]
+    first = ["set_global_variable = { name = fu_grudges value = yes }"]
+    for g, n in number.items():
+        first += [entry(f"fu_nature_{n}", other, value) for other, value in world["relations"][g].items()]
+        first += [block("every_in_global_list", "variable = fu_gods", f"limit = {{ NOT = {{ this = {key[g]} }} }}",
+                        "save_scope_as = fu_second",
+                        f"add_to_global_variable_map = {{ name = fu_grudge_{n} key = scope:fu_second value = 0 }}",
+                        block("set_local_variable", "name = fu_new",
+                              f"value = {{ value = {of('opinion', n)} subtract = {of('nature', n)} }}"),
+                        f"add_to_global_variable_map = {{ name = fu_strife_{n} key = scope:fu_second value = local_var:fu_new }}")]
 
     miracle = [block("if", f"limit = {{ scope:fu_god = {key[g['id']]} }}",
                      f"add_country_modifier = {{ modifier = fu_miracle_{main_sphere(g)} years = 10 mode = replace size = $size$ }}",
@@ -187,6 +217,7 @@ def world_effects(world):
                    f'debug_log = "FU|[GetDateString]|RACE_EXTINCT|{r}|||"')
              for r, d in content.load("races")["races"].items() if d["share"]]
     return join([block("fu_prepare_world", *start), block("fu_change_opinion", *opinion),
+                 block("fu_add_grudge", *grudge), block("fu_forget", *forget), block("fu_prepare_grudges", *first),
                  block("fu_grant_miracle", *miracle), block("fu_find_torn_faiths", *torn),
                  block("fu_calm_rivals", *calm), block("fu_count_races", *races)])
 

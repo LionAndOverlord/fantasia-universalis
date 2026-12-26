@@ -1,5 +1,6 @@
 # Simplified gods (SPEC 5), schisms and heresies (SPEC 8), necromancers (SPEC 7).
 # Global maps with a god as the key: fu_power, fu_income, fu_audience (A in per cent), fu_opinion_<n> (what god n thinks).
+# fu_opinion_<n> = fu_nature_<n> (year 1) + fu_strife_<n> (quarrels and peace) - fu_grudge_<n> (the dead), from -100 to 100.
 # fu_ids (its id, for the log). Variables of a faith: fu_id (the same), fu_successor_a, fu_successor_b, fu_heresy. Variable of a country: fu_patron.
 
 # For the god in scope:fu_god. The name of a map cannot be an argument: "$map$|" is not read correctly.
@@ -113,9 +114,43 @@ fu_ask_for_miracle = {
 	}
 }
 
-# --- gods among themselves: fu_change_opinion (fu_world.txt) changes what scope:fu_first thinks of scope:fu_second ---
+# --- gods among themselves: what scope:fu_first thinks of scope:fu_second ---
+# From tools/simscript.py: fu_change_opinion (a quarrel or peace), fu_add_grudge, fu_forget (once a year), fu_prepare_grudges.
 
-# Followers of two gods go to war: the attacked god minds more.
+# After a great battle the god of the dead blames the god of the other side. root = who won, scope:actor = the unit that
+# won, scope:target = the one that lost.
+fu_blame_gods = {
+	if = {
+		limit = {
+			exists = scope:actor.owner
+			exists = scope:target.owner
+			has_global_variable = fu_grudges
+			scope:actor.owner = { has_variable = fu_patron }
+			scope:target.owner = { has_variable = fu_patron }
+			NOT = { scope:actor.owner.var:fu_patron = scope:target.owner.var:fu_patron }
+		}
+		scope:target.owner.var:fu_patron = { save_scope_as = fu_first }
+		scope:actor.owner.var:fu_patron = { save_scope_as = fu_second }
+		fu_blame = { dead = scope:killed_land_units }
+		scope:actor.owner.var:fu_patron = { save_scope_as = fu_first }
+		scope:target.owner.var:fu_patron = { save_scope_as = fu_second }
+		fu_blame = { dead = scope:lost_land_units }
+	}
+}
+
+fu_blame = {
+	if = {
+		limit = { $dead$ > 0 }
+		set_local_variable = { name = fu_dead value = { value = $dead$ divide = 1000 } }
+		fu_add_grudge = yes
+		set_global_variable = { name = fu_grudge_who value = "global_variable_map(fu_ids|scope:fu_first)" }
+		set_global_variable = { name = fu_grudge_whom value = "global_variable_map(fu_ids|scope:fu_second)" }
+		set_global_variable = { name = fu_grudge_dead value = $dead$ }
+		debug_log = "FU|[GetDateString]|GRUDGE|[GetGlobalVariable('fu_grudge_who').GetFlagName]|[GetGlobalVariable('fu_grudge_whom').GetFlagName]||[GetGlobalVariable('fu_grudge_dead').GetValue]"
+	}
+}
+
+# Followers of two gods go to war.
 fu_gods_of_war = {
 	if = {
 		limit = {
@@ -125,10 +160,6 @@ fu_gods_of_war = {
 		}
 		scope:actor.var:fu_patron = { save_scope_as = fu_first }
 		scope:recipient.var:fu_patron = { save_scope_as = fu_second }
-		fu_change_opinion = { amount = fu_war_anger }
-		scope:actor.var:fu_patron = { save_scope_as = fu_second }
-		scope:recipient.var:fu_patron = { save_scope_as = fu_first }
-		fu_change_opinion = { amount = fu_war_anger_attacked }
 		# One war of the year is remembered for fu_quarrels, each with an equal chance to replace the one before.
 		change_global_variable = { name = fu_holy_wars add = 1 }
 		random = {

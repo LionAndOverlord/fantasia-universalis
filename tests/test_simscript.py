@@ -5,7 +5,9 @@ import pytest
 
 import accept
 import content
+import eventlog
 import goods
+import history
 import peoples
 import races
 import simscript
@@ -260,8 +262,21 @@ def test_every_new_country_says_its_people_and_faith():
     assert len(calls) == 7 and all("why = " in c and "people = " in c and "faith = " in c for c in calls), calls
 
 
-def test_a_single_war_hardly_moves_the_gods():
-    """There are thousands of wars between the believers of two gods in a history."""
-    rates = simscript.rates()
-    assert -0.5 <= rates["war_anger_attacked"] < rates["war_anger"] < 0
-    assert set(re.findall(r"amount = (fu_war_\w+)", effect("fu_gods_of_war"))) == {"fu_war_anger", "fu_war_anger_attacked"}
+def test_gods_remember_the_dead_and_forget_them():
+    """The numbers of 5.7e that the author agreed to: 30 thousand dead give -62, after ten years -44, after fifty -11."""
+    rates, pair = simscript.rates(), ("god_01", "god_02")
+    battles = [eventlog.Event((100, 1, 1 + k % 28), "GRUDGE", *pair, details="1000") for k in range(30)]
+    after = [history.recounted({}, battles, (100, 1, 1), (year, 1, 1), rates)[pair] for year in (101, 110, 150)]
+    assert after == pytest.approx([62 * 0.966, 44, 11], abs=1.5)
+    assert history.grown(80, 50000, rates) == 80
+    assert rates["quarrel_kept"] ** 100 == pytest.approx(0.5, abs=0.01)
+
+
+def test_what_a_god_thinks_is_the_sum_of_its_parts(made):
+    world = simworld.load(1)[0]
+    text = made["in_game/common/scripted_effects/fu_world.txt"]
+    for name in ("fu_change_opinion", "fu_add_grudge", "fu_forget", "fu_prepare_grudges"):
+        assert len(re.findall(rf"^{name} = \{{", text, re.M)) == 1, name
+    assert len(re.findall(r"name = fu_nature_\d+ key", text)) == len(world["gods"]) * (len(world["gods"]) - 1)
+    assert "fu_change_opinion" not in effect("fu_gods_of_war")          # the fact of a war changes nothing, its dead do
+    assert "fu_blame_gods = yes" in (SIM / "in_game/common/on_action/fu_sim.txt").read_text(encoding="utf-8")
