@@ -287,7 +287,7 @@ Decided by the author on 25.12.2026: the history runs from year 1 to 1337, and c
     - The log has to be ready before the full run: what it does not record is lost. A `DISASTER` line has only the place, and the chronicle gives it to the country that owns the place at the end. The country of that time has to be in the line too, and good years, crafts and trade need lines of their own **[P]**.
     - Done and checked in the game: ten kinds of good and bad years in `data/years.yaml`. The monsoons cost nothing measurable. Floods and harvests are modifiers; only storms use the weather of the game.
     - How: the game has `start_weather_system` (fronts, cyclones, tornadoes along a route) and calls `on_storm_reached_location` for every location that is reached; vanilla leaves that hook empty. Our effects go there, with `add_extended_winter` for long winters.
-    - **Only for the history** (author, 26.12.2026): the good and bad years shake the world up before 1337 and are not for the game after it. Still to do: they are in `fu_play` too and have to go from there. This changes only `fu_play`, so it does not have to be ready before 5.9.
+    - **Only for the history** (author, 26.12.2026): moved good and bad years out of the common build on 27.12.2026. The play build and the full test suite passed.
       - Result: `fu_play` has no good and bad years of `data/years.yaml`, `fu_sim` has them as before.
       - Verify: `python tools/validate.py build fu_play`, then `python -m pytest -q`
   - More kinds may come from the brainstorm of random events.

@@ -10,7 +10,6 @@ import places
 import peoples
 import races
 import raw_goods
-import years
 from paths import GAME_DIR
 from worldfiles import block, join, loc_file, rgb
 
@@ -169,4 +168,4 @@ def generate(seed=1):
         "main_menu/common/static_modifiers/fu_goods.txt": join(
             block(key(k), "game_data = { category = location }", *(f"{a} = {b}" for a, b in m["effects"].items()))
             for k, m in data["modifiers"].items()),
-        **loc_file("fu_goods", texts(data)), **pictures(data), **places.generate(seed), **races.generate(), **years.generate()}
+        **loc_file("fu_goods", texts(data)), **pictures(data), **places.generate(seed), **races.generate()}

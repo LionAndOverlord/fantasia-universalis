@@ -1,6 +1,13 @@
 import os
 
 import build
+import years
+
+
+def test_good_and_bad_years_are_only_in_history():
+    calendar = years.generate()
+    assert calendar.keys().isdisjoint(build.GENERATED["common"]())
+    assert calendar.items() <= build.GENERATED["sim"]().items()
 
 
 def test_a_build_older_than_its_sources_is_noticed(tmp_path):

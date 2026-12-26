@@ -14,6 +14,7 @@ import peoples
 import raw_goods
 import simscript
 import worldfiles
+import years
 from paths import GAME_DIR, ROOT
 from worldfiles import block, join, rgb, shade
 
@@ -179,7 +180,7 @@ def generate(seed=1):
     styles = style_of(world)
     areas, people = known_areas(countries), peoples.of_countries(countries)
     f = {**worldfiles.race_files(), **worldfiles.faith_files(world), **simscript.generate(world),
-         **peoples.start_effects(countries)}
+         **peoples.start_effects(countries), **years.generate()}
 
     f["in_game/setup/countries/_default.txt"] = (       # pirates, mercenaries, dummy
         GAME_DIR / "in_game/setup/countries/_default.txt").read_text(encoding="utf-8-sig")

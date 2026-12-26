@@ -134,6 +134,8 @@ python tools/validate.py setup fu_sim
 
 ## Goods of our own
 
+- `goods.generate()` is shared by play and history. Only `simworld.generate()` adds the calendar of good and bad years, including storm hooks and texts. `fu_quick` inherits it too.
+
 ```
 python -m pytest tests/test_goods.py -q
 python tools/validate.py goods --seed 1 --special
