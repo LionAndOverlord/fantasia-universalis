@@ -265,7 +265,7 @@ def generate(seed=1):
     f = {**worldfiles.race_files(worldnames.cultures(named), data["locations"]),
          **worldfiles.faith_files(world, data["awake"], faiths), **placenames.loc_files(data, places),
          **chronicle.files(data, story, {tag: n["reason"] for tag, n in named["countries"].items()}),
-         **endings.generate(), **worldnames.grammar({tag: named["countries"][tag] for tag in data["countries"]})}
+         **endings.generate(), **worldnames.grammar({tag: named["countries"][tag] for tag in data["countries"]}, world)}
     f["in_game/setup/countries/_default.txt"] = (       # pirates, mercenaries, dummy
         GAME_DIR / "in_game/setup/countries/_default.txt").read_text(encoding="utf-8-sig")
     number = {c["tag"]: i for i, c in enumerate(simworld.load(seed)[1])}

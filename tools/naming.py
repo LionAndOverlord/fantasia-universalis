@@ -935,6 +935,7 @@ class Naming:
         name = territory(town, self.is_crown(key))
         if not name or not self.free(name):
             return None
+        name["adjective"] = town["en"]            # $ADJ$ $RANK$: Sandestow Empire, not Sandestowland Empire
         name["root"] = {"key": name["en"], "word": [name["en"], name["ru"][0]], "gender": name["gender"], "stem": name["stem"]}
         name["long"] = long_name(town, name["stem"], state_word(c.get("government"), c.get("rank"), c.get("lifestyle")))
         return name, {"town": place}
