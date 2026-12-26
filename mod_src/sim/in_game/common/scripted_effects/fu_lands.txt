@@ -547,7 +547,7 @@ fu_found_markets = {
 		limit = { global_var:fu_markets < fu_market_goal }
 		clear_saved_scope = fu_place
 		ordered_ownable_location = {
-			limit = { has_owner = yes market_access < fu_market_reach has_market_construction = no }
+			limit = { has_owner = yes market_access < fu_market_reach population >= fu_market_people has_market_construction = no }
 			order_by = population
 			max = 1
 			check_range_bounds = no

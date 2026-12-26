@@ -63,7 +63,9 @@ rates:
   refugee_chance: 0             # that people flee to a neighbouring country from a place that was struck
   refugee_share: 0.2            # part of those who are left
   growth_bonus: 3               # each point is 0.1% of growth a year for everyone
-  market_goal: 70               # with fewer markets one a year appears where people have none; the AI founds hardly any
+  market_goal: 130              # with fewer markets one a year appears where people have none; the AI founds hardly any. Vanilla
+                                # has 128 in 1338. With 70 the other continents filled the number and America kept one market
+  market_people: 10             # thousand people that such a place needs
   market_reach: 0.05            # market access below which a place has none
   decay_chance: 10              # a year, that a location with an idle level of its raw goods loses it; ownerless land always does
   people_chance: 1              # a year, that a country far from the home of its people makes a new people of its region

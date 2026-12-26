@@ -96,7 +96,7 @@ def limits(f):
             ("technology, median advances", f.tech, 0.9 * vanilla, 1.1 * vanilla),
             ("advances of later ages", len(f.late_tech), None, 0),
             ("empty land, %", 100 * f.empty, 20, 45),
-            ("markets", f.markets, 50, 100)]
+            ("markets", f.markets, 50, 150)]
 
 
 def within(value, low, high):

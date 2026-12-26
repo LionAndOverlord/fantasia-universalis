@@ -448,7 +448,7 @@ seed + data/*.yaml
 | Weak control | Two or more locations of one area that the capital hardly controls (below 25%) can become a country of their own **[P]** |
 | Governments | When fewer than 18% or more than 22% of countries are non-monarchies, one country a year changes its government to one that suits its faith **[P]** |
 | Growth | People multiply faster than in the game, and disasters take it back **[D]**: 0.3% a year without mixing, 2.55% with it **[P]** |
-| Markets | While the world has fewer than 70 markets, one a year appears by itself in the largest place that has no access to any **[P]**. It stands in for the AI, which founds hardly any |
+| Markets | While the world has fewer than 130 markets (vanilla has 128 in 1338), one a year appears by itself in the largest place that has no access to any and at least 10 thousand people **[P]**. It stands in for the AI, which founds hardly any |
 | The young world | The same modifier that makes people multiply makes development cheaper for every country **[D]**: buildings (efficiency +50%), new markets, towns and cities (−75%), levels of raw goods (−50%) **[P]**. The world grows old: the discounts are whole until year 600 and fade to nothing by year 900 **[D]**; the growth of people stays |
 | Shrunken towns | A city with fewer than 15,000 people becomes a town, a town with fewer than 2,500 a village **[D]**, with a chance of 20% a year **[P]**. Without an owner it already happens below 30,000 and 5,000, one step every year. The game never takes a rank away by itself |
 | Disasters | Pestilence, famine, eruptions, magical cataclysms. A location with fewer than a thousand people left loses its owner and stays empty for 50 years, divided by the mixing **[P]**. Some of the survivors flee to a neighbouring country and take their race and faith with them **[P]** |
@@ -516,7 +516,7 @@ A world that fails the check is discarded or reworked.
 | World population | 50–120% of vanilla |
 | Technology | Median within 10% of the vanilla start |
 | Empty land | 20–45% of ownable locations have no owner, so that there is something to colonise (35% in vanilla) |
-| Markets | 50–100; vanilla has 80 in 1337. Without a market land gives no taxes |
+| Markets | 50–150; vanilla has 80 at its start in 1337 and 128 a year later. Without a market land gives no taxes |
 
 ### 9.6. Reproducibility
 

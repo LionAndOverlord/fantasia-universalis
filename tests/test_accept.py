@@ -44,7 +44,7 @@ CASES = [  # (part of the message, a change that is still allowed, a change that
     ("empty land", {"empty": 0.2}, {"empty": 0.19}),
     ("empty land", {"empty": 0.45}, {"empty": 0.46}),
     ("markets", {"markets": 50}, {"markets": 49}),
-    ("markets", {"markets": 100}, {"markets": 101}),
+    ("markets", {"markets": 150}, {"markets": 151}),
 ]
 
 
