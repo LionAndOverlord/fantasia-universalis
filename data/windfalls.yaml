@@ -1,0 +1,18 @@
+# Short and strong bonuses that make regions differ (SPEC 9.2, stage 5.6 of PLAN.md). Only in the history, without a story.
+# One kind strikes one target. tools/simscript.py makes the script, windfall_chance and windfall_years are in simulation.yaml.
+# All kinds, targets and numbers are first guesses [P].
+
+# How often a target is drawn, compared with the others.
+targets:
+  country: 3                    # all land of one country
+  region: 4                     # one region, whoever owns it
+  land: 2                       # one kind of land on one continent, such as its hills or its jungle
+  good: 3                       # every place of one continent that gives the same raw good
+
+kinds:
+  ore: {effects: {local_raw_material_output: 0.5},
+        name: {en: Generous Ground, ru: Щедрая земля}, desc: {en: "Whatever is dug, there is half as much again under it.", ru: "Что ни копай, под этим лежит ещё половина."}}
+  craft: {effects: {local_production_efficiency: 0.3},
+          name: {en: Clever Hands, ru: Умелые руки}, desc: {en: "Everybody's cousin has improved something.", ru: "У каждого есть двоюродный брат, который что-нибудь улучшил."}}
+  build: {effects: {local_build_buildings_efficiency: 0.4},
+          name: {en: Cheap Bricks, ru: Дешёвый кирпич}, desc: {en: "Someone ordered far too many, and nobody admits who.", ru: "Кто-то заказал слишком много, и никто не признаётся кто."}}

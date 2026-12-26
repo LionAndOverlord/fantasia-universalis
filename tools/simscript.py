@@ -9,6 +9,7 @@ import accept
 import content
 import mapdata
 import peoples
+import raw_goods
 import vanilla
 import years
 from paths import GAME_DIR
@@ -287,6 +288,37 @@ def capacity(part):
     return out
 
 
+def windfalls(seed):
+    """Short and strong bonuses for a country, a region, a kind of land or the places of one good (data/windfalls.yaml)."""
+    data, land = content.load("windfalls"), mapdata.locations().values()
+    modifiers, texts = years.static(data["kinds"], lambda k: "location", "fu_wf_")
+    give = "add_location_modifier = { modifier = fu_wf_$kind$ years = fu_windfall_years mode = replace }"
+
+    def alike(link, values):                    # script cannot compare two places by a property, so every value has its block
+        return "\n".join(block("if" if i == 0 else "else_if", f"limit = {{ scope:fu_site = {{ {link} = {v} }} }}", block(
+            "scope:fu_site.continent", block("every_location_in_continent", f"limit = {{ is_ownable = yes {link} = {v} }}", give)))
+            for i, v in enumerate(sorted(values)))
+
+    targets = {
+        "country": block("scope:fu_owner", block("every_owned_location", give)),
+        "region": block("scope:fu_site.region", block("every_location_in_region", "limit = { is_ownable = yes }", give)),
+        "land": block("random_list", *(block("1", alike(axis, {x[axis] for x in land if x["size"]}))
+                                       for axis in ("topography", "vegetation"))),
+        "good": alike("raw_material", {f"goods:{g}" for g in raw_goods.of_world(seed).values()})}
+    strike = [block(str(weight), targets[t], f"fu_windfall_line = {{ what = $kind$_{t} }}") for t, weight in data["targets"].items()]
+    return {
+        "main_menu/common/static_modifiers/fu_windfalls.txt": modifiers, **loc_file("fu_windfalls", texts),
+        "in_game/common/scripted_effects/fu_windfalls.txt": join([
+            block("fu_windfalls", block("random", "chance = fu_windfall_chance", "clear_saved_scope = fu_site", "fu_choose_site = yes",
+                  block("if", "limit = { exists = scope:fu_site }",
+                        block("random_list", *(f"1 = {{ fu_windfall = {{ kind = {k} }} }}" for k in data["kinds"]))))),
+            block("fu_windfall", block("random_list", *strike)),
+            block("fu_windfall_line", "set_global_variable = { name = fu_who value = scope:fu_owner }",
+                  "set_global_variable = { name = fu_where value = scope:fu_site }",
+                  "debug_log = \"FU|[GetDateString]|WINDFALL|[GetGlobalVariable('fu_who').GetCountry.GetTag]||"
+                  "[GetGlobalVariable('fu_where').GetLocation.GetTag]| $what$\"")])}
+
+
 def generate_quick():
     return numbers(True)
 
@@ -324,5 +356,5 @@ def generate(world):
         "main_menu/common/static_modifiers/fu_miracles.txt": join(
             block(f"fu_miracle_{k}", "game_data = { category = country }", *(f"{m} = {v}" for m, v in effects.items()))
             for k, effects in SPHERES.items() if k in used),
-        **advances(), **upheavals(), **capacity(content.load("simulation")["capacity"]), **colors(), **subject_kinds(),
+        **advances(), **upheavals(), **windfalls(world["seed"]), **capacity(content.load("simulation")["capacity"]), **colors(), **subject_kinds(),
         **loc_file("fu_sim", texts)}

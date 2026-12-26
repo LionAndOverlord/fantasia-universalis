@@ -103,6 +103,8 @@ rates:
   late_upheaval_chance: 35      # the same from upheaval_year on, because their traces wash away
   upheaval_year: 937
   upheaval_tries: 1
+  windfall_chance: 60           # a year, of a bonus of data/windfalls.yaml [P]: about 12 of them last at the same time
+  windfall_years: 20            # how long one lasts [P]
   silence_limit: 45             # % of the land that is empty, above which no whole region dies out
   march_years: 200              # that the emptied land between two countries stays empty
   quarrel_chance: 60            # a year, that two gods quarrel or make peace
@@ -161,6 +163,7 @@ quick:
   people_least: 25
   upheaval_chance: 100
   upheaval_tries: 6
+  windfall_chance: 100
   refugee_chance: 20
   own_people_chance: 20
   own_people_size: 10

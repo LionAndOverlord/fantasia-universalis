@@ -199,8 +199,9 @@ def test_modifiers_of_years_and_upheavals_are_real():
     known = set()
     for f in (GAME_DIR / "main_menu/common/modifier_type_definitions").glob("*.txt"):
         known.update(re.findall(r"^(\w+)\s*=", f.read_text(encoding="utf-8-sig"), re.M))
-    for name in ("years", "upheavals"):
-        for k, v in content.load(name).items():
+    for name in ("years", "upheavals", "windfalls"):
+        data = content.load(name)
+        for k, v in data.get("kinds", data).items():
             assert set(v["effects"]) <= known, k
             assert all(v[t][lang] for t in ("name", "desc") for lang in content.LANGUAGES), k
 
@@ -280,3 +281,14 @@ def test_what_a_god_thinks_is_the_sum_of_its_parts(made):
     assert len(re.findall(r"name = fu_nature_\d+ key", text)) == len(world["gods"]) * (len(world["gods"]) - 1)
     assert "fu_change_opinion" not in effect("fu_gods_of_war")          # the fact of a war changes nothing, its dead do
     assert "fu_blame_gods = yes" in (SIM / "in_game/common/on_action/fu_sim.txt").read_text(encoding="utf-8")
+
+
+def test_bonuses_strike_every_kind_of_target(made):
+    """A country, a region, a kind of land, the places of one good; the player's world has none of it."""
+    text, data = made["in_game/common/scripted_effects/fu_windfalls.txt"], content.load("windfalls")
+    assert set(re.findall(r"what = \$kind\$_(\w+)", text)) == set(data["targets"]) == {"country", "region", "land", "good"}
+    assert set(re.findall(r"fu_windfall = \{ kind = (\w+)", text)) == set(data["kinds"])
+    assert "goods:wheat" in text and "vegetation = jungle" in text and "topography = hills" in text
+    assert set(re.findall(r"^(fu_wf_\w+) =", made["main_menu/common/static_modifiers/fu_windfalls.txt"], re.M)) == {
+        f"fu_wf_{k}" for k in data["kinds"]}
+    assert not any("windfall" in f.read_text(encoding="utf-8") for part in ("common", "play") for f in (MOD_SRC / part).rglob("*.txt"))
