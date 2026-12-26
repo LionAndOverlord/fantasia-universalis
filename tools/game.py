@@ -70,7 +70,7 @@ def headroom_mb():
     """Memory that can still be promised, counting how far Windows may grow the page file.
 
     A system-managed page file grows up to 3 x RAM or 1/8 of the disk, whichever is smaller.
-    20 GB of the disk is left alone.
+    12 GB of the disk is left alone: with 20, another program that filled 13 GB for a few minutes ended two runs.
     """
     m = _MemoryStatus()
     m.size = ctypes.sizeof(m)
@@ -78,7 +78,7 @@ def headroom_mb():
     disk = shutil.disk_usage("C:\\")
     page_file = m.commit_total - m.total
     growth = min(3 * m.total, disk.total // 8) - page_file
-    growth = max(0, min(growth, disk.free - (20 << 30)))
+    growth = max(0, min(growth, disk.free - (12 << 30)))
     return (m.commit_free + growth) >> 20
 
 
