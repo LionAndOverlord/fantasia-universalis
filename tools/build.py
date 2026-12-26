@@ -4,18 +4,17 @@
     python tools/build.py fu_sim --seed 1
 """
 import argparse
+import ast
 import json
 import shutil
-import sys
+from functools import cache
 from pathlib import Path
 
 import assimilation
+import common
 import fast_ticks
-import goods
-import places
 import playworld
 import probe_world
-import races
 import simworld
 import vanilla
 from paths import MOD_DIR, MOD_SRC, ROOT
@@ -39,19 +38,35 @@ BUILDS = {
 }
 WORLDS = {name for name, layers in BUILDS.items() if "common" in layers}  # builds made from worlds/<seed>
 SEEDED = {layer for name in WORLDS for layer in BUILDS[name]}         # layers that need the seed of a world
-
-
-def common(seed=1):
-    """What the history and the game of the player share."""
-    return goods.generate(seed) | places.generate(seed) | races.generate()
-
-
-GENERATED = {"common": common, "sim": simworld.generate, "play": playworld.generate, "quick": simworld.generate_quick,
+GENERATED = {"common": common.generate, "sim": simworld.generate, "play": playworld.generate, "quick": simworld.generate_quick,
              "assimilation": assimilation.generate,
              "probe": probe_world.generate, "strip": probe_world.generate_strip,
              "flood": probe_world.generate_flood,
              "fast": fast_ticks.generate,
              "dense": probe_world.generate_dense}     # layer -> function returning {path: text or bytes}
+
+
+@cache
+def imported(module):
+    """The tools that a tool imports, inside functions too, but not those that it needs only as a program of its own."""
+    found = set()
+    for top in ast.parse((ROOT / "tools" / f"{module}.py").read_text(encoding="utf-8")).body:
+        if not (isinstance(top, ast.If) and "__name__" in ast.unparse(top.test)):
+            for node in ast.walk(top):
+                found |= {a.name for a in node.names} if isinstance(node, ast.Import) else {
+                    node.module} if isinstance(node, ast.ImportFrom) else set()
+    return {m for m in found if (ROOT / "tools" / f"{m}.py").exists()}
+
+
+def tools_of(name):
+    """The tools that make a build. Not by what is loaded: some are imported only when the build is made."""
+    found = {"build"} | ({"vanilla"} if name in WORLDS else set())      # build imports the generators of every build, so it is not followed
+    todo = {GENERATED[layer].__module__ for layer in BUILDS[name] if layer in GENERATED} | found - {"build"}
+    while todo:
+        module = todo.pop()
+        found.add(module)
+        todo |= imported(module) - found
+    return found
 
 
 def newer_sources(name, mod_dir=MOD_DIR):
@@ -62,8 +77,7 @@ def newer_sources(name, mod_dir=MOD_DIR):
     made = marker.stat().st_mtime
     files = [f for layer in BUILDS[name] if (MOD_SRC / layer).exists() for f in (MOD_SRC / layer).rglob("*") if f.is_file()]
     files += (ROOT / "data").glob("*.yaml")
-    files += {f for m in list(sys.modules.values()) if (f := Path(getattr(m, "__file__", None) or ".")).parent == ROOT / "tools"
-              and f.name not in ("segment.py", "game.py", "logcopy.py", "watch_run.py", "long_run.py", "validate.py")}
+    files += [ROOT / "tools" / f"{module}.py" for module in tools_of(name)]
     return sorted(f.name for f in files if f.stat().st_mtime > made)
 
 
