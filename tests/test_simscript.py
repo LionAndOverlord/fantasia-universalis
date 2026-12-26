@@ -209,3 +209,9 @@ def test_every_upheaval_is_drawn_and_told(script):
     told = {k.removeprefix("up_") for k in content.load("chronicle")["events"] if k.startswith("up_")}
     assert kinds == told and len(kinds) == 15
     assert {f"fu_up_{k}" for k in content.load("upheavals")} == set(re.findall(r"fu_up_\w+", rules.replace("$kind$", "hunger"))) | {"fu_up_plenty"}
+
+
+def test_the_place_of_an_army_is_its_unit_location(script):
+    """A unit has no plain location, and the game would only leave the place empty."""
+    battle = re.search(r"^fu_note_battle = \{.*?^\}", script, re.M | re.S)[0]
+    assert "scope:actor.unit_location" in battle and not re.search(r"scope:(actor|target)\.location", battle)

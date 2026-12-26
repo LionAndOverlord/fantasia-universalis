@@ -1,0 +1,71 @@
+# Great battles and sieges for the log (SPEC 9.3). A person may be long dead when the history is read, so a commander is
+# written by name, on a line of their own. Global variables of their own, as in fu_lives.txt.
+
+# root = who won, scope:actor = the unit that won, scope:target = the one that lost
+fu_note_battle = {
+	if = {
+		limit = { exists = scope:actor.owner exists = scope:target.owner exists = scope:actor.unit_location }
+		set_global_variable = { name = fu_battle_who value = scope:actor.owner }
+		set_global_variable = { name = fu_battle_whom value = scope:target.owner }
+		set_global_variable = { name = fu_battle_where value = scope:actor.unit_location }
+		if = {
+			limit = { scope:killed_navy_units > 0 }
+			set_global_variable = { name = fu_battle_killed value = scope:killed_navy_units }
+			set_global_variable = { name = fu_battle_lost value = scope:lost_navy_units }
+			fu_battle_line = { what = sea }
+		}
+		else = {
+			set_global_variable = { name = fu_battle_killed value = scope:killed_land_units }
+			set_global_variable = { name = fu_battle_lost value = scope:lost_land_units }
+			fu_battle_line = { what = land }
+		}
+		if = {
+			limit = { exists = scope:actor.leader }
+			set_global_variable = { name = fu_battle_leader value = scope:actor.leader }
+			fu_leader_line = { what = won }
+		}
+		if = {
+			limit = { exists = scope:target.leader }
+			set_global_variable = { name = fu_battle_who value = scope:target.owner }
+			set_global_variable = { name = fu_battle_whom value = scope:actor.owner }
+			set_global_variable = { name = fu_battle_leader value = scope:target.leader }
+			fu_leader_line = { what = lost }
+		}
+	}
+}
+
+# root = country, scope:target = the place with a fort, scope:character = the general, who may be missing
+fu_note_siege = {
+	if = {
+		limit = { exists = scope:target.owner }
+		set_global_variable = { name = fu_battle_who value = root }
+		set_global_variable = { name = fu_battle_whom value = scope:target.owner }
+		set_global_variable = { name = fu_battle_where value = scope:target }
+		if = {
+			limit = { root = scope:target.owner }
+			fu_siege_line = { what = freed }
+		}
+		else_if = {
+			limit = { scope:target = { is_capital = yes } }
+			fu_siege_line = { what = capital }
+		}
+		else = { fu_siege_line = { what = fort } }
+		if = {
+			limit = { exists = scope:character }
+			set_global_variable = { name = fu_battle_leader value = scope:character }
+			fu_leader_line = { what = siege }
+		}
+	}
+}
+
+fu_battle_line = {
+	debug_log = "FU|[GetDateString]|BATTLE|[GetGlobalVariable('fu_battle_who').GetCountry.GetTag]|[GetGlobalVariable('fu_battle_whom').GetCountry.GetTag]|[GetGlobalVariable('fu_battle_where').GetLocation.GetTag]| $what$ [GetGlobalVariable('fu_battle_killed').GetValue] [GetGlobalVariable('fu_battle_lost').GetValue]"
+}
+
+fu_siege_line = {
+	debug_log = "FU|[GetDateString]|SIEGE|[GetGlobalVariable('fu_battle_who').GetCountry.GetTag]|[GetGlobalVariable('fu_battle_whom').GetCountry.GetTag]|[GetGlobalVariable('fu_battle_where').GetLocation.GetTag]| $what$"
+}
+
+fu_leader_line = {
+	debug_log = "FU|[GetDateString]|LEADER|[GetGlobalVariable('fu_battle_who').GetCountry.GetTag]|[GetGlobalVariable('fu_battle_whom').GetCountry.GetTag]|[GetGlobalVariable('fu_battle_where').GetLocation.GetTag]| $what$ [GetGlobalVariable('fu_battle_leader').GetCharacter.GetNameWithNoTooltip]"
+}
