@@ -155,13 +155,14 @@ def test_compare_sees_what_differs(data):
     land, countries = data["locations"], data["countries"]
     gov = {t: c["government"] for t, c in countries.items()}
     owned = {k: v for k, v in land.items() if "owner" in v}
-    race, faith, literate = Counter(), Counter(), Counter()
+    race, faith, literate, people = Counter(), Counter(), Counter(), Counter()
     for k, v in land.items():
-        for kind, n, r, f, part in v["pops"]:
+        for kind, n, r, f, part, one in v["pops"]:
             race[k, r] += n
+            people[k, (r, one)] += n
             faith[k, f] += n
             literate[k, kind] += n * part / 100
-    now = {"owner": {k: v["owner"] for k, v in owned.items()}, "race": race, "faith": faith, "literacy": literate,
+    now = {"owner": {k: v["owner"] for k, v in owned.items()}, "race": race, "faith": faith, "literacy": literate, "people": people,
            "good": {k: v["good"] for k, v in land.items()}, "rank": {k: v["rank"] for k, v in owned.items()},
            "development": {k: v["development"] for k, v in owned.items()},
            "capital": {t: c["capital"] for t, c in countries.items()},

@@ -7,6 +7,7 @@ import re
 import content
 import mapdata
 import places
+import peoples
 import races
 import raw_goods
 import years
@@ -55,7 +56,7 @@ def demands(data):
 
 def needs(data):
     def part(who, value):
-        test = f"culture = culture:{key(who)}" if who in content.load("races")["races"] else f"pop_type = pop_type:{who}"
+        test = f"culture = {peoples.is_of(who)}" if who in content.load("races")["races"] else f"pop_type = pop_type:{who}"
         return block("if", f"limit = {{ {test} }}", f"value = {value}")
 
     out = []

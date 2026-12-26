@@ -10,6 +10,7 @@ import yaml
 import content
 import goods
 import mapdata
+import peoples
 import raw_goods
 import simscript
 import worldfiles
@@ -77,19 +78,19 @@ def nearest(countries, locations):
 
 
 def population(countries):
-    """{location: [(type, thousands, race, faith)]} for the capitals."""
-    races, out = content.load("races")["races"], {}
+    """{location: [(type, thousands, culture, faith)]} for the capitals."""
+    races, out, people = content.load("races")["races"], {}, peoples.of_countries(countries)
     neighbour = nearest(countries, [c["location"] for c in countries])
     for c in countries:
         size = races[c["race"]]["people"]
         size = max(min(size, FEWEST), round(size * HARSH.get(mapdata.locations()[c["location"]]["climate"], 1), 1))
-        pops = [(kind, round(size * part, 3), c["race"], c["faith"]) for kind, part in PEOPLE.items()]
+        pops = [(kind, round(size * part, 3), people[c["tag"]], c["faith"]) for kind, part in PEOPLE.items()]
         if races[c["race"]].get("outcast"):         # a thin ruling layer above people of another race
             near = neighbour[c["location"]]
-            pops += [("peasants", round(size * BLOOD_TAX, 3), near["race"], near["faith"]),
-                     ("peasants", round(size * (1 - BLOOD_TAX), 3), c["race"], c["faith"])]
+            pops += [("peasants", round(size * BLOOD_TAX, 3), people[near["tag"]], near["faith"]),
+                     ("peasants", round(size * (1 - BLOOD_TAX), 3), people[c["tag"]], c["faith"])]
         else:
-            pops.append(("peasants", size, c["race"], c["faith"]))
+            pops.append(("peasants", size, people[c["tag"]], c["faith"]))
         out[c["location"]] = pops
     return out
 
@@ -131,8 +132,9 @@ def templates(countries, styles):
     return out
 
 
-def location_templates(countries, goods):
-    """The vanilla file with our raw goods, and with our races and faiths on the empty land."""
+def location_templates(countries, goods, people):
+    """The vanilla file with our raw goods, and with our peoples and faiths on the empty land. people: {location: culture}
+    of the countries."""
     text = (GAME_DIR / "in_game/map_data/location_templates.txt").read_text(encoding="utf-8-sig")
     near = nearest(countries, mapdata.locations())
     some = countries[0]
@@ -140,7 +142,7 @@ def location_templates(countries, goods):
     def line(m):
         c = near.get(m[1], some)                    # wasteland has a race and a faith too, though nobody lives there
         text = re.sub(r"\breligion = \w+", f"religion = fu_{c['faith']}",
-                      re.sub(r"\bculture = \w+", f"culture = fu_{c['race']}", m[0]))
+                      re.sub(r"\bculture = \w+", f"culture = {people[c['location']]}", m[0]))
         return re.sub(r"\braw_material = \w+", f"raw_material = {goods[m[1]]}", text) if m[1] in goods else text
 
     return re.sub(r"^(\w+)\s*=\s*\{[^}\n]*\}", line, text, flags=re.M)
@@ -165,14 +167,14 @@ def generate_quick(seed=1):
 def generate(seed=1):
     world, countries = load(seed)
     styles = style_of(world)
-    areas = known_areas(countries)
+    areas, people = known_areas(countries), peoples.of_countries(countries)
     f = {**worldfiles.race_files(), **worldfiles.faith_files(world), **simscript.generate(world)}
 
     f["in_game/setup/countries/_default.txt"] = (       # pirates, mercenaries, dummy
         GAME_DIR / "in_game/setup/countries/_default.txt").read_text(encoding="utf-8-sig")
     f["in_game/setup/countries/fu_countries.txt"] = join(
         block(c["tag"], f"color = {rgb(shade(i, len(countries)))}", f"color2 = {rgb(shade(i + 7, len(countries), 5))}",
-              f"culture_definition = fu_{c['race']}", f"religion_definition = fu_{c['faith']}")
+              f"culture_definition = {people[c['tag']]}", f"religion_definition = fu_{c['faith']}")
         for i, c in enumerate(countries))
     f.update(worldfiles.loc_file("fu_countries", {
         key: c["name"] for c in countries for key in (c["tag"], c["tag"] + "_ADJ")}))
@@ -181,7 +183,7 @@ def generate(seed=1):
         f[f"main_menu/setup/templates/{name}.txt"] = text
     f[f"{SETUP}/03_markets.txt"] = block("market_manager", *(f"add_market = {m}" for m in markets(countries))) + "\n"
     f[f"{SETUP}/06_pops.txt"] = block("locations", *(
-        block(loc, *(f"define_pop = {{ type = {t} size = {n:g} culture = fu_{r} religion = fu_{fa} }}"
+        block(loc, *(f"define_pop = {{ type = {t} size = {n:g} culture = {r} religion = fu_{fa} }}"
                      for t, n, r, fa in pops)) for loc, pops in population(countries).items())) + "\n"
     f[f"{SETUP}/10_countries.txt"] = "current_age = age_1_traditions\n" + block("countries", block("countries", *(
         block(c["tag"], f"own_control_core = {{ {c['location']} }}", f"capital = {c['location']}",
@@ -190,12 +192,13 @@ def generate(seed=1):
         for c in countries))) + "\n"
 
     f[RULES_FILE] = game_rules()
-    f["in_game/map_data/location_templates.txt"] = location_templates(countries, raw_goods.of_world(seed))
+    f["in_game/map_data/location_templates.txt"] = location_templates(
+        countries, raw_goods.of_world(seed), {c["location"]: people[c["tag"]] for c in countries})
     first, last = simscript.calendar()
     # Dates of laws and the like are counted from this define, not from the bookmark (M0).
     f["loading_screen/common/defines/fu_defines.txt"] = (
         f'NGame = {{\n\tSTART_DATE = "{first}.1.1"\n}}\n'
-        f"NCountry = {{\n\tBASE_RESEARCH_COST = {simscript.RESEARCH_COST}\n}}\n")
+        f"NCountry = {{\n\tBASE_RESEARCH_COST = {simscript.RESEARCH_COST}\n}}\n" + peoples.defines())
     f["main_menu/common/bookmarks/00_bookmarks.txt"] = (
         "# Same name as the vanilla file, so it replaces the 1337 bookmark.\n"
         + block("fu_bookmark_sim", f"start_date = {first}.1.1", f"end_date = {last}.4.1", 'setup_folder = "setup/fu_sim"') + "\n")

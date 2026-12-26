@@ -23,6 +23,7 @@ from pathlib import Path
 import content
 import history
 import mapdata
+import peoples
 import spawns
 import simworld
 from paths import ROOT
@@ -104,7 +105,11 @@ class Extract:
         return shift_date(value, self.years)
 
     def race(self, i):
-        return bare(self.world.cultures[i])
+        return self.world.races[i]
+
+    def people_of(self, i):
+        """The slot of a people inside its race."""
+        return peoples.number_of(self.world.cultures[i])
 
     def faith(self, i):
         return bare(self.world.religions[i])
@@ -149,7 +154,7 @@ class Extract:
         for k in self.by_age():
             v = every[k]
             one = {"tag": self.tag[home[k]], "name": v["first_name"], "race": self.race(v["culture"]),
-                   "faith": self.faith(v["religion"]), "female": v.get("female") == "yes",
+                   "people": self.people_of(v["culture"]), "faith": self.faith(v["religion"]), "female": v.get("female") == "yes",
                    "skills": [round(v.get(s, 0)) for s in ("adm", "dip", "mil")],
                    "born": self.date(v["birth_date"]), "birthplace": self.place(v["birth"]), "estate": v["estate"]}
             if "dynasty" in v and v["dynasty"] in self.dynasty:
@@ -256,10 +261,11 @@ class Extract:
         rank = (v.get("country_rank_history") or [{}])[-1].get("country_rank")
         return {
             "old_tag": str(self.world.tags[c]), "founded_at": self.place(v.get("game_start_capital", capital)),
-            "capital": self.place(capital), "race": self.race(v["primary_culture"]), "faith": self.faith(v["primary_religion"]),
+            "capital": self.place(capital), "race": self.race(v["primary_culture"]),
+            "people": self.people_of(v["primary_culture"]), "faith": self.faith(v["primary_religion"]),
             "patron": bare(patron), "rank": rank, "color": v[None][0] if v.get(None) else None,
-            "accepted": [self.race(i) for i in v.get("accepted_cultures") or []],
-            "tolerated": [self.race(i) for i in v.get("tolerated_cultures") or []],
+            "accepted": [[self.race(i), self.people_of(i)] for i in v.get("accepted_cultures") or []],
+            "tolerated": [[self.race(i), self.people_of(i)] for i in v.get("tolerated_cultures") or []],
             "court_language": v["court_language"], "liturgical_language": v["liturgical_language"],
             "currencies": {k: x for k, x in v["currency_data"].items()},
             "advances": sorted(v.get("researched_advances") or {}),
@@ -273,7 +279,8 @@ class Extract:
     def locations(self):
         out = {}
         for i, v in self.world.locations.items():
-            pops = [[p["type"], p["size"], self.race(p["culture"]), self.faith(p["religion"]), p.get("literacy", 0)]
+            pops = [[p["type"], p["size"], self.race(p["culture"]), self.faith(p["religion"]), p.get("literacy", 0),
+                     self.people_of(p["culture"])]
                     for p in self.world.location_pops(i) if p.get("size", 0) > 0]
             owner = v.get("owner") if v.get("owner") in self.tag else None
             if not pops and owner is None:
@@ -565,6 +572,11 @@ def state(world):
         for i in world.locations:
             for pair, n in world.mix([i]).items():
                 out[what][place(i), bare(pair[at])] += n
+    out["people"] = Counter()
+    for i in world.locations:
+        for p in world.location_pops(i):
+            culture = p["culture"]
+            out["people"][place(i), (world.races[culture], peoples.number_of(world.cultures[culture]))] += p.get("size", 0)
     out["good"] = {k: v.get("raw_material") for k, v in land.items()}
     out["rank"] = {k: v.get("rank") for k, v in land.items() if v.get("owner") in real}
     out["development"] = {k: v.get("development", 0) for k, v in land.items() if v.get("owner") in real}
@@ -629,12 +641,17 @@ def compare(data, now):
             for p in v["pops"]:
                 then[k, p[at]] += p[1]
         close(what, then, 0.01)
+    then = Counter()
+    for k, v in land.items():
+        for _, n, race, _, _, people in v["pops"]:
+            then[k, (race, people)] += n
+    close("people", then, 0.01)
     same("good", {k: v["good"] for k, v in land.items() if v["good"]})
     same("rank", {k: v["rank"] for k, v in owned.items()})
     close("development", {k: v["development"] for k, v in owned.items()}, 0.05)
     literate = Counter()
     for k, v in land.items():
-        for kind, n, _, _, part in v["pops"]:
+        for kind, n, _, _, part, _ in v["pops"]:
             literate[k, kind] += n * part / 100
     close("literacy", literate, 0.5)                 # the game starts with the most that a place allows
     same("capital", {t: c["capital"] for t, c in countries.items()})

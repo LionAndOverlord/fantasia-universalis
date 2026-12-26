@@ -388,7 +388,7 @@ fu_make_republic = {
 			capital = {
 				every_pop = {
 					limit = { pop_type = pop_type:peasants }
-					split_pop = { fraction = 0.2 culture = culture:fu_undead religion = religion:fu_faith_apostate }
+					split_pop = { fraction = 0.2 culture = culture:fu_undead_1 religion = religion:fu_faith_apostate }
 				}
 			}
 		}

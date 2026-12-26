@@ -8,6 +8,7 @@ import re
 import accept
 import content
 import mapdata
+import peoples
 import vanilla
 import years
 from paths import GAME_DIR
@@ -181,7 +182,7 @@ def world_effects(world):
                               block("random", "chance = fu_crowded_chance", f"{me} = {{ add_to_list = fu_torn }}")))
 
     races = [block("if", block("limit", f"NOT = {{ has_global_variable = fu_no_{r} }}",
-                               f"world_culture_population = {{ culture = culture:fu_{r} value < {accept.ALIVE:g} }}"),
+                               f"world_culture_group_population = {{ culture_group = culture_group:{peoples.group(r)} value < {accept.ALIVE:g} }}"),
                    f"set_global_variable = {{ name = fu_no_{r} value = yes }}",
                    f'debug_log = "FU|[GetDateString]|RACE_EXTINCT|{r}|||"')
              for r, d in content.load("races")["races"].items() if d["share"]]

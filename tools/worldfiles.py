@@ -6,6 +6,7 @@ import colorsys
 
 import content
 import names
+import peoples
 from rng import Rng
 from worldgen import attitude
 
@@ -54,7 +55,7 @@ def loc_file(name, texts):
 
 def race_files():
     races, generators = content.load("races")["races"], content.load("names")["races"]
-    texts, languages, cultures = {}, [], []
+    texts, languages, cultures, groups = {}, [], [], []
     for i, (key, race) in enumerate(races.items()):
         rng, lists = Rng("names of", key), {}
         for kind, count in NAMES.items():
@@ -69,15 +70,19 @@ def race_files():
         languages.append(block(f"fu_{key}_language", f"color = {color}",
                                *(block(f"{kind}_names", " ".join(lists[kind])) for kind in NAMES),
                                block("lowborn", " ".join(lists["dynasty"][:40]))))
-        cultures.append(block(f"fu_{key}", f"language = fu_{key}_language", f"color = {color}",
-                              f"tags = {{ {' '.join(race['look'])} }}", modifiers("country_modifier", race["modifiers"]),
-                              f"culture_groups = {{ fu_{key}_group }}",
-                              "" if race["share"] else "suppress_no_pops_error = yes"))
-        texts.update({f"fu_{key}": race["name"], f"fu_{key}_desc": race["desc"],
-                      f"fu_{key}_language": race["name"], f"fu_{key}_group": race["name"],
-                      f"fu_{key}_group_desc": race["desc"]})
+        groups.append(block(peoples.group(key), modifiers("country_modifier", race["modifiers"])))
+        for n in range(1, peoples.slots()[key] + 1):
+            cultures.append(block(peoples.key(key, n), f"language = fu_{key}_language",
+                                  f"color = {rgb(shade(i + 1 + len(races) * n, len(races) * 20))}",
+                                  f"tags = {{ {' '.join(race['look'])} }}", f"culture_groups = {{ {peoples.group(key)} }}",
+                                  "" if race["share"] and n <= peoples.in_year_1()[key] else "suppress_no_pops_error = yes"))
+            # The real names come after the history, from what happened to the people (stage 5.7c).
+            texts.update({peoples.key(key, n): {lang: f"{race['name'][lang]} {n}" for lang in content.LANGUAGES},
+                          f"{peoples.key(key, n)}_desc": race["desc"]})
+        texts.update({f"fu_{key}_language": race["name"], peoples.group(key): race["name"],
+                      f"{peoples.group(key)}_desc": race["desc"]})
     return {"in_game/common/languages/fu_languages.txt": join(languages),
-            "in_game/common/culture_groups/fu_culture_groups.txt": join(f"fu_{k}_group = {{ }}" for k in races),
+            "in_game/common/culture_groups/fu_culture_groups.txt": join(groups),
             "in_game/common/cultures/fu_cultures.txt": join(cultures),
             **loc_file("fu_races", texts)}
 
@@ -108,7 +113,9 @@ def faith_files(world, awake=()):
     styles, heresies = content.load("lifestyles")["lifestyles"], content.load("heresies")["heresies"]
     outcasts, aspects = content.load("outcasts"), content.aspects()
     faiths, texts, religions = world["faiths"], {}, []
-    fixed = {"global_pop_assimilation_speed_modifier": -10}             # race never changes (SPEC 3.2)
+    speed = content.load("peoples")["assimilation"]             # slow between races, quick inside one (SPEC 3.2)
+    fixed = {"global_pop_assimilation_speed_modifier": speed["faiths"]}
+    never = {"global_pop_assimilation_speed_modifier": speed["never"]}
     for i, f in enumerate(faiths):
         opinions = {f"fu_{o['id']}": opinion(f, o, world["relations"]) for o in faiths if o is not f}
         opinions |= {f"fu_{k}": "enemy" for k in outcasts["faiths"]}
@@ -125,7 +132,7 @@ def faith_files(world, awake=()):
         religions.append(block(
             f"fu_{key}", f"color = {rgb(f['color'])}", "group = fu_godless", f"enable = {NEVER}" if f.get("dormant") and key not in awake else "",
             f"has_{f['currency']} = yes" if "currency" in f else "",
-            modifiers("definition_modifier", {**fixed, **f["modifiers"]}),
+            modifiers("definition_modifier", {**never, **f["modifiers"]}),
             block("opinions", *(f"fu_{o['id']} = enemy" for o in faiths)), "tags = { pagan_gfx }"))
         texts |= {f"fu_{key}": f["name"], f"fu_{key}_ADJ": f["name"], f"fu_{key}_desc": f["desc"]}
 

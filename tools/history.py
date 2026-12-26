@@ -158,7 +158,8 @@ def project(y0, v0, y1, v1, year=None):
 
 
 def strangers(world):
-    """Shares of the people whose race, and whose faith, is not that of their country."""
+    """Shares of the people whose race, and whose faith, is not that of their country. Another people of its race is no
+    stranger here."""
     total, race, faith = 1e-9, 0, 0
     for c, locs in world.owned().items():
         v = world.countries[c]
@@ -166,7 +167,7 @@ def strangers(world):
             for p in world.location_pops(loc):
                 n = p.get("size", 0)
                 total += n
-                race += n * (p["culture"] != v.get("primary_culture"))
+                race += n * (world.races[p["culture"]] != world.races.get(v.get("primary_culture")))
                 faith += n * (p["religion"] != v.get("primary_religion"))
     return race / total, faith / total
 

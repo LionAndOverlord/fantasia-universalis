@@ -20,6 +20,7 @@ import errorlog
 import export
 import history
 import mapdata
+import peoples
 import placenames
 import playworld
 import places
@@ -111,8 +112,10 @@ def check_script(target):
         for body in re.findall(r"_modifier = \{([^}]*)\}", text):
             errors += [f"unknown modifier {m}" for m in re.findall(r"(\w+) =", body) if m not in known]
     for religion in re.findall(r"^\w+ = \{.*?^\}", religions, re.M | re.S):
-        if "global_pop_assimilation_speed_modifier = -10" not in religion:      # SPEC 3.2
-            errors.append(f"{religion.split()[0]} does not block assimilation")
+        godless = religion.split()[0].removeprefix("fu_") in content.load("outcasts")["faiths"]
+        speed = content.load("peoples")["assimilation"]["never" if godless else "faiths"]
+        if f"global_pop_assimilation_speed_modifier = {speed}\n" not in religion:      # SPEC 3.2
+            errors.append(f"{religion.split()[0]} has another speed of assimilation than {speed}")
     looks = {t for body in re.findall(r"tags = \{([^}]*)\}", cultures) for t in body.split()}
     vanilla = " ".join(f.read_text(encoding="utf-8-sig") for f in (GAME_DIR / common / "cultures").glob("*.txt"))
     errors += [f"unknown look {x}" for x in looks if x not in vanilla]
@@ -154,10 +157,10 @@ def check_setup(name, seed):
         seen = set(re.search(r"discovered_areas = \{([^}]*)\}", body)[1].split())
         if land[c["location"]]["area"] not in seen or seen - areas:
             errors.append(f"{c['tag']}: wrong discovered areas")
-        if any(r not in races or faiths.get(f) != "active" for _, _, r, f in own):
+        if any(peoples.race_of(r) not in races or faiths.get(f) != "active" for _, _, r, f in own):
             errors.append(f"{c['tag']}: people of an unknown race or of a dormant faith")
         size = sum(float(n) for _, n, _, _ in own)
-        if size < 5 or not any((r, f) == (c["race"], c["faith"]) for _, _, r, f in own):
+        if size < 5 or not any((peoples.race_of(r), f) == (c["race"], c["faith"]) for _, _, r, f in own):
             errors.append(f"{c['tag']}: {size:.1f} thousand people, or none of its own race and faith")
         people += size
     if set(pops) != {c["location"] for c in countries}:
@@ -216,8 +219,8 @@ def check_play(name, seed):
             size[race, faith] += float(n)
     then = Counter()
     for v in data["locations"].values():
-        for _, n, race, faith, _ in v["pops"]:
-            then[race, faith] += n
+        for _, n, race, faith, _, people in v["pops"]:
+            then[f"{race}_{people}", faith] += n
     need(set(size) == set(then) and all(abs(size[k] - then[k]) < 0.01 * then[k] + 0.01 for k in then), "other people")
     asleep = {m[1] for m in re.finditer(r"^fu_(\w+) = \{(?:(?!^\}).)*?enable = ", script(
         target, "in_game/common/religions/fu_religions.txt"), re.M | re.S)}

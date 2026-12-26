@@ -1,6 +1,7 @@
 """World facts taken from a save: countries, owners, population."""
 from collections import defaultdict
 
+import peoples
 from savefile import Save
 
 
@@ -20,6 +21,7 @@ class World:
         self.by_tag = {v: k for k, v in self.tags.items()}
         self.countries = _db(countries)
         self.cultures = {k: v["name"] for k, v in _db(s["culture_manager"]).items()}
+        self.races = {k: peoples.race_of(v) for k, v in self.cultures.items()}
         self.religions = {k: v["key"] for k, v in _db(s["religion_manager"]).items()}
 
     def location_pops(self, loc_id):
@@ -37,9 +39,9 @@ class World:
         return out
 
     def mix(self, loc_ids):
-        """{(race, faith): thousands}"""
+        """{(race, faith): thousands}, both without fu_ in the race"""
         out = defaultdict(float)
         for i in loc_ids:
             for p in self.location_pops(i):
-                out[self.cultures[p["culture"]], self.religions[p["religion"]]] += p.get("size", 0)
+                out[self.races[p["culture"]], self.religions[p["religion"]]] += p.get("size", 0)
         return dict(out)

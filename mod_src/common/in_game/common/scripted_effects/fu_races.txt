@@ -83,7 +83,7 @@ fu_blood_tax = {
 				limit = { exists = scope:fu_refuge }
 				random_owned_location = {
 					every_pop = {
-						limit = { pop_size > 0.5 NOT = { culture = root.culture } }
+						limit = { pop_size > 0.5 NOT = { culture = { has_culture_group = culture_group:fu_vampire_group } } }
 						split_pop = { fraction = 0.05 location = scope:fu_refuge }
 					}
 				}
@@ -106,10 +106,10 @@ fu_set_blood_tax = {
 # The undead: each year some living citizens ask to be changed. One leaves the count of the living for each one who joins.
 fu_petition = {
 	random_owned_location = {
-		limit = { any_pop = { NOT = { culture = culture:fu_undead } pop_size > 0.5 } }
+		limit = { any_pop = { NOT = { culture = culture:fu_undead_1 } pop_size > 0.5 } }
 		random_pop = {
-			limit = { NOT = { culture = culture:fu_undead } pop_size > 0.5 }
-			split_pop = { fraction = 0.05 culture = culture:fu_undead religion = religion:fu_faith_apostate }
+			limit = { NOT = { culture = culture:fu_undead_1 } pop_size > 0.5 }
+			split_pop = { fraction = 0.05 culture = culture:fu_undead_1 religion = religion:fu_faith_apostate }
 		}
 	}
 }
@@ -123,7 +123,7 @@ fu_apprentices = {
 			limit = {
 				is_real_country = yes
 				num_locations > 0
-				NOT = { culture = root.culture }
+				NOT = { culture = { has_culture_group = culture_group:fu_human_group } }
 				NOT = { is_at_war_with = root }
 				opinion = { target = root value >= 0 }
 			}

@@ -1,0 +1,68 @@
+"""Peoples inside the races: slots, homes in year 1, and nothing that still takes a race for a culture."""
+import re
+from collections import Counter
+
+import content
+import mapdata
+import peoples
+import races
+import simworld
+import worldfiles
+from paths import MOD_SRC
+
+RACES = content.load("races")["races"]
+
+
+def test_there_are_enough_slots():
+    first, all_of_them = peoples.in_year_1(), peoples.slots()
+    assert abs(sum(first.values()) - content.load("peoples")["in_year_1"]) <= 5
+    assert first["undead"] == all_of_them["undead"] == 1
+    assert all(all_of_them[r] >= 3 * first[r] for r in RACES if r != "undead")
+    assert first["human"] == max(first.values())
+
+
+def test_a_culture_knows_its_race():
+    for r in RACES:
+        assert peoples.race_of(peoples.key(r, 12)) == r and peoples.number_of(peoples.key(r, 12)) == 12
+        assert peoples.race_of(f"fu_{r}") == r and peoples.number_of(f"fu_{r}") == 1       # saves made before the peoples
+
+
+def test_every_people_of_year_1_is_a_region():
+    countries, land = simworld.load(1)[1], mapdata.locations()
+    of = peoples.of_countries(countries)
+    assert set(of) == {c["tag"] for c in countries}
+    count = Counter(of.values())
+    for r, n in peoples.in_year_1().items():
+        mine = {k for k in count if peoples.race_of(k) == r}
+        assert mine == {peoples.key(r, i + 1) for i in range(len(mine))} and len(mine) == min(n, sum(c["race"] == r for c in countries))
+    place = {c["tag"]: land[c["location"]] for c in countries}
+    near = same = 0
+    for c in countries:                         # the next country of the race is mostly of the same people
+        others = [o for o in countries if o["race"] == c["race"] and o is not c]
+        if others:
+            friend = min(others, key=lambda o: mapdata.distance(place[c["tag"]], place[o["tag"]]))
+            near, same = near + 1, same + (of[friend["tag"]] == of[c["tag"]])
+    assert same > 0.8 * near
+    assert of == peoples.of_countries(list(reversed(countries)))
+
+
+def test_files_of_the_peoples():
+    files = worldfiles.race_files()
+    cultures = files["in_game/common/cultures/fu_cultures.txt"]
+    keys = re.findall(r"^(fu_\w+) = \{", cultures, re.M)
+    assert len(keys) == len(set(keys)) == sum(peoples.slots().values())
+    assert "country_modifier" not in cultures                       # the race gives it, through the group
+    groups = files["in_game/common/culture_groups/fu_culture_groups.txt"]
+    assert groups.count("country_modifier") == sum(bool(r["modifiers"]) for r in RACES.values())
+    colors = re.findall(r"^\tcolor = (.*)", cultures, re.M)
+    assert len(set(colors)) > 0.95 * len(colors)
+
+
+def test_no_rule_takes_a_race_for_a_culture():
+    text = "\n".join(f.read_text(encoding="utf-8-sig") for f in MOD_SRC.rglob("*.txt"))
+    text += "\n".join(v for k, v in races.generate().items() if k.endswith(".txt"))
+    used = set(re.findall(r"\bculture:(fu_\w+)", text))
+    slots = {peoples.key(r, i + 1) for r, n in peoples.slots().items() for i in range(n)}
+    assert used == {"fu_undead_1"} and used <= slots
+    groups = set(re.findall(r"culture_group:(fu_\w+)", text))
+    assert groups and groups <= {peoples.group(r) for r in RACES}

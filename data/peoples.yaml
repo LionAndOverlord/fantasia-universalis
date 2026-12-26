@@ -1,0 +1,15 @@
+# Peoples inside the races (SPEC 3.2, stage 5.7b of PLAN.md). A race is a culture group, a people is a culture of it.
+# Cultures cannot be made in a running game, so each race has a number of prepared ones, its slots: fu_orc_1, fu_orc_2 ...
+
+in_year_1: 60                   # peoples of all races together that live in year 1, shared out by the share of the race
+spare: 2                        # empty slots for each people of year 1; a people that dies out frees its slot
+least_slots: 6                  # of a race, however small
+one_people: [undead]            # races that are a single people: whoever joins them forgets where they came from
+
+# How people take the culture of their country. The game adds all bonuses up as percentages of one speed. A shared race
+# gives `shared_race`, so inside a race it is about 180% of the usual and between races 10%, before the other bonuses.
+# First guesses, not measured yet.
+assimilation:
+  faiths: -0.9                  # global_pop_assimilation_speed_modifier of a country, from its faith
+  shared_race: 1.2              # define ASSIMILATION_SHARED_CULTURE_GROUPS_MODIFIER, 0.3 in the game
+  never: -10                    # nobody becomes a vampire or an undead by living under them

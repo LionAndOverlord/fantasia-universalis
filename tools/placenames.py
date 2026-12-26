@@ -71,7 +71,7 @@ def main_races(data):
     the nearest people."""
     people, tree = defaultdict(Counter), mapdata.hierarchy()
     for loc, v in data["locations"].items():
-        for _, size, race, _, _ in v["pops"]:
+        for _, size, race, *_ in v["pops"]:
             for key in (loc, *tree[loc]):
                 people[key][race] += size
 
@@ -84,7 +84,7 @@ def main_races(data):
     out |= {loc: c["race"] for loc, c in simworld.nearest(lived, empty).items()}
     world = Counter()
     for v in data["locations"].values():
-        for _, size, race, _, _ in v["pops"]:
+        for _, size, race, *_ in v["pops"]:
             world[race] += size
     rng = Rng(data["seed"], "races of empty places")
     for loc, path in tree.items():                  # seas and mountains; an ocean far from any shore was named by

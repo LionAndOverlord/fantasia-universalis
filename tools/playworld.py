@@ -10,6 +10,7 @@ from functools import cache
 import chronicle
 import content
 import mapdata
+import peoples
 import placenames
 import simworld
 import vanilla
@@ -69,7 +70,7 @@ def characters(data):
     for k, p in data["characters"].items():
         adm, dip, mil = p["skills"]
         out.append(block(
-            k, f"first_name = {{ name = {p['name']} }}", f"culture = fu_{p['race']}", f"religion = fu_{p['faith']}",
+            k, f"first_name = {{ name = {p['name']} }}", f"culture = {peoples.key(p['race'], p['people'])}", f"religion = fu_{p['faith']}",
             "female = yes" if p["female"] else "", f"adm = {adm} dip = {dip} mil = {mil}", f"birth_date = {p['born']}",
             f"death_date = {p['died']}" if "died" in p else "", f"birth = {p['birthplace']}", f"estate = {p['estate']}",
             *(f"{x} = {p[x]}" for x in ("dynasty", "father", "mother", "spouse") if x in p),
@@ -129,8 +130,8 @@ def countries(data):
             row("researched_advances", **dict.fromkeys(c["advances"], "yes")) if c["advances"] else "", government(g),
             row("currency_data", **{k: num(v) for k, v in c["currencies"].items()}),
             *(f"dynasty = {d}" for d in sorted(families[tag], key=lambda d: (d != house, d))),
-            words("accepted_cultures", [f"fu_{r}" for r in c["accepted"]]),
-            words("tolerated_cultures", [f"fu_{r}" for r in c["tolerated"]]),
+            words("accepted_cultures", [peoples.key(*r) for r in c["accepted"]]),
+            words("tolerated_cultures", [peoples.key(*r) for r in c["tolerated"]]),
             f"court_language = {c['court_language']}", f"liturgical_language = {c['liturgical_language']}",
             words("discovered_areas", c["areas"]), words("discovered_provinces", c["provinces"])))
     return "current_age = age_1_traditions\n" + block("countries", block("countries", *out)) + "\n"
@@ -141,8 +142,8 @@ def countries(data):
 def pops(data):
     """Without literacy: the game ignores it here and gives everyone the most that the place allows."""
     return block("locations", *(block(loc, *(
-        f"define_pop = {{ type = {kind} size = {num(size)} culture = fu_{race} religion = fu_{faith} }}"
-        for kind, size, race, faith, _ in v["pops"])) for loc, v in data["locations"].items() if v["pops"])) + "\n"
+        f"define_pop = {{ type = {kind} size = {num(size)} culture = {peoples.key(race, n)} religion = fu_{faith} }}"
+        for kind, size, race, faith, _, n in v["pops"])) for loc, v in data["locations"].items() if v["pops"])) + "\n"
 
 
 def cities(data):
@@ -245,7 +246,7 @@ def generate(seed=1):
     f["in_game/setup/countries/fu_countries.txt"] = join(
         block(tag, f"color = {rgb(c['color'] if c['color'] not in (None, NO_COLOR) else shade(i, len(tags)))}",
               f"color2 = {rgb(shade(number.get(tag, i) + 7, max(len(tags), len(number)), 5))}",
-              f"culture_definition = fu_{c['race']}", f"religion_definition = fu_{c['faith']}")
+              f"culture_definition = {peoples.key(c['race'], c['people'])}", f"religion_definition = fu_{c['faith']}")
         for i, (tag, c) in enumerate(data["countries"].items()))
     f.update(worldfiles.loc_file("fu_countries", {key: n for tag, n in tags.items() for key in (tag, tag + "_ADJ")}))
     for name, text in {
@@ -262,8 +263,9 @@ def generate(seed=1):
     wild = [{"location": loc, "race": v["pops"][0][2], "faith": v["pops"][0][3]}
             for loc, v in data["locations"].items() if v["pops"]]
     f["in_game/map_data/location_templates.txt"] = simworld.location_templates(
-        wild, {loc: v["good"] for loc, v in data["locations"].items() if v["good"]})
-    f["loading_screen/common/defines/fu_defines.txt"] = f'NGame = {{\n\tSTART_DATE = "{settings["start"]}"\n}}\n'
+        wild, {loc: v["good"] for loc, v in data["locations"].items() if v["good"]},
+        {loc: peoples.key(v["pops"][0][2], v["pops"][0][5]) for loc, v in data["locations"].items() if v["pops"]})
+    f["loading_screen/common/defines/fu_defines.txt"] = f'NGame = {{\n\tSTART_DATE = "{settings["start"]}"\n}}\n' + peoples.defines()
     f["main_menu/common/bookmarks/00_bookmarks.txt"] = (
         "# Same name as the vanilla file, so it replaces the bookmark of 1337.\n"
         + block(bookmark(seed), f"start_date = {settings['start']}", f"end_date = {settings['end']}",

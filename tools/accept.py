@@ -54,7 +54,7 @@ def measure(world):
     total = sum(p.get("size", 0) for p in world.pops.values()) or 1e-9
     races, faiths = {}, {}
     for p in world.pops.values():
-        for out, key in [(races, world.cultures[p["culture"]]), (faiths, world.religions[p["religion"]])]:
+        for out, key in [(races, world.races[p["culture"]]), (faiths, world.religions[p["religion"]])]:
             key = key.removeprefix("fu_")
             out[key] = out.get(key, 0) + p.get("size", 0)
     kinds = {c: (world.countries[c].get("government") or {}).get("type") for c in owned}

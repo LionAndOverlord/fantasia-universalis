@@ -7,15 +7,15 @@ fu_yearly_race = {
 	effect = {
 		every_owned_location = { fu_check_land = yes }
 		if = {
-			limit = { culture = culture:fu_werebeast }
+			limit = { culture = { has_culture_group = culture_group:fu_werebeast_group } }
 			fu_choose_shape = yes
 		}
 		else_if = {
-			limit = { culture = culture:fu_vampire }
+			limit = { culture = { has_culture_group = culture_group:fu_vampire_group } }
 			fu_blood_tax = yes
 		}
 		else_if = {
-			limit = { culture = culture:fu_human }
+			limit = { culture = { has_culture_group = culture_group:fu_human_group } }
 			fu_apprentices = yes
 		}
 		if = {
