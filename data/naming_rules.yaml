@@ -1,0 +1,80 @@
+# How tools/naming.py chooses names: all weights, limits and distances. The words are in the other files:
+# country_names, faith_names, naming_words, naming_reasons, state_words.
+
+# --- countries ----------------------------------------------------------------------------------
+# weight: how likely a country takes this kind, compared with the other kinds that it can have.
+# limit: the largest share of the living countries; 1 means none. A country that finds a kind full takes its next one.
+# Special kinds nearly always win: they weigh 200 and more, the usual ones 1 to 8.
+kinds:
+  committee: {weight: 1000, limit: 1}      # a republic of necromancers
+  blood: {weight: 1000, limit: 1}          # the rule of vampires
+  ruins: {weight: 200, limit: 1}           # on the place of a dead country of another race
+  heir: {weight: 6, limit: 0.05}           # Second Orremar, on the place of the first
+  family: {weight: 1, limit: 0.22}         # times the weight of the birth, below
+  people: {weight: 3, limit: 0.05}
+  capital: {weight: 1, limit: 0.08}        # times the weight of the reason, below
+  land: {weight: 5, limit: 0.4}
+  made: {weight: 1, limit: 1}              # the last resort, so it can have no limit
+family_weight: {overseas: 5, daughter: 4, collapse: 3, control: 2}
+capital_weight: {towers: 5, crown: 4, single: 0.5}
+people_horde: 2                            # a horde is called after its people this many times as often
+dead: {committee: 1000, blood: 1000, family: 1, land: 4, made: 4}        # a dead country whose name is needed draws from these, without limits
+made_warning: 0.5                          # above this share of living countries the report says so
+
+# What a name says must be true at the birth. The land of today only changes how likely the name is:
+lost_land: 0.3                             # the weight of "land" if the country has nothing of it any more
+
+# A fact about the first place of a country can name it if at most `share` of the `places` nearest places have it too.
+nearest: {places: 12, share: 0.17}
+# No two of the nearest living countries use the same word.
+neighbours: 6
+map_width: 16384                           # the map is round from west to east
+
+least_share_of_people: 0.9                 # "almost everybody"
+capital_rules: {locations: 5, times: 2.5, longest_town: 10}
+# A kingdom or an empire can take a new name after its capital of today, whichever town was the first or is the largest.
+crown_rules: {longest_town: 14, most_syllables: 6}
+crowns: [rank_kingdom, rank_empire]
+# A dead country is worth an heir if one of these is known of it.
+worth_an_heir: {most: 8, daughters: 3, years: 50}
+ordinals: 7
+family_rules: {per_root: 4, far: 400, near: 140, direction: 60}
+
+# The largest share of the living countries that one word may name, rounded down, but always one country.
+uses: {landform: 0.015, front: .015, kin: .015}
+longest: 22
+longest_phrase: 30                         # for «Земля Дубравных Полуросликов» and «Руины Северной Халении»
+# A landform alone (Hill), and "New" where nothing is known about the place, come after this many better words.
+plain_words_wait: 3
+longest_joined: 12                         # a longer Russian word is written as two, if the front word allows it
+# Only these landforms are joined with the word before them in Russian: Чернолесье, but Чёрная Гавань and Медная Степь.
+joined_lands: [wood, mountain, sea, shore, field, valley]
+# And these front words are never joined: Слоновое Поле, Западный Лес.
+never_joined: [rain, sunny, sheep, deer, horse, elephant, fish, tea, coffee, bread, flax, mist, pepper, frost, winter, sea,
+               north, south, east, west, near, far]
+endings_of_a_start: 8                      # of the sixteen endings of its race; which ones, the seed says
+most_syllables: 5
+
+# Front words of country_names.yaml that no country gets. The first ones say nothing, the others the facts cannot prove.
+unused_fronts: [great, old, little, upper, lower, under, over, beside, between, two, three, four, five, six, seven]
+
+# --- peoples ------------------------------------------------------------------------------------
+peoples:
+  land: 0.4                                # the least share of the land that a word speaks about
+  town: 0.3                                # this many live in towns: then the people can be called after its first town
+  lifestyle: 0.7
+  limits: {land: 0.5, town: 0.15, lifestyle: 0.15}
+  weights: {land: 5, town: 1, lifestyle: 1}
+  nickname: 0.33                           # the share of peoples with a nickname in the tooltip
+
+# --- faiths -------------------------------------------------------------------------------------
+faiths:
+  objects: 0.2                             # of the faiths that are neither a god's largest nor a side nor a heresy
+  longest: 24
+  phrases_per_pantheon: 1                  # names that are a whole phrase, like "It Suits You"; null: any number
+  gods_without_a_faith: [Sharia, Maria]    # no name after these gods; []: every god can have one
+  # From the strangest group of aspects to the plainest. Inside a group the aspects of `odd` come first.
+  groups: [5, 4, 3, 2, 1]
+  odd: [unopened_doors, maps_of_future_places, places_only_on_maps, doubts_of_gods, vacant_aspect, number_seven,
+        last_who_remembers, names_before_given, belief_in_other_gods, symmetry_of_mistakes, lightning_interval,
+        five_more_minutes, queues, lost_things, petty_revenge, awkward_silence, useful_emptiness, rust]
