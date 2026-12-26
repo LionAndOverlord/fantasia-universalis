@@ -15,7 +15,8 @@ RACES = content.load("races")["races"]
 
 def test_there_are_enough_slots():
     first, all_of_them = peoples.in_year_1(), peoples.slots()
-    assert abs(sum(first.values()) - content.load("peoples")["in_year_1"]) <= 5
+    assert 60 <= sum(first.values()) <= 80 and min(first.values()) == 1
+    assert sum(all_of_them.values()) < 2087              # what the game carries of its own
     assert first["undead"] == all_of_them["undead"] == 1
     assert all(all_of_them[r] >= 3 * first[r] for r in RACES if r != "undead")
     assert first["human"] == max(first.values())

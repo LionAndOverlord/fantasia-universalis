@@ -84,7 +84,7 @@ def limits(f):
     """[(measure, value, lowest, highest)]: every line of the table in SPEC 9.5; None means no limit."""
     faiths, total = living_faiths(f), sum(f.faiths.values()) or 1e-9
     vanilla = content.load("start_advances")["median"]
-    return [("living races", living_races(f), 10, None),
+    return [("living races", living_races(f), 25, None),
             ("largest country, % of people", 100 * f.largest, None, 12),
             ("countries", f.countries, 300, 1800),
             ("non-monarchies, %", 100 * f.non_monarchies, 15, 25),

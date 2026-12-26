@@ -19,6 +19,43 @@ races:
   werebeast: {en: Werebeasts, ru: [оборотни, оборотней, оборотням, оборотней, оборотнями, оборотнях], stem: оборотницк, endings: [an, ir, ulvar]}
   fairy: {en: Fairies, ru: [феи, фей, феям, фей, феями, феях], stem: фейск, endings: [el, in, ivin]}
   vampire: {en: Vampires, ru: [вампиры, вампиров, вампирам, вампиров, вампирами, вампирах], stem: вампирск, endings: [it, ar, esan]}
+  witch: {en: Witches, ru: [ведьмы, ведьм, ведьмам, ведьм, ведьмами, ведьмах], stem: ведьмовск, endings: [an, en, ild]}
+  centaur: {en: Centaurs, ru: [кентавры, кентавров, кентаврам, кентавров, кентаврами, кентаврах], stem: кентаврск, endings: [an, ar, id]}
+  minotaur: {en: Minotaurs, ru: [минотавры, минотавров, минотаврам, минотавров, минотаврами, минотаврах], stem: минотаврск, endings: [an, id, or]}
+  satyr: {en: Satyrs, ru: [сатиры, сатиров, сатирам, сатиров, сатирами, сатирах], stem: сатирск, endings: [an, in, el]}
+  harpy: {en: Harpies, ru: [гарпии, гарпий, гарпиям, гарпий, гарпиями, гарпиях], stem: гарпийск, endings: [ar, in, ak]}
+  naga: {en: Nagas, ru: [наги, нагов, нагам, нагов, нагами, нагах], stem: нагск, endings: [ar, an, al]}
+  pony: {en: Ponies, ru: [пони, пони, пони, пони, пони, пони], stem: понийск, endings: [in, er, et]}
+  ratkin: {en: Ratkin, ru: [раткины, раткинов, раткинам, раткинов, раткинами, раткинах], stem: раткинск, endings: [ik, et, ar]}
+  spider: {en: Spiders, ru: [пауки, пауков, паукам, пауков, пауками, пауках], stem: пауковск, endings: [ar, eth, il]}
+  catfolk: {en: Catfolk, ru: [кошколюди, кошколюдей, кошколюдям, кошколюдей, кошколюдьми, кошколюдях], stem: кошколюдск, endings: [ar, an, ir]}
+  gnoll: {en: Gnolls, ru: [гноллы, гноллов, гноллам, гноллов, гноллами, гноллах], stem: гнолльск, endings: [ar, akh, un]}
+  bearfolk: {en: Bearfolk, ru: [медведелюди, медведелюдей, медведелюдям, медведелюдей, медведелюдьми, медведелюдях], stem: медведелюдск, endings: [an, "on", ar]}
+  foxfolk: {en: Foxfolk, ru: [лисолюди, лисолюдей, лисолюдям, лисолюдей, лисолюдьми, лисолюдях], stem: лисолюдск, endings: [an, ar, in]}
+  ravenfolk: {en: Ravenfolk, ru: [воронолюди, воронолюдей, воронолюдям, воронолюдей, воронолюдьми, воронолюдях], stem: воронолюдск, endings: [ar, un, in]}
+  molefolk: {en: Molefolk, ru: [кротолюды, кротолюдов, кротолюдам, кротолюдов, кротолюдами, кротолюдах], stem: кротолюдск, endings: [ar, ol, un]}
+  mothfolk: {en: Mothfolk, ru: [мотыльки, мотыльков, мотылькам, мотыльков, мотыльками, мотыльках], stem: мотыльковск, endings: [in, el, ar]}
+  birdfolk: {en: Birdfolk, ru: [птицелюды, птицелюдов, птицелюдам, птицелюдов, птицелюдами, птицелюдах], stem: птицелюдск, endings: [an, ek, ar]}
+  hivefolk: {en: Hivefolk, ru: [роевики, роевиков, роевикам, роевиков, роевиками, роевиках], stem: роевицк, endings: [im, el, an]}
+  fishfolk: {en: Fishfolk, ru: [рыболюды, рыболюдов, рыболюдам, рыболюдов, рыболюдами, рыболюдах], stem: рыболюдск, endings: [an, ul, ar]}
+  crabfolk: {en: Crabfolk, ru: [краболюды, краболюдов, краболюдам, краболюдов, краболюдами, краболюдах], stem: краболюдск, endings: [ab, ar, ak]}
+  frogfolk: {en: Frogfolk, ru: [лягушколюди, лягушколюдей, лягушколюдям, лягушколюдей, лягушколюдьми, лягушколюдях], stem: лягушколюдск, endings: [ag, um, ab]}
+  lizardfolk: {en: Lizardfolk, ru: [ящеролюды, ящеролюдов, ящеролюдам, ящеролюдов, ящеролюдами, ящеролюдах], stem: ящеролюдск, endings: [at, an, ix]}
+  otter: {en: Otters, ru: [выдры, выдр, выдрам, выдр, выдрами, выдрах], stem: выдрск, endings: [an, er, il]}
+  selkie: {en: Selkies, ru: [селки, селки, селки, селки, селки, селки], stem: селкийск, endings: [an, okh, en]}
+  bogfolk: {en: Bogfolk, ru: [болотники, болотников, болотникам, болотников, болотниками, болотниках], stem: болотницк, endings: [an, un, ik]}
+  salamander: {en: Salamanders, ru: [саламандры, саламандр, саламандрам, саламандр, саламандрами, саламандрах], stem: саламандрск, endings: [ar, an, ir]}
+  dryad: {en: Dryads, ru: [дриады, дриад, дриадам, дриад, дриадами, дриадах], stem: дриадск, endings: [en, el, in]}
+  mushroom: {en: Mushroom folk, ru: [микониды, миконидов, миконидам, миконидов, миконидами, миконидах], stem: миконидск, endings: [id, um, el]}
+  gardener: {en: Gardeners, ru: [садовники, садовников, садовникам, садовников, садовниками, садовниках], stem: садовницк, endings: [an, ar, id]}
+  snagfolk: {en: Snagfolk, ru: [коряжники, коряжников, коряжникам, коряжников, коряжниками, коряжниках], stem: коряжницк, endings: [an, un, ar]}
+  glassfolk: {en: Glass people, ru: [стекляне, стеклян, стеклянам, стеклян, стеклянами, стеклянах], stem: стеклянск, endings: [ar, in, el]}
+  cloudfolk: {en: Cloud people, ru: [облачники, облачников, облачникам, облачников, облачниками, облачниках], stem: облачницк, endings: [an, el, um]}
+  antfolk: {en: Antfolk, ru: [муравьиды, муравьидов, муравьидам, муравьидов, муравьидами, муравьидах], stem: муравьидск, endings: [it, ar, ek]}
+  slime: {en: Slimes, ru: [слизни, слизней, слизням, слизней, слизнями, слизнях], stem: слизневск, endings: [ob, ul, il]}
+  shellfolk: {en: Shellfolk, ru: [ракушечники, ракушечников, ракушечникам, ракушечников, ракушечниками, ракушечниках], stem: ракушечницк, endings: [an, el, ar]}
+  crawler: {en: Crawlers, ru: [ползуны, ползунов, ползунам, ползунов, ползунами, ползунах], stem: ползунск, endings: [um, or, ar]}
+  knotfolk: {en: Knotfolk, ru: [узловики, узловиков, узловикам, узловиков, узловиками, узловиках], stem: узловицк, endings: [al, an, ot]}
   # A feminine singular: «Горная нежить», «Нехемская нежить».
   undead: {en: Undead, ru: [нежить, нежити, нежити, нежить, нежитью, нежити], stem: нежитск, gender: f, endings: [em, ar, othan]}
 

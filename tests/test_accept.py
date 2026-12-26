@@ -26,7 +26,7 @@ def test_a_good_world_passes():
 
 
 CASES = [  # (part of the message, a change that is still allowed, a change that is not)
-    ("living races", {"races": without(GOOD.races, 2)}, {"races": without(GOOD.races, 3)}),
+    ("living races", {"races": without(GOOD.races, 24)}, {"races": without(GOOD.races, 25)}),
     ("largest country", {"largest": 0.12}, {"largest": 0.121}),
     ("countries", {"countries": 300}, {"countries": 299}),
     ("countries", {"countries": 1800}, {"countries": 1801}),
@@ -73,7 +73,7 @@ def test_a_handful_of_survivors_is_not_a_living_race():
 
 def test_undead_and_godless_do_not_count():
     f = replace(GOOD, races=GOOD.races | {"undead": 5000.0})
-    assert accept.living_races(f) == 12 and len(accept.living_faiths(f)) == 16
+    assert accept.living_races(f) == len(LIVING) == 49 and len(accept.living_faiths(f)) == 16
 
 
 def test_vanilla_start_is_known():
