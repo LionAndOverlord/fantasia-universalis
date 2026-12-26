@@ -75,3 +75,10 @@ def test_countries_of_witches_begin_with_the_law_of_women():
     for c in countries:
         law = re.search(r"heir_selection = (\w+)", made[simworld.template_name(*simworld.template(c, styles))])[1]
         assert law == (simworld.WOMEN if c["race"] == "witch" else simworld.HEIRS)[c["government"]], c["tag"]
+
+
+def test_a_court_of_witches_is_never_without_women():
+    rules = re.sub(r"#[^\n]*", "", RULES.read_text(encoding="utf-8"))
+    crown = rules[rules.index("fu_crown_women = {"):rules.index("fu_forget_women = {")]
+    assert "count >= 3 is_alive = yes is_female = yes is_adult = yes" in crown and crown.count("female = yes\n") >= 2
+    assert "has_ruler = no has_heir = no" in crown          # a girl who is still a child keeps her throne

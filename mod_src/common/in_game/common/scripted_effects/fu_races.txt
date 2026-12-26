@@ -182,6 +182,23 @@ fu_crown_women = {
 		}
 		fu_log_custom = { what = queen }
 	}
+	# The game fills courts mostly with men. After some generations two countries of 19 had no grown woman, so nobody could
+	# rule or advise there. One comes each year until there are three.
+	if = {
+		limit = { NOT = { any_character = { count >= 3 is_alive = yes is_female = yes is_adult = yes } } }
+		create_character = {
+			culture = root.culture
+			religion = root.religion
+			age = { 20 35 }
+			female = yes
+			save_scope_as = fu_newcomer
+		}
+		if = {
+			limit = { has_ruler = no has_heir = no }			# a regency without an heir would last for ever
+			set_new_ruler = scope:fu_newcomer
+			fu_log_custom = { what = queen }
+		}
+	}
 }
 
 # A country that is no longer one of the witches.
