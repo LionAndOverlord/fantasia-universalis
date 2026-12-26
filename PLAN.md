@@ -404,7 +404,7 @@ Decided by the author on 25.12.2026: the history runs from year 1 to 1337, and c
   - Verify: `python tools/validate.py events GOD_REL --name RUN`
 - [ ] **5.9 🎮 The history to 1337**
   - First run, 25–26.12.2026: years 1 to 1101 in 7 hours, without 5.5, 5.6 and 5.7a–5.7e. Stopped there by the author's decision; the last 236 years were left out. Year 1101 passes every limit of SPEC 9.5, after the author raised the one for countries from 1500 to 1800. Not exported.
-  - Result: the world passes acceptance, with towns, at least 10 living races, 2 necromancer republics and at least one schism; the run time is measured. The world is exported again with the commands of M4. SPEC 9.2, KNOWN_ISSUES and DEVELOPMENT_NOTES describe this run.
+  - Result: the world passes acceptance, with towns, at least 25 living races, 2 necromancer republics and at least one schism; the run time is measured. The world is exported again with the commands of M4. SPEC 9.2, KNOWN_ISSUES and DEVELOPMENT_NOTES describe this run.
   - Verify: `python tools/validate.py accept --seed 1`
 
 ## M6. Gods in play

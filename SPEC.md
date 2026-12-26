@@ -457,7 +457,7 @@ seed + data/*.yaml
 
 ### 9.1. Spawn points
 
-- About 600 one-location countries **[P]**, on all continents **[D]**.
+- About 800 one-location countries **[P]**, on all continents **[D]**.
 - Race is chosen by the shares in 6.1, the place by the race's preferences, the faith by place and race.
 - A minimum distance between points. At least 5 points per race.
 - Neighbouring points of the same race more often share a faith, so that regions form.
