@@ -291,7 +291,7 @@ Decided by the author on 25.12.2026: the history runs from year 1 to 1337, and c
       - Result: `fu_play` has no good and bad years of `data/years.yaml`, `fu_sim` has them as before.
       - Verify: `python tools/validate.py build fu_play`, then `python -m pytest -q`
   - More kinds may come from the brainstorm of random events.
-  - Result: with and without upheavals and bonuses, one run each of the same length: number and size of countries, the largest empty areas, enclaves, differences between regions in people, towns and development. No kind wipes out the world or lets one country take it.
+  - Result: every kind strikes in a run of 200 years and has its line in the log. No kind wipes out the world or lets one country take it. The author dropped the comparison with a run without them on 27.12.2026 **[D]**.
   - Verify: `python tools/validate.py events DISASTER UPHEAVAL WINDFALL WEATHER FORTUNE`
 - [x] **5.7a 🎮 Gods quarrel when their followers fight**
   - Decided by the author on 26.12.2026: as on earth, so in heaven. Now `fu_quarrels` picks two gods at random once a year.
