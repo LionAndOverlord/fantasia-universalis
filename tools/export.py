@@ -616,7 +616,7 @@ def state(world):
     for i in world.locations:
         for p in world.location_pops(i):
             out["literacy"][place(i), p["type"]] += p.get("literacy", 0) * p.get("size", 0) / 100
-    names = {k: v["first_name"] for k, v in s["character_db"]["database"].items() if isinstance(v, dict)}
+    names = {k: v.get("first_name") for k, v in s["character_db"]["database"].items() if isinstance(v, dict)}
     for what in ["advances", "laws", "reforms", "privileges", "ruler", "country faith", "capital", "values", "gold"]:
         out[what] = {}
     for c, tag in real.items():

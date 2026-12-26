@@ -56,6 +56,12 @@ def test_reigns_do_not_overlap():
     assert "end_date" not in playworld.terms(g)[-1]
 
 
+def test_a_last_reign_that_ends_before_it_begins_is_left_out():
+    g = {"ruler": "b", "terms": [reign("a", "1.1.1", "9.1.1"), reign("b", "9.1.1", None), reign("c", "10.7.4", "9.1.1")]}
+    assert [re.search(r"character = (\w+)", t)[1] for t in playworld.terms(g)] == ["a", "b"]
+    assert "end_date" not in playworld.terms(g)[-1]
+
+
 def test_a_regency_ends_the_last_reign():
     g = {"regency": {"start": "9.1.1"}, "terms": [reign("a", "1.1.1", None)]}
     assert "end_date = 9.1.1" in playworld.terms(g)[0]

@@ -220,8 +220,8 @@ def check_play(name, seed):
             size[race, faith] += float(n)
     then = Counter()
     for v in data["locations"].values():
-        for _, n, race, faith, _, people in v["pops"]:
-            then[f"{race}_{people}", faith] += n
+        for _, n, race, faith, _, slot in v["pops"]:
+            then[f"{race}_{slot}", faith] += n
     need(set(size) == set(then) and all(abs(size[k] - then[k]) < 0.01 * then[k] + 0.01 for k in then), "other people")
     asleep = {m[1] for m in re.finditer(r"^fu_(\w+) = \{(?:(?!^\}).)*?enable = ", script(
         target, "in_game/common/religions/fu_religions.txt"), re.M | re.S)}

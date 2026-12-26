@@ -89,9 +89,9 @@ def characters(data):
 def terms(g):
     """Everyone who ruled. Only the one who rules now has no end; reigns do not overlap."""
     from export import order
-    out, last = [], g["terms"][-1] if g["terms"] else None
     # A save also has reigns that end before they begin, and some of less than a day.
-    held = [t for t in g["terms"] if t is last or t["end"] is None or order(t["start"]) < order(t["end"])]
+    held = [t for t in g["terms"] if t["end"] is None or order(t["start"]) < order(t["end"])]
+    out, last = [], held[-1] if held else None
     for t, after in zip(held, [*held[1:], None]):
         if t is not last and t["start"] == after["start"]:
             continue
