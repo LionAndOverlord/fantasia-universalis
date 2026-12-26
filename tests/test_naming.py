@@ -361,6 +361,8 @@ def spoil(result, kind, change):
     ("made", lambda n, all_: n["why"].update(kind="ghost"), "no such kind"),
     ("made", lambda n, all_: n.update(ru="АБВГДЕ"), "six Russian cases"),
     ("made", lambda n, all_: n.update(en="Yellow Snow"), "makes another name"),
+    ("made", lambda n, all_: n.update(adjective="Invented"), "makes another name"),
+    ("capital", lambda n, all_: n["long"].update(en="Invented Empire"), "makes another name"),
     ("made", lambda n, all_: n.update(gender="pl"), "makes another name"),
     ("land", lambda n, all_: n["why"].update(words=[]), "cannot be proved"),
     ("land", lambda n, all_: n["why"].update(lacking=1), "other facts"),

@@ -1476,7 +1476,9 @@ def check_reason(all_names, domain, key, name):
     """What is false in the reason of a name."""
     w, why, r = all_names.world, name["why"], rules()
     out, kind = [], why["kind"]
-    if not any(all(form[field] == name[field] for field in ["en", "ru", "gender", "stem"]) for form in rebuilt(all_names, domain, key, name)):
+    if not any(all(form[field] == name[field] for field in ["en", "ru", "gender", "stem"])
+               and form.get("adjective", form["en"]) == name["adjective"] and form.get("long") == name.get("long")
+               for form in rebuilt(all_names, domain, key, name)):
         out.append("its evidence makes another name")
     sentence = next((s for s in possible_reasons(w, all_names, domain, key, name) if s["en"] == why["sentence"]), None)
     if not sentence:

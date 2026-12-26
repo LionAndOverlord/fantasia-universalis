@@ -19,6 +19,7 @@ from worldfiles import block, join, loc_file
 
 GRAMMAR = "in_game/common/customizable_localization/ru_EU5_custom_loc.txt"
 FORMS = "main_menu/localization/russian/fu_grammar_l_russian.yml"
+RANK_FORMS = "main_menu/localization/russian/fu_rank_forms_l_russian.yml"
 CASES = {"CL_GEN": 1, "CL_DAT": 2, "CL_ACC": 3, "CL_INST": 4, "CL_PREP": 5}
 # What the verb of a country ends with: he, she, it, they.
 ENDINGS = {"end_fem": ["", "а", "о", "и"], "end_enna": ["ен", "ена", "ено", "ены"], "end_assya": ["ся", "ась", "ось", "ись"],
@@ -176,7 +177,7 @@ def state_files(names, world, cleaned):
     texts["fu_state_name"] = {"en": "$RANK$ of $NAME$", "ru": "$RANK$ $NAME$"}
     texts["fu_state_name_map"] = {"en": "$NAME$", "ru": "$NAME$"}
     files = loc_file("fu_state_words", texts)
-    files["main_menu/localization/russian/fu_rank_forms_l_russian.yml"] = "l_russian:\n" + "".join(
+    files[RANK_FORMS] = "l_russian:\n" + "".join(
         f' {k}: "{v}"\n' for k, v in forms.items())
     files[TRIGGERS] = join(triggers)
     for path, selector, choices in [(RANKS, "country_flavor", ranks), (SUFFIX, "country_ru_flavor", cases),
@@ -208,6 +209,11 @@ def grammar(names, world=None):
         rows += [f' {tag}_FU_{kind}: "{form}"\n' for kind, form in {"CL_tt": i + FIRST_NUMBER, **forms(name)}.items()]
     files = state_files(names, world, cleaned) if world is not None else {}
     return {**files, GRAMMAR: "".join(out), FORMS: "l_russian:\n" + "".join(rows)}
+
+
+def faith_names(named):
+    """The names, adjectives and reasons consumed by worldfiles.faith_files."""
+    return {k: (short(n), adjective(n), n["reason"]) for k, n in named["faiths"].items()}
 
 
 # --- the check ------------------------------------------------------------------------------------

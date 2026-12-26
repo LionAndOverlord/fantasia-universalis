@@ -31,6 +31,7 @@ import simworld
 import spawns
 import vanilla
 import worldgen
+import worldfiles
 import worldnames
 from paths import GAME_DIR, RESULTS, ROOT
 from worldread import World
@@ -125,12 +126,14 @@ def check_script(target):
     looks = {t for body in re.findall(r"tags = \{([^}]*)\}", cultures) for t in body.split()}
     vanilla = " ".join(f.read_text(encoding="utf-8-sig") for f in (GAME_DIR / common / "cultures").glob("*.txt"))
     errors += [f"unknown look {x}" for x in looks if x not in vanilla]
+    grammar = {target / worldnames.FORMS, target / worldnames.RANK_FORMS}
     texts = {lang: set(re.findall(r"^ ([\w.]+):", " ".join(f"\n{f.read_text(encoding='utf-8-sig')}" for f in (
-        target / "main_menu/localization" / lang).glob("fu_*.yml") if f != target / worldnames.FORMS), re.M))
+        target / "main_menu/localization" / lang).glob("fu_*.yml") if f not in grammar), re.M))
              for lang in ["english", "russian"]}
     if texts["english"] != texts["russian"]:
         errors.append(f"texts in one language only: {sorted(texts['english'] ^ texts['russian'])[:5]}")
     wanted = {k for x in ["cultures", "religions", "gods", "religion_groups", "languages"] for k in ours.get(x, [])}
+    wanted |= {f"{k}_ADJ" for x in ["religions", "religion_groups"] for k in ours.get(x, [])}
     wanted |= set(re.findall(r"fu_(?:name|dynasty)_\w+", script(target, f"{common}/languages/fu_languages.txt")))
     errors += [f"no text for {k}" for k in sorted(wanted - texts["english"])]
     return errors
@@ -255,10 +258,16 @@ def check_play(name, seed):
 
 
 def check_names(seed):
+    errors = checks.check_state_words()
+    if errors:
+        return errors, "invalid state words"
     data = export.load(seed)
     places, tags = placenames.make(data)
     (wrong, towns), (false, countries) = placenames.check(data, places, tags), worldnames.check(data, places)
-    return wrong + false, f"{towns}; {countries}"
+    world = simworld.load(seed)[0]
+    files = worldfiles.faith_files(world, data["awake"], worldnames.faith_names(worldnames.make(data, places)))
+    errors = checks.check_faith_names(world, files)
+    return wrong + false + errors, f"{towns}; {countries}; {len(world['pantheons'])} pantheons and godless teachings"
 
 
 def check_chronicle(seed):

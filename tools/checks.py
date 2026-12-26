@@ -9,6 +9,7 @@ from itertools import combinations
 import content
 import mapdata
 import names
+import naming
 import spawns
 from paths import GAME_DIR, ROOT
 
@@ -33,6 +34,52 @@ def check_text(where, text):
         value = (text or {}).get(lang)
         if not isinstance(value, str) or not wanted.search(value) or foreign.search(value):
             errors.append(f"{where}: bad '{lang}' text: {value}")
+    return errors
+
+
+def check_state_words():
+    """The export needs a usable title even for a dormant faith or one without a lifestyle."""
+    data, styles = content.load("state_words"), set(content.load("lifestyles")["lifestyles"])
+    ranks = ["rank_county", "rank_duchy", "rank_kingdom", "rank_empire"]
+    governments = {"monarchy", "republic", "theocracy", "steppe_horde", "tribe"}
+    errors = []
+    if data["ranks"] != ranks or set(data["states"]) != governments:
+        errors.append("state words: wrong ranks or governments")
+    for title, word in data["words"].items():
+        if word.get("gender") not in ("m", "f", "n") or not naming.six(word.get("ru")):
+            errors.append(f"state words: {title} needs a gender and six cases")
+    distinct = set()
+    for government, rows in data["states"].items():
+        if "default" not in rows:
+            errors.append(f"state words: {government} has no default")
+        for style, titles in rows.items():
+            if style != "default" and style not in styles:
+                errors.append(f"state words: unknown lifestyle {style}")
+            if len(titles) != len(ranks) or any(t not in data["words"] and not (t == "-" and style != "default") for t in titles):
+                errors.append(f"state words: {government} {style} needs one known title per rank")
+            elif any(t != "-" and t != d for t, d in zip(titles, rows.get("default", []))):
+                distinct.add(style)
+    return errors + [f"state words: {s} has no distinct title" for s in sorted(styles - distinct)]
+
+
+def check_faith_names(world, files):
+    """Check the localization that actually goes to play, including groups and both godless teachings."""
+    errors = []
+    keys = [f["id"] for f in world["faiths"] + world["pantheons"]] + [*content.load("outcasts")["faiths"], "godless"]
+    for lang in ("english", "russian"):
+        text = files[f"main_menu/localization/{lang}/fu_faiths_l_{lang}.yml"]
+        rows = dict(re.findall(r'^ fu_(\w+): "(.+)"$', text, re.M))
+        seen = {}
+        for key in keys:
+            name, adj = rows.get(key), rows.get(key + "_ADJ")
+            if not name or not adj:
+                errors.append(f"{key}: missing {lang} name or adjective")
+                continue
+            if naming.plain(name) in seen:
+                errors.append(f"{key}: {seen[naming.plain(name)]} has the name {name} too")
+            seen[naming.plain(name)] = key
+            if lang == "russian" and not re.fullmatch("[А-ЯЁ][а-яё-]+[сц]к", adj):
+                errors.append(f"{key}: not a Russian adjective stem: {adj}")
     return errors
 
 

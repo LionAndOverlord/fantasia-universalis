@@ -1,6 +1,8 @@
 """Live state words, without a build or save."""
+import copy
 import re
 
+import checks
 import content
 import naming
 import vanilla
@@ -25,7 +27,7 @@ def test_titles_follow_rank_government_and_all_lifestyles():
     ranks, cases, order = (choices(files[path], key) for path, key in [
         (wn.RANKS, "country_flavor"), (wn.SUFFIX, "country_ru_flavor"), (wn.ORDER, "country_name_construction")])
     texts = dict(re.findall(r'^ (\w+): "(.*)"$', files["main_menu/localization/russian/fu_state_words_l_russian.yml"], re.M))
-    forms = dict(re.findall(r'^ (\w+): "(.*)"$', files["main_menu/localization/russian/fu_rank_forms_l_russian.yml"], re.M))
+    forms = dict(re.findall(r'^ (\w+): "(.*)"$', files[wn.RANK_FORMS], re.M))
     data = content.load("state_words")
     for government in data["states"]:
         for rank in data["ranks"]:
@@ -55,3 +57,15 @@ def test_lifestyle_exceptions_and_no_capitals():
     assert naming.state_word("republic", "rank_duchy", None) == "Republic"
     assert naming.state_word("theocracy", "rank_county", "temple") == "Cloister"
     assert naming.state_word("steppe_horde", "rank_duchy", "horde") == "Horde"
+
+
+def test_validation_checks_default_titles_and_cases(monkeypatch):
+    assert checks.check_state_words() == []
+    load = content.load
+    data = copy.deepcopy(load("state_words"))
+    monkeypatch.setattr(content, "load", lambda key: data if key == "state_words" else load(key))
+    data["states"]["monarchy"]["default"][0] = "-"
+    data["words"]["Cloister"]["ru"].pop()
+    errors = checks.check_state_words()
+    assert any("monarchy default" in e for e in errors)
+    assert any("Cloister" in e for e in errors)

@@ -1,6 +1,7 @@
 """5.7d: the actual localization keys for pantheons and godless teachings."""
 import re
 
+import checks
 import naming
 import simworld
 import worldfiles
@@ -27,3 +28,15 @@ def test_both_languages_have_all_groups_and_both_outcasts_even_while_asleep():
             assert [row[k + "_ADJ"] for k in fixed] == ["Безбожническ", "Кровозаветск", "Отступническ"]
         else:
             assert [row[k + "_ADJ"] for k in fixed] == ["Godless", "Bloodsworn", "Apostate"]
+
+
+def test_validator_checks_godless_adjectives_and_duplicate_group_names():
+    world = simworld.load(1)[0]
+    called = {f["id"]: (f["name"], {"en": "Devout", "ru": "Набожническ"}, None) for f in world["faiths"]}
+    files = worldfiles.faith_files(world, called=called)
+    assert checks.check_faith_names(world, files) == []
+    path = "main_menu/localization/russian/fu_faiths_l_russian.yml"
+    files[path] = files[path].replace("Кровозаветск", "Кровавый Завет").replace("Безбожные учения", "Учение Отступника")
+    errors = checks.check_faith_names(world, files)
+    assert any("faith_blood" in e and "stem" in e for e in errors)
+    assert any("godless" in e and "faith_apostate" in e for e in errors)
