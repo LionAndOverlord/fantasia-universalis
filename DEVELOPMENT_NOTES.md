@@ -53,7 +53,7 @@ python tools/segment.py NAME --mods fu_probe --months 301 --saves "2|26" --optio
 
 - `debug_log = "FU|[GetDateString]|TYPE|..."` writes a line to `debug.log`. The date looks like `1 January, 1`.
 - To change a value in a global variable map, remove the key and add it again.
-- A save keeps the numbers of a variable map times 100,000, and one below zero as 2**64 minus it. `fixed` in `tools/export.py` reads both; before 26.12.2026 the export turned every dislike between gods into a huge liking.
+- A save keeps the numbers of a variable map times 100,000, and one below zero as 2**64 minus it. `fixed` in `tools/worldread.py` reads both; before 26.12.2026 the export turned every dislike between gods into a huge liking.
 - Variables work on a country and on a religion, but not on a god. For gods use a global map with the god as the key.
 - **Text in `debug_log` sees `THIS` and global variables, but neither `ROOT` nor saved scopes** (they give empty text without an error, or a data error). Put the sides of an event into global variables first: `[GetGlobalVariable('fu_who').GetCountry.GetTag]`.
 - Keys in text: `Country.GetTag`, `Location.GetTag` (its `GetKey` is only a number, and so is that of a religion). A flag in a variable prints with `GetFlagName`, but is translated if the texts have a key with the same name: `flag:fu_faith_01` became "Loom of Namilia", so our ids go without `fu_`.
@@ -80,6 +80,7 @@ python tools/segment.py NAME --mods fu_probe --months 301 --saves "2|26" --optio
 ## Reading results
 
 - Saves are text of 35 MB in year 2 and 157 MB in 1337. `tools/worldread.py` gives countries, locations, races and faiths.
+- **A save leaves out an `identity` of 0**: `target = { type = char }` is person 0, not nobody. Read it with `.get("identity", 0)`. Plain fields such as `culture`, `religion` and `dynasty` do write their 0. An empty manager reads as a list; `entries` in `tools/worldread.py` takes care of that.
 - A save keeps yearly population and tax for each country and the causes of population changes, which is useful for the chronicle.
 - `game.log` holds every script error in full; `error.log` keeps only the last 6 MB or so. `python tools/errorlog.py NAME` groups them by file, and `--file PART` shows all errors of one file.
 - `game.log` can reach gigabytes. Delete it once the errors have been counted.
@@ -88,6 +89,15 @@ python tools/segment.py NAME --mods fu_probe --months 301 --saves "2|26" --optio
 
 - One run proves little. Repeat the default variant to see the noise: it was under 1% without graphics.
 - With graphics, speed also depends on whether the window is visible, covered or minimized. During M0 this led to a wrong conclusion about a debug option until both were tested separately.
+
+- cProfile makes small functions that are called very often look slower than they are. It put `names.cyrillic` first, but a rewrite saved almost nothing. Compare the CPU time (`time.process_time`) of the old and the new code before keeping a change.
+
+## Changing the tools
+
+- Tests do not show that the output stayed the same. For a change that should not alter anything, make all builds before and after with `build.build(name, mod_dir=FOLDER)` and compare the files byte by byte. `chronicle.md` and `world.json` are not in the builds, so compare them as well.
+- The test files do not depend on each other and can run at the same time in separate processes: about 1 minute instead of more than 4 on 12 cores. Each process needs memory, so use fewer while the game runs.
+- `tools/mapdata.py` is part of the stamp of its own cache: after any edit of it the next run reads the picture of the map again. For `tools/vanilla.py` see "Removing vanilla content".
+- `segment.py` refuses a build that is older than its sources. `tools_of` in `tools/build.py` finds the tools of a build by following their imports, so a new module needs no entry anywhere.
 
 ## World generator
 

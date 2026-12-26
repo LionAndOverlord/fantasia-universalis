@@ -38,6 +38,9 @@ Problems found but not solved, and things not yet checked. When one is solved, m
 | Provinces share names with countries | A province is named after its most populous location, and that is often the first location of a country: 484 notices of `map.cpp`. A country born in play may take a name that exists already | M7 |
 | Modifiers of races and lifestyles are first guesses | `modifiers` in `data/races.yaml` and `data/lifestyles.yaml`. Only checked to exist in the game | M6, M7 |
 | Vanilla texts name what is gone | About 17,900 notices at each start (`language_names.cpp`) about names in removed languages, and one line for each unused vanilla modifier or religion icon. Harmless: they do not grow with the length of a run | M7 |
+| A build does not know that its world is newer | The check for old builds looks at the tools, `data/` and `mod_src/`, not at `worlds/<seed>/world.yaml` or `export/world.json`. After a new export build `fu_play` again by hand | M6 |
+| `fu_play` counts as old too often | `playworld.py` reads `world.json` with `tools/export.py`, which imports `history.py`, `eventlog.py` and others that only read runs, so an edit of those asks for a new build (about 20 seconds). A module of its own for reading `world.json` would end this | M6 |
+| `export.py compare` reads every save of the run | It needs only the first one but sorts them by the date inside, and a save of 250 MB takes about 40 seconds. The date stands at the beginning of the file | M6 |
 
 ## Not explained
 
@@ -49,6 +52,7 @@ Problems found but not solved, and things not yet checked. When one is solved, m
 
 ## Not checked
 
+- Whether the run `bonus30` can be exported from beginning to end. The marriage of person 0 that stopped it is read now, but only that step was run on its last save.
 - Whether the AI ever uses the game's own colonial charters. Our script does the settling, and every continent grows (America 143 to 418 locations in 100 years, Africa 70 to 346). The AI pays for charters only from a tax base of 100 (`AI_COLONIZE_TAX_BASE_THRESHOLD`), which matters for the played game after 1337.
 - Whether the Campaign Timeline (replay) works on our saves. They hold its data, and a save of year 101 opened with graphics, but nobody has reported seeing the replay itself.
 - Whether general vanilla content that stayed (disasters, laws, casus belli, advances) works well without the historical part. Only errors were looked at, not what countries do.
