@@ -190,7 +190,7 @@ Decided by the author on 25.12.2026: the history lasts 1000 years, and countries
   - Result: 1–2 cold locations per world grow magical rice, with a modifier that explains it and raises its output, and a country starts nearby; mammoths are a good of the cold, and a building makes ivory from them. Goods from the brainstorm that the author chooses are added the same way.
   - Done: anomalies (both settled), four goods, three buildings, chosen by the author on 25.12.2026: Grief Silk, Gaitwood, Citizen's Repair Set. The hunters stood idle until they had a market: herds live where no market reaches. In the history the rule for new markets gives them one, in the test build the build itself.
   - Verify: `python tools/validate.py goods --seed 1 --special`
-- [ ] **5.3a 🎮 Rich deposits**
+- [x] **5.3a 🎮 Rich deposits**
   - Decided by the author on 26.12.2026: some locations simply give more of their raw good, whatever it is. Many bonuses are small and a few are very large, along a normal distribution. The numbers are first guesses **[P]**:
 
     | Bonus to the raw good | Above, in standard deviations | Locations of 20,893 |
@@ -204,7 +204,8 @@ Decided by the author on 25.12.2026: the history lasts 1000 years, and countries
   - How **[P]**: four location modifiers with `local_raw_material_output`, drawn from the seed when the world is made. They have to be there before the history of 5.9 starts, so that countries grow around them. An anomaly of 5.3 gets no second bonus.
   - To check in the game: that the modifier raises the output of every kind of raw good, and whether it raises food too.
   - Result: a save has the drawn bonus in every chosen location; the same seed gives the same places.
-  - Verify: `python tools/validate.py goods --seed 1`
+  - Checked on 26.12.2026 in the save of year 233: all 487 deposits are in place. A worker brings 1.21 times as much at +25%, 1.45 at +50%, 1.79 at +100% and 2.64 at +200%, because the bonus adds to the others. Seen with 22 raw goods, wheat, maize, rice, livestock and fish among them.
+  - Verify: `python tools/validate.py goods --seed 1` and `python tools/validate.py places --seed 1 --name RUN`
 - [x] **5.3b 🎮 Eleven unique places**
   - Accepted by the author on 26.12.2026: plain and clear places, each once in a world, with a fixed bonus and a price, without counters, events or buildings. They take about 23 locations, 0.1% of the map. The numbers are first guesses **[P]**.
 

@@ -423,7 +423,11 @@ def check_places(seed, name="quick"):
     found = Counter(re.findall(r"\bfu_(?:place|near|deposit)_\w+", text))
     errors += [f"{k}: in {found[k]} locations of {n}" for k, n in wanted.items() if found[k] != n]
     errors += [f"{k} is missing" for k in content.load("places")["places"] if k not in made]
-    return errors, f"{len(made)} unique places, {sum(n for k, n in wanted.items() if 'deposit' in k)} rich deposits"
+    more, goods = history.deposit_output(history.ends(name)[1])
+    bonuses = [d["bonus"] for d in content.load("places")["deposits"]]
+    errors += [f"deposit {k}: a worker brings only {v:.2f} times as much" for k, v in more.items() if v < 1 + bonuses[k] / 2]
+    return errors, (f"{len(made)} unique places, {sum(n for k, n in wanted.items() if 'deposit' in k)} rich deposits; output of a worker: "
+                    + ", ".join(f"+{bonuses[k]:.0%} gives {v:.2f}" for k, v in sorted(more.items())) + f"; seen with {goods} goods")
 
 
 def with_errors(name, found):
@@ -455,7 +459,9 @@ def main(argv=None):
     g.add_argument("--seed", type=int, default=1)
     g.add_argument("--name", default="goods", help="run of fu_sim in .run/results")
     g.add_argument("--special", action="store_true", help="look at our own goods and the anomalies")
-    sub.add_parser("places").add_argument("--seed", type=int, default=1)
+    pl = sub.add_parser("places")
+    pl.add_argument("--seed", type=int, default=1)
+    pl.add_argument("--name", default="quick", help="run of fu_sim or fu_quick in .run/results")
     r = sub.add_parser("run")
     r.add_argument("--until", type=int, required=True, help="year that the run had to reach")
     r.add_argument("--name", default="ten_years", help="run in .run/results")
@@ -475,7 +481,7 @@ def main(argv=None):
                        "chronicle": lambda: check_chronicle(a.seed),
                        "setup": lambda: (check_play if a.name == "fu_play" else check_setup)(a.name, a.seed),
                        "goods": lambda: check_goods(a.seed, a.name, a.special),
-                       "places": lambda: check_places(a.seed),
+                       "places": lambda: check_places(a.seed, a.name),
                        "errorlog": check_errorlog, "run": lambda: check_run(a.name, a.until),
                        "events": lambda: with_errors(a.name, history.check_events(a.name, a.types)),
                        "tech": lambda: history.check_tech(a.name),

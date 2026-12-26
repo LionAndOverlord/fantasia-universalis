@@ -1,6 +1,7 @@
 """Checks of the rules of the simulation (PLAN.md, M3) against what a run left: its log and its saves."""
 import re
-from collections import Counter
+from collections import Counter, defaultdict
+from statistics import median
 
 import accept
 import content
@@ -103,6 +104,33 @@ def collapse_rates(name, events):
     hit = [world.tags.get(c) in fell for c, _ in own]
     half = len(hit) // 2
     return sum(hit[:half]) / max(half, 1), sum(hit[half:]) / max(len(hit) - half, 1)
+
+
+def deposit_output(world):
+    """({rank of a deposit: its output for each worker, 1 is an ordinary place}, number of goods seen).
+
+    The save has the output of a province, so only provinces with one place of that good count."""
+    made, alone = {}, defaultdict(list)
+    for part in re.split(r"\n(?=\t*\d+=\{\n)", world.save.raw("provinces")):
+        key, found = re.match(r"\t*(\d+)=", part), re.search(r"last_month_produced=\{([^}]*)\}", part)
+        if key and found:
+            made[key[1]] = {g: float(v) for g, v in re.findall(r"(\w+)=([\d.]+)", found[1])}
+    for part in re.split(r"\n(?=\t*\d+=\{\n)", world.save.raw("locations")):
+        good, province = re.search(r"raw_material=(\w+)", part), re.search(r"\bprovince=(\d+)", part)
+        if good and province:
+            workers, rank = re.search(r"employed_in_rgo=([\d.]+)", part), re.search(r"\bfu_deposit_(\d)", part)
+            alone[province[1], good[1]].append((float(workers[1]) if workers else 0, int(rank[1]) if rank else None))
+    each = defaultdict(lambda: defaultdict(list))
+    for (province, good), found in alone.items():
+        if len(found) == 1 and found[0][0] > 0.05 and made.get(province, {}).get(good):
+            each[good][found[0][1]].append(made[province][good] / found[0][0])
+    more, goods = defaultdict(list), set()
+    for good, ranks in each.items():
+        if len(ranks[None]) >= 5:                                       # enough ordinary places to compare with
+            for rank in [r for r in ranks if r is not None]:
+                more[rank] += [v / median(ranks[None]) for v in ranks[rank]]
+                goods.add(good)
+    return {rank: median(v) for rank, v in more.items()}, len(goods)
 
 
 def pools(world):
