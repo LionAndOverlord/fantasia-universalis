@@ -66,3 +66,23 @@ def test_no_rule_takes_a_race_for_a_culture():
     assert used == {"fu_undead_1"} and used <= slots
     groups = set(re.findall(r"culture_group:(fu_\w+)", text))
     assert groups and groups <= {peoples.group(r) for r in RACES}
+
+
+def test_every_slot_has_a_name_for_the_log_and_every_people_a_home():
+    countries = simworld.load(1)[1]
+    text = "\n".join(peoples.start_effects(countries).values())
+    homes = re.findall(r"culture:(\w+) = \{ set_variable = \{ name = fu_home value = location:(\w+)", text)
+    assert len(re.findall(r"name = fu_id value = flag:", text)) == sum(peoples.slots().values())
+    assert {c for c, _ in homes} == set(peoples.of_countries(countries).values()) and len(homes) == len({p for _, p in homes})
+    assert {p for _, p in homes} <= {c["location"] for c in countries}
+
+
+def test_few_countries_of_year_1_are_far_from_home():
+    """Or all the free slots would be gone in the first century."""
+    countries, land = simworld.load(1)[1], mapdata.locations()
+    of = peoples.of_countries(countries)
+    text = "\n".join(peoples.start_effects(countries).values())
+    home = dict(re.findall(r"culture:(\w+) = \{ set_variable = \{ name = fu_home value = location:(\w+)", text))
+    far = content.load("simulation")["rates"]["people_distance"] ** 0.5
+    n = sum(mapdata.distance(land[c["location"]], land[home[of[c["tag"]]]]) > far for c in countries)
+    assert 0 < n < 0.08 * len(countries)

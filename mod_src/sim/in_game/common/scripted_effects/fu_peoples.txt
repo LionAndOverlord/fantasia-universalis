@@ -1,0 +1,146 @@
+# Peoples inside the races, in the history (SPEC 3.2). A culture is a slot: it is in use while it has fu_home, the place where
+# its people began. fu_id is its name for the log. The slots of year 1 are filled by fu_prepare_peoples (tools/peoples.py).
+# The undead have no home and are left alone: they are one people.
+
+# root = country. People that live far from the home of their people become a people of their own, with the whole region.
+fu_drift_apart = {
+	random = {
+		chance = fu_people_chance
+		if = {
+			limit = {
+				exists = capital
+				culture = { has_variable = fu_home }
+				total_population >= fu_people_size
+				capital = {
+					distance_to_squared = { location = root.culture.var:fu_home value >= fu_people_distance }
+				}
+			}
+			fu_found_people = yes
+		}
+	}
+}
+
+fu_found_people = {
+	clear_saved_scope = fu_slot
+	culture = { save_scope_as = fu_parent }
+	scope:fu_parent = {
+		random_culture_group = {
+			random_culture_in_culture_group = {
+				limit = { NOT = { has_variable = fu_home } }
+				save_scope_as = fu_slot
+			}
+		}
+	}
+	if = {
+		limit = { exists = scope:fu_slot }
+		scope:fu_slot = { fu_forget_views = yes }
+		scope:fu_slot = { set_variable = { name = fu_home value = root.capital } }
+		scope:fu_slot = { set_variable = { name = fu_born value = current_year } }
+		capital.region = {
+			every_location_in_region = {
+				every_pop = {
+					limit = { culture = scope:fu_parent }
+					change_pop_culture = scope:fu_slot
+				}
+			}
+		}
+		# A country goes with the people of its capital.
+		scope:fu_parent = {
+			every_country_in_culture = {
+				limit = { exists = capital capital.region = root.capital.region }
+				add_to_list = fu_leavers
+			}
+		}
+		every_in_list = {
+			list = fu_leavers
+			change_culture = scope:fu_slot
+		}
+		set_global_variable = { name = fu_who value = scope:fu_slot }
+		set_global_variable = { name = fu_whom value = scope:fu_parent }
+		set_global_variable = { name = fu_where value = capital }
+		debug_log = "FU|[GetDateString]|PEOPLE|[GetGlobalVariable('fu_who').GetVariable('fu_id').GetFlagName]|[GetGlobalVariable('fu_whom').GetVariable('fu_id').GetFlagName]|[GetGlobalVariable('fu_where').GetLocation.GetTag]|born"
+	}
+}
+
+# Once a year for the world. The last of a small people take the ways of the nearest other people of their race, and the
+# slot is free again. The last people of a race stays, however small: then it is the race that dies out.
+fu_end_peoples = {
+	every_culture = {
+		limit = {
+			has_variable = fu_home
+			save_temporary_scope_as = fu_small
+			world_culture_population = { culture = scope:fu_small value < fu_people_least }
+		}
+		save_scope_as = fu_gone
+		clear_saved_scope = fu_next
+		random_culture_group = {
+			ordered_culture_in_culture_group = {
+				limit = { has_variable = fu_home NOT = { this = scope:fu_gone } }
+				order_by = { value = 0 subtract = "var:fu_home.distance_to_squared(scope:fu_gone.var:fu_home)" }
+				max = 1
+				check_range_bounds = no
+				save_scope_as = fu_next
+			}
+		}
+		if = {
+			limit = { exists = scope:fu_next }
+			every_location_in_the_world = {
+				limit = { is_ownable = yes any_pop = { culture = scope:fu_gone } }
+				every_pop = {
+					limit = { culture = scope:fu_gone }
+					change_pop_culture = scope:fu_next
+				}
+			}
+			every_country_in_culture = { add_to_list = fu_orphans }
+			every_in_list = {			# the list keeps the countries of peoples that ended before this one
+				list = fu_orphans
+				limit = { culture = scope:fu_gone }
+				change_culture = scope:fu_next
+			}
+			set_global_variable = { name = fu_who value = scope:fu_gone }
+			set_global_variable = { name = fu_whom value = scope:fu_next }
+			set_global_variable = { name = fu_where value = scope:fu_gone.var:fu_home }
+			debug_log = "FU|[GetDateString]|PEOPLE|[GetGlobalVariable('fu_who').GetVariable('fu_id').GetFlagName]|[GetGlobalVariable('fu_whom').GetVariable('fu_id').GetFlagName]|[GetGlobalVariable('fu_where').GetLocation.GetTag]|gone"
+			fu_forget_views = yes
+			remove_variable = fu_home
+			remove_variable = fu_born
+		}
+	}
+}
+
+# this = a culture whose slot changes hands. What others thought of the old people must not fall on the new one.
+fu_forget_views = {
+	save_scope_as = fu_blank
+	every_culture = {
+		limit = { NOT = { this = scope:fu_blank } }
+		save_scope_as = fu_other
+		fu_level_view = { one = fu_blank other = fu_other }
+		fu_level_view = { one = fu_other other = fu_blank }
+	}
+	every_country = {
+		limit = {
+			OR = {
+				has_accepted_culture = scope:fu_blank
+				has_tolerated_culture = scope:fu_blank
+				has_discriminated_culture = scope:fu_blank
+			}
+		}
+		if = { limit = { has_accepted_culture = scope:fu_blank } remove_accepted_culture = scope:fu_blank }
+		if = { limit = { has_tolerated_culture = scope:fu_blank } remove_tolerated_culture = scope:fu_blank }
+		if = { limit = { has_discriminated_culture = scope:fu_blank } remove_discriminated_culture = scope:fu_blank }
+	}
+}
+
+# enemy, negative, neutral, positive, kindred: back to the middle, a step at a time.
+fu_level_view = {
+	while = {
+		limit = { scope:$one$ = { cultural_view = { target = scope:$other$ value < neutral } } }
+		count = 4
+		scope:$one$ = { change_cultural_view = { target = scope:$other$ change = 1 } }
+	}
+	while = {
+		limit = { scope:$one$ = { cultural_view = { target = scope:$other$ value > neutral } } }
+		count = 4
+		scope:$one$ = { change_cultural_view = { target = scope:$other$ change = -1 } }
+	}
+}

@@ -6,6 +6,7 @@ import pytest
 import accept
 import content
 import goods
+import peoples
 import races
 import simscript
 import simworld
@@ -24,7 +25,8 @@ def made():
 def script(made):
     """All script of ours: written by hand and generated."""
     by_hand = [f.read_text(encoding="utf-8") for part in ("sim", "common") for f in sorted((MOD_SRC / part).rglob("*.txt"))]
-    shared = [t for f, t in (races.generate() | years.generate()).items() if f.endswith(".txt")]
+    shared = [t for f, t in (races.generate() | years.generate() | peoples.start_effects(simworld.load(1)[1])).items()
+              if f.endswith(".txt")]
     text = "\n".join(by_hand + shared + [t for f, t in made.items() if "/fu_" in f and f.endswith(".txt")])
     return re.sub(r"#[^\n]*", "", text)
 

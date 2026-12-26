@@ -66,6 +66,10 @@ rates:
   market_goal: 70               # with fewer markets one a year appears where people have none; the AI founds hardly any
   market_reach: 0.05            # market access below which a place has none
   decay_chance: 10              # a year, that a location with an idle level of its raw goods loses it; ownerless land always does
+  people_chance: 1              # a year, that a country far from the home of its people makes a new people of its region
+  people_distance: 9000000      # how far: the square of a distance on the map, which is 16,384 wide. In year 1 one country in 25 is farther
+  people_size: 60               # thousand people that such a country needs
+  people_least: 10              # thousand people in the world below which a people ends
   city_least: 15                # thousand people; an owned city with fewer may become a town, one without an owner does below twice this
   town_least: 2.5               # the same for a town, which becomes a village. The game founds them at 30 and 5
   shrink_chance: 20             # a year, for such a place that has an owner: time to fill again after a disaster
@@ -144,6 +148,10 @@ quick:
   necromancer_year: 4
   necromancer_chance: 60
   necromancer_last: 10
+  people_chance: 100
+  people_distance: 1000000
+  people_size: 20
+  people_least: 25
   upheaval_chance: 100
   upheaval_tries: 6
   refugee_chance: 20

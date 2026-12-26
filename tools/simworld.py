@@ -168,7 +168,8 @@ def generate(seed=1):
     world, countries = load(seed)
     styles = style_of(world)
     areas, people = known_areas(countries), peoples.of_countries(countries)
-    f = {**worldfiles.race_files(), **worldfiles.faith_files(world), **simscript.generate(world)}
+    f = {**worldfiles.race_files(), **worldfiles.faith_files(world), **simscript.generate(world),
+         **peoples.start_effects(countries)}
 
     f["in_game/setup/countries/_default.txt"] = (       # pirates, mercenaries, dummy
         GAME_DIR / "in_game/setup/countries/_default.txt").read_text(encoding="utf-8-sig")

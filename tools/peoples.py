@@ -75,6 +75,21 @@ def of_countries(countries):
     return out
 
 
+def start_effects(countries):
+    """The slots of year 1 are in use from the first day: each has a home, the place nearest to all the others of its people."""
+    from worldfiles import block, join              # which needs the keys of this module
+    land, of = mapdata.locations(), of_countries(countries)
+    places = {}
+    for c in countries:
+        places.setdefault(of[c["tag"]], []).append(c["location"])
+    lines = [f"culture:{key(r, n)} = {{ set_variable = {{ name = fu_id value = flag:{r}_{n} }} }}"
+             for r, count in slots().items() for n in range(1, count + 1)]
+    for culture, mine in sorted(places.items()):
+        home = min(sorted(mine), key=lambda p: sum(mapdata.distance(land[p], land[q]) for q in mine))
+        lines.append(f"culture:{culture} = {{ set_variable = {{ name = fu_home value = location:{home} }} }}")
+    return {"in_game/common/scripted_effects/fu_slots.txt": join([block("fu_prepare_peoples", *lines)])}
+
+
 def defines():
     """How much a shared race speeds assimilation up; in the history and in play."""
     return (f"NCulture = {{\n\tASSIMILATION_SHARED_CULTURE_GROUPS_MODIFIER = "

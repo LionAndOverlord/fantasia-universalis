@@ -13,6 +13,7 @@ on_civil_war_start = { on_actions = { fu_on_civil_war } }
 fu_on_start = {
 	effect = {
 		fu_prepare_world = yes
+		fu_prepare_peoples = yes
 		every_country = {
 			limit = { is_real_country = yes num_locations > 0 }
 			fu_choose_patron = yes
@@ -30,6 +31,7 @@ fu_yearly_country = {
 		fu_feed_gods = yes
 		fu_ask_for_miracle = yes
 		fu_fates = yes
+		fu_drift_apart = yes
 	}
 }
 
@@ -46,6 +48,7 @@ fu_yearly_world = {
 		fu_schisms = yes
 		fu_necromancers = yes
 		fu_count_races = yes
+		fu_end_peoples = yes
 		fu_upheavals = yes
 	}
 }
