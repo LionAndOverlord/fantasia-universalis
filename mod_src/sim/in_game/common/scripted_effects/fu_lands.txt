@@ -234,9 +234,11 @@ fu_lose_reach = {
 			every_area_with_owned_province = {
 				save_scope_as = fu_part
 				set_local_variable = { name = fu_loose value = 0 }
+				set_local_variable = { name = fu_crowd value = 0 }
 				every_location_in_area = {
 					limit = { owner ?= root fu_is_out_of_reach = yes }
 					change_local_variable = { name = fu_loose add = 1 }
+					change_local_variable = { name = fu_crowd add = population }
 				}
 				if = {
 					limit = { local_var:fu_loose >= fu_lost_least }
@@ -266,7 +268,10 @@ fu_grow_apart = {
 			fu_leave = yes
 		}
 		else_if = {
-			limit = { culture = { has_variable = fu_home } }		# the undead stay one people
+			limit = {
+				culture = { has_variable = fu_home }				# the undead stay one people
+				local_var:fu_crowd >= fu_own_people_size
+			}
 			random = {
 				chance = fu_own_people_chance
 				fu_open_slot = yes

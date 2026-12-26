@@ -59,9 +59,11 @@ rates:
   heir_chance: 65               # that a part of a fallen country goes its own way
   lost_control: 0.05            # control below which a place is out of reach of its country: 25% of the land in vanilla, 3% in our 1337
   lost_least: 3                 # so many such places in one area go their own way
-  own_people_chance: 4          # a year, that they become a people of their own
-  leave_chance: 3               # a year, that a people out of reach leaves the country
-  leave_weak_chance: 15         # the same for ten years after a disaster in the country, and during a civil war
+  own_people_chance: 2          # a year, that they become a people of their own
+  own_people_size: 30           # thousand people that such land needs for it; a people ends below people_least
+  leave_chance: 1               # a year, that a people out of reach leaves the country. With 3 and 15 the world of year 175 lost
+                                # 14 pieces a year, and the ten richest countries fell from 14% to 9% of the tax base
+  leave_weak_chance: 5          # the same for ten years after a disaster in the country, and during a civil war
   struck_control: -0.2          # control that a place loses at once by a disaster; fu_up_struck then holds it down
   top_limit: 30                 # % of the tax base of the world. Only if the ten richest countries hold more, they may collapse
   refugee_chance: 0             # that people flee to a neighbouring country from a place that was struck
@@ -162,5 +164,6 @@ quick:
   upheaval_tries: 6
   refugee_chance: 20
   own_people_chance: 20
+  own_people_size: 10
   leave_chance: 20
   leave_weak_chance: 60
