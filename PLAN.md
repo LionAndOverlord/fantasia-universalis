@@ -241,7 +241,7 @@ Decided by the author on 25.12.2026: the history runs from year 1 to 1337, and c
   - Result: the traits that the author chooses after the brainstorm are in `data/races.yaml`, for a country, a location and a character; bonuses on a kind of land come from script, by the main race of a location. A run shows whether `location_modifier` and `character_modifier` of a culture work. No race fills the world in 100 years.
   - Done with country modifiers and script (`data/race_traits.yaml`, `fu_races.txt`). The room on home and bad land is a location modifier of ±0.5, about a fifth: the game counts it together with climate and development. The two culture modifiers for locations and characters are not used, so not tried.
   - Verify: `python tools/validate.py data races`
-- [ ] **5.5a 🎮 More races**
+- [x] **5.5a 🎮 More races**
   - Decided by the author on 26.12.2026: nearly all races of the draft join the first version, the most esoteric ones stay out of the simulation. The stranger a race, the fewer countries it starts with. A race that dies out in the history is no loss. Needed before 5.9, because a new race needs a new history.
   - **37 new races** beside the 12 and the undead:
     - like people and of myth (6): witches, centaurs, minotaurs, satyrs and fauns, harpies, nagas;
@@ -254,9 +254,9 @@ Decided by the author on 25.12.2026: the history runs from year 1 to 1337, and c
   - **Witches** are a people of human kind who live in forests and swamps (author). Women rule them. Their magic comes from the gods, as for everybody **[P]**: there is no third source of magic (SPEC 2). The game can keep men from the throne: `allow_male = no` in `heir_selections`, as in its `abbess_elective_female`. Done with four laws of our own; generals and ministers are women too. Not checked in the game, see `TODO.md`.
   - What a race needs: preferred and bad land, plain country modifiers, a description in both languages, syllables for names, words for its peoples, a craft that humans can learn. The land and the modifiers were brainstormed. Traits of their own, such as the winter sleep of bearfolk, wait for a later version **[P]**. All look like people, as the old races do.
   - Result: `data/races.yaml` has 49 living races and the undead, each starts mostly on land that suits it, and the names of all races read well in both languages. After 200 years the game runs as fast as before, within 20%.
-  - State: the races, their land, modifiers, descriptions, names and crafts are done and tested, and world 1 is made anew. Not yet: a start of the game and the run of 200 years.
+  - Checked on 27.12.2026 in the years 1 to 204: all 50 races live in year 201, the smallest are the undead with 237 thousand. A year takes 27 to 29 seconds after year 201, as long as in the run before the new races. No man rules a country of the witches after a year with their law; a country that has just taken over a tag waits for the next yearly turn. In year 201 the number of countries was 1774 of at most 1800.
   - Verify: `python tools/validate.py data races`
-- [ ] **5.6 🎮 Random events of the history: upheavals, bonuses, good and bad years**
+- [x] **5.6 🎮 Random events of the history: upheavals, bonuses, good and bad years**
   - One system **[D]**: 5.6 and 5.7 were joined by the author on 26.12.2026. All of it exists only in the history, to shake the world up before 1337; nothing of it is for the game after 1337. Every kind has its own line in the log. The chronicle tells what happened, not why.
 
     | Part | What | Data | Log |
@@ -292,13 +292,14 @@ Decided by the author on 25.12.2026: the history runs from year 1 to 1337, and c
       - Verify: `python tools/validate.py build fu_play`, then `python -m pytest -q`
   - More kinds may come from the brainstorm of random events.
   - Result: every kind strikes in a run of 200 years and has its line in the log. No kind wipes out the world or lets one country take it. The author dropped the comparison with a run without them on 27.12.2026 **[D]**.
+  - Checked on 27.12.2026 in the years 1 to 201: 667 disasters, 25 upheavals of 9 kinds, 127 bonuses of all 12 kinds, 11,920 lines of weather, 996 of luck. The other 5 kinds of upheavals came in earlier runs. Good and bad years of the crafts need a town, and the first towns come around year 400; tried in a world with 400 towns.
   - Verify: `python tools/validate.py events DISASTER UPHEAVAL WINDFALL WEATHER FORTUNE`
 - [x] **5.7a 🎮 Gods quarrel when their followers fight**
   - Decided by the author on 26.12.2026: as on earth, so in heaven. Now `fu_quarrels` picks two gods at random once a year.
   - How **[P]**: a quarrel takes a pair whose followers were at war with each other in that year, and peace between gods a pair whose followers were not. Keep the number of quarrels as it is: with far fewer of them almost no gods are enemies, and schisms disappear. Without a fitting pair the old random choice stays.
   - Result: most quarrels of a century have a war behind them; the numbers of quarrels and of schisms stay about the same.
   - Verify: `python tools/validate.py events GOD_REL`
-- [ ] **5.7b 🎮 Peoples inside the races**
+- [x] **5.7b 🎮 Peoples inside the races**
   - Decided by the author on 26.12.2026: "race = culture" leaves no room for relations between groups of one race. A race becomes a culture group, and a culture becomes a people of that race.
   - **Slots.** Each race has a number of prepared cultures (`fu_orc_1`, `fu_orc_2`, ...), because the generator has to write them before the game starts. About 60 are in use in year 1, more for the numerous races, one for the undead; the rest are spare. A race has one language, and each people has a dialect of it with names of its own **[P]**.
   - **A new people** appears in the history only where a country has lost control of its land, see Separatists below (author, 26.12.2026). It takes a free slot of its race. The rule by distance (`fu_drift_apart`) was a misreading of the author's words and is gone since 26.12.2026. In the years 1 to 233 lost control made about 440 of the 855 new peoples, 2 a year.
@@ -323,10 +324,10 @@ Decided by the author on 25.12.2026: the history runs from year 1 to 1337, and c
     - Bonuses are written in the files before the game starts, and during the history nobody knows yet who will live in the mountains. So in the history only the bonus of the race works, and a people gets its own at the export **[P]**.
   - To change in the mod: everything that asks for the culture of a race (home land, crafts, blood tax, undead, settlers) asks for its culture group; the export and the checks count races by group. The build for the history and the build for play use the same slots.
   - **Separatists** (author, 26.12.2026). Countries no longer break by chance, but where they lose their reach: land without control has more unrest, becomes a people of its own and leaves as a country, sooner after a disaster or in a civil war. Disasters lower the control of the places they strike. The old collapses by chance only happen while the ten richest countries hold too much of the tax base of the world. Numbers in SPEC 9.2.
-  - **State on 27.12.2026.** Tried in the game for years 1 to 230: slots, births and ends, the end of small peoples, separatists, lives of countries, battles, taken places, ranks, subjects. Written, with tests: views of peoples (`tools/people_events.py`), which the export carries into play; the change of the main people inside a race; dialects; a trade of each people at the export; faster mixing inside a race, measured in paired minorities. Still to check in the game: these five after 200 years, and the names on the screen.
+  - **Checked on 27.12.2026** in the years 1 to 201: 251 births and 13 ends, one slot used twice, 312 peoples alive in 1333 slots. In 50 years 1.84% of a minority a year inside a race and 0.12% between races. 15 countries changed their main people. The export carries all 870 views into play. The trade of a people works in play: +10% gave 8% more per worker, +500% five times as much.
   - Result: a run of 100 years has births, ends and a reused slot in the log; peoples of one race are on different terms; people change inside a race several times faster than between races; no race disappears because of it, and there are still at least 10 living ones.
   - Verify: `python tools/validate.py events PEOPLE VIEW --name RUN` and `python tools/validate.py peoples --name RUN`
-- [ ] **5.7c 🎮 Names of countries and peoples**
+- [x] **5.7c 🎮 Names of countries and peoples**
   - Decided by the author on 26.12.2026. Now every country is called like a town. One generator with one dictionary names both the peoples of 5.7b and the countries, after the history, when the world is exported.
   - **Order of work.** The log lines below have to be ready before the full run of 5.9: what the log does not record is lost. The names themselves may be made later.
   - **Log, for M5, before the full run of 5.9.** Checked on 26.12.2026 on the logs of world 1; the hooks were only read in the files, not tried. The lines `PEOPLE`, `SCHISM`, `HERESY` and `CONVERT` are enough as they are.
@@ -367,10 +368,10 @@ Decided by the author on 25.12.2026: the history runs from year 1 to 1337, and c
   - **Russian.** The long name keeps the name in the nominative, as the game does. The adjective is a stem on -ск, to which the game adds the ending; now it is the bare name. The build writes the gender and the cases of every country, or the game says "Первополье объявила".
   - **Rude syllables stay** (author, 26.12.2026): they add flavour. `data/names.yaml` is not changed, and the generator does not reject a name because it sounds rude.
   - **How it is built.** `tools/facts.py` turns the world, the log and the map into one file of facts: lives of countries, peoples, faiths, places. `tools/naming.py` turns the facts into names and never reads a save, the log or the files of the game, so it can be written and tested without the game. It names peoples, countries and faiths (5.7d) in one go, and the same seed gives the same names.
-  - **State on 26.12.2026.** The dictionaries, `tools/facts.py` and `tools/naming.py` are ready, and `tools/worldnames.py` puts the names of countries, their adjectives, genders and Russian cases into `fu_play`; the reason is the first sentence of the description of a country. Tried on the world of 1337 without the game. The peoples have their names in `fu_play` too. The words of the state are written too (`data/state_words.yaml`). Still to do: the check in the game.
+  - **State on 27.12.2026.** The dictionaries, `tools/facts.py` and `tools/naming.py` are ready, and `tools/worldnames.py` puts the names of countries, their adjectives, genders and Russian cases into `fu_play`; the reason is the first sentence of the description of a country. Tried on the world of 1337 without the game. The peoples have their names in `fu_play` too. The words of the state are written too (`data/state_words.yaml`). Checked on 27.12.2026: the game itself builds the expected long name for all 1774 countries of year 201, in both languages. How the names read on the map is for the author’s eye.
   - Result: no country has the bare name of a town; no two names are the same in either language; every name has a stored reason, an adjective, a gender and all Russian cases. Every way of life has its own word of the state.
   - Verify: `python tools/validate.py names --seed 1`
-- [ ] **5.7d 🎮 Names of faiths**
+- [x] **5.7d 🎮 Names of faiths**
   - Decided by the author on 26.12.2026. Now all faiths follow one pattern, "<object> of <god>" (Sheaf of Zarim, Forge of Zarim), so they look alike and do not show what is special about the god.
   - **Kinds:**
 
@@ -390,7 +391,7 @@ Decided by the author on 25.12.2026: the history runs from year 1 to 1337, and c
     - no name after the god for goddesses called Sharia or Maria **[P]**;
     - names are given after the history, when the world is exported, like those of countries. Then it is known which faith is the largest. The spare faiths that may still wake up in play get names too **[P]**.
   - **Russian.** Every faith and pantheon needs the stem of an adjective, because the game adds the ending (292 of 293 vanilla faiths have a stem on -к). Now it is the bare name, which gives "Сноп Заримаой". The stem of a name of several words is short and written by hand.
-  - **State on 26.12.2026.** The dictionary and the generator are ready, and the names, adjectives and reasons are in `fu_play`. The adjectives of pantheons and outcast faiths are written too. Still to do: the check in the game. The phrases for the aspects may also help with the descriptions of the gods (`TODO.md`).
+  - **State on 27.12.2026.** The dictionary and the generator are ready, and the names, adjectives and reasons are in `fu_play`. The adjectives of pantheons and outcast faiths are written too. Checked on 27.12.2026 in the game: every country’s faith shows its name and its adjective in both languages. The phrases for the aspects may also help with the descriptions of the gods (`TODO.md`).
   - Result: every faith, pantheon, heresy and outcast faith of a world has a name of its own and an adjective stem in Russian.
   - Verify: `python tools/validate.py names --seed 1`
 - [x] **5.7e 🎮 Gods remember the dead**
