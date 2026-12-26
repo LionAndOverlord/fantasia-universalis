@@ -32,7 +32,7 @@ committee:
     - {en: Extraordinary, ru: Чрезвычайный}
     - {en: Posthumous, ru: Посмертный}
     - {en: Unanimous, ru: Единогласный}
-    - {en: Repeated, ru: Повторный}
+    - {en: Emergency, ru: Экстренный}
     - {en: Joint, ru: Совместный}
     - {en: Internal, ru: Внутренний}
     - {en: Deathless, ru: Бессмертный}
@@ -41,7 +41,7 @@ committee:
   second:
     - {en: Quorum, ru: Кворум, gender: m, stem: кворумск}
     - {en: Committee, ru: Комитет, gender: m, stem: комитетск}
-    - {en: Assembly, ru: Собрание, gender: n, stem: собраньевск}
+    - {en: Assembly, ru: Собрание, gender: n, stem: собранск}
     - {en: Commission, ru: Комиссия, gender: f, stem: комиссийск}
     - {en: Congress, ru: Съезд, gender: m, stem: съездовск}
     - {en: Presidium, ru: Президиум, gender: m, stem: президиумск}
@@ -50,7 +50,7 @@ committee:
     - {en: Majority, ru: Большинство, gender: n, stem: большинск}
     - {en: Resolution, ru: Резолюция, gender: f, stem: резолюцийск}
     - {en: Protocol, ru: Протокол, gender: m, stem: протокольск}
-    - {en: Reading, ru: Чтение, gender: n, stem: чтеньевск}
+    - {en: Reading, ru: Чтение, gender: n, stem: чтецк}
 blood:
   first:
     - {en: Night, ru: Ночной}
@@ -66,15 +66,15 @@ blood:
     - {en: Moonless, ru: Безлунный}
     - {en: Polite, ru: Вежливый}
   second:
-    - {en: Court, ru: Двор, gender: m, stem: дворск}
+    - {en: Court, ru: Двор, gender: m, stem: дворовск}
     - {en: Tithe, ru: Десятина, gender: f, stem: десятинск}
     - {en: Cellar, ru: Погреб, gender: m, stem: погребск}
     - {en: Debt, ru: Долг, gender: m, stem: долговск}
     - {en: Threshold, ru: Порог, gender: m, stem: порожск}
-    - {en: Tribute, ru: Дань, gender: f, stem: даннинск}
-    - {en: Vein, ru: Жила, gender: f, stem: жильск}
-    - {en: Treasury, ru: Казна, gender: f, stem: казнинск}
-    - {en: Seal, ru: Печать, gender: f, stem: печатск}
+    - {en: Tribute, ru: Дань, gender: f, stem: данническ}
+    - {en: Vein, ru: Жила, gender: f, stem: жилинск}
+    - {en: Treasury, ru: Казна, gender: f, stem: казначейск}
+    - {en: Seal, ru: Печать, gender: f, stem: печатницк}
     - {en: Chalice, ru: Чаша, gender: f, stem: чашинск}
     - {en: Thirst, ru: Жажда, gender: f, stem: жаждинск}
     - {en: Audit, ru: Ревизия, gender: f, stem: ревизийск}
@@ -125,7 +125,7 @@ teachings:
   no_priests:
     - {en: Empty Pulpit, ru: Пустая Кафедра, gender: f}
     - {en: Direct Appeal, ru: Прямое Обращение, gender: n}
-    - {en: Unpaid Tithe, ru: Неуплаченная Десятина, gender: f}
+    - {en: Untaken Tithe, ru: Ненужная Десятина, gender: f}
     - {en: Private Prayer, ru: Личная Молитва, gender: f}
   open_question:
     - {en: Second Asking, ru: Повторный Вопрос, gender: m}
@@ -168,6 +168,9 @@ phrases: [Без Исключений, Всё На Виду, Перед Расс
 
 # Nouns whose cases do not follow the simple rules of tools/naming.py: the five cases after the nominative.
 irregular:
+  Список: [Списка, Списку, Список, Списком, Списке]
+  Свеча: [Свечи, Свече, Свечу, Свечой, Свече]
+  Меч: [Меча, Мечу, Меч, Мечом, Мече]
   Полдень: [Полудня, Полудню, Полдень, Полуднем, Полудне]
   Камень: [Камня, Камню, Камень, Камнем, Камне]
   Пепел: [Пепла, Пеплу, Пепел, Пеплом, Пепле]

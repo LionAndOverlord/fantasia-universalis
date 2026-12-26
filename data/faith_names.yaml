@@ -354,7 +354,7 @@ aspects:
     - {en: Nobody's Name Yet, ru: Пока Ничьё Имя, gender: n, stem: ничьеименск}
     - {en: Future Namesakes, ru: Будущие Тёзки, gender: pl, stem: тёзкинск}
   last_who_remembers:
-    - {en: One-Head Town, ru: Город В Голове, gender: m, stem: градоголовск}
+    - {en: Remembered Town, ru: Незабытый Город, gender: m, stem: незабытогородск}
     - {en: Nobody to Ask, ru: Спросить Уже Некого, gender: n, stem: неспрошенск}
   late_causes:
     - {en: Reason to Follow, ru: Причина Будет Позже, gender: f, stem: послепричинск}

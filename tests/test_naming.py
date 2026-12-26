@@ -2,6 +2,7 @@
 import copy
 import json
 import random
+import re
 import subprocess
 import sys
 
@@ -166,6 +167,83 @@ def test_command_line(facts, tmp_path):
     assert "## Kinds of country names" in (tmp_path / "n.md").read_text(encoding="utf-8")
 
 
+# --- a name does not know the future ---------------------------------------------------------------
+
+def named(facts):
+    result = naming.name_all(facts)
+    assert naming.check(facts, result) == []
+    return result["countries"]
+
+
+def test_an_added_country_changes_no_other_reason(facts, result):
+    more = copy.deepcopy(facts)
+    more["countries"]["new"] = more["countries"]["c10"] | {"founded_at": "p7_7", "capital": "p7_7", "born": [299, 1, 1], "why": "other"}
+    after = named(more)
+    same = [k for k in result["countries"] if k in after and after[k]["en"] == result["countries"][k]["en"]]
+    assert len(same) > 50
+    parents = {k: more["countries"][k]["parent"] for k in same}
+    assert all(after[k]["reason"] == result["countries"][k]["reason"] for k in same if parents[k] is None or parents[k] in same)
+
+
+def test_a_daughter_of_tomorrow_makes_no_ruins_today(facts, marks):
+    now = copy.deepcopy(facts)
+    old = now["countries"][marks["orcs"]]
+    del old["ended"], old["most"]
+    for i, year in enumerate([150, 151, 270]):
+        now["countries"][f"d{i}"] = {**old, "founded_at": f"p9_{i}", "capital": f"p9_{i}", "parent": marks["orcs"], "why": "daughter", "born": [year, 1, 1]}
+    assert named(now)[marks["ruins"]]["why"]["kind"] != "ruins"
+    now["countries"]["d2"]["born"] = [152, 1, 1]
+    assert named(now)[marks["ruins"]]["why"]["kind"] == "ruins"
+
+
+def test_a_dead_committee_was_a_committee(facts, marks):
+    now = copy.deepcopy(facts)
+    now["countries"]["late"] = {**now["countries"]["c10"], "parent": marks["committee"], "why": "daughter", "born": [250, 1, 1], "founded_at": "p4_5", "capital": "p4_5"}
+    before = named(now)
+    now["countries"][marks["committee"]] |= {"alive": False, "ended": [295, 1, 1], "most": 9}
+    after = named(now)
+    assert after.get(marks["committee"], before[marks["committee"]])["why"]["kind"] == "committee"
+    assert after["late"]["why"]["kind"] != "family"
+
+
+def test_no_country_is_called_after_an_unborn_people(facts, marks):
+    now = copy.deepcopy(facts)
+    now["countries"][marks["horde"]]["people"] = "orc_2"
+    now["peoples"]["orc_2"]["born"] = [240, 1, 1]
+    assert named(now)[marks["horde"]]["why"]["kind"] != "people"
+
+
+@pytest.mark.parametrize("change", [
+    lambda f, m: f["countries"][m["orcs"]].update(ended=None),
+    lambda f, m: f["countries"]["c74"].update(born=None),
+    lambda f, m: f["countries"]["c5"].update(locations=5, largest_towns=[[f["countries"]["c5"]["founded_at"], 9.0]]),
+    lambda f, m: f["countries"][m["heir"]].update(parent="nobody", why="daughter"),
+    lambda f, m: [c.update(alive=False) for c in f["countries"].values()],
+    lambda f, m: f["faiths"]["faith_04_b"].update(awake=False, countries=0, population=0.0),
+    lambda f, m: f["faiths"].update(faith_apostate={**f["faiths"]["faith_01"], "head": None, "gods": [], "pantheon": None}),
+])
+def test_missing_facts_do_no_harm(facts, marks, change):
+    now = copy.deepcopy(facts)
+    change(now, marks)
+    result = naming.name_all(now)
+    assert naming.check(now, result) == []
+    assert naming.report(now, result)
+
+
+def test_weights_can_be_zero(facts, monkeypatch):
+    rules = copy.deepcopy(naming.rules())
+    rules["kinds"]["land"]["weight"] = rules["dead"]["land"] = rules["uses"]["kin"] = 0
+    monkeypatch.setattr(naming, "rules", lambda: rules)
+    assert "land" not in {n["why"]["kind"] for n in named(facts).values()}
+
+
+def test_a_changed_name_does_not_change_the_words(facts, result):
+    first = naming.name_all(facts)
+    for name in first["countries"].values():
+        name["ru"][1] = "Чужого"
+    assert json.loads(json.dumps(naming.name_all(facts))) == result
+
+
 # --- faiths and peoples -------------------------------------------------------------------------
 
 def test_faiths(result):
@@ -198,6 +276,12 @@ def test_a_god_may_have_a_faith_again(facts, monkeypatch):
     ("Ничей Лес", "m", "Ничей Лес, Ничьего Леса, Ничьему Лесу, Ничей Лес, Ничьим Лесом, Ничьём Лесе"),
     ("Добрые Соседи", "pl", "Добрые Соседи, Добрых Соседей, Добрым Соседям, Добрых Соседей, Добрыми Соседями, Добрых Соседях"),
     ("Старый Враг", "m", "Старый Враг, Старого Врага, Старому Врагу, Старого Врага, Старым Врагом, Старом Враге"),
+    ("Первый Список", "m", "Первый Список, Первого Списка, Первому Списку, Первый Список, Первым Списком, Первом Списке"),
+    ("Учение Отступника", "n", "Учение Отступника, Учения Отступника, Учению Отступника, Учение Отступника, Учением Отступника, Учении Отступника"),
+    ("Признание Мимо", "n", "Признание Мимо, Признания Мимо, Признанию Мимо, Признание Мимо, Признанием Мимо, Признании Мимо"),
+    ("Гавань", "f", "Гавань, Гавани, Гавани, Гавань, Гаванью, Гавани"),
+    ("Свеча", "f", "Свеча, Свечи, Свече, Свечу, Свечой, Свече"),
+    ("Меч", "m", "Меч, Меча, Мечу, Меч, Мечом, Мече"),
     ("Без Исключений", "n", ", ".join(["Без Исключений"] * 6)),
 ])
 def test_cases(word, gender, cases):
@@ -272,6 +356,16 @@ def spoil(result, kind, change):
     ("made", lambda n, all_: n["ru"].pop(), "six Russian cases"),
     ("made", lambda n, all_: n.update(stem="слово"), "stem"),
     ("made", lambda n, all_: n.pop("gender"), "no gender"),
+    ("made", lambda n, all_: n.pop("why"), "no why"),
+    ("made", lambda n, all_: n["why"].update(kind="ghost"), "no such kind"),
+    ("made", lambda n, all_: n.update(ru="АБВГДЕ"), "six Russian cases"),
+    ("made", lambda n, all_: n.update(en="Yellow Snow"), "makes another name"),
+    ("made", lambda n, all_: n.update(gender="pl"), "makes another name"),
+    ("land", lambda n, all_: n["why"].update(words=[]), "cannot be proved"),
+    ("land", lambda n, all_: n["why"].update(lacking=1), "other facts"),
+    ("family", lambda n, all_: n.pop("root"), "no root"),
+    ("capital", lambda n, all_: n["why"].update(town="p1_1"), "another town"),
+    ("capital", lambda n, all_: n["long"].update(ru=[""] * 6), "long name"),
     ("made", lambda n, all_: n["reason"].update(en="Because."), "another reason"),
     ("land", lambda n, all_: n["why"].update(rare=["front", "elephant"]), "does not set it apart"),
     ("land", lambda n, all_: n["why"]["words"].append(["front", "elephant"]), "elephant is not true"),
@@ -300,3 +394,70 @@ def test_a_full_kind_is_caught(facts, result, monkeypatch):
     rules["kinds"]["land"]["limit"] = 0.01
     monkeypatch.setattr(naming, "rules", lambda: rules)
     assert any("more than its limit" in e for e in naming.check(facts, result))
+
+
+# --- kingdoms and empires -----------------------------------------------------------------------
+
+def crowned(facts, marks, monkeypatch, **more):
+    """The crown of the small world moved its seat to p9_7, and the draw for its name is won by the capital."""
+    rules = copy.deepcopy(naming.rules())
+    rules["capital_weight"]["crown"] = 10 ** 9
+    monkeypatch.setattr(naming, "rules", lambda: rules)
+    now, key = copy.deepcopy(facts), marks["crown"]
+    now["places"]["p9_7"]["name"] = {"en": "Hendaford", "ru": "Хендафорд"}
+    now["countries"][key] |= {"capital": "p9_7", "largest_towns": [["p11_8", 30.0], ["p9_7", 5.0]]} | more
+    now["countries"]["late"] = {**now["countries"]["c10"], "founded_at": "p4_5", "capital": "p4_5", "born": [200, 1, 1], "why": "daughter", "parent": key}
+    return now, key
+
+
+def test_a_kingdom_after_its_seat_of_today(facts, marks, monkeypatch):
+    now, key = crowned(facts, marks, monkeypatch)
+    name = named(now)[key]
+    assert name["en"] == "Hendafordia" and name["ru"][0] == "Хендафордия"
+    assert name["why"]["town"] == "p9_7" and "a kingdom" in name["reason"]["en"] and "Hendaford" in name["reason"]["en"]
+    for word in ["began", "First", "130"]:
+        assert word not in name["reason"]["en"]
+    now["countries"][key]["rank"] = "rank_duchy"
+    assert named(now)[key]["why"]["kind"] != "capital"
+
+
+@pytest.mark.parametrize("capitals, inherits", [
+    (None, False), ([[[130, 1, 1], "p11_8"], [[250, 1, 1], "p9_7"]], False), ([[[130, 1, 1], "p11_8"], [[180, 1, 1], "p9_7"]], True),
+    ([[[130, 1, 1], "p9_7"], [[150, 1, 1], "p11_8"], [[250, 1, 1], "p9_7"]], False)])
+def test_a_daughter_does_not_know_the_later_capital(facts, marks, monkeypatch, capitals, inherits):
+    now, key = crowned(facts, marks, monkeypatch, **({"capitals": capitals} if capitals else {}))
+    kinds = {named({**now, "seed": seed})["late"]["why"]["kind"] for seed in range(25)}
+    assert ("family" in kinds) == inherits
+
+
+# --- agreement and adjectives -------------------------------------------------------------------
+
+def test_no_russian_verb_agrees_with_a_name():
+    """«Началось {old}» is wrong for half of the names. A noun that is always there must carry the verb: «страна {old} распалась»."""
+    data = content.load("naming_reasons")
+    past = "[а-яё]{2,}(?:л|ла|ло|ли|лся|лась|лось|лись)"
+    slots = r"\{(?:old|parent|people|god|race|old_race|kept)\}"
+    nouns = "(?:спор внутри веры|страна|страны|страну|вера|вере|город|слово) [«(]?$"
+    for sentence in [*data["births"].values(), *(s for group in data["reasons"].values() for s in group)]:
+        text = sentence["ru"]
+        assert not re.search(rf"\b{past} [«(]?{slots}", text), text
+        for found in re.finditer(rf"{slots}[»)]? (?:тоже |уже |ещё не )?{past}\b", text):
+            assert re.search(nouns, text[:found.start()].lower()), text
+
+
+REAL = """польск русск немецк финск датск шведск норвежск турецк греческ чешск венгерск римск гаванск горск французск английск испанск итальянск
+индийск китайск японск корейск монгольск татарск персидск иранск иракск арабск египетск африканск американск бразильск кубинск чилийск
+мексиканск канадск австрийск швейцарск бельгийск голландск литовск латышск латвийск эстонск украинск белорусск грузинск армянск казахск
+узбекск румынск болгарск сербск хорватск боснийск албанск словацк словенск ирландск шотландск исландск португальск тайск вьетнамск
+сирийск ливанск израильск еврейск турецк курдск афганск алжирск тунисск ливийск марокканск суданск ганск малийск непальск бирманск
+лаосск перуанск панамск саксонск прусск баварск венецианск генуэзск флорентийск неаполитанск казацк донск терск крымск сибирск саамск""".split()
+
+
+def test_no_adjective_of_a_real_country():
+    lands, fronts = naming.vocabulary()
+    stems = [n["stem"] for i in lands for n in [*naming.alone(i), *(n for f in fronts for n in naming.join(f, i))]]
+    stems += [land.get("word_stem", land["stem"]).lower() for land in lands.values()]
+    stems += [x["stem"] for part in ["committee", "blood"] for x in content.load("naming_words")[part]["second"]]
+    for race, endings in content.load("country_names")["country_endings"].items():
+        stems += [naming.made_word(start, "", e)["stem"] for start in content.load("names")["races"][race]["start"] for e in endings]
+    assert set(stems) & set(REAL) == set()

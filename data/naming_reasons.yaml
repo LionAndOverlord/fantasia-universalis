@@ -1,4 +1,4 @@
-# Why a country, a people or a faith has its name: one dry sentence, or two short ones.
+# Why a country, a people or a faith has its name: one dry sentence.
 #
 # tools/naming.py fills the {slots} with facts and takes a sentence whose slots are all known. What a sentence says beside the
 # slots must follow from the kind of name, or say nothing that the history could deny. check() fills them in again.
@@ -80,114 +80,129 @@ numbers:
   # after «в»: в одном, в двух
   ru: [одном, одном, двух, трёх, четырёх, пяти, шести, семи, восьми, девяти, десяти, одиннадцати, двенадцати]
 
-# What the first part of a sentence can say about the birth. {how} in the sentences below.
+# What the first part of a sentence can say about the birth: {how} in the sentences below.
 births:
   start: {en: "Its founders were here when the counting of years began", ru: "Основатели жили здесь ещё в начале счёта лет"}
   daughter: {en: "Settlers from {parent} founded it in {year}", ru: "Основано в {year} году выходцами из {parent_gen}"}
-  overseas: {en: "Settlers from {parent} came over the sea in {year}", ru: "Основано в {year} году: из {parent_gen} приплыли поселенцы"}
-  collapse: {en: "{parent} came apart in {year}, and this was one of the pieces", ru: "Это осколок страны {parent}, отколовшийся в {year} году"}
+  overseas: {en: "Settlers from {parent} came over the sea in {year}", ru: "Поселенцы из {parent_gen} приплыли сюда в {year} году"}
+  collapse: {en: "This is a piece of {parent}, which came apart in {year}", ru: "Страна {parent} распалась в {year} году, это один из осколков"}
   control: {en: "In {year} the orders from {parent} stopped arriving here", ru: "В {year} году сюда перестали доходить приказы из {parent_gen}"}
 
+crowns:
+  rank_kingdom: {en: a kingdom, ru: королевство}
+  rank_empire: {en: an empire, ru: империя}
+
+# "if" names one more thing that must be known, or that must be so:
+#   how, parent: the birth, the parent    plain: the land offered no name    left: people came from the parent
+#   nine: nine in ten are this people     seven: seven in ten live so        later: not the first people of its race
+#   began_here, capital_here: what the older country had on this place
 reasons:
-  # {start}, {end}: the two parts of the word; {speech}: "orcish"
+  # {start}, {end}: the two parts of the word
   made:
-    - {en: "The founders were asked what the word means. They repeated it louder.", ru: "Основателей спросили, что значит это слово. Они повторили его громче."}
-    - {en: "“{start}” and “{end}” come from the speech of the {race}. Together they mean this country.", ru: "«{start}» и «{end}» взяты из языка {race_gen}. Вместе они значат эту страну."}
-    - {en: "In the speech of the {race} the word sounds old. It is as old as the country.", ru: "На языке {race_gen} слово звучит древним. Ему столько же лет, сколько стране."}
+    - {en: "When the founders were asked what the word means, they repeated it louder.", ru: "Когда основателей спросили, что значит это слово, они повторили его громче."}
+    - {en: "“{start}” and “{end}” come from the speech of the {race}, and together they mean this country.", ru: "«{start}» и «{end}» взяты из языка {race_gen}, а вместе значат эту страну."}
+    - {en: "In the speech of the {race} the word sounds ancient, although it is no older than the country.", ru: "На языке {race_gen} слово звучит древним, хотя ему столько же лет, сколько стране."}
     - {en: "The word was free, and it fitted on the seal.", ru: "Слово было свободно и помещалось на печати."}
-    - {en: "“{start}” was agreed on at once. “{end}” took the rest of the day.", ru: "На «{start}» согласились сразу. На «{end}» ушёл остаток дня."}
-    - {en: "The land offered no name that the neighbours could not use as well, so the {race} made one up.", ru: "Земля не подсказала ничего, что не подошло бы и соседям. Слово пришлось придумать.", if: plain}
-    - {en: "The town of {town} already had a name, so the country needed another.", ru: "Город {town} уже занял своё имя. Стране понадобилось другое."}
-    - {en: "{how}. The word was new, which was the point of it.", ru: "{how}. Слово взяли новое, в этом и был смысл.", if: how}
-    - {en: "{how}. The name owes nothing to anybody.", ru: "{how}. Имя никому ничего не должно.", if: how}
-    - {en: "{how}. The old name stayed with its old owners.", ru: "{how}. Старое имя осталось старым хозяевам.", if: how}
-    - {en: "{how}. They brought a word of their own.", ru: "{how}. Слово у них нашлось своё.", if: how}
-    - {en: "Year {year}. The founders had a country, a town called {town} and no patience for a longer name.", ru: "{year} год. Была страна, был город {town}, а терпения на имя подлиннее уже не было."}
-    - {en: "The word is in no dictionary before {year}.", ru: "До {year} года этого слова нет ни в одном словаре."}
+    - {en: "“{start}” was agreed on at once, and “{end}” took the rest of the day.", ru: "На «{start}» согласились сразу, а на «{end}» ушёл остаток дня."}
+    - {en: "The land offered no name that the neighbours could not use as well, so the {race} made one up.", ru: "Земля не подсказала ничего, что не подошло бы и соседям, и слово из языка {race_gen} пришлось придумать.", if: plain}
+    - {en: "The town of {town} already had a name of its own, so the country needed another.", ru: "Город {town} уже занял своё имя, и стране понадобилось другое."}
+    - {en: "{how}, and the name owes nothing to anybody.", ru: "{how}, и имя никому ничего не должно.", if: how}
+    - {en: "{how}, and the old name stayed with its old owners.", ru: "{how}, а старое имя осталось старым хозяевам.", if: parent}
+    - {en: "{how}, and the word they agreed on was “{start}”, with something added for dignity.", ru: "{how}, а слово выбрали своё: «{start}», с добавкой для солидности.", if: how}
+    - {en: "In {year} there was a country, a town called {town} and no patience for a longer name.", ru: "В {year} году были страна, город {town} и никакого терпения на имя подлиннее."}
+    - {en: "Before {year} the word meant nothing, and now it means {town} and everything around it.", ru: "До {year} года слово не значило ничего, а теперь это {town} и всё вокруг."}
     - {en: "It began at {town} in {year}, with one town and one word.", ru: "Начиналось всё в {year} году: один город, {town}, и одно слово."}
 
   # {thing}: what named it; {places}: how many places were compared; {lacking}: how many of them do not have it
   land_only:
-    - {en: "Of the {places} places nearest to its first town, not one has {thing}.", ru: "В {places} ближайших к первому городу местах нет {thing}. Только здесь."}
-    - {en: "Look for {thing} in the {places} nearest places, and you will come back here.", ru: "В {places} ближайших местах {thing} не найти. Приходится возвращаться сюда."}
-    - {en: "It began at a place with {thing}. The {places} nearest places can say nothing of the kind.", ru: "Рядом такого нет: в {places} ближайших местах не найти {thing}."}
-    - {en: "The {places} nearest places are without {thing}, and they do not like to be reminded.", ru: "В {places} ближайших местах нет {thing}, и напоминать об этом невежливо."}
-    - {en: "The {places} nearest places are without {thing}. It would have been rude not to mention it.", ru: "В {places} ближайших местах нет {thing}, а тут есть. Промолчать было бы странно."}
+    - {en: "Of the {places} places nearest to {town}, not one has {thing}.", ru: "Ни в одном из {places} ближайших мест, кроме этого, нет {thing}."}
+    - {en: "Look for {thing} in the {places} nearest places, and you will come back here.", ru: "Сколько ни ищи по соседству, в {places} ближайших местах нет {thing}, и приходится возвращаться сюда."}
+    - {en: "It began at a place with {thing}, and the {places} nearest places can say nothing of the kind.", ru: "Начиналось всё там, где есть чем похвастаться: в {places} ближайших местах нет {thing}."}
+    - {en: "The {places} nearest places are without {thing}, and it would have been rude not to mention it.", ru: "В {places} ближайших местах нет {thing}, а тут есть, и промолчать было бы странно."}
     - {en: "{town} had {thing}, and the {places} nearest places had an opinion about that.", ru: "В {places} ближайших местах нет {thing}, зато у каждого есть мнение о соседях."}
   land_rare:
-    - {en: "Of the {places} nearest places, {lacking} are without {thing}. The rest were slower to use the name.", ru: "Из {places} ближайших мест в {lacking} нет {thing}. Остальные не догадались так назваться."}
-    - {en: "Of the {places} nearest places, {lacking} are without {thing}. That was enough for a name.", ru: "Из {places} ближайших мест в {lacking} нет {thing}. Для имени этого хватило."}
-    - {en: "It began at a place with {thing}. Of the {places} nearest places, {lacking} are without.", ru: "В {lacking} из {places} ближайших мест нет {thing}. Здесь есть, и об этом сказано сразу."}
+    - {en: "Of the {places} nearest places, {lacking} are without {thing}, and the rest were slower to use the name.", ru: "Из {places} ближайших мест в {lacking} нет {thing}, а остальные не догадались так назваться."}
+    - {en: "Of the {places} nearest places, {lacking} are without {thing}, and that was enough for a name.", ru: "Из {places} ближайших мест в {lacking} нет {thing}, и для имени этого хватило."}
+    - {en: "It began at a place with {thing}, while {lacking} of the {places} nearest places are without.", ru: "В {lacking} из {places} ближайших мест нет {thing}, а здесь есть, и об этом сказано сразу."}
 
-  # {how}: the birth
+  # {how}: the birth; {kept}: the word that went from the parent to the daughter
   family:
-    - {en: "{how}. The name was the one thing nobody had to pack.", ru: "{how}. Имя было единственным, что не пришлось укладывать.", if: left}
-    - {en: "{how}. They kept the name and changed the address.", ru: "{how}. Имя оставили, адрес сменили.", if: left}
-    - {en: "{how}. The name came along, with a remark.", ru: "{how}. Имя взяли с собой, с пометкой."}
-    - {en: "{how}. Half of the name is an inheritance, and nobody has disputed that half.", ru: "{how}. Половина имени досталась по наследству, и за эту половину никто не спорит."}
-    - {en: "{how}. The old name was still good, so it was used again.", ru: "{how}. Старое имя ещё годилось, его и взяли."}
-    - {en: "{how}. The name admits the relation and nothing else.", ru: "{how}. Родство имя признаёт, и только его."}
+    - {en: "{how}, and “{kept}” was the one thing nobody had to pack.", ru: "{how}, и только слово «{kept}» не пришлось укладывать.", if: left}
+    - {en: "{how}, keeping “{kept}” and changing the address.", ru: "{how}, а слово «{kept}» взяли с собой.", if: left}
+    - {en: "{how}, and “{kept}” came along, with a remark.", ru: "{how}, а слово «{kept}» осталось, но с пометкой."}
+    - {en: "{how}, and nobody has disputed the inheritance, which is the word “{kept}”.", ru: "{how}, а из наследства никто не оспорил только слово «{kept}»."}
+    - {en: "{how}, and the word “{kept}” was still good, so it was used again.", ru: "{how}, а слово «{kept}» ещё годилось, его и взяли."}
+    - {en: "{how}, and the word “{kept}” admits the relation and nothing else.", ru: "{how}, и родство видно по слову «{kept}», а больше ни по чему."}
 
   heir:
-    - {en: "{old} also began at {town}, but earlier. This one counts from there.", ru: "Когда-то здесь же, у города {town}, начиналось {old}. Счёт ведут оттуда."}
-    - {en: "{old} began on this very spot in {old_year}. The numbering is the only thing that went on without a break.", ru: "На этом самом месте в {old_year} году началось {old}. Без перерыва шёл только счёт."}
-    - {en: "The place had belonged to {old}, and the name was still lying there.", ru: "Место помнило другую страну: {old}. Имя так и лежало без хозяина."}
+    - {en: "The count goes on from {old}, which also began at {town}, but in {old_year}.", ru: "Счёт ведут от страны {old}: она тоже начиналась у города {town}, но в {old_year} году.", if: began_here}
+    - {en: "A country called {old} began on this very spot in {old_year}, and the numbering starts there.", ru: "На этом самом месте в {old_year} году началась страна {old}, с неё и счёт.", if: began_here}
+    - {en: "The place remembers {old}, and it was easier to change the number than the name.", ru: "Место помнит страну {old}, а сменить номер было проще, чем имя."}
+    - {en: "{old} had its last capital at {town}, and this country counts on from there.", ru: "Последней столицей страны {old} был город {town}, от него и ведут счёт.", if: capital_here}
   ruins:
-    - {en: "{old} of the {old_race} began here in {old_year}. The {race} built on top of it and kept the name for the cellar.", ru: "В {old_year} году здесь началась страна {old_race_gen}: {old}. Новые хозяева построились сверху, а имя оставили подвалу."}
-    - {en: "Below this country lies another, {old}, founded by the {old_race} in {old_year}.", ru: "Под этой страной лежит другая, {old}. Её основали {old_race} в {old_year} году."}
+    - {en: "{old} of the {old_race} began here in {old_year}, and the {race} who came later kept the name for the cellar.", ru: "В {old_year} году здесь началась страна {old_race_gen} {old}, и те, кто пришёл позже, оставили её имя подвалу.", if: began_here}
+    - {en: "Below this country lies an older one, {old}, founded by the {old_race} in {old_year}.", ru: "Под этой страной лежит другая, {old}, страна {old_race_gen}, начатая в {old_year} году."}
 
   people:
-    - {en: "At least nine in ten here are {people}. The rest know what the country is called.", ru: "Не меньше девяти из десяти здесь {people}. Остальные знают, как называется страна."}
-    - {en: "At least nine in ten here are {people}. It saved a discussion about the name.", ru: "Не меньше девяти из десяти здесь {people}. Споров об имени не было."}
+    - {en: "At least nine in ten here are {people}, and the rest know what the country is called.", ru: "Не меньше девяти из десяти здесь {people}, а остальные знают, как называется страна.", if: nine}
+    - {en: "At least nine in ten here are {people}, which saved a discussion about the name.", ru: "Не меньше девяти из десяти здесь {people}, и споров об имени не было.", if: nine}
+    - {en: "The country was named after its people, the {people}, and not the other way round.", ru: "Страну назвали по её народу, это {people}, а не наоборот."}
+  # began: an ordinary country, whose first town still rules it; crown: a kingdom or an empire now, named after its seat of
+  # today, and nothing is said about the past; moved: this seat is not its first town
   capital:
-    - {en: "It began as one town, {town}, and has never let the others forget it.", ru: "Всё началось с одного города. Это {town}, и остальным об этом напоминают."}
-    - {en: "First there was the town of {town}. The country was added later.", ru: "Сначала был город {town}. Страну добавили потом."}
-    - {en: "{town} was the capital from the first day, and it shows in the name.", ru: "Город {town} был столицей с первого дня, и по имени это видно."}
-    - {en: "Ask where the country ends, and they will tell you how far it is from {town}.", ru: "На вопрос, где кончается страна, здесь отвечают, далеко ли до города {town}."}
-
+    - {en: "It began as one town, {town}, and has never let the others forget it.", ru: "Всё началось с города {town}, и остальным об этом напоминают.", if: began}
+    - {en: "First there was the town of {town}, and the country was added later.", ru: "Сначала был город {town}, а страну добавили потом.", if: began}
+    - {en: "The country began at {town} and is still ruled from there, and it shows in the name.", ru: "Страна началась с города {town} и до сих пор управляется оттуда, по имени это видно.", if: began}
+    - {en: "Ask where the country ends, and they will tell you how far it is from {town}.", ru: "На вопрос, где кончается страна, здесь отвечают, сколько ехать до столицы, а столица здесь {town}.", if: began}
+    - {en: "This is {crown} now, and its capital is {town}, so the old name had to make room.", ru: "Теперь это {crown} со столицей в городе {town}, и прежнему имени пришлось потесниться.", if: moved}
+    - {en: "This is {crown} with its capital at {town}, and a crown likes to be called after its seat.", ru: "Это {crown}, столица здесь {town}, а корона любит называться по месту, где лежит."}
+    - {en: "The orders of {crown} are signed at {town}, and the signature became the name.", ru: "Теперь это {crown}, приказы подписывают в столице, в городе {town}, и подпись стала именем."}
   committee:
-    - {en: "The living and the dead adopted the name together. No god was consulted.", ru: "Имя приняли сообща живые и мёртвые. Богов не спрашивали."}
+    - {en: "The founders were necromancers and had no gods, so the name had to be agreed on by the living and the dead.", ru: "Основатели, некроманты, обошлись без богов, и имя пришлось согласовать живым и мёртвым."}
     - {en: "A republic without gods needs a name that sounds like paperwork.", ru: "Республике без богов нужно имя, похожее на документ."}
     - {en: "The necromancers abolished the gods and kept the minutes.", ru: "Некроманты отменили богов, а протоколы оставили."}
+    - {en: "In a republic of necromancers even the name of the country has a quorum.", ru: "В республике некромантов даже имя страны принимают при кворуме."}
   blood:
-    - {en: "The rulers are vampires, and the name was not put to a vote.", ru: "Правят вампиры, и на голосование имя не ставили."}
-    - {en: "The vampires who rule here chose a name with a good vintage.", ru: "Здешние правители вампиры. Имя выбирали выдержанное."}
-    - {en: "The rulers are vampires. The name is meant to sound hospitable.", ru: "Правят вампиры. Имя должно звучать гостеприимно."}
-    - {en: "The subjects pay in blood and call the country what they are told.", ru: "Подданные платят кровью и называют страну так, как велено."}
+    - {en: "The founders were vampires, and the name was not put to a vote.", ru: "Основатели были вампирами, и на голосование имя не ставили."}
+    - {en: "The vampires who founded it chose a name that would keep.", ru: "Страну основали вампиры, и имя выбрали такое, чтобы долго хранилось."}
+    - {en: "The founders were vampires, and the name was meant to sound hospitable.", ru: "Основатели были вампирами, а имя должно было звучать гостеприимно."}
+    - {en: "The founders took their tax in blood and their names from the household.", ru: "Основатели брали налог кровью, а имена из домашнего обихода."}
+    - {en: "Vampires founded it at {town}, and strangers are asked not to laugh at the name after dark.", ru: "Страну у города {town} основали вампиры, и чужаков просят не смеяться над именем после заката."}
 
   people_land:
-    - {en: "Other {race} may live in such land too. These were written down first.", ru: "На такой земле могут жить и другие. Но среди {race_gen} эти записались первыми."}
+    - {en: "They are the first {race} to be called after such land, and the next ones had to think of something else.", ru: "Среди {race_gen} эти первыми назвались по такой земле, а следующим пришлось придумывать другое."}
     - {en: "They were named by somebody who looked at the land and not at the {race}.", ru: "Имя им дал тот, кто смотрел на землю, а не на {race_acc}."}
-    - {en: "Take away the land, and they are simply {race}. Nobody has managed to take it away.", ru: "Без этой земли они просто {race}. Отнять её пока ни у кого не вышло."}
-    - {en: "The first {race} written down as living in such land. The next ones had to think of something else.", ru: "Из всех {race_gen} эти первыми записаны на такой земле. Следующим пришлось придумывать имя самим."}
+    - {en: "Their first home was on such land, and the name has not moved since.", ru: "Первый дом у них был на такой земле, и с тех пор имя не переезжало."}
   people_town:
-    - {en: "These {race} began at {town}, and strangers never learned a second word about them.", ru: "Эти {race} пошли от города {town}. Второго слова о них чужаки не выучили."}
+    - {en: "These {race} began at {town}, and strangers never learned a second word about them.", ru: "Их история началась у города {town}, и второго слова о них чужаки не выучили."}
   people_lifestyle:
-    - {en: "The name began as a joke of the neighbours. At least seven in ten of them still live up to it.", ru: "Имя придумали соседи, в шутку. Не меньше семи из десяти до сих пор ему соответствуют."}
-    - {en: "At least seven in ten of them live the same way, and the neighbours noticed.", ru: "Не меньше семи из десяти живут здесь на один лад, и соседи это заметили."}
+    - {en: "At least seven in ten of them live the same way, and the neighbours noticed.", ru: "Не меньше семи из десяти живут здесь на один лад, и соседи это заметили.", if: seven}
+    - {en: "The name began as a joke of the neighbours, and most of them still live up to it.", ru: "Имя придумали соседи, в шутку, но большинство до сих пор ему соответствует."}
   people_made:
-    - {en: "“{start}” is an old word of the {race}. The rest was added so that it could be shouted.", ru: "«{start}» — старое слово из языка {race_gen}. Остальное добавили, чтобы удобнее было кричать."}
-    - {en: "They say it means “people”. The neighbours translate it differently.", ru: "Сами говорят, что это значит «люди». Соседи переводят иначе."}
-    - {en: "The other {race} already had names, and these wanted one without an explanation.", ru: "У других {race_gen} имена уже были. Эти захотели имя без объяснений.", if: later}
+    - {en: "“{start}” is an old word of the {race}, and the rest was added so that it could be shouted.", ru: "«{start}» — старое слово из языка {race_gen}, а остальное добавили, чтобы удобнее было кричать."}
+    - {en: "They say it means “people”, and the neighbours translate it differently.", ru: "Сами говорят, что это значит «люди», а соседи переводят иначе."}
+    - {en: "The other {race} already had names, and these wanted one without an explanation.", ru: "У других {race_gen} имена уже были, а эти захотели имя без объяснений.", if: later}
 
   faith_god:
-    - {en: "Of all faiths led by {god}, none has more followers. The rest had to be more inventive.", ru: "Среди вер, где главное божество {god}, эта не уступает ни одной по числу верующих. Остальным пришлось думать дольше."}
-    - {en: "{god} leads it, and it took the name before a smaller faith could.", ru: "Во главе стоит {god}, и имя заняли раньше, чем успела вера поменьше."}
-    - {en: "No faith led by {god} has more followers, so this one did not need a second word.", ru: "{god} стоит во главе, и ни у одной такой веры нет больше верующих. Второе слово не понадобилось."}
+    - {en: "Heresies aside, no faith led by {god} has more followers, so this one did not need a second word.", ru: "Если не считать ересей, ни у одной веры {god_gen} нет больше верующих, и второе слово не понадобилось."}
+    - {en: "Of all faiths led by {god}, heresies aside, none is larger, and the rest had to be more inventive.", ru: "Среди вер {god_gen} эта, если не считать ересей, самая большая, а остальным пришлось думать дольше."}
   faith_aspect:
+    - {en: "{god} answers for “{aspect}”, among other things, and the faithful chose this one.", ru: "Среди забот {god_gen} есть и такая: «{aspect}», и верующие выбрали именно её."}
+    - {en: "Larger things are said of {god}, but this faith was named after “{aspect}”.", ru: "У {god_gen} есть заботы и поважнее, но имя вере дала эта: «{aspect}»."}
     - {en: "“{aspect}” is the business of {god}, and somebody has to pray about it.", ru: "«{aspect}» — это тоже забота {god_gen}, и кто-то должен молиться и об этом."}
     - {en: "Asked what {god} is really about, they answer: “{aspect}”.", ru: "На вопрос, что главное в учении {god_gen}, здесь отвечают: «{aspect}»."}
-    - {en: "{god} answers for “{aspect}”, among other things. The faithful chose the other things carefully.", ru: "Среди забот {god_gen} есть и такая: «{aspect}». Верующие выбрали именно её."}
-    - {en: "Larger things are said of {god}. This faith was named after “{aspect}”.", ru: "О {god_prep} рассказывают и вещи поважнее. Но имя вере дала эта: «{aspect}»."}
   faith_object:
-    - {en: "Every faith of {god} needs something to point at. This one points at a thing from its own household.", ru: "Вере нужно на что-то показывать. Эта показывает на вещь из своего хозяйства, а посвящена вещь тому же, кому и вера: {god}."}
-    - {en: "The way of life here: {lifestyle}. They brought the thing, and {god} brought the name.", ru: "Уклад этой веры: {lifestyle}. Вещь взяли из хозяйства, имя у божества: {god}."}
+    - {en: "The way of life here is “{lifestyle}”, so the thing was at hand, and {god} brought the name.", ru: "Уклад этой веры — «{lifestyle}», так что вещь взяли из хозяйства, а имя у {god_gen}."}
+    - {en: "A faith needs something to point at, and this one points at a thing that belongs to {god}.", ru: "Вере нужно на что-то показывать, и эта показывает на вещь, которую посвятили {god_dat}."}
+  faith_thing:                             # the thing alone, for a god after whom nothing is called
+    - {en: "A faith needs something to point at, and this one points at a thing from its own household.", ru: "Вере нужно на что-то показывать, и эта показывает на вещь из своего хозяйства."}
   faith_side:
-    - {en: "{parent} split in two, and each half took the word it wanted the other half to hear.", ru: "Вера «{parent}» раскололась надвое. Каждая половина взяла слово, которое должна была услышать другая."}
-    - {en: "One side of a quarrel inside {parent}. The other side has a word of its own.", ru: "Одна из сторон спора внутри веры «{parent}». У другой стороны слово своё."}
+    - {en: "This is one side of a quarrel inside {parent}, and the other side has a word of its own.", ru: "Это одна из сторон спора внутри веры «{parent}», а у другой стороны слово своё."}
+    - {en: "{parent} split in two, and each half took the word it wanted the other half to hear.", ru: "Вера «{parent}» раскололась надвое, и каждая половина взяла слово, которое должна была услышать другая."}
   faith_side_asleep:
-    - {en: "If {parent} ever splits, this will be one of the two answers.", ru: "Если вера «{parent}» когда-нибудь расколется, это будет один из двух ответов."}
-    - {en: "The quarrel inside {parent} has not begun. The name for this side is ready.", ru: "Спор внутри веры «{parent}» ещё не начался. Имя для этой стороны уже готово."}
     - {en: "{parent} has not split yet, but this side already knows what it will be called.", ru: "Вера «{parent}» ещё не раскололась, но эта сторона уже знает, как назовётся."}
+    - {en: "If {parent} ever splits, this will be one of the two answers.", ru: "Если вера «{parent}» когда-нибудь расколется, это будет один из двух ответов."}
+    - {en: "The quarrel inside {parent} has not begun, but the name for this side is ready.", ru: "Спор внутри веры «{parent}» ещё не начался, но имя для этой стороны уже готово."}
+  # In the words of data/heresies.yaml and data/outcasts.yaml, which can be two sentences.
   faith_heresy:
     - {en: "{teaching}", ru: "{teaching}"}

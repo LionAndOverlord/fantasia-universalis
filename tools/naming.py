@@ -11,11 +11,13 @@ Every choice has a random number of its own, by the place and the date of the bi
 only names that compete with it. A dead country gets a name when somebody needs it: a daughter, or an heir on its land.
 """
 import argparse
+import heapq
 import json
 import math
 import re
 import sys
 import time
+import unicodedata
 from collections import Counter, defaultdict
 from functools import cache
 from pathlib import Path
@@ -39,8 +41,8 @@ def words():
 
 
 def plain(text):
-    """What must differ between two names: ё counts as е."""
-    return text.casefold().replace("ё", "е")
+    """What must differ between two names: ё counts as е, however it is written."""
+    return unicodedata.normalize("NFC", text).strip().casefold().replace("ё", "е")
 
 
 # --- Russian ------------------------------------------------------------------------------------
@@ -54,6 +56,11 @@ def agree(adjective, gender):
     endings = {"m": adjective[-2:], "f": "яя" if soft else "ая", "n": "ее" if soft or before in "жчшщ" and adjective[-2:] != "ой" else "ое",
                "pl": "ие" if soft or before in "гкхжчшщ" else "ые"}
     return root + endings[gender]
+
+
+def feminine(plural):
+    """Горные: Горная."""
+    return plural[:-2] + ("ая" if plural.endswith("ые") or plural[-3] in "гкхжчшщ" else "яя")
 
 
 def adjective_cases(form, animate=False):
@@ -133,7 +140,8 @@ def phrase_cases(title, gender):
     if title in words()["irregular"]:
         return [title, *words()["irregular"][title]]
     parts, done = title.split(), []
-    while len(parts) > 1 and (is_adjective(parts[0]) or parts[0] == "Ничей"):
+    noun_first = gender == "n" and re.search("(ие|ье)$", title.split()[0])  # Признание Мимо
+    while len(parts) > 1 and not noun_first and (is_adjective(parts[0]) or parts[0] == "Ничей"):
         first = parts.pop(0)
         done.append(noun_cases(first, gender) if first == "Ничей" else adjective_cases(first))
     noun = noun_cases(parts[0], gender)
@@ -167,12 +175,18 @@ class World:
     """The facts with everything that is asked about them many times."""
 
     def __init__(self, facts):
+        self.race, self.around, self.lacking = cache(self.race), cache(self.around), cache(self.lacking)
         self.facts, self.seed = facts, facts["seed"]
         self.countries, self.peoples = facts["countries"], facts["peoples"]
         self.faiths, self.places = facts["faiths"], facts["places"]
         self.living = [k for k, c in self.countries.items() if c["alive"]]
-        self.daughters = Counter(c["parent"] for c in self.countries.values() if c.get("parent"))
-        self.towns = {lang: {plain(t) for t in facts["town_names"][lang]} for lang in LANGUAGES}
+        self.daughters = defaultdict(list)                               # {parent: [the births of its daughters]}
+        for c in self.countries.values():
+            if c.get("parent") and c.get("born"):
+                self.daughters[c["parent"]].append(c["born"])
+        self.towns = {lang: {plain(t) for t in [*facts["town_names"][lang], *(p["name"][lang] for p in self.places.values())]}
+                      for lang in LANGUAGES}
+        self.reserved = {plain(text) for text in faith_titles()}        # no country takes them
         self.uid, seen = {}, Counter()
         for key in sorted(self.countries, key=number):                  # not the number: it moves when a line is added
             c = self.countries[key]
@@ -182,10 +196,20 @@ class World:
         self.began = defaultdict(list)                                  # place: [the dead countries that began or ended there]
         for key, c in self.countries.items():
             if not c["alive"]:
-                for place in {c["founded_at"], c["capital"] if "ended" in c else c["founded_at"]}:
+                for place in {c["founded_at"], c["capital"] if c.get("ended") else c["founded_at"]}:
                     self.began[place].append(key)
         self.all_places = Near({p: (v["x"], v["y"]) for p, v in self.places.items()})
         self.seats = Near({k: self.at(self.countries[k]["founded_at"]) for k in self.living})
+
+    def born_first(self, a, b):
+        """Whether a is not younger than b, as far as the dates say."""
+        a, b = self.countries[a].get("born"), self.countries[b].get("born")
+        return a <= b if a and b else True
+
+    def exact(self, place, facts):
+        """(how many of the nearest places do not have exactly these facts, how many were compared)"""
+        near = self.around(place)
+        return sum(any(self.places[p].get(AXES[axis]) != value for axis, value in facts) for p in near), len(near)
 
     def rng(self, *key):
         return Rng(self.seed, "naming", *key)
@@ -207,7 +231,6 @@ class World:
         c = self.countries[key]
         return c.get(f"first_{field}", c.get(field))
 
-    @cache
     def race(self, key):
         """(race, whether the facts name it). For a dead country without a race: that of its nearest known ancestor."""
         seen, at = set(), key
@@ -220,11 +243,9 @@ class World:
             at = self.countries[at].get("parent")
         return speech_of(self.places[self.countries[key]["founded_at"]]["name"]["en"]), False
 
-    @cache
     def around(self, place):
         return self.all_places.nearest(self.at(place), rules()["nearest"]["places"], place)
 
-    @cache
     def lacking(self, place, word_key):
         """(how many of the nearest places do not fit a word, how many were compared)"""
         near = self.around(place)
@@ -238,12 +259,22 @@ class World:
         return compared > 2 and compared - lacking <= rules()["nearest"]["share"] * compared
 
 
+def faith_titles():
+    """The short names that a faith may need, and that nobody else shall have."""
+    data = content.load("faith_names")
+    titles = [*(t for own in data["aspects"].values() for t in own), *(t for own in words()["teachings"].values() for t in own),
+              *(h["name"] for h in content.load("heresies")["heresies"].values()), *(f["name"] for f in content.load("outcasts")["faiths"].values())]
+    return [t[lang] for t in titles for lang in LANGUAGES]
+
+
 class Near:
     """The nearest points on a map that is round from west to east."""
-    CELL = 256
+    CELL = 256                                                          # the width of the map is a multiple of it
 
     def __init__(self, points):
         self.points, self.width = points, rules()["map_width"]
+        if self.width % self.CELL:
+            raise ValueError(f"map_width must be a multiple of {self.CELL}")
         self.columns, self.cells = max(1, self.width // self.CELL), defaultdict(list)
         for key, (x, y) in points.items():
             self.cells[int(x % self.width // self.CELL), int(y // self.CELL)].append(key)
@@ -327,7 +358,7 @@ def join(front_id, land_id):
     if "apart" in front:
         noun = land["word"]
         cases = two(adjective_cases(front["apart"][GENDERS.index(noun["gender"])]), noun["cases"])
-        out.append({"en": en, "ru": cases, "gender": noun["gender"], "stem": land.get("word_stem", land["stem"]).lower()})
+        out.append({"en": en, "ru": cases, "gender": noun["gender"], "stem": out[0]["stem"] if out else land.get("word_stem", land["stem"]).lower()})
         seam = left[-1] in "аеёиоу" and right[0] in "аеёиоу"            # Медоуступье
         seam = seam or land_id in rules()["apart"]["lands"] or front_id in rules()["apart"]["fronts"]
         if len(out) == 2 and (seam or len(out[0]["ru"][0]) > rules()["longest_joined"]):
@@ -377,12 +408,12 @@ def nearly(word):
     return {word[:i] + "*" + word[i + 1:] for i in range(len(word))}
 
 
-def territory(town):
-    """Сандестов: Сандестовье. The land of a town, or None."""
-    out = {}
+def territory(town, crown=False):
+    """Сандестов: Сандестовье. The land of a town, or None. A crown may have a longer name."""
+    out, longest = {}, rules()["crown_rules"] if crown else {**rules()["capital_rules"], "most_syllables": rules()["most_syllables"]}
     for lang in LANGUAGES:
         ending, new = next(rule for rule in words()["territory"][lang] if town[lang].endswith(rule[0]))
-        if new is None or len(town[lang]) > rules()["capital_rules"]["longest_town"] or syllables(town["en"]) >= rules()["most_syllables"]:
+        if new is None or len(town[lang]) > longest["longest_town"] or syllables(town["en"]) >= longest["most_syllables"] or "land" in town["en"]:
             return None
         out[lang] = town[lang][:len(town[lang]) - len(ending)] + new
     gender = "n" if out["ru"].endswith("ье") else "f"
@@ -401,6 +432,12 @@ def under(name):
     return {"en": "Under" + name["en"].lower(), "ru": noun_cases(new, "n"), "gender": "n", "stem": town_stem("Под" + root.lower())}
 
 
+def ruins_of(name):
+    """Every other old name: Ruins of Far Orremar, Руины Дальнего Орремара."""
+    return {"en": f"Ruins of {name['en']}", "ru": [f"{c} {name['ru'][1]}" for c in ["Руины", "Руин", "Руинам", "Руины", "Руинами", "Руинах"]],
+            "gender": "pl", "stem": name["stem"]}
+
+
 def state_word(government, rank, lifestyle):
     """The word of the state in English, by data/state_words.yaml."""
     data = content.load("state_words")
@@ -415,15 +452,18 @@ def state_word(government, rank, lifestyle):
 class Naming:
     def __init__(self, facts):
         self.world = World(facts)
+        self.older, self.land_words, self.endings = cache(self.older), cache(self.land_words), cache(self.endings)
         self.taken = {lang: set() for lang in LANGUAGES}                # besides the towns
         self.countries, self.peoples, self.faiths = {}, {}, {}
         self.uses, self.nearly = Counter(), set()                       # of made-up countries
+        self.phrases, self.aspect_uses = Counter(), Counter()
 
     # --- used by all ---
 
-    def free(self, name, longest=None):
+    def free(self, name, longest=None, faith=False):
         return (plain(name["en"]) not in self.taken["en"] and plain(name["en"]) not in self.world.towns["en"]
                 and plain(name["ru"][0]) not in self.taken["ru"] and plain(name["ru"][0]) not in self.world.towns["ru"]
+                and (faith or not {plain(name["en"]), plain(name["ru"][0])} & self.world.reserved)
                 and max(len(name["en"]), len(name["ru"][0])) <= (longest or rules()["longest"]))
 
     def take(self, name):
@@ -440,13 +480,13 @@ class Naming:
 
     def name_peoples(self):
         w, p = self.world, rules()["peoples"]
-        order = sorted(w.peoples, key=lambda k: (w.peoples[k].get("born") or [0, 1, 1], number(k)))
+        order = sorted(w.peoples, key=lambda k: (w.peoples[k].get("born") or [0, 1, 1], number(k), k))
         limits, count, used, seen = p["limits"], Counter(), set(), Counter()
         for key in order:
             one, r = w.peoples[key], w.rng("people", key, w.peoples[key].get("born"))
             race, options = one["race"], {}
             for kind in ["land", "town", "lifestyle"]:
-                if count[kind] < math.ceil(limits[kind] * len(order)):
+                if count[kind] < most(limits[kind], len(order)):
                     found = getattr(self, f"people_{kind}")(one, used, r)
                     if found:
                         options[kind] = found
@@ -466,14 +506,14 @@ class Naming:
                 if left:
                     nick = r.pick(left)
                     used.add((race, nick["en"]))
-                    name["nickname"] = {"en": nick["en"], "ru": nick["ru"]}
+                    name["nickname"] = {"en": nick["en"], "ru": feminine(nick["ru"]) if words()["races"][race].get("gender") == "f" else nick["ru"]}
             self.peoples[key] = self.finish("people", key, name, evidence)
 
     def people_adjective(self, race, en, ru, stem=None):
         """Горные орки, Горная нежить."""
         data = words()["races"][race]
         if data.get("gender") == "f":
-            ru = ru[:-2] + ("ая" if ru.endswith("ые") or ru[-3] in "гкхжчшщ" else "яя")
+            ru = feminine(ru)
         root = ru[:-2].lower()
         front = root + ("е" if ru[-2:] in ["ие", "яя"] and root[-1] not in "гкх" else "о")
         return {"en": f"{en} {data['en']}", "ru": two(adjective_cases(ru, True), data["ru"]), "gender": data.get("gender", "pl"),
@@ -511,32 +551,40 @@ class Naming:
         word = r.pick(content.load("country_names")["peoples"]["lifestyles"][style])
         return self.people_adjective(one["race"], word["en"], word["ru"]), {"word": word["en"], "lifestyle": style}, style
 
+    def people_word(self, race, base):
+        """Grukan: Grukans, Груканы; Azrothan Undead."""
+        data, ru, stem = words()["races"][race], names.cyrillic(base), town_stem(names.cyrillic(base))
+        if data.get("gender") == "f":
+            return {"en": f"{base} Undead", "ru": two(adjective_cases(capital(stem) + "ая"), data["ru"]), "gender": "f", "stem": stem}
+        i = "и" if ru[-1] in "гкх" else "ы"
+        return {"en": base + "s", "ru": [ru + e for e in [i, "ов", "ам", "ов", "ами", "ах"]], "gender": "pl", "stem": stem}
+
     def people_made(self, one, r):
         race, data = one["race"], words()["races"][one["race"]]
         parts = content.load("names")["races"][race]
-        for attempt in range(2000):
+        for attempt in range(4000):
             middle = "" if attempt < 30 else r.pick(parts["middle"])
             start, ending = r.pick(parts["start"]), r.pick(data["endings"])
-            base, ru = start + middle + ending, names.cyrillic(start + middle + ending)
-            if data.get("gender") == "f":
-                stem = town_stem(ru)
-                name = {"en": f"{base} Undead", "ru": two(adjective_cases(capital(stem) + "ая"), data["ru"]), "gender": "f", "stem": stem}
-            else:
-                i = "и" if ru[-1] in "гкх" else "ы"
-                name = {"en": base + "s", "ru": [ru + e for e in [i, "ов", "ам", "ов", "ами", "ах"]], "gender": "pl", "stem": town_stem(ru)}
+            base = start + middle + ending
+            name = self.people_word(race, base)
             if self.free(name) and not stammers(base) and self.uses["start", start] < 1 + attempt // 40:
                 break
+        else:
+            raise ValueError(f"no words are left for a people of the {race}")
         self.uses["start", start] += 1
-        return name, {"start": start, "end": middle + ending, "base": [base, ru]}, None
+        return name, {"start": start, "end": middle + ending, "base": [base, names.cyrillic(base)]}, None
 
     # --- countries: which kind ---
 
     def prepare(self):
         """The nearest living countries of each one, and the one country that each people can name: a horde first, then the oldest."""
         w = self.world
-        self.near = {k: w.seats.nearest(w.seats.points[k], rules()["neighbours"], k) for k in w.living}
+        self.near = {k: set(w.seats.nearest(w.seats.points[k], rules()["neighbours"], k)) for k in w.living}
+        for key in w.living:                                            # if one of two is near the other, both are neighbours
+            for other in list(self.near[key]):
+                self.near[other].add(key)
         first = {}
-        for key in sorted((k for k in w.living if self.is_one_people(k)), key=lambda k: (not self.is_horde(k), w.age(k))):
+        for key in sorted((k for k in w.living if self.is_one_people(k) and self.was_there(w.founder(k), k)), key=lambda k: (not self.is_horde(k), w.age(k))):
             first.setdefault(w.founder(key), key)
         self.people_country = set(first.values())
 
@@ -581,7 +629,7 @@ class Naming:
         if self.older(key):
             foreign = w.race(self.older(key)) != (race, True) and w.race(self.older(key))[1]
             out["ruins" if foreign and w.race(key)[1] else "heir"] = 1
-        if c.get("parent") in w.countries and w.age(c["parent"]) <= w.age(key):
+        if c.get("parent") in w.countries and w.born_first(c["parent"], key):
             out["family"] = r["family_weight"].get(c["why"], 0)
         if key in self.people_country:
             out["people"] = r["people_horde"] if self.is_horde(key) else 1
@@ -591,7 +639,8 @@ class Naming:
             facts = {tuple(f) for front, land in self.land_words(c["founded_at"]) for f in self.claims(c["founded_at"], front, land)}
             kept = now is None or any(share_of(now, axis, [value]) > 0 for axis, value in facts)
             out["land"] = 1 if kept else r["lost_land"]
-        return {k: v * r["kinds"][k]["weight"] for k, v in out.items() if v}
+        out = {k: v * r["kinds"][k]["weight"] for k, v in out.items()}
+        return {k: v for k, v in out.items() if v} or {"made": 1}
 
     def plan(self):
         """{living country: its kinds in the order in which it takes them}. A full kind keeps those who want it most.
@@ -603,15 +652,15 @@ class Naming:
         for key in w.living:
             wish[key] = {kind: -math.log(1 - w.rng("kind", w.uid[key], kind).random()) / weight for kind, weight in self.kinds_of(key).items()}
         order = {key: sorted(kinds, key=kinds.get) for key, kinds in wish.items()}
-        self.room = {kind: math.floor(k["limit"] * len(w.living)) for kind, k in r.items()}
-        step, inside, queue = dict.fromkeys(order, 0), defaultdict(set), sorted(order, key=w.age, reverse=True)
+        self.room = {kind: math.floor(k["limit"] * len(w.living)) for kind, k in r.items()} | {"made": len(w.living)}
+        step, inside, queue = dict.fromkeys(order, 0), defaultdict(list), sorted(order, key=w.age, reverse=True)
+        rank = {key: i for i, key in enumerate(sorted(order, key=w.uid.get))}
         while queue:
             key = queue.pop()
             kind = order[key][step[key]]
-            inside[kind].add(key)
+            heapq.heappush(inside[kind], (-wish[key][kind], -rank[key], key))
             if len(inside[kind]) > self.room[kind]:
-                out = max(inside[kind], key=lambda k: (wish[k][kind], w.uid[k]))
-                inside[kind].remove(out)
+                out = heapq.heappop(inside[kind])[2]
                 step[out] += 1                                          # "made" has no limit, so there is always a next one
                 queue.append(out)
         self.promised = Counter({kind: len(keys) for kind, keys in inside.items()})
@@ -619,10 +668,9 @@ class Naming:
 
     def plan_dead(self, key):
         possible, dead = self.kinds_of(key), rules()["dead"]
-        weights = {k: dead[k] for k in possible if k in dead}
+        weights = {k: dead[k] for k in possible if dead.get(k)} or {"made": 1}
         return sorted(weights, key=lambda kind: -math.log(1 - self.world.rng("kind", self.world.uid[key], kind).random()) / weights[kind])
 
-    @cache
     def older(self, key):
         """The dead country that began, or had its last capital, where this one was founded, if it was worth an heir."""
         w, c, r = self.world, self.world.countries[key], rules()["worth_an_heir"]
@@ -635,10 +683,11 @@ class Naming:
             old = w.countries[o]
             if o == key or o in family or not old.get("born") or not c.get("born"):
                 continue
-            if "ended" in old:
+            if old.get("ended"):
                 known = old["ended"] < c["born"] and (old.get("most") or 0) >= r["most"]
-            else:
-                known = w.daughters[o] >= r["daughters"] and old["born"][0] + r["years"] <= c["born"][0]
+            else:                                                       # its end is not dated, so only its daughters and its age count
+                daughters = sum(1 for d in w.daughters.get(o, []) if d <= c["born"])
+                known = daughters >= r["daughters"] and [old["born"][0] + r["years"], *old["born"][1:]] <= c["born"]
             if known:
                 found.append(o)
         return max(found, key=w.age) if found else None
@@ -647,22 +696,36 @@ class Naming:
         c = self.world.countries[key]
         return (c.get("share_of_main_people") or 0) >= rules()["least_share_of_people"] and self.world.founder(key) == c.get("people")
 
+    def was_there(self, people, key):
+        """Whether a people is not younger than a country."""
+        born = self.world.peoples.get(people, {}).get("born")
+        return not born or not self.world.countries[key].get("born") or born <= self.world.countries[key]["born"]
+
     def is_horde(self, key):
         c = self.world.countries[key]
         return c.get("government") == "steppe_horde" or c.get("lifestyle") == "horde"
 
+    def is_crown(self, key):
+        return self.world.countries[key]["alive"] and self.world.countries[key].get("rank") in rules()["crowns"]
+
+    def had_capital(self, key, date):
+        """Whether the facts show that a country had its capital of today on a date already."""
+        c = self.world.countries[key]
+        then = [place for day, place in c.get("capitals") or [] if date and day <= date]
+        return bool(then) and then[-1] == c["capital"]
+
     def capital_weight(self, key):
         c, r = self.world.countries[key], rules()
+        if self.is_crown(key):
+            return r["capital_weight"]["crown"] if territory(self.world.places[c["capital"]]["name"], True) else 0
         first = c["capitals"][0][1] if c.get("capitals") else c["founded_at"]
         towns = c.get("largest_towns")
-        if not c["alive"] or not towns or c["capital"] != first or towns[0][0] != first or not territory(self.world.places[first]["name"]):
+        if not c["alive"] or not towns or c["capital"] != first or first != c["founded_at"] or towns[0][0] != first or not territory(self.world.places[first]["name"]):
             return 0
         if c["locations"] == 1:
             return r["capital_weight"]["single"]
-        if c.get("rank") in r["crowns"]:
-            return r["capital_weight"]["crown"]
         large = c["locations"] >= r["capital_rules"]["locations"]
-        return r["capital_weight"]["towers"] if large and towns[0][1] >= r["capital_rules"]["times"] * towns[1][1] else 0
+        return r["capital_weight"]["towers"] if large and len(towns) > 1 and towns[0][1] >= r["capital_rules"]["times"] * towns[1][1] else 0
 
     # --- countries: the words ---
 
@@ -674,7 +737,7 @@ class Naming:
                 if living and self.promised[kind] >= self.room[kind] or self.source(key, [kind]) and self.source(key, [kind]) not in self.countries:
                     continue
             made = getattr(self, f"country_{kind}")(key, w.rng("word", w.uid[key], kind))
-            if made:
+            if made and possible_reasons(w, self, "country", key, {**made[0], "why": {**made[1], "kind": kind}}):
                 break
         else:
             made, kind = self.country_made(key, w.rng("word", w.uid[key], "last")), "made"
@@ -685,7 +748,7 @@ class Naming:
         self.take(name)
         evidence["kind"] = kind
         if living:
-            for word in evidence.get("words", []):
+            for word in evidence.get("words", []) + evidence.get("inherits", []):
                 self.uses[tuple(word)] += 1
         if living and kind == "family":
             self.uses["root", name["root"]["key"]] += 1
@@ -696,11 +759,10 @@ class Naming:
         if not self.world.countries[key]["alive"]:
             return True
         limit = rules()["uses"].get(word[0])
-        if limit and self.uses[word] >= math.ceil(limit * len(self.world.living)):
+        if limit is not None and self.uses[word] >= most(limit, len(self.world.living)):
             return False
         return all(list(word) not in self.countries[n]["why"].get("words", []) for n in self.near[key] if n in self.countries)
 
-    @cache
     def land_words(self, place):
         """Pairs of a front word and a landform that are true here, one of them nowhere near; None is a landform alone."""
         w, (lands, fronts), here = self.world, vocabulary(), self.world.places[place]
@@ -720,7 +782,7 @@ class Naming:
         pairs = list(self.land_words(place))
         if w.countries[key].get("why") == "start" and w.countries[key].get("born"):
             pairs += [("first", i) for f, i in pairs if f is None and join("first", i)]
-        order = sorted(pairs, key=lambda pair: (r.random() + (3 if pair[0] is None else 0)
+        order = sorted(pairs, key=lambda pair: (r.random() + (rules()["plain_words_wait"] if pair[0] is None else 0)
                                                 + 2 * (self.uses["landform", pair[1]] + self.uses["front", pair[0]]) / max(20, len(w.living) * 0.02)))
         for front, land in order:
             used = [("landform", land)] + ([("front", front)] if front else [])
@@ -729,13 +791,13 @@ class Naming:
             for form in join(front, land) if front else alone(land):
                 if self.free(form):
                     rare = ("front", front) if front and front != "first" and w.distinct(place, ("front", front)) else ("land", land)
-                    lacking, compared = w.lacking(place, rare)
+                    facts = witness(w.places[place], condition(rare))
+                    lacking, compared = w.exact(place, facts)
                     name = {**form, "root": {"key": f"land {land}", "land": land}}
-                    return name, {"words": listed(used), "rare": list(rare), "facts": witness(w.places[place], condition(rare)),
+                    return name, {"words": listed(used), "rare": list(rare), "facts": facts,
                                   "place": place, "lacking": lacking, "places": compared}
         return None
 
-    @cache
     def endings(self, race, start):
         """Every start has endings of its own, or a world has a Baremar, a Daremar, a Garemar and a Taremar."""
         every = content.load("country_names")["country_endings"][race]
@@ -766,17 +828,20 @@ class Naming:
         if not parent or "root" not in parent:
             return None
         root = parent["root"]
+        if parent["why"]["kind"] == "capital" and self.is_crown(c["parent"]) and not self.had_capital(c["parent"], c.get("born")):
+            return None                                                 # the parent may have got this name after the birth of its daughter
         if c["alive"] and self.uses["root", root["key"]] >= rules()["family_rules"]["per_root"]:
             return None
-        place = w.places[c["founded_at"]]
-        fronts = vocabulary()[1]
+        place, fronts = w.places[c["founded_at"]], vocabulary()[1]
         relations = self.relations(key)
         choices = []                                                    # [(how good, front word or kin word, forms)]
         if "land" in root:
-            true = [f for f in fronts if condition(("front", f)) and fits(place, condition(("front", f)))]
+            if self.uses["landform", root["land"]] >= most(rules()["uses"]["landform"], len(w.living)) and c["alive"]:
+                return None
+            true = [f for f in fronts if w.distinct(c["founded_at"], ("front", f))]
+            true += ["sea"] if c["why"] == "overseas" and place["coast"] else []
             for f in dict.fromkeys(true + relations):
-                rank = 0 if w.distinct(c["founded_at"], ("front", f)) or f == "sea" and c["why"] == "overseas" else 1
-                choices.append((rank + r.random(), f, join(f, root["land"])))
+                choices.append((r.random() + (f in relations), f, join(f, root["land"])))
         base = self.base(root)
         for word in words()["kin"] if "land" not in root else []:
             if c["why"] in word["for"]:
@@ -790,7 +855,10 @@ class Naming:
                 continue
             for form in forms:
                 if self.free(form):
-                    return {**form, "root": root}, {"words": listed([used]), "parent": c["parent"], "front": f}
+                    evidence = {"words": listed([used]), "parent": c["parent"], "front": f}
+                    if "land" in root:
+                        evidence["inherits"] = listed([("landform", root["land"])])
+                    return {**form, "root": root}, evidence
         return None
 
     def base(self, root):
@@ -824,6 +892,8 @@ class Naming:
         old = self.countries.get(self.older(key))
         if not old or "word" not in old.get("root", {}) or " " in old["root"]["word"][0]:
             return None
+        if old["en"] != old["root"]["word"][0] and old["why"]["kind"] != "heir":
+            return None                                                 # after Far Orremar comes no Second Orremar
         base, nth = self.base(old["root"]), old["why"].get("nth", 1) + 1
         for n in range(nth, rules()["ordinals"] + 1):
             word = words()["ordinals"][n - 2]
@@ -836,10 +906,10 @@ class Naming:
 
     def country_ruins(self, key, r):
         old = self.countries.get(self.older(key))
-        name = old and under(old)
-        if not name or not self.free(name):
-            return None
-        return name, {"old": self.older(key)}                           # no root: "Near Undergimmar" says too much at once
+        for name in [under(old), ruins_of(old)] if old else []:
+            if name and self.free(name, rules()["longest_phrase"]):
+                return name, {"old": self.older(key)}                   # no root: "Near Undergimmar" says too much at once
+        return None
 
     def country_people(self, key, r):
         """Груканы: Грукания. Горные орки: Земля Горных Орков."""
@@ -855,17 +925,18 @@ class Naming:
             singular = {"Fairie": "Fairy", "Elve": "Elf", "Dwarve": "Dwarf"}.get(singular.split()[-1], singular.split()[-1])
             en = " ".join([*one["en"].split()[:-1], singular, "Land"])
             name = {"en": en, "ru": [f"{form} {of}" for form in noun_cases("Земля", "f")], "gender": "f", "stem": one["stem"]}
-        return (name, {"people": people}) if self.free(name, 28) else None
+        return (name, {"people": people}) if self.free(name, rules()["longest_phrase"]) else None
 
     def country_capital(self, key, r):
         w, c = self.world, self.world.countries[key]
-        town = w.places[c["founded_at"]]["name"]
-        name = territory(town)
+        place = c["capital"] if self.is_crown(key) else c["founded_at"]
+        town = w.places[place]["name"]
+        name = territory(town, self.is_crown(key))
         if not name or not self.free(name):
             return None
         name["root"] = {"key": name["en"], "word": [name["en"], name["ru"][0]], "gender": name["gender"], "stem": name["stem"]}
         name["long"] = long_name(town, name["stem"], state_word(c.get("government"), c.get("rank"), c.get("lifestyle")))
-        return name, {"town": c["founded_at"]}
+        return name, {"town": place}
 
     def country_committee(self, key, r):
         return self.pair("committee", key, r)
@@ -877,11 +948,10 @@ class Naming:
         """An adjective and a noun, those that were used least."""
         data = words()[part]
         order = sorted(((a, b) for a in data["first"] for b in data["second"]),
-                       key=lambda x: (not all(self.open(key, (part, one["en"])) for one in x), self.uses[part, x[0]["en"]] + self.uses[part, x[1]["en"]], r.random()))
+                       key=lambda x: (self.uses[part, x[0]["en"]] + self.uses[part, x[1]["en"]], r.random()))
         for a, b in order:
-            name = {"en": f"{a['en']} {b['en']}", "ru": two(adjective_cases(agree(a["ru"], b["gender"])), noun_cases(b["ru"], b["gender"])),
-                    "gender": b["gender"], "stem": b["stem"]}
-            if self.free(name):
+            name = pair_name(a, b)
+            if self.free(name) and all(self.open(key, (part, one["en"])) for one in (a, b)):
                 return name, {"words": listed([(part, a["en"]), (part, b["en"])])}
         return None
 
@@ -890,13 +960,13 @@ class Naming:
     def name_faiths(self):
         w, r = self.world, rules()["faiths"]
         faiths, order = w.faiths, sorted(w.faiths, key=lambda k: (not w.faiths[k]["awake"], w.faiths[k].get("born") or [0, 1, 1], k))
-        blocked, self.phrases, self.aspect_uses = set(r["gods_without_a_faith"]), Counter(), Counter()
-        self.side_words = defaultdict(set)
+        blocked = set(r["gods_without_a_faith"])
         fixed = [k for k in order if k in content.load("outcasts")["faiths"]]
         for key in fixed:
             text = content.load("outcasts")["faiths"][key]["name"]
             form = content.load("faith_names")["outcasts"][key]
-            self.put_faith(key, {**text, **form}, {"kind": "fixed"})
+            if not self.put_faith(key, {**text, **form}, {"kind": "fixed"}):
+                raise ValueError(f"the name of {key} is taken: {text['en']}")
         heads = defaultdict(list)
         for key in order:
             if faiths[key]["awake"] and not faiths[key]["heresy"] and key not in fixed:
@@ -920,7 +990,7 @@ class Naming:
             if key not in self.faiths and not self.name_aspect(key):
                 self.name_object(key, last=True)
         for key in sides:                                               # last: their reasons speak of the faith that they left
-            self.name_side(key, self.god(faiths[key]["head"])["en"] in blocked)
+            self.name_side(key)
 
     def god(self, key):
         return self.world.facts["gods"][key]["name"]
@@ -929,7 +999,7 @@ class Naming:
         """A name of one form in each language gets its cases here."""
         ru = name["ru"] if isinstance(name["ru"], list) else phrase_cases(name["ru"], name["gender"])
         name = {**name, "ru": ru}
-        if not self.free(name, rules()["faiths"]["longest"]):
+        if not self.free(name, rules()["faiths"]["longest"], True):
             return False
         self.take(name)
         self.phrases[self.world.faiths[key]["pantheon"]] += ru[0] in words()["phrases"]
@@ -945,40 +1015,48 @@ class Naming:
             noun[lang], stem[lang], gender = root + rule["noun"][lang], root + rule["adjective"][lang], rule["gender"]
         return {"en": noun["en"], "ru": noun_cases(noun["ru"], gender), "gender": gender, "stem": stem["ru"].lower(), "adjective": stem["en"]}
 
-    def name_heresy(self, key):
+    def heresy_titles(self, key):
         """The first heresy of a teaching has its plain name, the next ones speak of the same thing in other words."""
         what = self.world.faiths[key]["heresy"]
         first = {**content.load("heresies")["heresies"][what]["name"], **content.load("faith_names")["heresies"][what]}
         first["ru"] = " ".join(map(capital, first["ru"].split()))       # like all other names of faiths
         others = [{**v, "stem": first["stem"]} for v in words()["teachings"][what]]
-        objects = self.objects(key)
-        forge = [{"en": f"{first['en']} of the {o['en']}", "ru": [f"{c} {noun_cases(o['ru'], gender_of(o['ru']))[1]}"
-                  for c in phrase_cases(first["ru"], first["gender"])], "gender": first["gender"], "stem": first["stem"]} for o in objects]
-        if not any(self.put_faith(key, name, {"kind": "heresy", "heresy": what}) for name in [first, *others, *forge]):
+        things = [{"en": f"{first['en']} of the {o['en']}", "ru": [f"{c} {noun_cases(o['ru'], gender_of(o['ru']))[1]}"
+                   for c in phrase_cases(first["ru"], first["gender"])], "gender": first["gender"], "stem": first["stem"]} for o in self.objects(key)]
+        return [first, *others, *things]
+
+    def name_heresy(self, key):
+        evidence = {"kind": "heresy", "heresy": self.world.faiths[key]["heresy"]}
+        if not any(self.put_faith(key, name, dict(evidence)) for name in self.heresy_titles(key)):
             raise ValueError(f"no name is left for the heresy {key}")
 
-    def name_side(self, key, blocked):
+    def side_names(self, key, word):
+        """What the side word can stand before: the name after the god, or a thing of a god who gives no name."""
+        head, data = self.world.faiths[key]["head"], content.load("faith_names")
+        side = next(s for s in data["sides"] if s["en"] == word)
+        if self.god(head)["en"] in rules()["faiths"]["gods_without_a_faith"]:
+            bases = [{**t, "ru": phrase_cases(t["ru"], t["gender"])} for a in self.strange(key) for t in data["aspects"][a]
+                     if t["ru"] not in words()["phrases"]]
+        else:
+            bases = [self.after_god(head)]
+        return [{**spaced(word, side["ru"], base), "adjective": base.get("adjective", base["en"])} for base in bases]
+
+    def name_side(self, key):
         """The two sides of a schism get two words that answer each other."""
         w, faith, data = self.world, self.world.faiths[key], content.load("faith_names")
         parent = faith["parent"]
-        sister = next((k for k in w.faiths if k != key and w.faiths[k]["parent"] == parent and w.faiths[k]["kind"] == "successor"), None)
+        sister = next((k for k in sorted(w.faiths) if k != key and w.faiths[k]["parent"] == parent and w.faiths[k]["kind"] == "successor"), None)
         r, pairs = w.rng("side", parent), words()["side_pairs"]
         turn = r.integer(0, len(pairs) - 1)
         taken = self.faiths.get(sister, {}).get("why", {}).get("side")
         answer = [b if a == taken else a for a, b in pairs if taken in [a, b]]
         order = answer + [word for i in range(len(pairs)) for word in pairs[(turn + i) % len(pairs)]] + [s["en"] for s in data["sides"]]
-        if blocked:                                                     # no god in the name, so a thing of the god instead
-            bases = [{**t, "ru": phrase_cases(t["ru"], t["gender"])} for a in self.strange(key) for t in data["aspects"][a]
-                     if t["ru"] not in words()["phrases"]]
-        else:
-            bases = [self.after_god(faith["head"])]
-        for base in bases:
-            for word in dict.fromkeys(order):
-                side = next(s for s in data["sides"] if s["en"] == word)
-                name = {**spaced(word, side["ru"], base), "adjective": base.get("adjective", base["en"])}
-                if word != taken and self.put_faith(key, name, {"kind": "side", "side": word, "parent": parent, "god": faith["head"], "blocked": blocked}):
-                    return
-        self.name_aspect(key)
+        for word in dict.fromkeys(order):
+            evidence = {"kind": "side", "side": word, "parent": parent, "god": faith["head"]}
+            if word != taken and any(self.put_faith(key, name, dict(evidence)) for name in self.side_names(key, word)):
+                return
+        if not self.name_aspect(key):
+            self.name_object(key, last=True)
 
     def objects(self, key):
         style = self.world.faiths[key]["lifestyle"]
@@ -986,15 +1064,18 @@ class Naming:
         found = list(every[style]["faith_names"]) if style in every else [o for s in every.values() for o in s["faith_names"]]
         return sorted(found, key=lambda o: self.world.rng("object", key, o["en"]).random())
 
+    def object_name(self, key, o):
+        """Forge of Zarim. The thing alone, if nothing is called after the god."""
+        head, cases, gender = self.world.faiths[key]["head"], noun_cases(o["ru"], gender_of(o["ru"])), gender_of(o["ru"])
+        if self.god(head)["en"] in rules()["faiths"]["gods_without_a_faith"]:
+            return {"en": o["en"], "ru": cases, "gender": gender, "stem": thing_stem(o["ru"])}, {"kind": "thing", "object": o["en"]}
+        god, after = self.god(head), self.after_god(head)
+        return ({"en": f"{o['en']} of {god['en']}", "ru": [f"{c} {names.genitive(god['ru'])}" for c in cases], "gender": gender,
+                 "stem": after["stem"], "adjective": after["adjective"]}, {"kind": "object", "object": o["en"], "god": head})
+
     def name_object(self, key, last=False):
-        head, faith = self.god(self.world.faiths[key]["head"]), self.world.faiths[key]
-        stem, adjective = (self.after_god(faith["head"])[k] for k in ["stem", "adjective"])
-        for o in self.objects(key):
-            cases = noun_cases(o["ru"], gender_of(o["ru"]))
-            name = {"en": f"{o['en']} of {head['en']}", "ru": [f"{c} {names.genitive(head['ru'])}" for c in cases],
-                    "gender": gender_of(o["ru"]), "stem": stem, "adjective": adjective}
-            if self.put_faith(key, name, {"kind": "object", "object": o["en"], "god": faith["head"]}):
-                return True
+        if any(self.put_faith(key, *self.object_name(key, o)) for o in self.objects(key)):
+            return True
         if last:
             raise ValueError(f"no name is left for the faith {key}")
         return False
@@ -1022,17 +1103,23 @@ class Naming:
     # --- the reason ---
 
     def finish(self, domain, key, name, why):
-        out = {"en": name["en"], "adjective": name.get("adjective", name["en"]), "ru": name["ru"], "gender": name["gender"], "stem": name["stem"]}
-        out |= {k: name[k] for k in ["long", "nickname", "root"] if k in name}
+        out = {"en": name["en"], "adjective": name.get("adjective", name["en"]), "ru": list(name["ru"]), "gender": name["gender"], "stem": name["stem"]}
+        out |= {k: dict(name[k]) for k in ["long", "nickname", "root"] if k in name}
         out["why"] = why
         sentences = possible_reasons(self.world, self, domain, key, out)
         r = self.world.rng("reason", self.world.uid[key] if domain == "country" else key)
-        uses = [(self.uses["reason", s["en"]], r.random(), i) for i, s in enumerate(sentences)]
-        chosen = sentences[min(uses)[2]]
-        self.uses["reason", chosen["en"]] += 1
+        if not sentences:
+            raise ValueError(f"no reason for {domain} {key} {out['en']}: a fact is missing")
+        chosen = r.pick(sentences)                                      # its own draw, so that no other name changes a reason
         why["sentence"] = chosen["en"]
         out["reason"] = fill(chosen, reason_slots(self.world, self, domain, key, out))
         return out
+
+
+def thing_stem(noun):
+    """Житница: житницк-, Сад: садск-."""
+    root = noun.lower().rstrip("аяоеёьй")
+    return root + ("к" if root.endswith("ц") else "ск")
 
 
 def number(key):
@@ -1048,9 +1135,14 @@ def gender_of(noun):
     """Of the objects in data/lifestyles.yaml."""
     if noun in ["Весы"]:
         return "pl"
-    if noun in ["Плеть"] or noun[-1] in "ая":
+    if noun in ["Плеть", "Гавань"] or noun[-1] in "ая":
         return "f"
     return "n" if noun[-1] in "оеё" else "m"
+
+
+def most(share, number_of):
+    """How many a limit allows: rounded down, but always one, unless the limit is 0."""
+    return max(math.floor(share * number_of + 1e-9), 1 if share else 0)
 
 
 def share_of(land, axis, wanted):
@@ -1058,6 +1150,13 @@ def share_of(land, axis, wanted):
     if axis == "coast":
         return land.get("coast", 0)
     return sum(land.get(axis, {}).get(v, 0) for v in wanted) if isinstance(wanted, list) else 0
+
+
+def pair_name(first, second):
+    """Night Court, Ночной Двор."""
+    gender = second["gender"]
+    return {"en": f"{first['en']} {second['en']}", "ru": two(adjective_cases(agree(first["ru"], gender)), noun_cases(second["ru"], gender)),
+            "gender": gender, "stem": second["stem"]}
 
 
 def spaced(en, ru, base):
@@ -1098,33 +1197,48 @@ def reason_slots(world, all_names, domain, key, name):
         put("town", town["en"], town["ru"])
         put_race("race", why.get("race") or world.race(key)[0])
         parent = all_names.countries.get(c.get("parent"))
-        # The parent is spoken of only if it was named before its daughter, so a second run finds the same sentences.
-        if parent and world.age(c["parent"]) <= world.age(key) and c["parent"] != key:
+        if parent and world.born_first(c["parent"], key) and c["parent"] != key:
             put_name("parent", parent)
         birth = texts["births"].get(c.get("why"))
         if birth and all(s in out for s in slots_in(birth)) and (c.get("born") or c["why"] != "start"):
             put("how", *fill(birth, out).values())
             if c["why"] in ["daughter", "overseas"]:
                 put("left", "", "")
+        if why["kind"] == "family":
+            root = parent["root"]
+            put("kept", all_names.base(root)["en"], all_names.base(root)["ru"][0])
         if why["kind"] == "land":
             thing = [texts["things"][axis][value] for axis, value in why["facts"]]
             put("thing", " and ".join(t["en"] for t in thing), " и ".join(t["ru"] for t in thing))
-            put("places", *(texts["numbers"][lang][why["places"]] for lang in LANGUAGES))
-            put("lacking", *(texts["numbers"][lang][why["lacking"]] for lang in LANGUAGES))
+            for slot in ["places", "lacking"]:
+                put(slot, *(texts["numbers"][lang][why[slot]] if why[slot] <= 12 else why[slot] for lang in LANGUAGES))
         if why["kind"] == "made":
             put_parts(put, why)
             if "land" not in all_names.kinds_of(key):
                 put("plain", "", "")
+        if why["kind"] == "capital":
+            put("town", *(world.places[why["town"]]["name"][lang] for lang in LANGUAGES))
+            if all_names.is_crown(key):
+                put("crown", *(texts["crowns"][c["rank"]][lang] for lang in LANGUAGES))
+                if c["founded_at"] != c["capital"]:
+                    put("moved", "", "")
+            else:
+                put("began", "", "")
         if why["kind"] in ["heir", "ruins"]:
             put_name("old", all_names.countries[why["old"]])
             put("old_year", world.year(why["old"]), world.year(why["old"]))
             put_race("old_race", world.race(why["old"])[0])
+            put("began_here" if world.countries[why["old"]]["founded_at"] == c["founded_at"] else "capital_here", "", "")
         if why["kind"] == "people":
             put_name("people", all_names.peoples[why["people"]])
+            if c["share_of_main_people"] >= 0.9:
+                put("nine", "", "")
     elif domain == "people":
         put_race("race", why["race"])
         if "town" in why:
-            put("town", *world.places[why["town"]]["name"].values())
+            put("town", *(world.places[why["town"]]["name"][lang] for lang in LANGUAGES))
+        if world.peoples[key].get("lifestyles", {}).get(why.get("lifestyle"), 0) >= 0.7:
+            put("seven", "", "")
         if why["kind"] == "made":
             put_parts(put, why)
         if why["later"]:
@@ -1151,9 +1265,11 @@ def reason_slots(world, all_names, domain, key, name):
 
 
 def put_parts(put, why):
-    put("start", why["start"], names.cyrillic(why["start"]))
-    whole = names.cyrillic(why["start"] + why["end"])
-    put("end", why["end"], whole[len(names.cyrillic(why["start"])):])
+    """The two parts of a made-up word, if they are the word in Russian too: Каэл + олет is not."""
+    start, end = names.cyrillic(why["start"]), names.cyrillic("b" + why["end"])[1:]
+    if start + end == names.cyrillic(why["start"] + why["end"]):
+        put("start", why["start"], start)
+        put("end", why["end"], end)
 
 
 def slots_in(sentence):
@@ -1169,6 +1285,12 @@ def fill(sentence, slots):
     return out
 
 
+def has_split(world, key):
+    """One side is enough: a quarrel has two."""
+    parent = world.faiths[key]["parent"]
+    return any(f["awake"] or f.get("born") for f in world.faiths.values() if f["parent"] == parent and f["kind"] == "successor")
+
+
 def possible_reasons(world, all_names, domain, key, name):
     why, slots = name["why"], reason_slots(world, all_names, domain, key, name)
     group = why["kind"]
@@ -1177,7 +1299,7 @@ def possible_reasons(world, all_names, domain, key, name):
     elif domain == "people":
         group = f"people_{group}"
     elif domain == "faith":
-        group = "faith_" + {"side": "side" if world.faiths[key]["awake"] else "side_asleep", "fixed": "heresy"}.get(group, group)
+        group = "faith_" + {"side": "side" if has_split(world, key) else "side_asleep", "fixed": "heresy"}.get(group, group)
     return [s for s in content.load("naming_reasons")["reasons"][group] if slots_in(s) <= set(slots)]
 
 
@@ -1187,23 +1309,25 @@ def check(facts, result):
     """Every error in the names of a history, as sentences. It looks at the facts again and trusts nothing in the names."""
     out, all_names = [], Naming(facts)
     w, r = all_names.world, rules()
-    for part in ["countries", "peoples", "faiths"]:
-        setattr(all_names, part, result[part])
-        known = getattr(w, part)
-        out += [f"{part}: {key} is not in the facts" for key in result[part] if key not in known]
-        must = w.living if part == "countries" else known
-        out += [f"{part}: {key} has no name" for key in must if key not in result[part]]
-    if out:
-        return out
+    if result.get("seed") != w.seed:
+        out.append(f"these are the names of the seed {result.get('seed')}")
+    good = {}
+    for part, domain in PARTS.items():
+        known, given = getattr(w, part), result.get(part, {})
+        out += [f"{part}: {key} is not in the facts" for key in given if key not in known]
+        out += [f"{part}: {key} has no name" for key in (w.living if part == "countries" else known) if key not in given]
+        good[part] = {}
+        for key, name in given.items():
+            wrong = check_forms(domain, name)
+            out += [f"{part}: {key} {name.get('en')}: {text}" for text in wrong]
+            if not wrong and key in known:
+                good[part][key] = name
+        setattr(all_names, part, good[part])
     all_names.prepare()
     seen = {lang: {} for lang in LANGUAGES}
-    for part, domain in [("countries", "country"), ("peoples", "people"), ("faiths", "faith")]:
-        for key, name in result[part].items():
-            where = f"{part}: {key} {name.get('en')}"
-            wrong = check_forms(name)
-            if wrong:
-                out += [f"{where}: {text}" for text in wrong]
-                continue
+    for part, domain in PARTS.items():
+        for key, name in good[part].items():
+            where = f"{part}: {key} {name['en']}"
             for lang, text in [("en", name["en"]), ("ru", name["ru"][0])]:
                 if plain(text) in w.towns[lang]:
                     out.append(f"{where}: a town is called {text}")
@@ -1212,55 +1336,130 @@ def check(facts, result):
                 seen[lang][plain(text)] = key
             try:
                 wrong = check_reason(all_names, domain, key, name)
-            except (KeyError, IndexError, TypeError, ValueError, StopIteration) as error:
+            except (KeyError, IndexError, TypeError, ValueError, StopIteration, AttributeError) as error:
                 wrong = [f"the reason cannot be proved: {error!r}"]
             out += [f"{where}: {text}" for text in wrong]
-    living, uses = [k for k in w.living], Counter()
-    kinds = Counter(result["countries"][k]["why"]["kind"] for k in living)
+    return out + check_limits(all_names, good, r)
+
+
+PARTS = {"countries": "country", "peoples": "people", "faiths": "faith"}
+
+
+def check_limits(all_names, good, r):
+    """What is wrong with all names together, although each of them is right."""
+    w, countries, out, uses = all_names.world, good["countries"], [], Counter()
+    living = [k for k in w.living if k in countries]
+    kinds = Counter(countries[k]["why"]["kind"] for k in living)
     out += [f"countries: {n} are of the kind {kind}, more than its limit" for kind, n in kinds.items()
-            if n > r["kinds"][kind]["limit"] * len(living)]
-    kinds = Counter(p["why"]["kind"] for p in result["peoples"].values())
+            if kind != "made" and n > r["kinds"][kind]["limit"] * len(w.living)]
+    kinds = Counter(p["why"]["kind"] for p in good["peoples"].values())
     out += [f"peoples: {n} are of the kind {kind}, more than its limit" for kind, n in kinds.items()
-            if n > math.ceil(r["peoples"]["limits"].get(kind, 1) * len(result["peoples"]))]
+            if kind in r["peoples"]["limits"] and n > most(r["peoples"]["limits"][kind], len(w.peoples))]
+    own = {k: {tuple(word) for word in countries[k]["why"].get("words", [])} for k in living}
     for key in living:
-        own = {tuple(word) for word in result["countries"][key]["why"].get("words", [])}
-        uses.update(own)
-        for near in all_names.near[key]:
-            both = own & {tuple(word) for word in result["countries"][near]["why"].get("words", [])}
-            if both and w.age(near) < w.age(key):
-                out.append(f"countries: {key} and its neighbour {near} have the same word {sorted(both)}")
+        uses.update(own[key] | {tuple(word) for word in countries[key]["why"].get("inherits", [])})
+        out += [f"countries: {key} and its neighbour {near} have the same word {sorted(own[key] & own[near])}"
+                for near in sorted(all_names.near[key]) if near in own and near < key and own[key] & own[near]]
     out += [f"countries: {n} have the word {word}" for word, n in uses.items()
-            if word[0] in r["uses"] and n > math.ceil(r["uses"][word[0]] * len(living))]
-    roots = Counter(result["countries"][k]["root"]["key"] for k in living if result["countries"][k]["why"]["kind"] == "family")
+            if word[0] in r["uses"] and n > most(r["uses"][word[0]], len(w.living))]
+    roots = Counter(countries[k]["root"]["key"] for k in living if countries[k]["why"]["kind"] == "family")
     out += [f"countries: {n} of the family {root}" for root, n in roots.items() if n > r["family_rules"]["per_root"]]
-    phrases = Counter(w.faiths[k]["pantheon"] for k, n in result["faiths"].items() if n["ru"][0] in words()["phrases"])
-    most = r["faiths"]["phrases_per_pantheon"]
-    return out + [f"faiths: {n} names of {pantheon} are phrases" for pantheon, n in phrases.items() if most is not None and n > most]
+    phrases = Counter(w.faiths[k]["pantheon"] for k, n in good["faiths"].items() if n["ru"][0] in words()["phrases"])
+    limit = r["faiths"]["phrases_per_pantheon"]
+    return out + [f"faiths: {n} names of {pantheon} are phrases" for pantheon, n in phrases.items() if limit is not None and n > limit]
 
 
-def check_forms(name):
+def six(cases):
+    return isinstance(cases, list) and len(cases) == 6 and all(isinstance(c, str) and re.fullmatch("[А-Яа-яЁё «»-]+", c) for c in cases)
+
+
+KINDS = {"country": ["committee", "blood", "ruins", "heir", "family", "people", "capital", "land", "made"],
+         "people": ["land", "town", "lifestyle", "made"], "faith": ["fixed", "god", "aspect", "object", "thing", "side", "heresy"]}
+
+
+def check_forms(domain, name):
+    """What is missing or has a wrong shape."""
     out = [f"no {field}" for field in ["en", "adjective", "ru", "gender", "stem", "why", "reason"] if not name.get(field)]
     if out:
         return out
-    if len(name["ru"]) != 6 or not all(re.fullmatch("[А-Яа-яЁё «»-]+", form) for form in name["ru"]):
+    if not six(name["ru"]):
         out.append("not six Russian cases")
-    if not re.fullmatch("[A-Za-z '-]+", name["en"]):
+    if not re.fullmatch("[A-Za-z'-]+( [A-Za-z'-]+)*", name["en"]):
         out.append("strange letters")
     if name["gender"] not in GENDERS:
         out.append("no such gender")
     if not re.fullmatch("[а-яё-]+[сц]к|[а-яё]+ческ", name["stem"]):
         out.append(f"the stem {name['stem']} does not end in -ск or -цк")
-    if "long" in name and (len(name["long"]["ru"]) != 6 or not name["long"]["en"]):
+    if "long" in name and not (six(name["long"].get("ru")) and name["long"].get("en") and name["long"].get("gender") in GENDERS):
         out.append("the long name is not complete")
-    if not name["reason"].get("en") or not name["reason"].get("ru"):
+    if not all(name["reason"].get(lang) for lang in LANGUAGES):
         out.append("no reason")
+    if name["why"].get("kind") not in KINDS[domain]:
+        out.append(f"no such kind: {name['why'].get('kind')}")
+    if name["why"].get("kind") == "family" and "root" not in name:
+        out.append("no root")
     return out
+
+
+def rebuilt(all_names, domain, key, name):
+    """The names that the facts and the evidence allow, made again."""
+    w, why = all_names.world, name["why"]
+    kind, data = why["kind"], content.load("country_names")
+    if domain == "country":
+        if kind == "land":
+            parts = dict(why["words"])
+            return join(parts["front"], parts["landform"]) if "front" in parts else alone(parts["landform"])
+        if kind == "made":
+            parts = content.load("names")["races"][why["race"]]
+            middles = "(" + "|".join(parts["middle"]) + "){0,2}"
+            if why["race"] == w.race(key)[0] and why["start"] in parts["start"] and any(
+                    re.fullmatch(middles + e, why["end"]) for e in data["country_endings"][why["race"]]):
+                return [made_word(why["start"], "", why["end"])]
+        if kind == "family":
+            root, front, fronts = all_names.countries[why["parent"]]["root"], why["front"], vocabulary()[1]
+            if "land" in root:
+                return join(front, root["land"])
+            word = fronts.get(front) or next(k for k in words()["kin"] if k["id"] == front)
+            return [spaced(word["en"], word.get("apart", word["ru"]), all_names.base(root))]
+        if kind == "heir":
+            word = words()["ordinals"][why["nth"] - 2]
+            return [spaced(word["en"], word["ru"], all_names.base(all_names.countries[why["old"]]["root"]))]
+        if kind == "ruins":
+            old = all_names.countries[why["old"]]
+            return [n for n in [under(old), ruins_of(old)] if n]
+        if kind in ["people", "capital"]:
+            return [getattr(all_names, f"country_{kind}")(key, None)[0]]
+        if kind in ["committee", "blood"]:
+            first, second = (next(x for x in words()[kind][part] if x["en"] == word[1]) for part, word in zip(["first", "second"], why["words"]))
+            return [pair_name(first, second)]
+    elif domain == "people":
+        race = w.peoples[key]["race"]
+        if kind == "made":
+            return [all_names.people_word(race, why["base"][0])] if why["base"][0] == why["start"] + why["end"] else []
+        if kind == "town":
+            town = w.places[why["town"]]["name"]
+            return [all_names.people_adjective(race, town["en"], capital(town_stem(town["ru"])) + "ие", town_stem(town["ru"]))]
+        known = data["peoples"]["land"] if kind == "land" else data["peoples"]["lifestyles"][why["lifestyle"]]
+        return [all_names.people_adjective(race, word["en"], word["ru"]) for word in known if word["en"] == why["word"]]
+    else:
+        titles = {"aspect": lambda: data_of("aspects")[why["aspect"]], "heresy": lambda: all_names.heresy_titles(key),
+                  "god": lambda: [all_names.after_god(why["god"])], "side": lambda: all_names.side_names(key, why["side"]),
+                  "fixed": lambda: [{**content.load("outcasts")["faiths"][key]["name"], **data_of("outcasts")[key]}],
+                  }.get(kind, lambda: [all_names.object_name(key, o)[0] for o in all_names.objects(key) if o["en"] == why["object"]])()
+        return [{**t, "ru": t["ru"] if isinstance(t["ru"], list) else phrase_cases(t["ru"], t["gender"])} for t in titles]
+    return []
+
+
+def data_of(part):
+    return content.load("faith_names")[part]
 
 
 def check_reason(all_names, domain, key, name):
     """What is false in the reason of a name."""
     w, why, r = all_names.world, name["why"], rules()
     out, kind = [], why["kind"]
+    if not any(all(form[field] == name[field] for field in ["en", "ru", "gender", "stem"]) for form in rebuilt(all_names, domain, key, name)):
+        out.append("its evidence makes another name")
     sentence = next((s for s in possible_reasons(w, all_names, domain, key, name) if s["en"] == why["sentence"]), None)
     if not sentence:
         out.append(f"the facts do not allow the sentence “{why['sentence']}”")
@@ -1273,9 +1472,9 @@ def check_reason(all_names, domain, key, name):
             out.append(f"the facts do not allow the kind {kind}")
         if kind == "land":
             rare = tuple(why["rare"])
-            if why["place"] != place or not w.distinct(place, rare) or w.lacking(place, rare) != (why["lacking"], why["places"]):
+            if ["landform" if rare[0] == "land" else "front", rare[1]] not in why["words"] or why["place"] != place or not w.distinct(place, rare):
                 out.append(f"{rare[1]} does not set it apart")
-            if why["facts"] != witness(w.places[place], condition(rare)):
+            if why["facts"] != witness(w.places[place], condition(rare)) or w.exact(place, why["facts"]) != (why["lacking"], why["places"]):
                 out.append("the land has other facts")
             for part, word in why["words"]:
                 if word == "first":
@@ -1285,26 +1484,43 @@ def check_reason(all_names, domain, key, name):
                     out.append(f"{word} is not true")
         if kind == "family":
             front, parent = why["front"], c["parent"]
-            if parent != why["parent"] or name["root"] != all_names.countries[parent]["root"]:
+            root = all_names.countries[parent]["root"]
+            of_seat = all_names.countries[parent]["why"]["kind"] == "capital" and all_names.is_crown(parent)
+            if of_seat and not all_names.had_capital(parent, c.get("born")):
+                out.append("its parent had another capital then, or the facts do not say")
+            if parent != why["parent"] or name["root"] != root:
                 out.append("this is not the name of its parent")
+            if "land" in root and why.get("inherits") != [["landform", root["land"]]]:
+                out.append("the inherited word is not counted")
             kin = next((k for k in words()["kin"] if k["id"] == front), None)
-            true = c["why"] in kin["for"] if kin else front in all_names.relations(key) or fits(w.places[place], condition(("front", front)) or [])
+            if kin:
+                true = c["why"] in kin["for"]
+            else:
+                at_sea = front == "sea" and c["why"] == "overseas" and w.places[place]["coast"]
+                true = front in all_names.relations(key) or w.distinct(place, ("front", front)) or at_sea
             if not true:
                 out.append(f"{front} is not true")
         if kind in ["heir", "ruins"]:
+            old = all_names.countries[why["old"]]
             if why["old"] != all_names.older(key):
                 out.append("this is not the country before it")
-            elif kind == "heir" and (why["nth"] != all_names.countries[why["old"]]["why"].get("nth", 1) + 1
-                                     or name["root"] != all_names.countries[why["old"]]["root"]):
+            elif kind == "heir" and (why["nth"] != old["why"].get("nth", 1) + 1 or name["root"] != old["root"]):
                 out.append("the count is wrong")
         if kind == "people" and why["people"] != w.founder(key):
             out.append("this is another people")
+        if kind == "capital" and why["town"] != (c["capital"] if all_names.is_crown(key) else place):
+            out.append("this is another town")
     elif domain == "people":
         one = w.peoples[key]
         if one["race"] != why["race"] or "town" in why and why["town"] != one["home"]:
             out.append("this is another people")
-        if kind == "land" and any(w.places[one["home"]].get(axis) != value for axis, value in why["facts"]):
-            out.append("its first land was another")
+        if kind == "land":
+            word = next(x for x in content.load("country_names")["peoples"]["land"] if x["en"] == why["word"])
+            land = one.get("land")
+            if not why["facts"] or why["facts"] != witness(w.places[one["home"]], [word["when"]]):
+                out.append("its first land was another")
+            elif land and any(share_of(land, axis, word["when"][axis]) < r["peoples"]["land"] for axis, _ in why["facts"]):
+                out.append("it lives on another land")
         if kind == "lifestyle" and one["lifestyles"].get(why["lifestyle"], 0) < r["peoples"]["lifestyle"]:
             out.append("it lives in another way")
     else:
@@ -1316,14 +1532,17 @@ def check_reason(all_names, domain, key, name):
                       and k not in content.load("outcasts")["faiths"] and f["population"] > faith["population"]]
             if larger or not faith["awake"] or why["god"] != faith["head"]:
                 out.append("it is not the largest faith of its god")
-        blocked = [g for g in gods.values() if g["name"]["en"] in r["faiths"]["gods_without_a_faith"]]
         if kind == "aspect" and why["aspect"] not in gods[why["god"]]["aspects"]:
             out.append("its god has no such aspect")
         if kind == "side" and (faith["kind"] != "successor" or why["parent"] != faith["parent"]):
             out.append("it is no side of a schism")
+        if kind == "side" and any(why["side"] == n["why"].get("side") for k, n in all_names.faiths.items()
+                                  if k != key and w.faiths[k]["parent"] == faith["parent"]):
+            out.append("the other side has the same word")
         if kind == "heresy" and why["heresy"] != faith["heresy"]:
             out.append("it teaches something else")
-        if any(g["name"]["en"][:-1] in name["en"] for g in blocked) and kind != "heresy":
+        blocked = [g["name"]["en"] for g in gods.values() if g["name"]["en"] in r["faiths"]["gods_without_a_faith"]]
+        if any(god[:-1] in name["en"] for god in blocked):
             out.append("this god has no name to give")
     return out
 
@@ -1346,7 +1565,7 @@ def report(facts, result):
            f"{len(living)} living countries, {len(dead)} dead ones whose names were needed, {len(result['peoples'])} peoples, "
            f"{len(result['faiths'])} faiths.", "", "## Kinds of country names", ""]
     limits = {k: "—" if v["limit"] == 1 else f"{v['limit']:.0%}" for k, v in r["kinds"].items()}
-    out += table(["kind", "countries", "share", "limit"], [[k, len(by_kind[k]), f"{len(by_kind[k]) / len(living):.1%}", limits[k]] for k in r["kinds"]])
+    out += table(["kind", "countries", "share", "limit"], [[k, len(by_kind[k]), f"{len(by_kind[k]) / len(living):.1%}" if living else "—", limits[k]] for k in r["kinds"]])
     if len(by_kind["made"]) > r["made_warning"] * len(living):
         out += ["**More made-up names than wanted: the facts of this history name too few countries.**", ""]
 
@@ -1377,15 +1596,16 @@ def main():
     parser.add_argument("--out", type=Path, help="all names as JSON")
     parser.add_argument("--report", type=Path, help="the names with their reasons, for reading")
     args = parser.parse_args()
-    facts, begin = json.loads(args.facts.read_text(encoding="utf-8")), time.time()
+    begin = time.time()
+    facts = json.loads(args.facts.read_text(encoding="utf-8"))
     result = name_all(facts)
     if args.out:
         args.out.write_text(json.dumps(result, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
-    if args.report:
-        args.report.write_text(report(facts, result), encoding="utf-8")
-    print(f"{len(result['countries'])} countries, {len(result['peoples'])} peoples, {len(result['faiths'])} faiths in {time.time() - begin:.1f} s")
     errors = check(facts, result)
     print("\n".join(errors) or "no errors")
+    if args.report and not errors:
+        args.report.write_text(report(facts, result), encoding="utf-8")
+    print(f"{len(result['countries'])} countries, {len(result['peoples'])} peoples, {len(result['faiths'])} faiths in {time.time() - begin:.1f} s")
     return bool(errors)
 
 

@@ -18,7 +18,7 @@ kinds:
 family_weight: {overseas: 5, daughter: 4, collapse: 3, control: 2}
 capital_weight: {towers: 5, crown: 4, single: 0.5}
 people_horde: 2                            # a horde is called after its people this many times as often
-dead: {family: 1, land: 4, made: 4}        # a dead country whose name is needed draws from these, without limits
+dead: {committee: 1000, blood: 1000, family: 1, land: 4, made: 4}        # a dead country whose name is needed draws from these, without limits
 made_warning: 0.5                          # above this share of living countries the report says so
 
 # What a name says must be true at the birth. The land of today only changes how likely the name is:
@@ -32,15 +32,20 @@ map_width: 16384                           # the map is round from west to east
 
 least_share_of_people: 0.9                 # "almost everybody"
 capital_rules: {locations: 5, times: 2.5, longest_town: 10}
+# A kingdom or an empire can take a new name after its capital of today, whichever town was the first or is the largest.
+crown_rules: {longest_town: 14, most_syllables: 6}
 crowns: [rank_kingdom, rank_empire]
 # A dead country is worth an heir if one of these is known of it.
 worth_an_heir: {most: 8, daughters: 3, years: 50}
 ordinals: 7
 family_rules: {per_root: 4, far: 400, near: 140, direction: 60}
 
-# The largest share of the living countries that one word may name.
+# The largest share of the living countries that one word may name, rounded down, but always one country.
 uses: {landform: 0.015, front: .015, kin: .015}
 longest: 22
+longest_phrase: 30                         # for «Земля Дубравных Полуросликов» and «Руины Северной Халении»
+# A landform alone (Hill), and "New" where nothing is known about the place, come after this many better words.
+plain_words_wait: 3
 longest_joined: 12                         # a longer Russian word is written as two, if the front word allows it
 # Russian words that sound wrong when they are joined: Чёрная Гавань and not Черногаванье, Морской Луг and not Морелужье.
 apart:

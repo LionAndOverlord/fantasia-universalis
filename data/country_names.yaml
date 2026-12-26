@@ -35,19 +35,19 @@
 landforms:
   # Open land
   - {id: field, en: Field, many: Fields, ru: -полье, stem: польск, gender: n, when: {vegetation: [farmland]},
-     word: {gender: n, cases: [Поле, Поля, Полю, Поле, Полем, Поле]}, alone: false}
+     word: {gender: n, cases: [Поле, Поля, Полю, Поле, Полем, Поле]}, word_stem: полевск, alone: false}
   - {id: acre, en: Acre, many: Acres, ru: -нивье, stem: нивск, gender: n, when: {vegetation: [farmland], goods: [wheat, millet, rice, maize, legumes]},
      word: {gender: f, cases: [Нива, Нивы, Ниве, Ниву, Нивой, Ниве]}, alone: true}
-  - {id: orchard, en: Orchard, many: Orchards, ru: -садье, stem: садск, gender: n, when: {goods: [fruit, olives]},
+  - {id: orchard, en: Orchard, many: Orchards, ru: -садье, stem: садовск, gender: n, when: {goods: [fruit, olives]},
      word: {gender: m, cases: [Сад, Сада, Саду, Сад, Садом, Саде]}, alone: false}
   - {id: vineyard, en: Vineyard, many: Vineyards, ru: -виноградье, stem: виноградск, gender: n, when: {goods: [wine]},
      word: {gender: m, cases: [Виноградник, Виноградника, Винограднику, Виноградник, Виноградником, Винограднике]}, alone: false}
   - {id: meadow, en: Meadow, many: Meadows, ru: -лужье, stem: лужск, gender: n, when: {vegetation: [grasslands], topography: [flatland, hills]},
-     word: {gender: m, cases: [Луг, Луга, Лугу, Луг, Лугом, Луге]}, alone: false}
+     word: {gender: m, cases: [Луг, Луга, Лугу, Луг, Лугом, Луге]}, word_stem: луговск, alone: false}
   - {id: grass, en: Grass, ru: -травье, stem: травск, gender: n, when: {vegetation: [grasslands]},
-     word: {gender: pl, cases: [Травы, Трав, Травам, Травы, Травами, Травах]}, alone: false}
+     word: {gender: pl, cases: [Травы, Трав, Травам, Травы, Травами, Травах]}, word_stem: травянск, alone: false}
   - {id: steppe, en: Steppe, many: Steppes, ru: -степье, stem: степск, gender: n, when: {vegetation: [grasslands, sparse], climate: [continental, cold_semi_arid, hot_semi_arid]},
-     word: {gender: f, cases: [Степь, Степи, Степи, Степь, Степью, Степи]}, alone: true}
+     word: {gender: f, cases: [Степь, Степи, Степи, Степь, Степью, Степи]}, word_stem: степновск, alone: true}
   - {id: moor, en: Moor, many: Moors, ru: -пустошье, stem: пустошенск, gender: n, when: {vegetation: [sparse]},
      word: {gender: f, cases: [Пустошь, Пустоши, Пустоши, Пустошь, Пустошью, Пустоши]}, alone: true}
   - {id: desert, en: Desert, many: Deserts, ru: -пустынье, stem: пустынск, gender: n, when: {vegetation: [desert]},
@@ -55,13 +55,13 @@ landforms:
   - {id: dune, en: Dune, many: Dunes, ru: -дюнье, stem: дюнск, gender: n, when: [{vegetation: [desert]}, {goods: [sand]}],
      word: {gender: f, cases: [Дюна, Дюны, Дюне, Дюну, Дюной, Дюне]}, alone: true}
   - {id: snow, en: Snow, ru: -снежье, stem: снежск, gender: n, when: {climate: [arctic, subpolar]},
-     word: {gender: pl, cases: [Снега, Снегов, Снегам, Снега, Снегами, Снегах]}, alone: false}
+     word: {gender: pl, cases: [Снега, Снегов, Снегам, Снега, Снегами, Снегах]}, word_stem: снежинск, alone: false}
 
   # Woods
   - {id: wood, en: Wood, many: Woods, ru: -лесье, stem: лесск, gender: n, when: {vegetation: [forest, woods]},
-     word: {gender: m, cases: [Лес, Леса, Лесу, Лес, Лесом, Лесе]}, alone: false}
+     word: {gender: m, cases: [Лес, Леса, Лесу, Лес, Лесом, Лесе]}, word_stem: лесовск, alone: false}
   - {id: pines, en: Pinewood, many: Pinewoods, ru: -борье, stem: борск, gender: n, when: {vegetation: [forest, woods], climate: [continental, subpolar, oceanic]},
-     word: {gender: m, cases: [Бор, Бора, Бору, Бор, Бором, Боре]}, alone: false}
+     word: {gender: m, cases: [Бор, Бора, Бору, Бор, Бором, Боре]}, word_stem: боровск, alone: false}
   - {id: grove, en: Grove, many: Groves, ru: -дубравье, stem: дубравск, gender: n, when: {vegetation: [woods]},
      word: {gender: f, cases: [Дубрава, Дубравы, Дубраве, Дубраву, Дубравой, Дубраве]}, alone: true}
   - {id: glade, en: Glade, many: Glades, ru: -полянье, stem: полянск, gender: n, when: {vegetation: [woods, forest]},
@@ -71,7 +71,7 @@ landforms:
 
   # Heights
   - {id: hill, en: Hill, many: Hills, ru: -холмье, stem: холмск, gender: n, when: {topography: [hills]},
-     word: {gender: m, cases: [Холм, Холма, Холму, Холм, Холмом, Холме]}, alone: false}
+     word: {gender: m, cases: [Холм, Холма, Холму, Холм, Холмом, Холме]}, word_stem: холмовск, alone: false}
   - {id: ridge, en: Ridge, many: Ridges, ru: -грядье, stem: грядск, gender: n, when: {topography: [hills, plateau]},
      word: {gender: f, cases: [Гряда, Гряды, Гряде, Гряду, Грядой, Гряде]}, alone: true}
   - {id: hollow, en: Hollow, many: Hollows, ru: -лощинье, stem: лощинск, gender: n, when: {topography: [hills]},
@@ -83,7 +83,7 @@ landforms:
   - {id: ledge, en: Ledge, many: Ledges, ru: -уступье, stem: уступск, gender: n, when: {topography: [plateau, mountains]},
      word: {gender: m, cases: [Уступ, Уступа, Уступу, Уступ, Уступом, Уступе]}, alone: true}
   - {id: mountain, en: Mountain, many: Mountains, ru: -горье, stem: горск, gender: n, when: {topography: [mountains]},
-     word: {gender: f, cases: [Гора, Горы, Горе, Гору, Горой, Горе]}, alone: false}
+     word: {gender: f, cases: [Гора, Горы, Горе, Гору, Горой, Горе]}, word_stem: горновск, alone: false}
   - {id: peak, en: Peak, many: Peaks, ru: -вершинье, stem: вершинск, gender: n, when: {topography: [mountains]},
      word: {gender: f, cases: [Вершина, Вершины, Вершине, Вершину, Вершиной, Вершине]}, alone: true}
   - {id: crag, en: Crag, many: Crags, ru: -скалье, stem: скальск, gender: n, when: {topography: [mountains]},
@@ -102,13 +102,13 @@ landforms:
   # The one joined landform that is masculine. The adjective of Железнокорень is железнокоренский.
   - {id: root, en: -root, ru: -корень, stem: коренск, gender: m, cases: [корень, корня, корню, корень, корнем, корне],
      when: {topography: [mountains, hills]},
-     word: {gender: m, cases: [Корень, Корня, Корню, Корень, Корнем, Корне]}, alone: false, with: [iron, copper, silver, gold, stone, black, white, deep]}
+     word: {gender: m, cases: [Корень, Корня, Корню, Корень, Корнем, Корне]}, word_stem: кореневск, alone: false, with: [iron, copper, silver, gold, stone, black, white, deep]}
 
   # Wet land and salt
-  - {id: mire, en: Mire, many: Mires, ru: -топье, stem: топск, gender: n, when: {topography: [wetlands]},
+  - {id: mire, en: Mire, many: Mires, ru: -топье, stem: топянск, gender: n, when: {topography: [wetlands]},
      word: {gender: f, cases: [Топь, Топи, Топи, Топь, Топью, Топи]}, alone: true}
   - {id: marsh, en: Marsh, many: Marshes, ru: -болотье, stem: болотск, gender: n, when: {topography: [wetlands]},
-     word: {gender: n, cases: [Болото, Болота, Болоту, Болото, Болотом, Болоте]}, alone: false}
+     word: {gender: n, cases: [Болото, Болота, Болоту, Болото, Болотом, Болоте]}, word_stem: болотинск, alone: false}
   - {id: reeds, en: Reeds, ru: -камышье, stem: камышинск, gender: n, when: {topography: [wetlands]},
      word: {gender: pl, cases: [Камыши, Камышей, Камышам, Камыши, Камышами, Камышах]}, alone: true}
   - {id: saltpan, en: Saltpan, many: Saltpans, ru: -солье, stem: сольск, gender: n, when: {topography: [salt_pans]},
@@ -132,11 +132,11 @@ landforms:
 
   # The sea
   - {id: shore, en: Shore, many: Shores, ru: -бережье, stem: бережск, gender: n, when: {coast: true},
-     word: {gender: m, cases: [Берег, Берега, Берегу, Берег, Берегом, Береге]}, word_stem: бережск, alone: false}
+     word: {gender: m, cases: [Берег, Берега, Берегу, Берег, Берегом, Береге]}, word_stem: береговск, alone: false}
   - {id: sea, en: Sea, many: Seas, ru: -морье, stem: морск, gender: n, when: {coast: true},
      word: {gender: n, cases: [Море, Моря, Морю, Море, Морем, Море]}, alone: false}
   - {id: haven, en: Haven, many: Havens, ru: -гаванье, stem: гаванск, gender: n, when: {coast: true},
-     word: {gender: f, cases: [Гавань, Гавани, Гавани, Гавань, Гаванью, Гавани]}, alone: true}
+     word: {gender: f, cases: [Гавань, Гавани, Гавани, Гавань, Гаванью, Гавани]}, word_stem: гаванецк, alone: true}
   - {id: shoal, en: Shoal, many: Shoals, ru: -отмелье, stem: отмельск, gender: n, when: {coast: true},
      word: {gender: f, cases: [Отмель, Отмели, Отмели, Отмель, Отмелью, Отмели]}, alone: true}
   - {id: island, en: Island, many: Islands, ru: -островье, stem: островск, gender: n, when: {island: true},
