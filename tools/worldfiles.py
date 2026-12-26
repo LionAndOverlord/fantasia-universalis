@@ -6,6 +6,7 @@ import colorsys
 
 import content
 import names
+import naming
 import peoples
 from rng import Rng
 from worldgen import attitude
@@ -156,16 +157,16 @@ def faith_files(world, awake=(), called=None):
             f"has_{f['currency']} = yes" if "currency" in f else "",
             modifiers("definition_modifier", {**never, **f["modifiers"]}),
             block("opinions", *(f"fu_{o['id']} = enemy" for o in faiths)), "tags = { pagan_gfx }"))
-        texts |= {f"fu_{key}": f["name"], f"fu_{key}_ADJ": f["name"], f"fu_{key}_desc": f["desc"]}
+        texts |= {f"fu_{key}": f["name"], f"fu_{key}_ADJ": naming.outcast_adjective(key), f"fu_{key}_desc": f["desc"]}
 
     groups = [block("fu_godless", f"color = {rgb([90, 50, 60])}")]
-    texts["fu_godless"] = texts["fu_godless_ADJ"] = outcasts["group"]["name"]
+    texts["fu_godless"] = outcasts["group"]["name"]
+    texts["fu_godless_ADJ"] = naming.outcast_adjective("group")
     texts["fu_godless_desc"] = outcasts["group"]["desc"]
     for i, p in enumerate(world["pantheons"]):
         groups.append(block(f"fu_{p['id']}", f"color = {rgb(shade(i, len(world['pantheons'])))}"))
         head = gods[p["head"]]["name"]
-        texts[f"fu_{p['id']}"] = texts[f"fu_{p['id']}_ADJ"] = {
-            "en": f"Pantheon of {head['en']}", "ru": f"Пантеон {names.genitive(head['ru'])}"}
+        texts[f"fu_{p['id']}"], texts[f"fu_{p['id']}_ADJ"] = naming.pantheon(head)
         members = [names_of[f["id"]] for f in faiths if f["pantheon"] == p["id"] and f["kind"] == "active"]
         texts[f"fu_{p['id']}_desc"] = {
             "en": f"Faiths that honour {head['en']} as the head of the gods: {', '.join(m['en'] for m in members)}.",

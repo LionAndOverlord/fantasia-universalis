@@ -403,8 +403,8 @@ heresies:
   empty_beyond: {gender: m, stem: темнобережск}
   old_letter: {gender: f, stem: старобуквицк}
 
-# Russian forms for the two faiths and the group in data/outcasts.yaml.
+# English adjectives and Russian forms for the two faiths and the group in data/outcasts.yaml.
 outcasts:
-  faith_blood: {gender: m, stem: кровозаветск}
-  faith_apostate: {gender: n, stem: отступническ}
-  group: {gender: pl, stem: безбожническ}
+  faith_blood: {adjective: Bloodsworn, gender: m, stem: кровозаветск}
+  faith_apostate: {adjective: Apostate, gender: n, stem: отступническ}
+  group: {adjective: Godless, gender: pl, stem: безбожническ}

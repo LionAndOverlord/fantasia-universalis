@@ -259,6 +259,28 @@ class World:
         return compared > 2 and compared - lacking <= rules()["nearest"]["share"] * compared
 
 
+def by_god(name):
+    """Остар: Остарианство."""
+    data, noun, stem = content.load("faith_names")["gods"], {}, {}
+    for lang in LANGUAGES:
+        rule = next(r for r in data if name[lang].endswith(r["after"][lang]))
+        root = name[lang][:len(name[lang]) - len(rule["after"][lang])]
+        noun[lang], stem[lang], gender = root + rule["noun"][lang], root + rule["adjective"][lang], rule["gender"]
+    return {"en": noun["en"], "ru": noun_cases(noun["ru"], gender), "gender": gender, "stem": stem["ru"].lower(), "adjective": stem["en"]}
+
+
+def pantheon(head):
+    """The name of a pantheon and its adjective in each language."""
+    form = by_god(head)
+    return ({"en": f"Pantheon of {head['en']}", "ru": f"Пантеон {names.genitive(head['ru'])}"},
+            {"en": form["adjective"], "ru": capital(form["stem"])})
+
+
+def outcast_adjective(key):
+    form = content.load("faith_names")["outcasts"][key]
+    return {"en": form["adjective"], "ru": capital(form["stem"])}
+
+
 def faith_titles():
     """The short names that a faith may need, and that nobody else shall have."""
     data = content.load("faith_names")
@@ -1009,13 +1031,7 @@ class Naming:
         return True
 
     def after_god(self, god):
-        """Остар: Остарианство."""
-        data, name, noun, stem = content.load("faith_names")["gods"], self.god(god), {}, {}
-        for lang in LANGUAGES:
-            rule = next(r for r in data if name[lang].endswith(r["after"][lang]))
-            root = name[lang][:len(name[lang]) - len(rule["after"][lang])]
-            noun[lang], stem[lang], gender = root + rule["noun"][lang], root + rule["adjective"][lang], rule["gender"]
-        return {"en": noun["en"], "ru": noun_cases(noun["ru"], gender), "gender": gender, "stem": stem["ru"].lower(), "adjective": stem["en"]}
+        return by_god(self.god(god))
 
     def heresy_titles(self, key):
         """The first heresy of a teaching has its plain name, the next ones speak of the same thing in other words."""
