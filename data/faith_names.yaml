@@ -1,0 +1,409 @@
+# Names of faiths, in English and Russian.
+#
+# Five kinds of names:
+#   by the god      "gods" below: Ostarianism. For the largest faith of a god.
+#   by an aspect    "aspects" below: Forgotten Grudge. Two for an aspect, because two gods of a world can share it.
+#   by an object    faith_names in data/lifestyles.yaml: Forge of Zarim.
+#   by the quarrel  "sides" below + the name by the god: True Ostarianism. For the sides of a schism.
+#   by the teaching data/heresies.yaml: Silent Prayer. The Russian forms are in "heresies" below.
+#
+# gender: m, f, n or pl, of the Russian name. A name that is a whole phrase is n: "Ещё Пять Минут".
+# stem: the Russian adjective without its ending; the game adds -ой, -ую, -ие, -их, -ая, -ого. It always ends in -к.
+#   For a name of several words it is a short word made by hand, not a sum of all the words.
+# The game uses the name of a faith almost only in the nominative, so there are no other cases here.
+# A name has at most 24 characters in either language.
+
+aspects:
+  # I. Fundamental
+  life:
+    - {en: First Breath, ru: Первый Вдох, gender: m, stem: перводыханск}
+    - {en: Growth Unasked, ru: Рост Без Спроса, gender: m, stem: саморостск}
+  death:
+    - {en: Equal Rest, ru: Равный Покой, gender: m, stem: равнопокойск}
+    - {en: No Exceptions, ru: Без Исключений, gender: n, stem: безысключенск}
+  light:
+    - {en: In Plain Sight, ru: Всё На Виду, gender: n, stem: всевидск}
+    - {en: Long Noon, ru: Долгий Полдень, gender: m, stem: долгополуденск}
+  darkness:
+    - {en: Before the Dawn, ru: Перед Рассветом, gender: n, stem: предрассветск}
+    - {en: Drawn Curtains, ru: Задёрнутые Шторы, gender: pl, stem: зашторск}
+  nature:
+    - {en: Nobody's Forest, ru: Ничей Лес, gender: m, stem: ничейнолесск}
+    - {en: Who Eats Whom, ru: Кто Кого Ест, gender: n, stem: взаимоедск}
+  fire:
+    - {en: Clean Ash, ru: Чистый Пепел, gender: m, stem: чистопепельск}
+    - {en: Never Enough Wood, ru: Дров Всегда Мало, gender: n, stem: малодровск}
+  water:
+    - {en: Patient Drop, ru: Терпеливая Капля, gender: f, stem: капельск}
+    - {en: Unseen Bottom, ru: Незримое Дно, gender: n, stem: незримодонск}
+  earth:
+    - {en: The Unmoved, ru: Неподвижные, gender: pl, stem: неподвижническ}
+    - {en: Boundary Stone, ru: Межевой Камень, gender: m, stem: межекаменск}
+  wind:
+    - {en: Scattered Words, ru: Слова На Ветер, gender: pl, stem: слововетренск}
+    - {en: Always Passing, ru: Всегда Мимоходом, gender: n, stem: мимоходск}
+  thunderstorms:
+    - {en: After the Storm, ru: После Грозы, gender: n, stem: послегрозск}
+    - {en: Righteous Rumble, ru: Праведный Грохот, gender: m, stem: грохотск}
+  time:
+    - {en: Worn Step, ru: Стёртая Ступень, gender: f, stem: стёртоступенск}
+    - {en: The Unhurried, ru: Неспешные, gender: pl, stem: неспешническ}
+  space:
+    - {en: Room for Everything, ru: Место Для Всего, gender: n, stem: вместительск}
+    - {en: Farther Than Far, ru: Дальше Дали, gender: n, stem: задальск}
+  order:
+    - {en: Everything in Place, ru: Своё Место, gender: n, stem: своеместск}
+    - {en: Sorted by Height, ru: Все По Росту, gender: n, stem: ранжирск}
+  chaos:
+    - {en: Holy Noise, ru: Святой Шум, gender: m, stem: святошумск}
+    - {en: Creative Disorder, ru: Творческий Беспорядок, gender: m, stem: беспорядческ}
+  fate:
+    - {en: One Thread, ru: Единая Нить, gender: f, stem: единонитск}
+    - {en: Already Decided, ru: Всё Уже Решено, gender: n, stem: предрешенск}
+
+  # II. Classical
+  war:
+    - {en: The Last Argument, ru: Последний Довод, gender: m, stem: доводск}
+    - {en: Honest Fight, ru: Честный Бой, gender: m, stem: честнобойск}
+  peace:
+    - {en: Bad Peace, ru: Худой Мир, gender: m, stem: худомирск}
+    - {en: Good Neighbours, ru: Добрые Соседи, gender: pl, stem: добрососедск}
+  love:
+    - {en: Another's Joy, ru: Чужая Радость, gender: f, stem: чужерадостск}
+    - {en: Bread for Two, ru: Хлеб На Двоих, gender: m, stem: двухлебск}
+  knowledge:
+    - {en: Wise Silence, ru: Мудрое Молчание, gender: n, stem: мудромолчанск}
+    - {en: Checked Twice, ru: Дважды Проверено, gender: n, stem: двупроверск}
+  fertility:
+    - {en: Full Table, ru: Полный Стол, gender: m, stem: полностольск}
+    - {en: Weather Permitting, ru: Если Погода Позволит, gender: n, stem: погодническ}
+  craft:
+    - {en: Tempered Metal, ru: Закалённый Металл, gender: m, stem: закальск}
+    - {en: Do It Over, ru: Всё Переделать, gender: n, stem: переделанск}
+  trade:
+    - {en: Both Sides Satisfied, ru: Обе Стороны Довольны, gender: n, stem: довольск}
+    - {en: Name Your Price, ru: Сойдёмся В Цене, gender: n, stem: ценосходск}
+  justice:
+    - {en: By the Letter, ru: Буква Закона, gender: f, stem: буквозаконск}
+    - {en: As Deserved, ru: По Заслугам, gender: n, stem: заслуженск}
+  deceit:
+    - {en: Better Truth, ru: Лучшая Правда, gender: f, stem: лучшеправдинск}
+    - {en: Honest Face, ru: Честное Лицо, gender: n, stem: честнолицк}
+  roads:
+    - {en: Next Horizon, ru: Следующий Горизонт, gender: m, stem: горизонтск}
+    - {en: Stranger's Doorstep, ru: Чужой Порог, gender: m, stem: чужепорожск}
+  hearth:
+    - {en: Under One Roof, ru: Под Одной Крышей, gender: n, stem: однокрышск}
+    - {en: Extra Plate, ru: Лишняя Тарелка, gender: f, stem: лишнетарельск}
+  luck:
+    - {en: The Great Maybe, ru: Великий Авось, gender: m, stem: авосьск}
+    - {en: Blind Luck, ru: Слепое Везение, gender: n, stem: слеповезенск}
+  revenge:
+    - {en: Paid with Interest, ru: С Процентами, gender: n, stem: процентск}
+    - {en: Cold Dish, ru: Холодное Блюдо, gender: n, stem: холодноблюдск}
+  diseases:
+    - {en: Pass It On, ru: Передай Дальше, gender: n, stem: передальск}
+    - {en: Strict Quarantine, ru: Строгий Карантин, gender: m, stem: карантинск}
+  intoxication:
+    - {en: Philosophy at Dawn, ru: Утренняя Философия, gender: f, stem: утрофилософск}
+    - {en: The Parting Glass, ru: На Посошок, gender: n, stem: посошковск}
+  dreams:
+    - {en: Night Theatre, ru: Ночной Театр, gender: m, stem: ночетеатрск}
+    - {en: Closed Eyes, ru: Закрытые Глаза, gender: pl, stem: закрытоглазск}
+  riddles:
+    - {en: Several Right Answers, ru: Много Верных Ответов, gender: n, stem: многоответск}
+    - {en: Guess Again, ru: Угадай Ещё Раз, gender: n, stem: угадайск}
+  oaths:
+    - {en: Word of Bone, ru: Костяное Слово, gender: n, stem: костословск}
+    - {en: Sworn in Haste, ru: Сказано Сгоряча, gender: n, stem: сгорячинск}
+  memory:
+    - {en: Honoured Scar, ru: Почётный Шрам, gender: m, stem: почётношрамск}
+    - {en: As It Was, ru: Всё Как Было, gender: n, stem: былинск}
+
+  # III. Metaphysical
+  oblivion:
+    - {en: Faded Fresco, ru: Выцветшая Фреска, gender: f, stem: выцветск}
+    - {en: Slipped the Mind, ru: Вылетело Из Головы, gender: n, stem: запамятск}
+  opportunities:
+    - {en: Every Road, ru: Все Дороги, gender: pl, stem: вседорожск}
+    - {en: Nothing Decided Yet, ru: Ещё Не Решено, gender: n, stem: нерешенск}
+  borders:
+    - {en: Wipe Your Feet, ru: Вытирайте Ноги, gender: n, stem: ноговытирск}
+    - {en: Half-Open Door, ru: Приоткрытая Дверь, gender: f, stem: придверск}
+  contradictions:
+    - {en: Both Truths, ru: Обе Правды, gender: pl, stem: двуправдинск}
+    - {en: Yes and No, ru: Да И Нет, gender: n, stem: данетск}
+  names:
+    - {en: Called by Name, ru: Названные По Имени, gender: pl, stem: поименск}
+    - {en: The Right Word, ru: Точное Слово, gender: n, stem: точнословск}
+  secrets:
+    - {en: Half a Whisper, ru: Полушёпот, gender: m, stem: полушёпотск}
+    - {en: Do Not Ask, ru: Не Спрашивайте, gender: n, stem: неспросительск}
+  transformations:
+    - {en: Abandoned Cocoon, ru: Покинутый Кокон, gender: m, stem: коконск}
+    - {en: Halfway There, ru: На Полпути, gender: n, stem: полупутск}
+  inevitability:
+    - {en: Sooner or Later, ru: Рано Или Поздно, gender: n, stem: раннепоздск}
+    - {en: No Use Running, ru: Бежать Бесполезно, gender: n, stem: бесполезск}
+  rust:
+    - {en: Red Dust, ru: Рыжая Пыль, gender: f, stem: рыжепыльск}
+    - {en: It Still Holds, ru: Пока Держится, gender: n, stem: покадержск}
+  symmetry:
+    - {en: Left and Right, ru: Лево И Право, gender: n, stem: левоправск}
+    - {en: Likewise, ru: Взаимно, gender: n, stem: взаимск}
+  no_return:
+    - {en: Smoke of Bridges, ru: Дым Мостов, gender: m, stem: дымомостовск}
+    - {en: Past Turning Back, ru: За Последним Поворотом, gender: n, stem: заповоротск}
+  endings:
+    - {en: Full Stop, ru: Жирная Точка, gender: f, stem: жирноточск}
+    - {en: Closed Book, ru: Закрытая Книга, gender: f, stem: закрытокнижск}
+  distance_between_people:
+    - {en: One Unasked Question, ru: Незаданный Вопрос, gender: m, stem: незаданск}
+    - {en: Sea Between Us, ru: Море Между Нами, gender: n, stem: межморск}
+  memory_of_objects:
+    - {en: Worn Handle, ru: Потёртая Рукоять, gender: f, stem: рукоятск}
+    - {en: The Chair Remembers, ru: Кресло Всё Помнит, gender: n, stem: креслопамятск}
+  useful_emptiness:
+    - {en: Empty Bowl, ru: Пустая Чаша, gender: f, stem: пусточашск}
+    - {en: Nothing Extra, ru: Ничего Лишнего, gender: n, stem: безлишнинск}
+  exceptions:
+    - {en: Just This Once, ru: Один Раз Можно, gender: n, stem: одноразовск}
+    - {en: Special Case, ru: Особый Случай, gender: m, stem: особослучайск}
+
+  # IV. Human experiences
+  first_love:
+    - {en: The Tongue-Tied, ru: Косноязычные, gender: pl, stem: косноязыческ}
+    - {en: Never Before, ru: Впервые В Жизни, gender: n, stem: впервинск}
+  fleeting_crush:
+    - {en: Until the Corner, ru: До Следующего Угла, gender: n, stem: доугольск}
+    - {en: Passing Smile, ru: Случайная Улыбка, gender: f, stem: улыбческ}
+  casual_dislike:
+    - {en: Meh, ru: Ну Такое, gender: n, stem: нутаковск}
+    - {en: Stamp Refused, ru: Отказ В Печати, gender: m, stem: беспечатск}
+  false_nostalgia:
+    - {en: Better Before, ru: Раньше Было Лучше, gender: n, stem: раньшелучск}
+    - {en: Homesick for Nowhere, ru: Тоска По Нигде, gender: f, stem: нигдешенск}
+  anger:
+    - {en: Clenched Fist, ru: Сжатый Кулак, gender: m, stem: сжатокулацк}
+    - {en: Counted to Ten, ru: До Десяти Досчитали, gender: n, stem: додесятск}
+  shame:
+    - {en: Through the Floor, ru: Сквозь Пол, gender: n, stem: сквозьпольск}
+    - {en: Red Ears, ru: Красные Уши, gender: pl, stem: красноушск}
+  secondhand_embarrassment:
+    - {en: Can't Watch This, ru: Не Могу Смотреть, gender: n, stem: несмотрельск}
+    - {en: We're Not Acquainted, ru: Мы Незнакомы, gender: n, stem: незнакомск}
+  causeless_anxiety:
+    - {en: Too Quiet, ru: Слишком Тихо, gender: n, stem: перетихск}
+    - {en: Check the Lock, ru: Проверь Замок, gender: n, stem: замкопроверск}
+  hope:
+    - {en: Stubborn Bet, ru: Упрямая Ставка, gender: f, stem: упрямоставск}
+    - {en: Maybe Tomorrow, ru: Может Быть Завтра, gender: n, stem: завтрашенск}
+  despair:
+    - {en: Nothing to Lose, ru: Нечего Терять, gender: n, stem: безутратск}
+    - {en: Past Caring, ru: Махнули Рукой, gender: n, stem: рукомашск}
+  curiosity:
+    - {en: Just One Look, ru: Одним Глазком, gender: n, stem: одноглазск}
+    - {en: But Why, ru: А Почему, gender: n, stem: почемучск}
+  petty_revenge:
+    - {en: Salted Sugar, ru: Соль В Сахарнице, gender: f, stem: солесахарск}
+    - {en: Quite by Accident, ru: Совершенно Случайно, gender: n, stem: нечаянск}
+  awkward_silence:
+    - {en: Loud Clock, ru: Громкие Часы, gender: pl, stem: громкочасск}
+    - {en: Polite Cough, ru: Вежливый Кашель, gender: m, stem: кашельск}
+  wish_to_be_understood:
+    - {en: Nothing's Wrong, ru: Всё Нормально, gender: n, stem: нормальск}
+    - {en: You Should Know, ru: Сами Догадайтесь, gender: n, stem: догадск}
+  relief_after_dream:
+    - {en: Burden Set Down, ru: Сброшенная Ноша, gender: f, stem: легконошск}
+    - {en: Oh Well, ru: Ну И Ладно, gender: n, stem: ладненск}
+  forgotten_grudge:
+    - {en: Forgotten Grudge, ru: Забытая Обида, gender: f, stem: забытообидск}
+    - {en: They Know Why, ru: Сами Знают Почему, gender: n, stem: самознайск}
+  undeserved_confidence:
+    - {en: Can't Be Hard, ru: Что Там Сложного, gender: n, stem: несложенск}
+    - {en: Natural Talent, ru: Природный Дар, gender: m, stem: природодарск}
+  late_reply:
+    - {en: On the Stairs, ru: Уже На Лестнице, gender: n, stem: лестничанск}
+    - {en: Perfect Hindsight, ru: Задний Ум, gender: m, stem: заднеумск}
+  five_more_minutes:
+    - {en: Five More Minutes, ru: Ещё Пять Минут, gender: n, stem: пятиминутск}
+    - {en: Already Getting Up, ru: Уже Встаю, gender: n, stem: вставайск}
+  unspoken_words:
+    - {en: Long Pause, ru: Долгая Пауза, gender: f, stem: долгопаузск}
+    - {en: Never Mind, ru: Да Неважно, gender: n, stem: неважнинск}
+  words_to_wrong_person:
+    - {en: The Wrong Ears, ru: Не Те Уши, gender: pl, stem: нетеушск}
+    - {en: Misplaced Confession, ru: Признание Мимо, gender: n, stem: мимопризнанск}
+  lost_letters:
+    - {en: Somewhere En Route, ru: Где-то В Пути, gender: n, stem: недошедск}
+    - {en: Awaiting an Answer, ru: Ждём Ответа, gender: n, stem: ждиответск}
+  white_lies:
+    - {en: It Suits You, ru: Тебе Идёт, gender: n, stem: тебеидск}
+    - {en: Nobody Suffered, ru: Никто Не Мучился, gender: n, stem: немученск}
+  second_chance:
+    - {en: Cracked Verdict, ru: Треснувший Приговор, gender: m, stem: трещинск}
+    - {en: Let's Start Again, ru: Давайте Сначала, gender: n, stem: сызновск}
+  bitter_victory:
+    - {en: Empty Throne, ru: Пустой Трон, gender: m, stem: пустотронск}
+    - {en: The Trophy's Price, ru: Цена Трофея, gender: f, stem: трофейск}
+  silence_after_battle:
+    - {en: Before the Crows, ru: Раньше Ворон, gender: n, stem: предворонск}
+    - {en: Nobody Speaks First, ru: Никто Не Заговорит, gender: n, stem: безмолвск}
+  respect_for_enemy:
+    - {en: Bow Before Striking, ru: Поклон Перед Ударом, gender: m, stem: поклонск}
+    - {en: Worthy Foe, ru: Достойный Враг, gender: m, stem: достойновражск}
+  inappropriate_laughter:
+    - {en: Laughter at Funerals, ru: Смех На Похоронах, gender: m, stem: смехоронск}
+    - {en: Stifled Giggle, ru: Сдавленный Смешок, gender: m, stem: смешковск}
+  last_warm_day:
+    - {en: Lingering Sun, ru: Позднее Солнце, gender: n, stem: позднесолнск}
+    - {en: No Cloak Yet, ru: Пока Без Плаща, gender: n, stem: бесплащинск}
+  almost:
+    - {en: A Finger's Breadth, ru: На Палец Мимо, gender: n, stem: мимопальск}
+    - {en: So Nearly, ru: Почти Получилось, gender: n, stem: почтинск}
+  second_to_last:
+    - {en: Not Quite Last, ru: Хоть Не Последние, gender: pl, stem: непоследск}
+    - {en: Taking Part Matters, ru: Главное Участие, gender: n, stem: участническ}
+  debt:
+    - {en: Unpaid Bill, ru: Неоплаченный Счёт, gender: m, stem: неоплатск}
+    - {en: Repaid by Thursday, ru: Отдам В Четверг, gender: n, stem: четверговск}
+  gossip:
+    - {en: So They Say, ru: Все Говорят, gender: n, stem: говорунск}
+    - {en: Just Between Us, ru: Только Между Нами, gender: n, stem: междунамск}
+  queues:
+    - {en: Who Is Last, ru: Кто Последний, gender: n, stem: ктопоследск}
+    - {en: Come Back Tomorrow, ru: Приходите Завтра, gender: n, stem: приходск}
+  uninvited_guests:
+    - {en: Midnight Knock, ru: Стук В Полночь, gender: m, stem: полуночническ}
+    - {en: Just a Minute, ru: Мы На Минутку, gender: n, stem: минутковск}
+  lost_things:
+    - {en: The Other Sock, ru: Второй Носок, gender: m, stem: носковск}
+    - {en: Just Had It, ru: Только Что Было, gender: n, stem: толькочтовск}
+  unfinished_works:
+    - {en: Unfinished Work, ru: Незаконченный Труд, gender: m, stem: неоконченск}
+    - {en: Done by Spring, ru: Весной Доделаем, gender: n, stem: довесенск}
+
+  # V. Strange and esoteric
+  overcomplicated_conspiracies:
+    - {en: Plan Within Plan, ru: План Внутри Плана, gender: m, stem: внутрипланск}
+    - {en: For the Pattern, ru: Ради Узора, gender: n, stem: узорск}
+  bad_ideas_that_worked:
+    - {en: But It Worked, ru: Но Ведь Сработало, gender: n, stem: сработанск}
+    - {en: Do Not Repeat, ru: Не Повторять, gender: n, stem: неповторск}
+  suspiciously_good_deals:
+    - {en: Sign Here, ru: Подпишите Здесь, gender: n, stem: подписантск}
+    - {en: Half the Price, ru: Вдвое Дешевле, gender: n, stem: полуценск}
+  secrets_everyone_knows:
+    - {en: Loud Silence, ru: Громкое Молчание, gender: n, stem: громкомолчанск}
+    - {en: Everyone Knows, ru: Всем Известно, gender: n, stem: всеизвестск}
+  unopened_doors:
+    - {en: Dusty Handle, ru: Пыль На Ручке, gender: f, stem: пылеручск}
+    - {en: Better Left Shut, ru: Лучше Не Надо, gender: n, stem: ненадовск}
+  coincidences:
+    - {en: A Sure Sign, ru: Верный Знак, gender: m, stem: вернознаковск}
+    - {en: Pure Coincidence, ru: Чистое Совпадение, gender: n, stem: совпаденск}
+  places_only_on_maps:
+    - {en: Copied Island, ru: Перерисованный Остров, gender: m, stem: переостровск}
+    - {en: On the Map, ru: На Карте Есть, gender: n, stem: накартск}
+  maps_of_future_places:
+    - {en: Cityless Streets, ru: Улицы Без Города, gender: pl, stem: безгородск}
+    - {en: Founder Running Late, ru: Основатель Опаздывает, gender: n, stem: основательск}
+  moment_of_waking:
+    - {en: Nobody Home Yet, ru: Пока Никого Нет, gender: n, stem: никогонетск}
+    - {en: First Blink, ru: Первое Моргание, gender: n, stem: первоморгск}
+  what_never_came_to_be:
+    - {en: The Other Life, ru: Другая Жизнь, gender: f, stem: другожизненск}
+    - {en: Cancelled Tomorrow, ru: Отменённое Завтра, gender: n, stem: отменск}
+  doubts_of_gods:
+    - {en: Mutual Doubt, ru: Взаимное Сомнение, gender: n, stem: сомненческ}
+    - {en: Anybody Up There, ru: Есть Кто Наверху, gender: n, stem: верхозовск}
+  vacant_aspect:
+    - {en: Someone Answers, ru: Кто-то Отвечает, gender: n, stem: ктоответск}
+    - {en: Position Open, ru: Место Вакантно, gender: n, stem: вакантск}
+  weariness_of_infinity:
+    - {en: Eternal Yawn, ru: Вечный Зевок, gender: m, stem: вечнозевск}
+    - {en: How Much Longer, ru: Сколько Можно, gender: n, stem: сколькоможск}
+  false_memories:
+    - {en: I Remember Clearly, ru: Как Сейчас Помню, gender: n, stem: какпомнинск}
+    - {en: That Summer, ru: То Самое Лето, gender: n, stem: летошенск}
+  symmetry_of_mistakes:
+    - {en: The Same Rake, ru: Те Же Грабли, gender: pl, stem: тежеграбельск}
+    - {en: Shared Failure, ru: Общий Провал, gender: m, stem: общепровальск}
+  echo_without_source:
+    - {en: Answer Comes First, ru: Сначала Ответ, gender: n, stem: преждеответск}
+    - {en: Nobody Called, ru: Никто Не Звал, gender: n, stem: незванск}
+  translation_losses:
+    - {en: Third Retelling, ru: Третий Пересказ, gender: m, stem: пересказческ}
+    - {en: Free Translation, ru: Вольный Перевод, gender: m, stem: вольнопереводск}
+  blank_pages:
+    - {en: Clean Page, ru: Чистый Лист, gender: m, stem: чистолистск}
+    - {en: Dry Pen, ru: Сухое Перо, gender: n, stem: сухоперск}
+  lightning_interval:
+    - {en: One Two Three, ru: Раз Два Три, gender: n, stem: раздватрийск}
+    - {en: No Thunder Yet, ru: Ещё Не Грянуло, gender: n, stem: негрянск}
+  wrong_question:
+    - {en: Exhaustive Answer, ru: Исчерпывающий Ответ, gender: m, stem: исчерпанск}
+    - {en: Ask Differently, ru: Спросите Иначе, gender: n, stem: иначенск}
+  sourceless_shadows:
+    - {en: Busy Shadow, ru: Занятая Тень, gender: f, stem: занятотенск}
+    - {en: Empty Noon, ru: Пустой Полдень, gender: m, stem: пустополуденск}
+  exists_unseen:
+    - {en: Don't Turn Round, ru: Не Оборачивайтесь, gender: n, stem: необоротск}
+    - {en: Corner Glimpse, ru: Краем Глаза, gender: n, stem: краеглазск}
+  names_before_given:
+    - {en: Nobody's Name Yet, ru: Пока Ничьё Имя, gender: n, stem: ничьеименск}
+    - {en: Future Namesakes, ru: Будущие Тёзки, gender: pl, stem: тёзкинск}
+  last_who_remembers:
+    - {en: One-Head Town, ru: Город В Голове, gender: m, stem: градоголовск}
+    - {en: Nobody to Ask, ru: Спросить Уже Некого, gender: n, stem: неспрошенск}
+  late_causes:
+    - {en: Reason to Follow, ru: Причина Будет Позже, gender: f, stem: послепричинск}
+    - {en: Backdated, ru: Задним Числом, gender: n, stem: заднечисловск}
+  number_seven:
+    - {en: Seven Is Enough, ru: Семь И Хватит, gender: n, stem: седмицк}
+    - {en: Anything but Eight, ru: Только Не Восемь, gender: n, stem: невосьмёрск}
+  belief_in_other_gods:
+    - {en: Temple Next Door, ru: Соседний Храм, gender: m, stem: соседнехрамск}
+    - {en: Others Exist Too, ru: Другие Тоже Есть, gender: n, stem: инобожск}
+
+# A faith named after its god. The first rule whose "after" ends the god's name is used, separately in each language.
+# The ending "after" is replaced: Ostar, Ostarianism, Ostarian; Azhira, Azhiraism, Azhiraite; Остар, Остарианство, остарианск-.
+# No two gods get the same name of a faith: with one ending for all, Ostar and Ostara would both have Ostarianism.
+gods:
+  - {after: {en: ia, ru: ия}, noun: {en: ianity, ru: ианизм}, adjective: {en: ianite, ru: ийск}, gender: m}    # Selmia, Selmianity
+  - {after: {en: a, ru: а}, noun: {en: aism, ru: аизм}, adjective: {en: aite, ru: аитск}, gender: m}           # Azhira, Azhiraism
+  - {after: {en: n, ru: н}, noun: {en: nism, ru: низм}, adjective: {en: nist, ru: нск}, gender: m}             # Velkan, Velkanism
+  - {after: {en: "", ru: ""}, noun: {en: ianism, ru: ианство}, adjective: {en: ian, ru: ианск}, gender: n}     # Ostar, Ostarianism
+
+# Words for the sides of a schism, before the noun of the god. ru: the forms for m, f, n, pl.
+# A word is only for a name that stays within 24 characters in both languages: "Истинное Бельмададианство" is too long.
+# Every god's name leaves at least 8 words to choose from. The adjective stays that of the god, the same for both sides.
+sides:
+  - {en: "True", ru: [Истинный, Истинная, Истинное, Истинные]}
+  - {en: Other, ru: [Иной, Иная, Иное, Иные]}
+  - {en: Former, ru: [Бывший, Бывшая, Бывшее, Бывшие]}
+  - {en: Original, ru: [Исконный, Исконная, Исконное, Исконные]}
+  - {en: Corrected, ru: [Правленый, Правленая, Правленое, Правленые]}
+  - {en: New, ru: [Новый, Новая, Новое, Новые]}
+  - {en: Better, ru: [Лучший, Лучшая, Лучшее, Лучшие]}
+  - {en: Exact, ru: [Точный, Точная, Точное, Точные]}
+  - {en: Strict, ru: [Строгий, Строгая, Строгое, Строгие]}
+  - {en: Free, ru: [Вольный, Вольная, Вольное, Вольные]}
+  - {en: Honest, ru: [Честный, Честная, Честное, Честные]}
+  - {en: Lawful, ru: [Законный, Законная, Законное, Законные]}
+  - {en: Final, ru: [Итоговый, Итоговая, Итоговое, Итоговые]}
+
+# Russian forms for the names in data/heresies.yaml.
+heresies:
+  mortal_cradle: {gender: f, stem: колыбельск}
+  no_priests: {gender: f, stem: тихомольск}
+  open_question: {gender: m, stem: вопрошательск}
+  equal_share: {gender: f, stem: равнодольск}
+  empty_beyond: {gender: m, stem: темнобережск}
+  old_letter: {gender: f, stem: старобуквицк}
+
+# Russian forms for the two faiths and the group in data/outcasts.yaml.
+outcasts:
+  faith_blood: {gender: m, stem: кровозаветск}
+  faith_apostate: {gender: n, stem: отступническ}
+  group: {gender: pl, stem: безбожническ}
