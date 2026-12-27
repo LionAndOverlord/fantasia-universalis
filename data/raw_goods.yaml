@@ -13,6 +13,47 @@ neighbour_bonus: 1.65
 # Working list for the regional food check. Adjust it here if the food basket changes.
 food: [livestock, wild_game, fish, wheat, legumes, fruit, millet, rice, maize, potato]
 
+# Every region of 30 or more locations gets at least so many different goods, if its terrain allows it.
+least_goods: 20
+
+# Goods that belong to a place. For each of them the seed chooses homes: compact pieces of the land that
+# suits the good best, away from the homes of other goods. A good that is not listed here grows wherever it can.
+# homes: how many, drawn per world, both ends included. outside: the share of the good that lies elsewhere.
+# room: well suited locations in the homes for each one that gets the good. More room makes a home wider and more mixed.
+# choice: the homes are chosen from so many best locations for each source. Less is stricter about terrain
+# and climate, more makes the worlds differ more. It cannot be less than room.
+# Each good can have its own numbers. The goods drawn first find the most free land.
+special:
+  tries: 8                                      # how many sites are compared for a home
+  defaults: {homes: [1, 3], outside: 0.12, room: 6, choice: 30}
+  goods:
+    cloves: {homes: [1, 1]}
+    coffee: {homes: [1, 2]}
+    cocoa: {homes: [1, 2]}
+    pepper: {}
+    tea: {choice: 15}
+    tobacco: {homes: [1, 2]}
+    chili: {homes: [1, 2]}
+    sugar: {}
+    incense: {}
+    saffron: {}
+    amber: {homes: [1, 2]}
+    pearls: {homes: [2, 3], room: 4}            # only coasts suit them, so a home is long
+    camels: {}
+    elephants: {}
+    olives: {}
+    silk: {homes: [2, 3]}
+    dyes: {homes: [2, 3]}
+    wine: {homes: [2, 3], choice: 15}
+    ivory: {homes: [2, 3]}
+    gems: {homes: [2, 3], outside: 0.2}
+    mammoths: {homes: [1, 2]}
+    grief_silk: {homes: [1, 2]}
+    gaitwood: {homes: [1, 2]}
+    # Food. The regional floor counts all food together, so it holds with these two at home as well.
+    potato: {homes: [1, 1]}
+    maize: {homes: [2, 3], choice: 15}
+
 # Named exceptions to ordinary placement. Each gets a separate region, across all types.
 # The inclusive count is drawn per world. Only "where" restricts the new site.
 # Swap with an existing source of the good, keeping totals and regional food floors.

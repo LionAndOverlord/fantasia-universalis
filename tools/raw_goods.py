@@ -91,6 +91,92 @@ def _targets(land, data, include_new):
     return +counts
 
 
+def _apart(a, b):
+    """Squared distance of two places. The map wraps round."""
+    dx = abs(a["x"] - b["x"])
+    dx = min(dx, mapdata.WIDTH - dx)
+    return dx * dx + (a["y"] - b["y"]) ** 2
+
+
+def _draw_homes(seed, land, counts, weights, data):
+    """{special good: [home, ...]}. A home is a list of locations, the one in its middle first.
+
+    A home is the well suited land around a point, also across a border or a strait.
+    """
+    out, drawn = {}, []                         # drawn: middle and squared radius of every home
+    special = data["special"]
+    # Without coordinates there is no near and far, so nothing has a home.
+    if any("x" not in land[k] for k in weights):
+        return out
+    for good, own in special["goods"].items():
+        if good not in data["goods"]:
+            raise ValueError(f"unknown special good: {good}")
+        rule = {**special["defaults"], **(own or {})}
+        if not (1 <= rule["homes"][0] <= rule["homes"][1] and 0 <= rule["outside"] <= 1
+                and 1 <= rule["room"] <= rule["choice"]):
+            raise ValueError(f"invalid homes of {good}")
+        fit = sorted((w[good] for w in weights.values() if w.get(good)), reverse=True)
+        if not fit:
+            continue
+        rng = Rng(seed, "homes of raw goods", good)
+        homes = rng.integer(*rule["homes"])
+        inside = counts[good] * (1 - rule["outside"])
+        size = math.ceil(inside * rule["room"] / homes)
+        # The best land for this good, wherever it lies. The seed chooses between its parts.
+        least = fit[min(len(fit), math.ceil(counts[good] * rule["choice"])) - 1]
+        free = [k for k in weights if weights[k][good] >= least]
+        out[good] = []
+        for _ in range(homes):
+            if not free or not size:
+                break
+            tries = {}
+            for middle in sorted({rng.pick(free) for _ in range(special["tries"])}):
+                here = land[middle]
+                near = nsmallest(size, ((_apart(here, land[k]), k) for k in free))
+                radius = near[-1][0] + 1
+                # Prefer compact homes, and those that leave the homes drawn before alone.
+                chance = 1 / radius
+                for other, r in drawn:
+                    chance *= min(1, _apart(here, land[other]) / (2 * (radius + r)) + 0.01)
+                tries[middle] = chance, radius, [k for _, k in near]
+            middle = rng.weighted({k: v[0] for k, v in tries.items()})
+            _, radius, home = tries[middle]
+            drawn.append((middle, radius))
+            out[good].append(home)
+            taken = set(home)
+            free = [k for k in free if k not in taken]
+    return out
+
+
+def _settle(counts, weights, homes, data):
+    """Split each special good in two: one part legal only in its homes, the other only elsewhere.
+
+    So every later step keeps the shares by itself. Returns new counts and weights and {name of a part: good}.
+    """
+    counts, living, parts = Counter(counts), defaultdict(tuple), {}
+    for good, places in homes.items():
+        inner = {k for home in places for k in home}
+        elsewhere = sum(k not in inner and w[good] > 0 for k, w in weights.items())
+        share = {**data["special"]["defaults"], **(data["special"]["goods"][good] or {})}["outside"]
+        n = counts[good]
+        strays = min(int(n * share + 0.5), elsewhere)
+        if not inner or n - strays > len(inner):
+            continue                            # a small map without room for homes
+        counts[good], counts[good + " astray"] = n - strays, strays
+        parts[good] = parts[good + " astray"] = good
+        for k in inner:
+            living[k] += (good,)
+    tables, out = {}, {}
+    for loc, scores in weights.items():
+        key = id(scores), living.get(loc, ())   # many locations share one table
+        if key not in tables:
+            table = tables[key] = dict(scores)
+            for part, good in parts.items():
+                table[part] = scores[good] if (part == good) == (good in key[1]) else 0
+        out[loc] = tables[key]
+    return +counts, out, parts
+
+
 def _make_room(good, weights, out, seen):
     """Move a previously placed good, possibly along a chain, to free a legal spot."""
     seen.add(good)
@@ -196,6 +282,52 @@ def _feed_regions(rng, land, weights, out, food):
     return surplus
 
 
+def _vary_regions(rng, land, weights, out, surplus, food, fixed, least):
+    """Trade common goods until every region of 30 or more locations has enough different ones, if it can be done.
+
+    fixed: goods and locations that stay as they are.
+    """
+    regions = defaultdict(list)
+    for loc in weights:
+        regions[land[loc]["region"]].append(loc)
+    have = {r: Counter(out[k] for k in places) for r, places in regions.items()}
+    big = {r for r, places in regions.items() if len(places) >= 30}
+    for region in regions:
+        if region not in big or len(have[region]) >= least:
+            continue
+        donors = sorted(weights, key=lambda _: rng.random())
+        for a in sorted(regions[region], key=lambda _: rng.random()):
+            x = out[a]
+            if x in fixed or a in fixed or have[region][x] < 2:
+                continue
+            best = 0
+            for b in donors:
+                y, source = out[b], land[b]["region"]
+                if y in fixed or b in fixed or y in have[region] or not weights[a][y] or not weights[b][x]:
+                    continue
+                gain = int(y in food) - int(x in food)
+                if surplus[region] < -gain or surplus[source] < gain:
+                    continue
+                if source in big and have[source][y] < 2 and x in have[source] and len(have[source]) <= least:
+                    continue
+                fit = weights[a][y] * weights[b][x] / (weights[a][x] * weights[b][y])
+                if fit > best:
+                    best, donor = fit, b
+            if not best:
+                continue
+            y, source = out[donor], land[donor]["region"]
+            out[a], out[donor] = y, x
+            gain = int(y in food) - int(x in food)
+            surplus[region] += gain
+            surplus[source] -= gain
+            have[region] += Counter({y: 1})
+            have[region] -= Counter({x: 1})
+            have[source] += Counter({x: 1})
+            have[source] -= Counter({y: 1})
+            if len(have[region]) >= least:
+                break
+
+
 def _add_anomalies(seed, land, weights, out, surplus, data):
     """Swap in exceptions last. Only the marked end of a swap ignores habitat."""
     marked = {}
@@ -280,13 +412,9 @@ def anomalies_of(seed):
     return _world(seed)[1]
 
 
-def assign_with_anomalies(seed, land, *, include_new=False):
-    """Return ({location: good}, {exceptional location: anomaly id}).
-
-    include_new adds the goods marked "new" in the YAML. The mod defines them in data/goods.yaml.
-    """
+def _start(seed, land, include_new):
+    """What the terrain and the seed decide first: the YAML, counts, weights and homes."""
     data = content.load("raw_goods")
-    rng = Rng(seed, "raw goods")
     counts = _targets(land, data, include_new)
     # The same terrain occurs many times. Share its score table between locations.
     scores, weights = {}, {}
@@ -296,11 +424,84 @@ def assign_with_anomalies(seed, land, *, include_new=False):
         if key not in scores:
             scores[key] = _scores(data, p, counts)
         weights[name] = scores[key]
-    out = _place(rng, counts, weights)
-    _mix(rng, land, weights, out, data["neighbour_bonus"])
-    surplus = _feed_regions(rng, land, weights, out, set(data["food"]))
+    return data, counts, weights, _draw_homes(seed, land, counts, weights, data)
+
+
+def homes_of(seed, land, *, include_new=False):
+    """{special good: [[location in the middle of the home, its other locations...], ...]}"""
+    return _start(seed, land, include_new)[3]
+
+
+def assign_with_anomalies(seed, land, *, include_new=False):
+    """Return ({location: good}, {exceptional location: anomaly id}).
+
+    include_new adds the goods marked "new" in the YAML. The mod defines them in data/goods.yaml.
+    """
+    data, counts, weights, homes = _start(seed, land, include_new)
+    rng, food = Rng(seed, "raw goods"), set(data["food"])
+    counts, split, parts = _settle(counts, weights, homes, data)
+    eaten = food | {part for part, good in parts.items() if good in food}
+    out = _place(rng, counts, split)
+    _mix(rng, land, split, out, data["neighbour_bonus"])
+    surplus = _feed_regions(rng, land, split, out, eaten)
+    out = {k: parts.get(out[k], out[k]) for k in weights}
     marked = _add_anomalies(seed, land, weights, out, surplus, data)
-    return {k: out[k] for k in weights}, marked
+    _vary_regions(rng, land, weights, out, surplus, food, marked.keys() | set(parts.values()), data["least_goods"])
+    return out, marked
+
+
+def spread(land, made):
+    """{good: (% of all land in regions without it, % of its sources in its three biggest regions)}"""
+    size, found = Counter(p["region"] for p in land.values()), defaultdict(Counter)
+    for k, good in made.items():
+        found[good][land[k]["region"]] += 1
+    return {good: (100 * sum(n for r, n in size.items() if r not in regions) / len(land),
+                   100 * sum(n for _, n in regions.most_common(3)) / sum(regions.values()))
+            for good, regions in found.items()}
+
+
+def report_homes(land, made, homes):
+    """How rare the special goods are, next to vanilla, and where their homes lie."""
+    vanilla = {k: p["goods"] for k, p in land.items()}
+    before, after, totals = spread(land, vanilla), spread(land, made), Counter(made.values())
+    lines = ["SPECIAL GOODS (generated / vanilla)",
+             f"  {'':10} {'number':>6} {'% of land without':>18} {'% in top 3 regions':>19} {'% at home':>10}  homes"]
+    mean = []
+    for good, places in homes.items():
+        if not totals[good]:
+            continue
+        old = [f"{x:.0f}" for x in before[good]] if good in before else ["-", "-"]
+        inner = [[k for k in home if made[k] == good] for home in places]
+        names = []
+        for home in inner:
+            # The largest region, and any other that holds at least a fifth of the home.
+            top = Counter(land[k]["region"] for k in home).most_common()
+            names.append("+".join(r.replace("_region", "") for r, n in top if n >= min(top[0][1], len(home) / 5))
+                         + f" {len(home)}")
+        if good in before:
+            mean.append((after[good][0], before[good][0]))
+        lines.append(f"  {good:10} {totals[good]:6} {f'{after[good][0]:.0f} / {old[0]}':>18} "
+                     f"{f'{after[good][1]:.0f} / {old[1]}':>19} "
+                     f"{100 * sum(map(len, inner)) / totals[good]:10.0f}  " + ", ".join(names))
+    if mean:
+        new, old = (sum(x) / len(mean) for x in zip(*mean))
+        lines.append(f"  mean of the goods of vanilla: {new:.0f} / {old:.0f} % of land without")
+    if all("continent" in p for p in land.values()):
+        where = defaultdict(set)
+        for good, places in homes.items():
+            for home in places:
+                where[land[home[0]]["continent"]].add(good)
+        for continent, n in Counter(p["continent"] for p in land.values()).most_common():
+            lines.append(f"  {continent} ({n}): " + (", ".join(sorted(where[continent])) or "no home"))
+    kinds = defaultdict(set)
+    for k, good in made.items():
+        kinds[land[k]["region"]].add(good)
+    size = Counter(p["region"] for p in land.values())
+    if few := {r: len(v) for r, v in kinds.items() if size[r] >= 30}:
+        poorest = min(sorted(few), key=few.get)
+        lines.append(f"  different goods in a region of 30 or more: mean {sum(few.values()) / len(few):.1f}, "
+                     f"least {few[poorest]} ({poorest})")
+    return "\n".join(lines)
 
 
 def report(land, made, *, all_goods=False):
@@ -339,5 +540,6 @@ if __name__ == "__main__":
     land = mapdata.locations()
     made, anomalies = assign_with_anomalies(args.seed, land, include_new=args.include_new)
     print(report(land, made, all_goods=args.all))
+    print(report_homes(land, made, homes_of(args.seed, land, include_new=args.include_new)))
     for loc, anomaly in anomalies.items():
         print(f"{anomaly}: {loc} ({land[loc]['region']})")

@@ -1,5 +1,7 @@
+import math
 from collections import Counter, defaultdict
 from copy import deepcopy
+from functools import cache
 
 import pytest
 
@@ -244,6 +246,67 @@ def synthetic_world():
     return land
 
 
+@cache
+def earthlike(planet=0):
+    """An invented world of continents and islands with belts of climate, in the numbers of the real map.
+
+    Terrain is smooth here, unlike in synthetic_world(), so there are suitable places for homes.
+    """
+    rng = Rng(planet, "raw goods test continents")
+    columns, rows = 380, 190
+
+    def noise(waves):
+        """A smooth random field: a sum of waves as (how many, how short, how strong)."""
+        found = [(rng.integer(-f, f), rng.normal(0, f / 2), rng.random() * 2 * math.pi, a / n ** 0.5)
+                 for n, f, a in waves for _ in range(n)]
+        return lambda x, y: math.fsum(a * math.sin(2 * math.pi * (i * x / columns + j * y / rows) + phase)
+                                      for i, j, phase, a in found)
+
+    height, heat, rain, hills, feed = (noise([(12, 4, 1), (16, 14, k)]) for k in (0.7, 0.3, 0.6, 1.5, 0.6))
+    total = 20893
+    cells = [(x, y) for y in range(rows) for x in range(columns)]
+    cells = sorted(cells, key=lambda c: -height(*c) + 3 * abs(c[1] / rows - 0.5) ** 2)[:total]
+    land = {c: dict(x=c[0] * mapdata.WIDTH // columns, y=c[1] * mapdata.HEIGHT // rows) for c in sorted(cells)}
+    wet = {c: rain(*c) for c in land}
+    warm = {c: 3 * (1 - abs(2 * c[1] / rows - 1)) + 0.3 * heat(*c) for c in land}
+
+    def deal(field, order, counts):
+        """Give the first locations in this order the first value, and so on."""
+        order = iter(order)
+        for value, n in counts.items():
+            for _ in range(n):
+                land[next(order)][field] = value
+
+    by_heat = sorted(land, key=warm.get)
+    deal("climate", by_heat[:7109], dict(arctic=247, subpolar=1840, continental=5022))
+    deal("climate", sorted(by_heat[7109:11998], key=lambda c: -wet[c]),
+         dict(oceanic=1740, mediterranean=720, cold_semi_arid=1500, cold_arid=929))
+    deal("climate", sorted(by_heat[11998:], key=lambda c: -wet[c] - 0.5 * warm[c]),
+         dict(tropical=3584, subtropical=2943, hot_semi_arid=1003, arid=1365))
+    deal("topography", sorted(land, key=lambda c: -hills(*c) - rng.normal(0, 0.5)), dict(
+        mountain_wasteland=4, mountains=2409, plateau=2726, hills=4567, flatland=9720, wetlands=1384, atoll=83))
+    hot = sorted((c for c in land if land[c]["climate"] in ("tropical", "subtropical")), key=lambda c: -wet[c])
+    deal("vegetation", hot[:2124], dict(jungle=2124))
+    deal("vegetation", sorted((c for c in land if "vegetation" not in land[c]),
+                              key=lambda c: -wet[c] + 2 * ("arid" in land[c]["climate"]) - rng.normal(0, 0.5)),
+         dict(forest=5333, woods=4262, farmland=766, grasslands=4594, sparse=2620, desert=1194))
+    # Food lies unevenly in vanilla too, so the floors of the regions differ.
+    rules = content.load("raw_goods")
+    goods = sorted(Counter({g: r["count"] for g, r in rules["goods"].items() if not r.get("new")}).elements(),
+                   key=lambda g: (g not in rules["food"], rng.random()))
+    for c, g in zip(sorted(land, key=lambda c: feed(*c) + rng.normal(0, 1)), goods):
+        land[c]["goods"] = g
+    for field, n in (("region", 77), ("continent", 6)):
+        middles = [rng.pick(list(land)) for _ in range(n)]
+        for c, p in land.items():
+            p[field] = f"{field}_{min(range(n), key=lambda i: raw_goods._apart(p, land[middles[i]]))}"
+    for (x, y), p in land.items():
+        beside = [((x + 1) % columns, y), ((x - 1) % columns, y), (x, y + 1), (x, y - 1)]
+        p["neighbours"] = [f"{a}_{b}" for a, b in beside if (a, b) in land]
+        p["coast"] = len(p["neighbours"]) < 4
+    return {f"{x}_{y}": p for (x, y), p in land.items()}
+
+
 def check_world(land, include_new):
     cold = {"arctic", "subpolar"}
     hot = {"tropical", "subtropical"}
@@ -276,3 +339,101 @@ def test_real_map(include_new):
     rules = content.load("raw_goods")["goods"]
     assert vanilla == {g: r["count"] for g, r in rules.items() if not r.get("new")}
     check_world(land, include_new)
+
+
+TWENTY = """tea coffee cocoa tobacco sugar pepper cloves chili saffron incense silk dyes wine olives amber pearls
+ivory elephants camels gems""".split()
+
+
+def check_homes(land):
+    data, food = content.load("raw_goods"), set(content.load("raw_goods")["food"])
+    size, inner = Counter(p["region"] for p in land.values()), []
+    for seed in (1, 2):
+        made, marks = raw_goods.assign_with_anomalies(seed, land, include_new=True)
+        homes = raw_goods.homes_of(seed, land, include_new=True)
+        check_map(land, made, include_new=True)
+        check_winter_rice(land, made, marks)
+        assert homes.keys() == data["special"]["goods"].keys()
+        inner.append({g: {k for home in places for k in home} for g, places in homes.items()})
+        totals = Counter(made.values())
+        for good, places in homes.items():
+            rule = {**data["special"]["defaults"], **data["special"]["goods"][good]}
+            assert rule["homes"][0] <= len(places) <= rule["homes"][1], good
+            assert sum(map(len, places)) == len(inner[-1][good]), good                  # they do not overlap
+            strays = sum(made[k] == good and k not in inner[-1][good] for k in land)
+            # An anomaly or two may move a good by one place.
+            assert abs(strays - totals[good] * rule["outside"]) <= 3, good
+        found = raw_goods.spread(land, made)
+        assert sum(found[g][0] for g in TWENTY) / len(TWENTY) >= 70
+        assert sum(found[g][1] for g in TWENTY) / len(TWENTY) >= 45
+        kinds = defaultdict(set)
+        for k, g in made.items():
+            kinds[land[k]["region"]].add(g)
+        assert min(len(v) for r, v in kinds.items() if size[r] >= 30) >= data["least_goods"]
+        report = raw_goods.report_homes(land, made, homes)
+        assert all(g in report for g in homes)
+    one, two = inner
+    shared = [len(one[g] & two[g]) / min(len(one[g]), len(two[g])) for g in one]
+    assert sum(shared) / len(shared) < 0.5
+    assert food & homes.keys() == {"maize", "potato"}
+
+
+def test_homes_without_game():
+    check_homes(earthlike())
+
+
+def test_homes_do_not_depend_on_the_order_of_the_map():
+    land = earthlike()
+    reverse = dict(reversed(land.items()))
+    assert raw_goods.homes_of(1, land) == raw_goods.homes_of(1, reverse)
+    assert raw_goods.assign_with_anomalies(1, land) == raw_goods.assign_with_anomalies(1, reverse)
+
+
+def tuned(monkeypatch, **special):
+    data = deepcopy(content.load("raw_goods"))
+    data["special"].update(special)
+    monkeypatch.setattr(content, "load", lambda name: data)
+    return data
+
+
+def test_homes_can_be_tuned(monkeypatch):
+    land = earthlike()
+    data = tuned(monkeypatch, goods={"tea": {"homes": [2, 2], "outside": 0}, "silk": None})
+    homes, made = raw_goods.homes_of(1, land), raw_goods.assign(1, land)
+    assert homes.keys() == {"tea", "silk"} and len(homes["tea"]) == 2
+    assert {k for k, g in made.items() if g == "tea"} <= {k for home in homes["tea"] for k in home}
+    before = raw_goods.spread(land, made)["pepper"][0]
+    data["special"]["goods"]["pepper"] = {"homes": [1, 1]}
+    assert raw_goods.homes_of(1, land)["tea"] == homes["tea"]       # drawn before pepper, so not disturbed
+    assert raw_goods.spread(land, raw_goods.assign(1, land))["pepper"][0] > before
+    for wrong in ({"homes": [0, 1]}, {"homes": [2, 1]}, {"outside": 1.5}, {"room": 50}):
+        data["special"]["goods"] = {"tea": wrong}
+        with pytest.raises(ValueError, match="tea"):
+            raw_goods.homes_of(1, land)
+    data["special"]["goods"] = {"dragons": {}}
+    with pytest.raises(ValueError, match="dragons"):
+        raw_goods.homes_of(1, land)
+
+
+def test_no_homes_without_coordinates_or_special_goods(monkeypatch):
+    assert raw_goods.homes_of(1, sample()) == {}
+    tuned(monkeypatch, goods={})
+    assert raw_goods.homes_of(1, earthlike()) == {}
+
+
+def test_a_poor_region_trades_for_other_goods():
+    land = {f"{r}{i}": {"region": r} for r in "ab" for i in range(30)}
+    out = {k: "iron" if k[0] == "a" else ("tin", "lead", "salt", "tea", "fish")[i % 5]
+           for i, k in enumerate(land)}
+    before = Counter(out.values())
+    weights = {k: dict.fromkeys(before, 1) for k in land}
+    raw_goods._vary_regions(Rng(1), land, weights, out, dict(a=0, b=0), {"fish"}, {"tea"}, 4)
+    assert Counter(out.values()) == before
+    # Tea has its home and the food of b is not to spare.
+    assert {out[k] for k in land if k[0] == "a"} == {"iron", "tin", "lead", "salt"}
+    assert {out[k] for k in land if k[0] == "b"} == {"iron", "tin", "lead", "salt", "tea", "fish"}
+
+
+@pytest.mark.skipif(not GAME_DIR.exists(), reason="the game is not installed")
+def test_homes_on_the_real_map():
+    check_homes(mapdata.locations())
