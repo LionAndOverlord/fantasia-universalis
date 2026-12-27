@@ -28,13 +28,12 @@ def test_of_one_god_the_dearest_aspect_speaks():
     assert view(a=["debt", "love"]) == content.load("slavery")["views"]["forbidden"]
 
 
-def test_only_the_world_in_play_knows_the_views():
+def test_history_and_play_ask_for_the_views():
     world = simworld.load(1)[0]
     religions = "in_game/common/religions/fu_religions.txt"
-    history, play = worldfiles.faith_files(world)[religions], worldfiles.faith_files(world, slaves=True)[religions]
-    assert "slave" not in history
+    history, play = simworld.generate(1)[religions], worldfiles.faith_files(world, slaves=True)[religions]
     for word in ("slavery_blocked = yes", "any_pop_can_be_slave = yes", "auto_slave_raid_different_religion = yes"):
-        assert word in play
+        assert history.count(word) == play.count(word) > 0
 
 
 @pytest.mark.skipif(not GAME_DIR.exists(), reason="needs the game")
