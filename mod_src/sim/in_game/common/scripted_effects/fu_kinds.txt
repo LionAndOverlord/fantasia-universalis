@@ -88,8 +88,19 @@ fu_found_society = {
 	}
 }
 
-# A society whose people are gone or live in a country now.
+# A society whose people are gone or live in a country now. Some land gets its owner without fu_settle_land.
 fu_end_societies = {
+	every_country_of_country_type = {
+		type = pop
+		every_owned_nomad_pop = {
+			limit = { location ?= { has_owner = yes } }
+			location = { add_to_list = fu_taken_places }
+		}
+	}
+	every_in_list = {
+		list = fu_taken_places
+		fu_join_country = yes
+	}
 	every_country_of_country_type = {
 		type = pop
 		limit = { NOT = { any_owned_nomad_pop = { pop_size > 0 } } }
@@ -398,12 +409,7 @@ fu_tribes = {
 				fu_is_spared_country = no
 			}
 			change_government_type = government_type:tribe
-			every_owned_location = {
-				every_pop = {
-					limit = { pop_type = pop_type:peasants }
-					split_pop = { fraction = fu_tribe_share type = pop_type:tribesmen }
-				}
-			}
+			every_owned_location = { fu_go_wild = { share = fu_tribe_share } }
 		}
 	}
 }
@@ -415,5 +421,74 @@ fu_take_slaves = {
 	if = {
 		limit = { culture = { has_variable = fu_slavers } religion = { NOT = { has_variable = fu_no_slaves } } }
 		add_country_modifier = { modifier = fu_slavers years = 2 mode = replace }
+	}
+	# The raids of the game alone keep the number of slaves while everybody else multiplies.
+	if = {
+		limit = {
+			OR = {
+				culture = { has_variable = fu_slavers }
+				government_type = government_type:steppe_horde
+				religion = { has_variable = fu_captives }
+			}
+			religion = { NOT = { has_variable = fu_no_slaves } }
+			fu_is_spared_country = no
+			"pop_type_percentage_in_country(pop_type:slaves)" < fu_slave_most
+		}
+		set_local_variable = { name = fu_raids value = { value = num_locations divide = 10 ceiling = yes max = 6 } }
+		while = {
+			limit = { local_var:fu_raids > 0 }
+			change_local_variable = { name = fu_raids subtract = 1 }
+			random = { chance = fu_raid_chance fu_raid = yes }
+		}
+	}
+}
+
+# Captives of another faith from a neighbour.
+fu_raid = {
+	clear_saved_scope = fu_victim
+	random_neighbor_country = {
+		limit = { is_real_country = yes num_locations > 0 NOT = { religion = root.religion } fu_is_spared_country = no }
+		random_owned_location = {
+			limit = { population > 2 }
+			save_scope_as = fu_victim
+		}
+	}
+	if = {
+		limit = { exists = scope:fu_victim }
+		random_owned_location = { save_scope_as = fu_pen }
+		scope:fu_victim = {
+			every_pop = {
+				limit = {
+					OR = { pop_type = pop_type:peasants pop_type = pop_type:tribesmen }
+					pop_size > 0.2
+				}
+				split_pop = { fraction = fu_raid_share type = pop_type:slaves location = scope:fu_pen }
+			}
+		}
+	}
+}
+
+# root = country. The children of tribes and hordes are tribesmen; without this only peasants would multiply there.
+fu_tribal_life = {
+	if = {
+		limit = { government_type = government_type:tribe }
+		random = {
+			chance = 10
+			every_owned_location = { fu_go_wild = { share = fu_tribe_births } }
+		}
+	}
+	else_if = {
+		limit = { government_type = government_type:steppe_horde }
+		random = {
+			chance = 10
+			every_owned_location = { fu_go_wild = { share = fu_horde_births } }
+		}
+	}
+}
+
+fu_go_wild = {
+	every_pop = {
+		limit = { pop_type = pop_type:peasants pop_size > 0.2 }
+		split_pop = { fraction = $share$ type = pop_type:tribesmen }
 	}
 }

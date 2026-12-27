@@ -312,8 +312,9 @@ class Extract:
         out["subjects"] = [[*two, t["subject_type"]["object"], since] for two, t, since in pairs("dependency")
                            if t["subject_type"]["object"] not in PASSING]
         # A save leaves zeros out, so a target without an identity is person 0.
-        out["marriages"] = [[*two, *(person(t[x].get("identity", 0)) for x in ("first", "second")), since]
-                            for two, t, since in pairs("royal_marriage")]
+        # One of the couple may live in a society by now, whose persons are not kept.
+        couples = [(two, [t[x].get("identity", 0) for x in ("first", "second")], since) for two, t, since in pairs("royal_marriage")]
+        out["marriages"] = [[*two, *map(person, couple), since] for two, couple, since in couples if all(k in self.home for k in couple)]
         out["rivals"] = [[self.tag[c], self.tag[r["country"]]] for c, v in d.items() if c in self.tag
                          for r in (v.get("rivals_2") or {}).get("list", []) if r["country"] in self.tag]
         return {k: sorted(v) for k, v in out.items()}
@@ -552,6 +553,8 @@ def check_extract(seed, data):
         need("dynasty" not in p or p["dynasty"] in data["dynasties"], f"{k}: unknown dynasty")
         need("died" not in p or order(p["born"]) <= order(p["died"]), f"{k}: died before being born")
         seen.add(k)
+    for a, b, *couple, _ in data["relations"]["marriages"]:
+        need(all(k in people for k in couple), f"{a} and {b}: a marriage of an unknown person")
     need(set(data["gods"]) == gods and all(len(g["relations"]) == len(gods) - 1 for g in data["gods"].values()),
          "gods or their relations are missing")
     need(all(-100 <= r <= 100 for g in data["gods"].values() for r in g["relations"].values()),

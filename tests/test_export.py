@@ -77,8 +77,11 @@ def test_a_marriage_of_person_0_is_kept():
     """The save leaves the number 0 out; in the run bonus30 this stopped the export."""
     wed = {"first": 3, "second": 15, "start_date": "173.2.8", "named_targets": [
         {"flag": "first", "target": {"type": "char"}}, {"flag": "second", "target": {"type": "char", "identity": 50347961}}]}
-    one = SimpleNamespace(save={"diplomacy_manager": {"royal_marriage": wed}}, tag={3: "A0A", 15: "A0B"}, date=lambda date: date)
+    one = SimpleNamespace(save={"diplomacy_manager": {"royal_marriage": wed}}, tag={3: "A0A", 15: "A0B"}, date=lambda date: date,
+                          home={0: 3, 50347961: 15})
     assert export.Extract.relations(one)["marriages"] == [["A0A", "A0B", "fu_c_0", "fu_c_50347961", "173.2.8"]]
+    one.home = {0: 3}                                          # the other one lives in a society now
+    assert export.Extract.relations(one)["marriages"] == []
 
 
 def test_marriages_name_persons_by_their_place_in_the_file():

@@ -52,6 +52,7 @@ fu_yearly_country = {
 		fu_fates = yes
 		fu_lose_reach = yes
 		fu_take_slaves = yes
+		fu_tribal_life = yes
 	}
 }
 

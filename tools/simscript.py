@@ -138,8 +138,10 @@ def world_effects(world):
                   for other, value in world["relations"][g["id"]].items()]
     styles, of = content.load("lifestyles")["lifestyles"], {g["id"]: g for g in gods}
     for f in faiths:
-        if slavery(f, of).get("slavery_blocked"):
-            start.append(f"religion:fu_{f['id']} = {{ set_variable = {{ name = fu_no_slaves value = yes }} }}")
+        view = slavery(f, of)
+        for rule, name in (("slavery_blocked", "no_slaves"), ("auto_slave_raid_different_religion", "captives")):
+            if rule in view:
+                start.append(f"religion:fu_{f['id']} = {{ set_variable = {{ name = fu_{name} value = yes }} }}")
         style = styles[f["lifestyle"]]
         if style["free"]:
             other = next(g for g in style["governments"] if g != "monarchy")
