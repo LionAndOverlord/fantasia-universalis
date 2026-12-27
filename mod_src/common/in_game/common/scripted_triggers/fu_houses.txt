@@ -2,3 +2,26 @@
 fu_is_league = { OR = { has_variable = fu_league_house has_reform = government_reform:fu_trade_league } }
 fu_is_order = { OR = { has_variable = fu_order_house has_reform = government_reform:fu_holy_order } }
 fu_is_bank = { OR = { has_variable = banking_office has_reform = government_reform:banking_country } }
+
+# this = location, scope:fu_builder = a league, a bank or an order. Never two houses of a kind in one area, banks in every town.
+fu_is_place_for_house = {
+	has_owner = yes
+	OR = {
+		AND = {						# a great place
+			scope:fu_builder = { fu_is_league = yes }
+			OR = { is_market_center = yes population >= fu_league_people }
+			area = { NOT = { any_location_in_area = { has_building = building_type:fu_league_house } } }
+		}
+		AND = {						# a town
+			scope:fu_builder = { fu_is_bank = yes }
+			NOT = { location_rank = location_rank:rural_settlement }
+			NOT = { has_building = building_type:banking_office }
+		}
+		AND = {						# believers
+			scope:fu_builder = { fu_is_order = yes }
+			dominant_religion = scope:fu_builder.religion
+			population >= fu_order_people
+			area = { NOT = { any_location_in_area = { has_building = building_type:fu_order_house } } }
+		}
+	}
+}

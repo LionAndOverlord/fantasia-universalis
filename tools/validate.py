@@ -356,7 +356,7 @@ def kinds_in(data, name):
                      f"{middle([now[t][1] for t in alive]):g}, gold {middle([now[t][2] for t in alive]):.0f}")
         if len(alive) <= len(tags) / 2:
             errors.append(f"{kind}: only {len(alive)} of {len(tags)} are left")
-        if len(moved) <= len(alive) / 2:
+        if kind != "pop" and len(moved) <= len(alive) / 2:          # societies only hold the place of people on empty land
             errors.append(f"{kind}: {len(alive) - len(moved)} of {len(alive)} did nothing")
     return errors, f"{from_day} to {to_day}: " + "; ".join(facts)
 

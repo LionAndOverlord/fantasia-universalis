@@ -13,11 +13,12 @@ from pathlib import Path
 import assimilation
 import common
 import fast_ticks
+import game
 import playworld
 import probe_world
 import simworld
 import vanilla
-from paths import MOD_DIR, MOD_SRC, ROOT
+from paths import MOD_DIR, MOD_SRC, ROOT, USERDIR
 
 BOM = b"\xef\xbb\xbf"
 SCRIPT_SUFFIXES = {".txt", ".yml", ".gui"}
@@ -121,6 +122,11 @@ def write(target, rel, data):
     out.write_bytes(data)
 
 
+def in_use(target, playsets=USERDIR / "playsets.json"):
+    """A game that loads a half-written folder crashes, and a long run starts the game again at every part."""
+    return playsets.exists() and f"{target.as_posix()}/" in playsets.read_text(encoding="utf-8") and bool(game.pids())
+
+
 def build(name, mod_dir=MOD_DIR, src=MOD_SRC, seed=1, categories=None):
     """categories: which vanilla content to remove from a generated world, None for all (mod_src/common/vanilla.yaml)."""
     layers = [src / layer for layer in BUILDS[name]]
@@ -128,6 +134,8 @@ def build(name, mod_dir=MOD_DIR, src=MOD_SRC, seed=1, categories=None):
     if missing:
         raise SystemExit(f"missing sources: {missing}")
     target = Path(mod_dir) / name
+    if in_use(target):
+        raise SystemExit(f"a running game was started with {name}; rebuild it after that run")
     clear(target)
     target.mkdir(parents=True)
     (target / MARKER).write_text("made by tools/build.py; safe to delete\n", encoding="utf-8")

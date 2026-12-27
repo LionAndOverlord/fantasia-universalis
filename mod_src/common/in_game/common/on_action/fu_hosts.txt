@@ -1,0 +1,43 @@
+# The army of a conquered country goes on without it (PLAN 5.9), in the history and in play. A few camps give no recruits, so
+# without this such a host of the AI withers in ten years. It hires men for its gold and fights a weaker neighbour for a home.
+
+yearly_country_pulse = { on_actions = { fu_host_year } }
+
+fu_host_year = {
+	trigger = {
+		is_ai = yes
+		country_type = army
+		has_reform = government_reform:fu_homeless_host
+	}
+	effect = {
+		if = {
+			limit = { gold >= 150 }
+			add_gold = -60
+			add_manpower = 1
+		}
+		if = {
+			limit = { at_war = no is_subject = no }
+			random = {
+				chance = 35
+				clear_saved_scope = fu_prey
+				ordered_neighbor_country = {
+					limit = {
+						is_real_country = yes
+						num_locations > 0
+						at_war = no
+						NOT = { has_truce_with = root }
+						military_strength < root.military_strength
+					}
+					order_by = { value = 0 subtract = military_strength }
+					max = 1
+					check_range_bounds = no
+					save_scope_as = fu_prey
+				}
+				if = {
+					limit = { exists = scope:fu_prey }
+					declare_war_with_cb = { target = scope:fu_prey type = casus_belli:cb_horde_vs_civ }
+				}
+			}
+		}
+	}
+}

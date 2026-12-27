@@ -197,7 +197,7 @@ python tools/validate.py accept --trend --name mixing
 - Research goes at a steady pace, so its cost can be set from a century: at the vanilla cost of 25 the probe world learned 22 advances in 50 years and all of them by 200.
 - `owner = { abandon_location = prev }` from a location makes it ownerless. A country that loses its last location is gone; if it was at war, the game's own hook complains about `scope:winner`. `errorlog.py` expects that message.
 - **A run clears the folder of its name in `.run/results`.** Copy a save elsewhere before reusing a name. The saves in `world_1` (years 2–76) were made with older rules of growth, disasters and faith opinions: start the full run from year 1, do not continue it from them.
-- Build `fu_sim` before a run, and not while the game is loading it or somebody is playing it. Run one game at a time: all runs use the same user folder.
+- Build `fu_sim` before a run, and not while the game is loading it or somebody is playing it. `build.py` refuses a mod that a running game of ours was started with; it does not know about a game started from the launcher. `validate.py kinds` builds `fu_play` too. Run one game at a time: all runs use the same user folder.
 - The full run: `python tools/long_run.py world_1 --mods fu_sim --last 1337 --step 200 --saves "2|26|51|101|151|...|1301|1337" --option=-seed --option=1`. It closes the game every 200 years and goes on from the last save, which frees memory; `--resume` goes on after an interrupted run. Do not build `fu_sim` until it ends: every part loads the build again, and `validate.py goods` builds it too.
 - While a game of a late century runs, do not read a large save: the memory guard stops the game (it happened twice).
 - What it needs: 9.7 seconds a year in the first century, 18 in the second, 25 to 27 from year 500 on, 7.0 hours to year 1101. Saves grow from 32 to 565 MB. Have 40 GB of disk free and close other programs.
@@ -242,11 +242,13 @@ python tools/validate.py accept --trend --name mixing
 - **A society of pops can be made during the history,** although no effect does it at once: a building country, `change_country_type = pop`, `set_capital`, then `change_pop_owner` for the people. 336 of them made on the first two days had their people a year later. A save keeps `owner` of such people, and `type` of a country: `location`, `pop`, `building`, `army`.
 - When script gives the land of a society to a country, its people stay with the society, 297 thousand after 15 fast years; those of land that its country left stay with that country. `change_pop_owner` is no way out: that owner stays for good, also when the land is conquered. What works is a split of all of them into another class (`fu_join_country`). The emptied group is still there that day and takes in whoever becomes of its class.
 - A country of the type `army` falls on its first day without an army. The setup needs units in `27_armies.txt`, script `create_sub_unit_with_owner`. The government `steppe_horde` has no footmen.
-- An army country without land starves: five of them on empty land had 9% of their strength after a year and were gone in ten. With five places of empty land all five lived.
+- An army country without land starves: five of them on empty land had 9% of their strength after a year and were gone in ten. With five places of empty land all five lived ten years, but their manpower fell by 0.05 to 0.12 thousand a month, and they withered; `fu_hosts.txt` hires men for gold.
 - An army country that owns land is `Real` and lies in the same lists as the others. Societies and countries of houses have `num_locations = 0`, so our rules pass them by.
-- The game trades and pays for a league of the AI but opens no houses for it in ten years; `fu_houses.txt` does it.
+- The game trades and pays for a league of the AI but opens no houses for it in ten years; `fu_houses.txt` does it. In a world of 15 years no place had 30 thousand people and no league found room; test houses on an older world.
 - A country of houses may exchange its reform, so it is known by a variable in script and by its houses in the export.
 - An argument of a scripted effect is one word or number. A block, as in `units = { value = … }`, silently breaks the effect.
+- The number of slaves does not grow by itself while the other people multiply: in 30 years of the young world peoples that take slaves fell from 7.6% to 4.3%. Hence the raids of `fu_kinds.txt`.
+- A person can move to a society, whose persons are not exported. The build of play stopped at the marriage of one.
 - Tribes cannot have the privileges `manorial_courts` and `elaborate_court_ceremonies`.
 - Vanilla in 1337: 453 societies (median 5 places), 150 countries of buildings, 145 of them clans of Japan, 33 hordes of the type `army`. Tribesmen are 19.7% of the people (62% in tribes, 25% in hordes, 9% in settled countries, nearly all on empty land), slaves 7.5% (in 275 of 1566 countries).
 

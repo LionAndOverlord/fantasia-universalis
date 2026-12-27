@@ -22,6 +22,16 @@ def test_a_build_older_than_its_sources_is_noticed(tmp_path):
     assert build.newer_sources("fu_sim", tmp_path / "nothing") == []
 
 
+def test_a_mod_of_a_running_game_is_not_rebuilt(tmp_path, monkeypatch):
+    """A check rebuilt fu_play while the game was loading it, and the game crashed."""
+    playsets = tmp_path / "playsets.json"
+    playsets.write_text(f'"path": "{(tmp_path / "fu_play").as_posix()}/"', encoding="utf-8")
+    monkeypatch.setattr(build.game, "pids", lambda: [1])
+    assert build.in_use(tmp_path / "fu_play", playsets) and not build.in_use(tmp_path / "fu_sim", playsets)
+    monkeypatch.setattr(build.game, "pids", lambda: [])
+    assert not build.in_use(tmp_path / "fu_play", playsets)
+
+
 def test_the_tools_of_a_build_are_known_without_loading_them():
     """tools/facts.py is imported only while fu_play is made, so a list of what is loaded does not have it."""
     play, sim = build.tools_of("fu_play"), build.tools_of("fu_sim")
