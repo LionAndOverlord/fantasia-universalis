@@ -27,6 +27,7 @@ import mapdata
 import peoples
 import spawns
 import simworld
+import vanilla
 from paths import RESULTS, ROOT
 from savefile import many
 from worldread import World, bare, entries, fixed, order
@@ -34,6 +35,24 @@ from worldread import World, bare, entries, fixed, order
 UNSET = -999                                    # a societal value that the country does not have
 STATUS = {"core": "core", "integrated": "integrated", "conquered": "conquered", "colonized": "colony"}
 PASSING = {"secessionists"}                     # subjects only while a civil war lasts
+
+
+def inheritance(government, law):
+    """The law of inheritance, or the usual one when a country kept that of an earlier government, which the game allows."""
+    if law in laws_of_inheritance()[government] or law == simworld.WOMEN[government]:
+        return law
+    return (simworld.WOMEN if law in simworld.WOMEN.values() else simworld.HEIRS)[government]
+
+
+@cache
+def laws_of_inheritance():
+    """{government: the laws that it may have}"""
+    out = defaultdict(set)
+    for rel in vanilla.sources():
+        if rel.startswith("in_game/common/government_types/"):
+            for n in vanilla.tree(rel):
+                out[n.key.rpartition(":")[2]] |= {c.value for c in n.value if c.key == "heir_selection"} if n.op else set()
+    return out
 
 
 def folder(seed):
@@ -224,7 +243,7 @@ class Extract:
 
     def government(self, c):
         g, out = self.world.countries[c]["government"], {}
-        out["type"], out["heir_selection"] = g["type"], g["heir_selection"]
+        out["type"], out["heir_selection"] = g["type"], inheritance(g["type"], g["heir_selection"])
         alive = self.alive
         for role in ("ruler", "consort", "heir"):
             if g.get(role) in alive:
@@ -288,7 +307,9 @@ class Extract:
                    "development": v.get("development", 0), "prosperity": v.get("prosperity", 0)}
             if owner is not None:
                 stage = next((x["integration"] for x in v["integration_data"] if isinstance(x, dict)
-                              and x.get("integration_owner") == owner), "conquered")
+                              and x.get("integration_owner") == owner), "none")
+                if stage == "none":             # neither core nor conquered, as the only home of a few tiny countries
+                    stage = "core" if self.world.countries[owner].get("capital") == i else "conquered"
                 one |= {"owner": self.tag[owner], "status": STATUS[stage],
                         "cores": sorted(self.tag[c] for c in v.get("cores", []) if c in self.tag and c != owner),
                         "institutions": v.get("institutions") or {}}

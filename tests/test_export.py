@@ -236,3 +236,19 @@ def test_a_year_without_wars_can_be_exported():
 def test_the_first_day_is_the_date_that_a_save_leaves_out():
     assert ({"birth_date": export.FIRST_DAY} | {"name": "x"})["birth_date"] == "1.1.1"
     assert export.shift_date(export.FIRST_DAY, 1306) == "1307.1.1"
+
+
+def test_a_home_without_a_level_of_integration_is_core_land():
+    place = {"owner": 3, "raw_material": "fu_x", "rank": "rural_settlement", "integration_data": [{"integration": "none", "integration_owner": 3}]}
+    world = SimpleNamespace(locations={7: place, 8: place, 9: place | {"integration_data": [{"integration": "integrated", "integration_owner": 3}]}},
+                            countries={3: {"capital": 7}}, location_pops=lambda i: [])
+    one = SimpleNamespace(world=world, tag={3: "A0A"}, place=str)
+    assert {k: v["status"] for k, v in export.Extract.locations(one).items()} == {"7": "core", "8": "conquered", "9": "integrated"}
+
+
+def test_a_law_of_inheritance_fits_the_government():
+    assert export.inheritance("tribe", "cognatic_primogeniture") == "tribal_oldest_male"
+    assert export.inheritance("monarchy", "tribal_oldest_male") == "cognatic_primogeniture"
+    assert export.inheritance("theocracy", "bishopric_elective") == "bishopric_elective"
+    assert export.inheritance("republic", "fu_queens") == "fu_council_of_women"
+    assert export.inheritance("monarchy", "fu_queens") == "fu_queens"
