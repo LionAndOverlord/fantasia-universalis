@@ -26,6 +26,25 @@ def after(before):
     return kinds.place(copy.deepcopy(before))
 
 
+@pytest.fixture(scope="module")
+def old(before):
+    """A world whose history knew none of this: the generator draws all of it."""
+    data = copy.deepcopy({k: v for k, v in before.items() if k not in ("others", "slavers")})
+    for c in data["countries"].values():
+        c.pop("kind", None)
+        if c["government"]["type"] == "tribe":
+            c["government"] |= {"type": "monarchy", "heir_selection": simworld.HEIRS["monarchy"]}
+    for v in data["locations"].values():
+        for p in v["pops"]:
+            p[0] = "peasants" if p[0] in ("slaves", "tribesmen") else p[0]
+    return data
+
+
+@pytest.fixture(scope="module")
+def drawn(old):
+    return kinds.place(copy.deepcopy(old))
+
+
 def amounts(data, *at):
     out = Counter()
     for loc, v in data["locations"].items():
@@ -34,7 +53,9 @@ def amounts(data, *at):
     return out
 
 
-def test_nobody_is_lost_moved_or_converted(before, after):
+@pytest.mark.parametrize("pair", [("before", "after"), ("old", "drawn")])
+def test_nobody_is_lost_moved_or_converted(pair, request):
+    before, after = map(request.getfixturevalue, pair)
     then, now = amounts(before, 2, 3, 5), amounts(after, 2, 3, 5)
     away = {k for k in set(then) | set(now) if abs(then[k] - now[k]) > 1e-6}
     camps = {o["capital"] for o in after["others"].values() if o["kind"] == "army"}
@@ -43,7 +64,8 @@ def test_nobody_is_lost_moved_or_converted(before, after):
     assert sum(now.values()) == pytest.approx(sum(then.values()))
 
 
-def test_a_host_camps_on_empty_land_with_its_people(after):
+def test_a_host_camps_on_empty_land_with_its_people(drawn):
+    after = drawn
     seen = {k for o in after["others"].values() if o["kind"] == "pop" for k in o["places"]}
     for o in after["others"].values():
         if o["kind"] == "army":
@@ -56,7 +78,8 @@ def test_the_same_world_twice(before, after):
     assert export.dump(kinds.place(copy.deepcopy(before))) == export.dump(after)
 
 
-def test_all_four_kinds(after):
+def test_all_four_kinds(drawn):
+    after = drawn
     number = Counter(o["kind"] for o in after["others"].values())
     s = content.load("kinds")
     assert 20 < number["pop"] <= s["societies"]["most"]
@@ -86,17 +109,18 @@ def test_houses_stand_on_the_land_of_others(after):
             assert all(any(p[0] == worker for p in after["locations"][k]["pops"]) for k in houses)
 
 
-def test_banks_need_towns(before):
-    data = copy.deepcopy(before)
+def test_banks_need_towns(old):
+    data = copy.deepcopy(old)
     places = [k for k, v in data["locations"].items() if "owner" in v and v["pops"]]
     for k in sorted(places, key=lambda k: -kinds.size(data["locations"][k]))[:400]:
         data["locations"][k]["rank"] = "town"
     banks = [o for o in kinds.place(data)["others"].values() if o["kind"] == "bank"]
     assert len(banks) == 3
-    assert all(data["locations"][k]["rank"] == "town" for o in banks for k in o["houses"])
+    assert all(data["locations"][k]["rank"] in ("town", "city") for o in banks for k in o["houses"])
 
 
-def test_tribes_are_small_and_poor(before, after):
+def test_tribes_are_small_and_poor(old, drawn):
+    before, after = old, drawn
     owned = Counter(v["owner"] for v in after["locations"].values() if "owner" in v)
     new = [t for t, c in after["countries"].items() if c["government"]["type"] == "tribe" != before["countries"][t]["government"]["type"]]
     assert len(new) == round(len(after["countries"]) * content.load("kinds")["tribes"]["countries"])
@@ -106,7 +130,8 @@ def test_tribes_are_small_and_poor(before, after):
         assert "manorial_courts" not in g["privileges"]
 
 
-def test_gods_that_forbid_slavery_are_obeyed(before, after):
+def test_gods_that_forbid_slavery_are_obeyed(old, drawn):
+    before, after = old, drawn
     seen = kinds.views(1)
     forbidden = {f for f, v in seen.items() if v.get("slavery_blocked")}
     assert forbidden
