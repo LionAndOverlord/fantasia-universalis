@@ -92,6 +92,7 @@ fu_settle_land = {
 		limit = { exists = scope:fu_land scope:fu_land = { has_owner = no } }
 		scope:fu_land = {
 			change_location_owner = root
+			fu_join_country = yes
 			add_core = root
 			change_integration_level = core
 		}
@@ -376,7 +377,12 @@ fu_learn_institution = {
 fu_governments = {
 	set_global_variable = { name = fu_free value = 0 }
 	every_country = {
-		limit = { is_real_country = yes num_locations > 0 NOT = { government_type = government_type:monarchy } }
+		limit = {						# tribes have a rule of their own (fu_tribes)
+			is_real_country = yes
+			num_locations > 0
+			NOT = { government_type = government_type:monarchy }
+			NOT = { government_type = government_type:tribe }
+		}
 		change_global_variable = { name = fu_free add = 1 }
 	}
 	set_global_variable = {
@@ -404,6 +410,8 @@ fu_governments = {
 				num_locations > 0
 				is_rebel_country = no
 				NOT = { government_type = government_type:monarchy }
+				NOT = { government_type = government_type:tribe }
+				country_type = location
 				NOT = { religion = religion:fu_faith_apostate }
 			}
 			change_government_type = government_type:monarchy

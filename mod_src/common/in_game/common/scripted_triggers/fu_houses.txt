@@ -1,0 +1,4 @@
+# this = country. It may change its reform later, so one founded in the history also carries a variable (fu_kinds.txt).
+fu_is_league = { OR = { has_variable = fu_league_house has_reform = government_reform:fu_trade_league } }
+fu_is_order = { OR = { has_variable = fu_order_house has_reform = government_reform:fu_holy_order } }
+fu_is_bank = { OR = { has_variable = banking_office has_reform = government_reform:banking_country } }

@@ -5,6 +5,13 @@ fu_is_free_land = {
 	NOT = { has_variable = fu_ruined }
 }
 
+# this = location with people of nobody: neither a country nor a society of pops has them
+fu_is_wild = {
+	has_owner = no
+	is_ownable = yes
+	NOT = { any_pop = { owner ?= { country_type = pop } } }
+}
+
 # this = location of a slow country (fu_upheavals.txt): collapses and disasters pass it by.
 fu_is_spared = {
 	owner ?= { has_variable = fu_slow }

@@ -46,6 +46,7 @@ fu_note_end = {
 fu_end_country = {
 	if = {
 		limit = { scope:target = { has_variable = fu_life } }
+		scope:target = { fu_remember_host = yes }
 		scope:target = { fu_note_end = yes }
 		set_global_variable = { name = fu_life_by value = root }
 		if = {

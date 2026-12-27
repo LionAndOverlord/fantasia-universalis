@@ -118,12 +118,13 @@ def specialties(locations):
     return out
 
 
-def start_effects(countries):
-    """The slots of year 1 are in use from the first day."""
+def start_effects(countries, slavers=()):
+    """The slots of year 1 are in use from the first day. slavers: cultures with the habit of taking slaves."""
     lines = [f"culture:{key(r, n)} = {{ set_variable = {{ name = fu_id value = flag:{r}_{n} }} }}"
              for r, count in slots().items() for n in range(1, count + 1)]
     lines += [f"culture:{culture} = {{ set_variable = {{ name = fu_home value = location:{home} }} }}"
               for culture, home in first_homes(countries).items()]
+    lines += [f"culture:{culture} = {{ set_variable = {{ name = fu_slavers value = yes }} }}" for culture in slavers]
     return {"in_game/common/scripted_effects/fu_slots.txt": join([block("fu_prepare_peoples", *lines)])}
 
 

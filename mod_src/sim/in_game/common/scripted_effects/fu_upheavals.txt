@@ -423,6 +423,7 @@ fu_exodus = {
 		fu_upheaval_line = { kind = exodus }
 		scope:fu_land = {
 			change_location_owner = root
+			fu_join_country = yes
 			add_core = root
 			change_integration_level = core
 		}

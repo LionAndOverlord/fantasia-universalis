@@ -4,6 +4,8 @@ import re
 import pytest
 
 import export
+import kinds
+import placenames
 import playworld
 import worldfiles
 import worldnames
@@ -93,8 +95,10 @@ def test_every_country_has_its_name_and_its_forms(data, built):
     row = dict(re.findall(r'^ (\w+): "([^"]*)"$', text, re.M))
     forms = dict(re.findall(r'^ (\w+): "([^"]*)"$', built[worldnames.FORMS], re.M))
     order = re.findall(r"^(\w+) = \{", built["in_game/setup/countries/fu_countries.txt"], re.M)
+    every = named["countries"] | kinds.names(data, named, placenames.make(data)[0])      # also those that do not live by land
+    assert set(order) - {"DUMMY", "PIR", "MER"} == set(every)
     for i, tag in enumerate(order):
-        n = named["countries"][tag]
+        n = every[tag]
         assert row[tag] == n["ru"][0] and row[f"{tag}_ADJ"].lower() == n["stem"]
         assert forms[f"{tag}_FU_CL_GEN"] == n["ru"][1] and forms[f"{tag}_FU_CL_tt"] == str(i + worldnames.FIRST_NUMBER)
 

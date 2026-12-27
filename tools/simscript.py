@@ -14,7 +14,7 @@ import raw_goods
 import vanilla
 from blocks import block, chain, join, loc_file, rgb, shade, static_modifier, static_modifiers
 from paths import GAME_DIR
-from worldfiles import main_sphere
+from worldfiles import main_sphere, slavery
 
 COLORS = 240                    # different ones for new countries
 RESEARCH_COST = 190             # the game has 25; decides when the advances of the start of 1337 are known
@@ -136,8 +136,10 @@ def world_effects(world):
             start.append(f"add_to_global_variable_list = {{ name = fu_esoteric target = {key[g['id']]} }}")
         start += [entry(f"fu_opinion_{number[g['id']]}", other, value)
                   for other, value in world["relations"][g["id"]].items()]
-    styles = content.load("lifestyles")["lifestyles"]
+    styles, of = content.load("lifestyles")["lifestyles"], {g["id"]: g for g in gods}
     for f in faiths:
+        if slavery(f, of).get("slavery_blocked"):
+            start.append(f"religion:fu_{f['id']} = {{ set_variable = {{ name = fu_no_slaves value = yes }} }}")
         style = styles[f["lifestyle"]]
         if style["free"]:
             other = next(g for g in style["governments"] if g != "monarchy")

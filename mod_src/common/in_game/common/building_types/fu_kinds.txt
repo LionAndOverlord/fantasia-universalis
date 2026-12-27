@@ -1,0 +1,69 @@
+# The houses of the trade leagues and holy orders on the land of others (PLAN 5.9, data/kinds.yaml).
+
+fu_league_house = {				# after hanseatic_kontor, but also in villages: a young world has no towns
+	audio_tier = 3
+	is_special = yes
+	is_foreign = yes
+	need_good_relation = yes
+	pop_type = burghers
+	category = trade_category
+	max_levels = 3
+	employment_size = large_foreign_trade_employment
+	pop_size_created = large_foreign_trade_employment
+	rural_settlement = yes
+	town = yes
+	city = yes
+	megalopolis = yes
+	increase_per_level_cost = 0.5
+	country_potential = { has_reform = government_reform:fu_trade_league }
+	build_time = trade_post_build_time
+	modifier = {
+		merchant_power_from_building = 1.0
+		building_owner_maritime_presence = 0.1
+		merchant_capacity_from_building = 0.25
+		scaled_gold_to_building_owner = 0.025
+	}
+	unique_production_methods = {
+		fu_league_upkeep = {
+			icon_type = building_type
+			icon = fu_league_house
+			lumber = 0.1
+			tools = 0.05
+			category = building_maintenance
+		}
+	}
+	construction_demand = kontor_construction
+}
+
+fu_order_house = {
+	audio_tier = 3
+	is_special = yes
+	is_foreign = yes
+	need_good_relation = yes
+	pop_type = clergy
+	category = religious_category
+	max_levels = 1
+	employment_size = large_foreign_trade_employment
+	pop_size_created = large_foreign_trade_employment
+	rural_settlement = yes
+	town = yes
+	city = yes
+	megalopolis = yes
+	country_potential = { has_reform = government_reform:fu_holy_order }
+	build_time = trade_post_build_time
+	modifier = {
+		manpower_to_building_owner = 0.0025
+		scaled_gold_to_building_owner = 0.1
+		local_disease_resistance = 0.05
+	}
+	unique_production_methods = {
+		fu_order_upkeep = {
+			icon_type = building_type
+			icon = fu_order_house
+			lumber = 0.1
+			cloth = 0.05
+			category = building_maintenance
+		}
+	}
+	construction_demand = kontor_construction
+}

@@ -59,7 +59,7 @@ def test_only_women_rule_the_witches():
     assert set(bodies) == set(simworld.WOMEN.values()) == set(content.load("race_traits")["laws_of_women"])
     assert all("allow_male = no" in x and "allow_female = yes" in x and "locked = { fu_women_rule = yes }" in x for x in bodies.values())
     offered = dict(re.findall(r"INJECT:(\w+) = \{ heir_selection = (\w+) \}", types))
-    assert {k: v for k, v in offered.items() if k != "tribe"} == simworld.WOMEN
+    assert offered == simworld.WOMEN
     text, rules = "\n".join([laws, types, triggers]), RULES.read_text(encoding="utf-8")
     assert text.count("{") == text.count("}")
     assert all(rules.count(f"change_heir_selection = heir_selection:{law}") >= 1 and f"heir_selection:{law}" in triggers for law in bodies)

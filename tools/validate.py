@@ -10,6 +10,7 @@ import argparse
 import json
 import re
 import sys
+from concurrent.futures import ProcessPoolExecutor
 from collections import Counter
 
 import build as builder
@@ -19,6 +20,7 @@ import content
 import errorlog
 import export
 import history
+import kinds
 import mapdata
 import peoples
 import placenames
@@ -173,8 +175,9 @@ def check_setup(name, seed):
         if size < 5 or not any((peoples.race_of(r), f) == (c["race"], c["faith"]) for _, _, r, f in own):
             errors.append(f"{c['tag']}: {size:.1f} thousand people, or none of its own race and faith")
         people += size
-    if set(pops) != {c["location"] for c in countries}:
-        errors.append("people in locations without a country")
+    homes = {c["location"] for c in countries}
+    if not homes <= set(pops) or any(kind != "tribesmen" for loc in set(pops) - homes for kind, *_ in pops[loc]):
+        errors.append("a country without people, or people of nobody who are not tribesmen")
     wild = script(target, "in_game/map_data/location_templates.txt")
     foreign = [x for x in re.findall(r"\b(?:culture|religion) = (\w+)", wild) if not x.startswith("fu_")]
     if foreign:
@@ -205,13 +208,15 @@ def check_play(name, seed):
             errors.append(what)
 
     made = records(target, f"{folder}/10_countries.txt", 2)
-    need(set(made) == set(data["countries"]) == set(top_keys(script(target, "in_game/setup/countries/fu_countries.txt")))
+    need(set(made) == set(data["countries"]) | set(data["others"]) == set(top_keys(script(target, "in_game/setup/countries/fu_countries.txt")))
          - {"DUMMY", "PIR", "MER"}, "the build and the export have different countries")
     people = records(target, f"{folder}/05_characters.txt", 1)
     houses = records(target, f"{folder}/04_dynasties.txt", 1)
     need(set(people) == set(data["characters"]) and set(houses) == set(data["dynasties"]), "different persons or dynasties")
     owner = {}
     for tag, body in made.items():
+        if tag in data["others"]:                                   # looked at by check_kinds
+            continue
         for locs in re.findall(r"own_control_\w+ = \{ ([^}]*) \}", body):
             for loc in locs.split():
                 need(loc not in owner, f"{loc} has two owners")
@@ -255,6 +260,105 @@ def check_play(name, seed):
     need(wanted <= present, f"no files {sorted(wanted - present)}")
     return errors, (f"{len(made)} countries, {len(owner)} owned locations, {sum(size.values()) / 1000:.1f} million people, "
                     f"{len(people)} persons, {len(data['wars'])} truces")
+
+
+def check_kinds(seed, name=None):
+    """The countries that do not live by land, the tribes and the slaves (PLAN 5.9). name: a run of fu_play; then also what
+    became of them until its last save."""
+    data, target, errors, s = export.load(seed), builder.build("fu_play", seed=seed), [], content.load("kinds")
+
+    def need(ok, what):
+        if not ok:
+            errors.append(what)
+
+    views, folder, others, land = kinds.views(seed), playworld.setup_folder(seed), data["others"], data["locations"]
+    made = records(target, f"{folder}/10_countries.txt", 2)
+    number = Counter(o["kind"] for o in others.values())
+    towns = any(v["rank"] != "rural_settlement" for v in land.values())
+    for kind in ("pop", "league", "order", *(["bank"] if towns else [])):
+        need(number[kind], f"no country of the kind {kind}")
+    script_kind = {"pop": "pop", "army": "army"}
+    seen, reforms = {}, script(target, "in_game/common/government_reforms/fu_kinds.txt")
+    for tag, o in others.items():
+        body = made.get(tag, "")
+        need(re.search(r"^\t\t\ttype = (\w+)", body, re.M)[1] == script_kind.get(o["kind"], "building"), f"{tag}: another kind")
+        need(o["capital"] in land and ("own_control" in body) == bool(o.get("land")), f"{tag}: other land than it should have, or no capital")
+        need(all("owner" not in land[k] for k in o.get("land", [])), f"{tag}: camps on the land of others")
+        for k in o.get("places", []):
+            need("owner" not in land[k] and k not in seen, f"{tag}: {k} belongs to somebody")
+            seen[k] = tag
+        for k in o.get("houses", []):
+            need("owner" in land[k], f"{tag}: a house in {k}, which has no owner")
+        need(not (o["reform"] or "").startswith("fu_") or f"\n{o['reform']} = {{" in "\n" + reforms, f"{tag}: no reform {o['reform']}")
+    sizes, free = Counter(), Counter()
+    for v in land.values():
+        for kind, n, race, faith, _, slot in v["pops"]:
+            sizes[kind] += n
+            if "owner" not in v:
+                free[kind] += n
+    for tag, c in data["countries"].items():
+        if c["government"]["type"] == "tribe":
+            need(c["government"]["heir_selection"] in ("tribal_oldest_male", "fu_clan_mothers"), f"{tag}: a tribe with {c['government']['heir_selection']}")
+    owner_faith = {t: c["faith"] for t, c in data["countries"].items()}
+    before = Counter()
+    for v in export.history_end(seed)["locations"].values():
+        before[v.get("owner")] += sum(p[1] for p in v["pops"] if p[0] == "slaves")
+    after = Counter()
+    for v in land.values():
+        after[v.get("owner")] += sum(p[1] for p in v["pops"] if p[0] == "slaves")
+    for t, f in owner_faith.items():
+        need(not views.get(f, {}).get("slavery_blocked") or after[t] <= before[t] + 1e-6, f"{t}: new slaves although its gods forbid it")
+    share = {k: n / sum(sizes.values()) for k, n in sizes.items()}
+    need(0.05 <= share.get("tribesmen", 0) <= 0.3 and 0 < share.get("slaves", 0) <= 0.15,
+         f"tribesmen {share.get('tribesmen', 0):.1%}, slaves {share.get('slaves', 0):.1%}")
+    cultures = script(target, "in_game/common/cultures/fu_cultures.txt")
+    need(cultures.count("auto_slave_raid = yes") == len(data["slavers"]), "another number of peoples that take slaves")
+    texts = script(target, "main_menu/localization/russian/fu_countries_l_russian.yml")
+    need(all(f" {t}: " in texts and f" {t}_ADJ: " in texts for t in others), "countries without a name")
+    facts = (", ".join(f"{k} {n}" for k, n in sorted(number.items())) + f"; hordes that live by their army {sum('kind' in c for c in data['countries'].values())}"
+             f", tribes {sum(c['government']['type'] == 'tribe' for c in data['countries'].values())}, tribesmen {share.get('tribesmen', 0):.1%}, "
+             f"slaves {share.get('slaves', 0):.1%}, {len(data['slavers'])} peoples that take slaves")
+    if name:
+        found, more = kinds_in(data, name)
+        errors, facts = errors + found, f"{facts}; {more}"
+    return errors, facts
+
+
+def living_of(save):
+    """(date, {tag: (type, what a country of this type lives by, gold)}) of a save"""
+    world = World(save)
+    houses, land, out = Counter(b.get("owner") for b in entries(world.save["building_manager"]).values() if b.get("level")), world.owned(), {}
+    for i, tag in world.tags.items():
+        c = world.countries[i]
+        if c.get("country_type") == "Real":
+            has = {"pop": c.get("last_months_population", 0) if c.get("type") == "pop" else 0, "building": houses[i],
+                   "army": len(c.get("owned_subunits") or []) + len(land.get(i, []))}
+            out[str(tag)] = (c.get("type"), has.get(c.get("type"), len(land.get(i, []))), c["currency_data"].get("gold", 0))
+    return world.date, out
+
+
+def kinds_in(data, name):
+    """What became of the countries of check_kinds in a run of fu_play: most have to exist, and not to stand idle."""
+    saves = sorted((RESULTS / name).glob("scheduled_save*.eu5"), key=lambda f: order(export.read(f).date))
+    groups = {}
+    for tag, o in data["others"].items():
+        groups.setdefault(o["kind"], []).append(tag)
+    groups["horde"] = [t for t, c in data["countries"].items() if c.get("kind") == "army"]
+
+    with ProcessPoolExecutor(2) as two:
+        (from_day, then), (to_day, now) = two.map(living_of, (saves[0], saves[-1]))
+    errors, facts = [], []
+    for kind, tags in groups.items():
+        alive = [t for t in tags if t in now and now[t][1] > 0]
+        moved = [t for t in alive if t in then and now[t][1] != then[t][1]]
+        middle = lambda x: sorted(x)[len(x) // 2] if x else 0
+        facts.append(f"{kind} {len(alive)} of {len(tags)} exist, {len(moved)} changed, median {middle([then[t][1] for t in tags if t in then]):g} -> "
+                     f"{middle([now[t][1] for t in alive]):g}, gold {middle([now[t][2] for t in alive]):.0f}")
+        if len(alive) <= len(tags) / 2:
+            errors.append(f"{kind}: only {len(alive)} of {len(tags)} are left")
+        if len(moved) <= len(alive) / 2:
+            errors.append(f"{kind}: {len(alive) - len(moved)} of {len(alive)} did nothing")
+    return errors, f"{from_day} to {to_day}: " + "; ".join(facts)
 
 
 def check_names(seed):
@@ -473,6 +577,9 @@ def main(argv=None):
     st.add_argument("--seed", type=int, default=1)
     for cmd in ["names", "chronicle"]:
         sub.add_parser(cmd).add_argument("--seed", type=int, default=1)
+    ki = sub.add_parser("kinds")
+    ki.add_argument("--seed", type=int, default=1)
+    ki.add_argument("--name", help="run of fu_play in .run/results: also what became of them")
     sub.add_parser("errorlog")
     g = sub.add_parser("goods")
     g.add_argument("--seed", type=int, default=1)
@@ -498,7 +605,7 @@ def main(argv=None):
     errors, summary = {"build": lambda: check_build(a.name), "m0": check_m0, "data": lambda: data[a.name](),
                        "seeds": lambda: check_seeds(a.count), "map": checks.check_map,
                        "spawns": lambda: check_spawns(a.seed), "names": lambda: check_names(a.seed),
-                       "chronicle": lambda: check_chronicle(a.seed),
+                       "chronicle": lambda: check_chronicle(a.seed), "kinds": lambda: check_kinds(a.seed, a.name),
                        "setup": lambda: (check_play if a.name == "fu_play" else check_setup)(a.name, a.seed),
                        "goods": lambda: check_goods(a.seed, a.name, a.special),
                        "places": lambda: check_places(a.seed, a.name),

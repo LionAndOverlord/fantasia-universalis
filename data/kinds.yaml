@@ -1,0 +1,167 @@
+# Countries that do not live by land, tribes and slaves (SPEC 9.4a, tools/kinds.py). They are part of the history: its rules
+# are in fu_kinds.txt of mod_src/sim, its numbers here under history. A world whose history knew none of them gets them when it is loaded
+# for play. Numbers in brackets: vanilla in 1337.
+
+history:
+  tribes: 0.14                  # part of the monarchies of year 1 that are tribes, three times as often in harsh land
+  tribesmen: {tribe: 0.6, steppe_horde: 0.25, harsh: 0.4}      # part of the peasants in year 1: of a tribe, a horde, a country in harsh land
+  wild: {groups: 280, places: 10, people: [0.2, 1.0]}     # people on empty land in year 1: groups of so many places, thousands in each (2800 places)
+  slaves: {slavers: 0.12, steppe_horde: 0.12, gods: 0.06}      # people of the neighbours, for each peasant
+  warlike: {warriors: 3, horde: 3}                             # how much more often such a people has the habit of taking slaves
+  rates:                        # script values fu_<name>
+    society_tries: 8            # new societies a year; on the first day 40 times as many
+    society_most: 450           # (453)
+    society_people: 0.2         # thousand people that a place without an owner needs to begin one
+    houses_year: 50             # before it nobody has a town to put a house in
+    house_chance: 10            # a year, for each kind that has too few
+    league_goal: 4
+    bank_goal: 3
+    order_goal: 4
+    first_houses: 6             # tries on the first day; the AI opens more
+    horde_goal: 30              # (33)
+    horde_places: 8
+    places_of_unit: 6
+    host_from: 8                # places that a conquered country once had, for its army to go on without it
+    host_chance: 25
+    host_camp: 5                # places
+    host_followers: 0.1         # part of the peasants of the old capital
+    tribes_low: 8               # % of all countries: below it a poor one becomes a tribe, one a year (14%)
+    tribes_high: 14             # above it the richest tribe settles down
+    tribe_places: 5
+    tribe_people: 8             # thousands in a place, on average
+    tribe_share: 0.5            # part of its peasants
+  quick: {houses_year: 2, house_chance: 80, horde_places: 2, host_from: 2, host_chance: 100}     # of the test build fu_quick
+  shared: {league_people: 30, order_people: 10}     # the same for play too: thousands in a place that gets a house
+
+societies:                      # country_type pop: people on land without an owner (453)
+  least_places: 2
+  least_people: 1               # thousands
+  largest: 40                   # places; a larger one is divided by areas
+  most: 450
+  government: tribe
+  values: {centralization_vs_decentralization: 80, traditionalist_vs_innovative: -60, spiritualist_vs_humanist: -40,
+           aristocracy_vs_plutocracy: -60, serfdom_vs_free_subjects: 50, belligerent_vs_conciliatory: 20, land_vs_naval: -70,
+           capital_economy_vs_traditional_economy: 100, individualism_vs_communalism: 70, outward_vs_inward: 50}
+  privileges: [tribes_tribal_levies, tribes_allow_gatherings]
+  # The largest society of a people has the first word, the next one the second; after the last word the firsts begin.
+  words:
+    - {en: Tribes, ru: [Племена, Племён, Племенам, Племена, Племенами, Племенах]}
+    - {en: Clans, ru: [Кланы, Кланов, Кланам, Кланы, Кланами, Кланах]}
+    - {en: Camps, ru: [Стойбища, Стойбищ, Стойбищам, Стойбища, Стойбищами, Стойбищах]}
+    - {en: Fires, ru: [Костры, Костров, Кострам, Костры, Кострами, Кострах]}
+    - {en: Tents, ru: [Шатры, Шатров, Шатрам, Шатры, Шатрами, Шатрах]}
+    - {en: Kindreds, ru: [Роды, Родов, Родам, Роды, Родами, Родах]}
+    - {en: Trails, ru: [Тропы, Троп, Тропам, Тропы, Тропами, Тропах]}
+    - {en: Hearths, ru: [Очаги, Очагов, Очагам, Очаги, Очагами, Очагах]}
+  firsts:
+    - null
+    - {en: Far, ru: Дальние}
+    - {en: Old, ru: Старые}
+    - {en: Lost, ru: Потерянные}
+    - {en: Last, ru: Последние}
+    - {en: Other, ru: Другие}
+  desc: {en: "They live here, and nobody has asked them for taxes yet.", ru: "Они здесь живут, и налогов с них ещё никто не просил."}
+
+tribes:
+  countries: 0.1                # part of all countries that become tribes: poor monarchies (14%)
+  places: 5                     # not larger than this
+  tribesmen: {free: 1.0, tribe: 0.6, horde: 0.25, poor: 0.4}     # part of the peasants (100%, 62%, 25%, settled 9%)
+  lost_privileges: [manorial_courts, elaborate_court_ceremonies]    # a tribe cannot have them
+  poor: 0.25                    # this part of the settled countries is poor, by the development of a place
+  privileges: [tribes_tribal_levies, tribes_allow_gatherings]
+
+armies:                         # country_type army (33)
+  hordes: 30                    # the largest hordes with land fight for all of it
+  least_places: 8
+  advance: unlock_horsemen_advance      # with all that it needs: a country of this kind falls at once if it cannot raise regiments
+  homeless: 5                   # the last army of a country that fell in the last years of the history
+  fell_within: 100              # years
+  fell_from: 8                  # places that it once had
+  camp: 5                       # places of empty land that it holds: without land an army has nothing to eat and is gone in ten years
+  followers: 10                 # thousands who went with it from the old capital's area
+  units: {a_horsemen: 8}        # of a homeless host. Its government is that of a horde, which has no footmen
+  places_of_unit: 6             # a horde with land has one unit of horsemen for so many places; without any it falls on the first day
+  most_units: 12
+  values: {centralization_vs_decentralization: 40, traditionalist_vs_innovative: -50, spiritualist_vs_humanist: -20,
+           aristocracy_vs_plutocracy: -60, serfdom_vs_free_subjects: 30, belligerent_vs_conciliatory: -80, quality_vs_quantity: -20,
+           offensive_vs_defensive: -60, land_vs_naval: -80, capital_economy_vs_traditional_economy: 80, individualism_vs_communalism: 40, outward_vs_inward: -20}
+  gold: 1500                    # a conquistador of vanilla gets 3000 for six units
+  name: {en: Host, ru: [Войско, Войска, Войску, Войско, Войском, Войске], gender: n}
+  desc: {en: "The country had {n} places and fell in the year {year}. The army was not told.",
+         ru: "Страна владела местами числом {n} и пала в {year} году. Войску об этом не сообщили."}
+
+buildings:                      # country_type building (150: 145 clans of Japan, a league, three banks and one more)
+  league:
+    count: 4
+    houses: 16                  # with the capital
+    government: republic
+    heir_selection: oligarchic_elective
+    rank: rank_duchy
+    reform: fu_trade_league
+    building: fu_league_house
+    worker: burghers
+    gold: 300
+    values: {centralization_vs_decentralization: 60, aristocracy_vs_plutocracy: 90, mercantilism_vs_free_trade: 30, land_vs_naval: 50,
+             serfdom_vs_free_subjects: 30, individualism_vs_communalism: 30, outward_vs_inward: -50}
+    privileges: [formal_guilds, trade_monopolies, market_fairs]
+    name: {en: League, ru: [Лига, Лиги, Лиге, Лигу, Лигой, Лиге], gender: f}
+    desc: {en: "It owns {n} houses and not a single field. The fields come to it, in sacks.",
+           ru: "У неё есть дома в городах числом {n} и ни одного поля. Поля приезжают сами, в мешках."}
+  bank:                         # banking offices stand in towns only, so a world without towns has no banks
+    count: 3
+    houses: 8
+    government: republic
+    heir_selection: bank_selection
+    rank: rank_county
+    reform: banking_country     # of the game, like its building
+    building: banking_office
+    worker: burghers
+    gold: 500
+    values: {centralization_vs_decentralization: 20, aristocracy_vs_plutocracy: 70, serfdom_vs_free_subjects: 70,
+             mercantilism_vs_free_trade: -40, capital_economy_vs_traditional_economy: -50, individualism_vs_communalism: -50, outward_vs_inward: -90}
+    privileges: [formal_guilds]
+    name: {en: Bank, ru: [Банк, Банка, Банку, Банк, Банком, Банке], gender: m}
+    desc: {en: "It has {n} offices and lends to both sides of every war.", ru: "Контор у него {n}, и в каждой войне он даёт в долг обеим сторонам."}
+  order:
+    count: 4
+    houses: 12
+    government: theocracy
+    heir_selection: theocratic_elective
+    rank: rank_county
+    reform: fu_holy_order
+    building: fu_order_house
+    worker: clergy
+    gold: 200
+    values: {spiritualist_vs_humanist: -80, belligerent_vs_conciliatory: -40, quality_vs_quantity: -40, land_vs_naval: -40, outward_vs_inward: -20}
+    privileges: [clergy_strengthen_faith, clergy_enforced_unity]
+    name: {en: Order, ru: [Орден, Ордена, Ордену, Орден, Орденом, Ордене], gender: m}
+    desc: {en: "It keeps {n} houses among other people's fields. The brothers pray for those who feed them, by name.",
+           ru: "Домов у него {n}, и все стоят среди чужих полей. Братья молятся за тех, кто их кормит, поимённо."}
+
+slaves:
+  slavers: 0.125                # one people in eight has the habit (author, 27.12.2026)
+  won_war: 0.05                 # chance of a people grows by this for each war it won
+  habit: {auto_slave_raid: true, slave_raid_efficiency: 0.25}
+  desc: {en: "They come for captives.", ru: "Они приходят за пленными."}
+  # Part of the people of a country who are slaves in 1337, if its gods do not forbid it (15% in the 275 countries that have any).
+  first: {slavers: 0.15, horde: 0.15, gods: 0.08}
+  of_heathens: 0.6              # not more than this part of the peasants of another faith
+
+texts:
+  fu_trade_league: {en: Trade League, ru: Торговая лига}
+  fu_trade_league_desc: {en: "Merchants who agreed on prices and then on everything else.", ru: "Купцы, которые договорились о ценах, а потом и обо всём остальном."}
+  fu_holy_order: {en: Holy Order, ru: Священный орден}
+  fu_holy_order_desc: {en: "Brothers who answer to a god and ask kings only for a roof.", ru: "Братья отвечают перед богом, а у королей просят только крышу."}
+  fu_homeless_host: {en: Homeless Host, ru: Бездомное войско}
+  fu_homeless_host_desc: {en: "An army that outlived its country and still has its orders.", ru: "Армия, которая пережила свою страну и всё ещё помнит приказ."}
+  fu_league_house: {en: League House, ru: Дом лиги}
+  fu_league_house_desc: {en: "A shop, a warehouse and a flag that the town pretends not to notice.", ru: "Лавка, склад и флаг, которого город старается не замечать."}
+  fu_order_house: {en: House of the Order, ru: Дом ордена}
+  fu_order_house_desc: {en: "A chapel with a stable. The stable is larger.", ru: "Часовня с конюшней. Конюшня больше."}
+  fu_league_upkeep: {en: League Houses, ru: Дома лиги}
+  fu_order_upkeep: {en: Houses of the Orders, ru: Дома орденов}
+  STATIC_MODIFIER_NAME_fu_slavers: {en: They Come for Captives, ru: Они приходят за пленными}
+
+pictures:                       # of the game, until there are our own: folder: {ours: theirs}
+  buildings: {fu_league_house: hanseatic_kontor, fu_order_house: merchant_guild_chapel}
+  government_reforms/illustrations: {fu_trade_league: hanseatic_merchant_federation, fu_holy_order: abbey_reform, fu_homeless_host: legacy_of_genghis}

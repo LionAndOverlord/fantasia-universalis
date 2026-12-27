@@ -254,8 +254,8 @@ A lifestyle is the "culture" from the author's decision: the character of a peop
 Whether a country keeps slaves depends on its faith and its people **[D]** (author, 27.12.2026).
 
 - **Faith.** Some aspects have a view of slavery **[P]**: Life, Love, Justice, Second chances, Respect for the enemy and Names forbid it; Debt and Suspiciously good deals allow it over people of the same faith too; War and Revenge take captives; Trade lets slaves work in fields and mines. The head of the pantheon speaks first, and its word decides whether slaves are allowed. A faith whose gods have no view keeps the rules of the game. Data: `data/slavery.yaml`.
-- **People.** About one people in eight has the habit of taking slaves **[D]** (author, 27.12.2026): at random, more often if it is warlike, never if its main faith forbids slavery. Not made yet, see stage 5.9.
-- The history before 1337 has slaves too **[D]** (author, 27.12.2026). So far the rules are only in the build for play, see stage 5.9.
+- **People.** About one people in eight has the habit of taking slaves **[D]** (author, 27.12.2026): at random, more often if it is warlike, never if its main faith forbids slavery. In year 1 nobody has won a war yet, so the way of life stands for it: peoples of warriors and hordes have it three times as often **[P]**. A people that splits off keeps the habit in about half of the cases **[P]**. It shows in the description of the people and helps with slave raids.
+- The history before 1337 has slaves too **[D]** (author, 27.12.2026): the first ones in year 1, people of a neighbour of another faith; later from the raids and wars of the game.
 
 ---
 
@@ -527,7 +527,7 @@ Each event is written as one line through `debug_log`:
 
 `FU|<date>|<type>|<who>|<whom>|<where>|<details>`
 
-Types in v1: `SPAWN`, `EXPAND`, `WAR_START`, `WAR_END`, `COLLAPSE`, `CIVIL_WAR`, `SCHISM`, `HERESY`, `CONVERT`, `MIRACLE`, `DISASTER`, `GOD_REL`, `GRUDGE`, `RACE_EXTINCT`, `MARKET`, `STRUCK`, `CUSTOM`, `WEATHER`, `FORTUNE`, `UPHEAVAL`, `WINDFALL`, `PEOPLE`, `END`, `CAPITAL`, `BATTLE`, `SIEGE`, `LEADER`, `RANK`, `TAKEN`, `SUBJECT`, `VIEW`, `PRIMARY`.
+Types in v1: `SPAWN`, `EXPAND`, `WAR_START`, `WAR_END`, `COLLAPSE`, `CIVIL_WAR`, `SCHISM`, `HERESY`, `CONVERT`, `MIRACLE`, `DISASTER`, `GOD_REL`, `GRUDGE`, `RACE_EXTINCT`, `MARKET`, `STRUCK`, `CUSTOM`, `WEATHER`, `FORTUNE`, `UPHEAVAL`, `WINDFALL`, `PEOPLE`, `HOUSES`, `ARMY`, `END`, `CAPITAL`, `BATTLE`, `SIEGE`, `LEADER`, `RANK`, `TAKEN`, `SUBJECT`, `VIEW`, `PRIMARY`.
 
 - Countries are written by tag, locations by their key, gods, faiths and races by their id in `data/` and `world.yaml`.
 - `SPAWN` has four words in the details. First the reason: `start`, `daughter`, `overseas`, `collapse`, `control` (separatists: land out of reach of its country) or `other` (the game made the country; the yearly pulse finds it). Then the number of the country, its people and its faith.
@@ -558,7 +558,17 @@ The last save provides location owners, population, countries, capitals, rulers 
 - **Where it is read.** The world's history is in the encyclopedia, in pages of 20 events; a country's is in its description before the start. The chronicler tells what mortals saw and does not know what the gods are **[P]**.
 - **Names.** Locations, provinces and regions get names in the language of the dominant race. A location that was a country's first one keeps the name of that country. Earth names are not shown to the player **[P]**. Countries and faiths get their final names here, after the history (PLAN 5.7c, 5.7d).
 - **What is absent at the start.** Active wars are ended with a truce of 5 years; the land stays with its owners **[P]**. Armies, loans and constructions are not carried over. Literacy is set by the game itself.
+- **Countries without land.** Societies, leagues, banks, orders and hordes that live by their army come from the save like the others; their names are made at the export (section 9.4a).
 - **What waits for M6.** The gods' power is kept in the exported data, but nothing in play uses it yet.
+
+### 9.4a. Tribes and countries that do not live by land
+
+They are part of the history **[D]** (author, 27.12.2026). The numbers are in `data/kinds.yaml`, the rules in `fu_kinds.txt` of `mod_src/sim` **[P]**.
+
+- **Tribes.** One monarchy in seven of year 1 is a tribe, more often in harsh land. Part of the peasants of tribes, hordes and harsh land are tribesmen, about 20% of all people, as in vanilla. The game turns tribesmen into peasants with time. Tribes stay between 8% and 14% of all countries: above it the richest one settles down, below it a small poor monarchy becomes a tribe. They do not count as non-monarchies in section 9.5.
+- **Societies of Pops** hold the place of people on empty land **[D]** (author, 27.12.2026). In year 1 about 2500 places without an owner have people. Each people that lives side by side there is one society; land that a disaster empties gets one again. When a country settles the place, its people become the country's.
+- **Leagues, banks and orders** live by their houses in the towns of others: at most 4 leagues, 3 banks and 4 orders. A league begins in the largest market place, a bank in a town, an order among its believers. Those of the AI open new houses when they have gold.
+- **Armies.** The 30 largest hordes with at least 8 places live by their army, as in vanilla: such a country falls when its armies are beaten. The army of a conquered country of 8 or more places goes on without it in one case of four: it camps on the nearest empty land with some of its people.
 
 ### 9.5. World acceptance [P]
 
@@ -597,7 +607,7 @@ fantasia universalis/
 ├─ DEVELOPMENT_NOTES.md  how things work in practice
 ├─ KNOWN_ISSUES.md       open problems and unchecked assumptions
 ├─ Фиксированные точки сеттинга.txt
-├─ data/            races, aspects, aspect_pairs, spheres, lifestyles, heresies, outcasts, names, raw_goods, goods, simulation, start_advances (YAML)
+├─ data/            races, aspects, aspect_pairs, spheres, lifestyles, heresies, outcasts, names, raw_goods, goods, simulation, start_advances, kinds, slavery (YAML)
 ├─ mod_src/
 │  ├─ common/       shared by both builds
 │  ├─ sim/          simulation only

@@ -21,6 +21,11 @@ fu_open_slot = {
 		scope:fu_slot = { fu_forget_views = yes }
 		scope:fu_slot = { set_variable = { name = fu_home value = scope:fu_cradle } }
 		scope:fu_slot = { set_variable = { name = fu_born value = current_year } }
+		if = {								# the habit of taking slaves is learnt at home
+			limit = { scope:fu_parent = { has_variable = fu_slavers } }
+			random = { chance = 56 scope:fu_slot = { set_variable = { name = fu_slavers value = yes } } }
+		}
+		else = { random = { chance = 6 scope:fu_slot = { set_variable = { name = fu_slavers value = yes } } } }
 	}
 }
 
@@ -73,6 +78,7 @@ fu_end_peoples = {
 			fu_forget_views = yes
 			remove_variable = fu_home
 			remove_variable = fu_born
+			remove_variable = fu_slavers
 		}
 	}
 }

@@ -66,7 +66,7 @@ def measure(world):
     return Facts(
         year=order(world.date)[0], countries=len(owned), people=total / 1000, races=races, faiths=faiths,
         largest=max(people.values(), default=0) / total,
-        non_monarchies=sum(k != "monarchy" for k in kinds.values()) / max(len(kinds), 1),
+        non_monarchies=sum(k not in ("monarchy", "tribe") for k in kinds.values()) / max(len(kinds), 1),
         necromancers=len(dead), necromancer_people=sum(people[c] for c in dead) / total,
         tech=statistics.median(map(len, known)) if known else 0, late_tech=sorted(later),
         empty=1 - sum(map(len, owned.values())) / len(mapdata.locations()),

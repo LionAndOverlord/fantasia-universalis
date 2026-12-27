@@ -10,6 +10,7 @@ from functools import cache, lru_cache
 import chronicle
 import content
 import endings
+import kinds
 import mapdata
 import people_events
 import peoples
@@ -130,7 +131,7 @@ def countries(data):
         g = c["government"]
         house = data["characters"].get(g.get("ruler"), {}).get("dynasty")
         out.append(block(
-            tag, *(words(f"own_control_{status}", locs) for status, locs in sorted(land[tag].items())),
+            tag, f"type = {c['kind']}" if "kind" in c else "", *(words(f"own_control_{status}", locs) for status, locs in sorted(land[tag].items())),
             words("our_cores_conquered_by_others", lost[tag]), f"capital = {c['capital']}",
             f"country_rank = {c['rank']}" if c["rank"] else "", "starting_technology_level = 0",
             row("researched_advances", **dict.fromkeys(c["advances"], "yes")) if c["advances"] else "", government(g),
@@ -140,7 +141,7 @@ def countries(data):
             words("tolerated_cultures", [peoples.key(*r) for r in c["tolerated"]]),
             f"court_language = {c['court_language']}", f"liturgical_language = {c['liturgical_language']}",
             words("discovered_areas", c["areas"]), words("discovered_provinces", c["provinces"])))
-    return "current_age = age_1_traditions\n" + block("countries", block("countries", *out)) + "\n"
+    return "current_age = age_1_traditions\n" + block("countries", block("countries", *out, *kinds.setup(data))) + "\n"
 
 
 # --- land and what stands on it --------------------------------------------------------------------
@@ -157,7 +158,7 @@ def cities(data):
                   prosperity=num(v["prosperity"]) if v["prosperity"] else None)
               for loc, v in data["locations"].items() if v["rank"] != "rural_settlement" or v["prosperity"]]
     return block("locations", *places) + block("building_manager", *(
-        row(kind, tag=tag, level=level, location=loc) for kind, tag, loc, level in data["buildings"]
+        row(kind, tag=tag, level=level, location=loc) for kind, tag, loc, level in [*data["buildings"], *kinds.buildings(data)]
         if data["locations"][loc]["rank"] not in unfit().get(kind, ()))) + "\n"
 
 
@@ -240,7 +241,7 @@ def unions(data):
 def first_day(data):
     """The game gives every country some gold at the start; the treasury has to be that of the history."""
     return block("on_game_start", "on_actions = { fu_play_start }") + "\n" + block("fu_play_start", block("effect", *(
-        f"c:{tag} = {{ set_gold = {num(c['currencies'].get('gold', 0))} }}" for tag, c in data["countries"].items()))) + "\n"
+        f"c:{tag} = {{ set_gold = {num(c['currencies'].get('gold', 0))} }}" for tag, c in [*data["countries"].items(), *((t, {"currencies": {"gold": o["gold"]}}) for t, o in data["others"].items())]))) + "\n"
 
 
 # --- all of it --------------------------------------------------------------------------------------
@@ -267,27 +268,31 @@ def generate(seed=1):
     named = worldnames.make(data, places)
     faiths = worldnames.faith_names(named)
     adjectives = {f"{tag}_ADJ": worldnames.adjective(n) for tag, n in named["countries"].items()}
-    f = {**worldfiles.race_files(worldnames.cultures(named), data["locations"], data.get("views")),
+    others = kinds.names(data, named, places)
+    adjectives |= {f"{tag}_ADJ": worldnames.adjective(n) for tag, n in others.items()}
+    histories = {f"country_history_{tag}": n["reason"] for tag, n in others.items()}
+    f = {**worldfiles.race_files(worldnames.cultures(named), data["locations"], data.get("views"), data["slavers"]),
          **worldfiles.faith_files(world, data["awake"], faiths, slaves=True), **placenames.loc_files(data, places),
          **chronicle.files(data, story, {tag: n["reason"] for tag, n in named["countries"].items()}),
          **people_events.generate(), **endings.generate(),
-         **worldnames.grammar({tag: named["countries"][tag] for tag in data["countries"]}, world)}
+         **worldnames.grammar({**{tag: named["countries"][tag] for tag in data["countries"]}, **others}, world), **kinds.common_files()}
     f["in_game/setup/countries/_default.txt"] = (       # pirates, mercenaries, dummy
         GAME_DIR / "in_game/setup/countries/_default.txt").read_text(encoding="utf-8-sig")
     number = {c["tag"]: i for i, c in enumerate(simworld.load(seed)[1])}
-    f["in_game/setup/countries/fu_countries.txt"] = join(
+    f["in_game/setup/countries/fu_countries.txt"] = join([*(
         block(tag, f"color = {rgb(c['color'] if c['color'] not in (None, NO_COLOR) else shade(i, len(tags)))}",
               f"color2 = {rgb(shade(number.get(tag, i) + 7, max(len(tags), len(number)), 5))}",
               f"culture_definition = {peoples.key(c['race'], c['people'])}", f"religion_definition = fu_{c['faith']}")
-        for i, (tag, c) in enumerate(data["countries"].items()))
-    f.update(loc_file("fu_countries", {**tags, **adjectives}))
+        for i, (tag, c) in enumerate(data["countries"].items())), *kinds.definitions(data)])
+    f.update(loc_file("fu_countries", {**tags, **{t: worldnames.short(n) for t, n in others.items()}, **adjectives, **histories}))
     for name, text in {
             "02_core": core(data), "03_markets": block("market_manager", *(f"add_market = {m}" for m in data["markets"])) + "\n",
             "04_dynasties": dynasties(data), "05_characters": characters(data), "06_pops": pops(data),
             "07_cities_and_buildings": cities(data), "08_institutions": institutions(data),
             "09_roads": block("road_network", *(f"{a} = {b}" for a, b, _ in data["roads"])) + "\n",
             "10_countries": countries(data), "12_diplomacy": diplomacy(data), "14_development": development(data),
-            "15_international_organizations": unions(data), "16_wars": truces(data)}.items():
+            "15_international_organizations": unions(data), "16_wars": truces(data),
+            "27_armies": kinds.armies(data)}.items():
         f[f"{folder}/{name}.txt"] = text
     f["in_game/common/on_action/fu_play.txt"] = first_day(data)
     f[simworld.RULES_FILE] = simworld.game_rules()

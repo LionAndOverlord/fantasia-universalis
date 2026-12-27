@@ -28,6 +28,7 @@ fu_on_start = {
 		fu_prepare_world = yes
 		fu_prepare_grudges = yes
 		fu_prepare_peoples = yes
+		while = { count = 40 fu_wild_people = yes }
 		set_global_variable = { name = fu_lives value = 0 }
 		every_country = {
 			limit = { is_real_country = yes num_locations > 0 }
@@ -50,6 +51,7 @@ fu_yearly_country = {
 		fu_ask_for_miracle = yes
 		fu_fates = yes
 		fu_lose_reach = yes
+		fu_take_slaves = yes
 	}
 }
 
@@ -59,6 +61,7 @@ fu_yearly_world = {
 		fu_count_countries = yes
 		fu_end_landless = yes
 		fu_governments = yes
+		fu_kinds = yes
 		fu_found_markets = yes
 		fu_idle_works = yes
 		fu_shrink_towns = yes

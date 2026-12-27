@@ -1,0 +1,43 @@
+# Countries that live without land of their own (PLAN 5.9, data/kinds.yaml). Only the setup of 1337 gives these reforms.
+
+fu_trade_league = {				# after hanseatic_merchant_federation
+	major = yes
+	unique = yes
+	government = republic
+	potential = { country_type = building }
+	locked = { country_type = building }
+	country_modifier = {
+		cannot_be_subjugated = yes
+		merchant_maintenance_efficiency = 0.5
+		global_burghers_estate_power = -0.5
+	}
+	years = 2
+}
+
+fu_holy_order = {
+	major = yes
+	unique = yes
+	government = theocracy
+	potential = { country_type = building }
+	locked = { country_type = building }
+	country_modifier = {
+		cannot_be_subjugated = yes
+		discipline = 0.05
+		global_clergy_estate_power = -0.5
+	}
+	years = 2
+}
+
+fu_homeless_host = {			# after conquistador_country and cossacks_reform
+	major = yes
+	unique = yes
+	government = steppe_horde
+	potential = { country_type = army }
+	locked = { country_type = army }
+	country_modifier = {
+		discipline = 0.05
+		land_morale_modifier = 0.1
+		amount_looted_modifier = 0.25
+	}
+	years = 2
+}

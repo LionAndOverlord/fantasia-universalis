@@ -13,6 +13,7 @@ import raw_goods
 import simscript
 import worldfiles
 import years
+from rng import Rng
 from blocks import block, join, loc_file, rgb, shade
 from paths import GAME_DIR, ROOT
 
@@ -29,8 +30,9 @@ VALUES = {"centralization_vs_decentralization": 40, "traditionalist_vs_innovativ
           "belligerent_vs_conciliatory": 0, "quality_vs_quantity": 0, "offensive_vs_defensive": 0, "land_vs_naval": 0,
           "capital_economy_vs_traditional_economy": 80, "individualism_vs_communalism": 40, "outward_vs_inward": 0}
 HEIRS = {"monarchy": "cognatic_primogeniture", "republic": "oligarchic_elective", "theocracy": "theocratic_elective",
-         "steppe_horde": "tribal_oldest_male"}
-WOMEN = {"monarchy": "fu_queens", "republic": "fu_council_of_women", "theocracy": "fu_priestesses", "steppe_horde": "fu_clan_mothers"}
+         "steppe_horde": "tribal_oldest_male", "tribe": "tribal_oldest_male"}
+WOMEN = {"monarchy": "fu_queens", "republic": "fu_council_of_women", "theocracy": "fu_priestesses", "steppe_horde": "fu_clan_mothers",
+         "tribe": "fu_clan_mothers"}
 
 LAWS = {"monarchy": {"marriage_law": "monogamous_marriage", "heir_religion_law": "heir_same_religion"},
         "theocracy": {"marriage_law": "celibacy", "heir_religion_law": "heir_special_succession"}}
@@ -54,7 +56,23 @@ def load(seed):
     folder = ROOT / "worlds" / str(seed)
     if not (folder / "countries.yaml").exists():
         raise SystemExit(f"no world in {folder}; run: python tools/worldgen.py --seed {seed}")
-    return tuple(content.parse((folder / f).read_text(encoding="utf-8")) for f in ["world.yaml", "countries.yaml"])
+    world, countries = (content.parse((folder / f).read_text(encoding="utf-8")) for f in ["world.yaml", "countries.yaml"])
+    chosen = tribes(seed, countries)
+    for c in countries:
+        if c["tag"] in chosen:
+            c["government"] = "tribe"
+    return world, countries
+
+
+def tribes(seed, countries):
+    """Tags of the monarchies that begin as tribes: more often in land that feeds few."""
+    rng, share = Rng(seed, "tribes of year 1"), content.load("kinds")["history"]["tribes"]
+    left = {c["tag"]: 3 if mapdata.locations()[c["location"]]["climate"] in HARSH else 1 for c in countries if c["government"] == "monarchy"}
+    count, out = round(share * len(left)), set()
+    while left and len(out) < count:
+        out.add(tag := rng.weighted(left))
+        del left[tag]
+    return out
 
 
 def style_of(world):
@@ -81,10 +99,14 @@ def nearest(countries, locations):
     return out
 
 
-def population(countries):
-    """{location: [(type, thousands, culture, faith)]} for the capitals."""
+def population(countries, seed=1):
+    """{location: [(type, thousands, culture, faith)]} for the capitals and for people of empty land, who are tribesmen."""
+    import kinds                                    # it needs this module
+    s, slavers, seen = content.load("kinds")["history"], kinds.of_year_1(countries, seed), kinds.views(seed)
     races, out, people = content.load("races")["races"], {}, peoples.of_countries(countries)
-    neighbour = nearest(countries, [c["location"] for c in countries])
+    neighbour, stranger = nearest(countries, [c["location"] for c in countries]), {}
+    for faith in sorted({c["faith"] for c in countries}):
+        stranger |= nearest([c for c in countries if c["faith"] != faith], [c["location"] for c in countries if c["faith"] == faith])
     for c in countries:
         size = races[c["race"]]["people"]
         size = max(min(size, FEWEST), round(size * HARSH.get(mapdata.locations()[c["location"]]["climate"], 1), 1))
@@ -94,8 +116,18 @@ def population(countries):
             pops += [("peasants", round(size * BLOOD_TAX, 3), people[near["tag"]], near["faith"]),
                      ("peasants", round(size * (1 - BLOOD_TAX), 3), people[c["tag"]], c["faith"])]
         else:
-            pops.append(("peasants", size, people[c["tag"]], c["faith"]))
+            part = s["tribesmen"].get(c["government"], s["tribesmen"]["harsh"] if mapdata.locations()[c["location"]]["climate"] in HARSH else 0)
+            pops += [(kind, round(size * n, 3), people[c["tag"]], c["faith"]) for kind, n in (("peasants", 1 - part), ("tribesmen", part)) if n]
+        view = seen.get(c["faith"], {})
+        near = stranger[c["location"]]
+        slaves = 0 if view.get("slavery_blocked") else max(
+            s["slaves"]["slavers"] if people[c["tag"]] in slavers else 0, s["slaves"].get(c["government"], 0), s["slaves"]["gods"] if view else 0)
+        if slaves:                                  # of another faith, as the game asks
+            pops.append(("slaves", round(size * slaves, 3), people[near["tag"]], near["faith"]))
         out[c["location"]] = pops
+    empty = kinds.wild(countries, seed)
+    near = nearest(countries, empty)
+    out |= {k: [("tribesmen", n, people[near[k]["tag"]], near[k]["faith"])] for k, n in empty.items()}
     return out
 
 
@@ -175,15 +207,18 @@ def game_rules():
 
 def generate_quick(seed=1):
     """What the test build adds: faster rules and a sample of each building of ours."""
-    return simscript.numbers(True) | goods.generate_trial(seed, [c["location"] for c in load(seed)[1]])
+    import kinds                                    # it needs this module
+    return simscript.numbers(True) | kinds.numbers(True) | goods.generate_trial(seed, [c["location"] for c in load(seed)[1]])
 
 
 def generate(seed=1):
+    import kinds                                    # it needs this module
     world, countries = load(seed)
     styles = style_of(world)
     areas, people = known_areas(countries), peoples.of_countries(countries)
-    f = {**worldfiles.race_files(), **worldfiles.faith_files(world), **simscript.generate(world),
-         **peoples.start_effects(countries), **years.generate()}
+    f = {**worldfiles.race_files(), **worldfiles.faith_files(world, slaves=True), **simscript.generate(world),
+         **peoples.start_effects(countries, kinds.of_year_1(countries, seed)), **years.generate(),
+         **kinds.of_history(), **kinds.common_files()}
 
     f["in_game/setup/countries/_default.txt"] = (       # pirates, mercenaries, dummy
         GAME_DIR / "in_game/setup/countries/_default.txt").read_text(encoding="utf-8-sig")
@@ -199,7 +234,7 @@ def generate(seed=1):
     f[f"{SETUP}/03_markets.txt"] = block("market_manager", *(f"add_market = {m}" for m in markets(countries))) + "\n"
     f[f"{SETUP}/06_pops.txt"] = block("locations", *(
         block(loc, *(f"define_pop = {{ type = {t} size = {n:g} culture = {r} religion = fu_{fa} }}"
-                     for t, n, r, fa in pops)) for loc, pops in population(countries).items())) + "\n"
+                     for t, n, r, fa in pops)) for loc, pops in population(countries, seed).items())) + "\n"
     f[f"{SETUP}/10_countries.txt"] = "current_age = age_1_traditions\n" + block("countries", block("countries", *(
         block(c["tag"], f"own_control_core = {{ {c['location']} }}", f"capital = {c['location']}",
               f"include = \"{template_name(*template(c, styles))}\"", "government = { ruler = random }",

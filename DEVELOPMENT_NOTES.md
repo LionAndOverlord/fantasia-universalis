@@ -236,6 +236,20 @@ python tools/validate.py accept --trend --name mixing
 - Two arguments of a scripted effect side by side in a log line (`$what$ $way$`) lose the space between them.
 - `location_rank = location_rank:town` is also true or an error for seas and wasteland, which have no rank. The first rule for shrinking towns made 7700 of them into towns. Ask `is_ownable = yes` first.
 
+### Countries that do not live by land (5.9)
+
+- `create_building_country_in_location` and `create_army_country_in_location` work only in a place that has an owner. A country for empty land is made in the capital of another one, then `change_country_type` and `set_capital`.
+- **A society of pops can be made during the history,** although no effect does it at once: a building country, `change_country_type = pop`, `set_capital`, then `change_pop_owner` for the people. 336 of them made on the first two days had their people a year later. A save keeps `owner` of such people, and `type` of a country: `location`, `pop`, `building`, `army`.
+- When script gives the land of a society to a country, its people stay with the society, 297 thousand after 15 fast years; those of land that its country left stay with that country. `change_pop_owner` is no way out: that owner stays for good, also when the land is conquered. What works is a split of all of them into another class (`fu_join_country`). The emptied group is still there that day and takes in whoever becomes of its class.
+- A country of the type `army` falls on its first day without an army. The setup needs units in `27_armies.txt`, script `create_sub_unit_with_owner`. The government `steppe_horde` has no footmen.
+- An army country without land starves: five of them on empty land had 9% of their strength after a year and were gone in ten. With five places of empty land all five lived.
+- An army country that owns land is `Real` and lies in the same lists as the others. Societies and countries of houses have `num_locations = 0`, so our rules pass them by.
+- The game trades and pays for a league of the AI but opens no houses for it in ten years; `fu_houses.txt` does it.
+- A country of houses may exchange its reform, so it is known by a variable in script and by its houses in the export.
+- An argument of a scripted effect is one word or number. A block, as in `units = { value = … }`, silently breaks the effect.
+- Tribes cannot have the privileges `manorial_courts` and `elaborate_court_ceremonies`.
+- Vanilla in 1337: 453 societies (median 5 places), 150 countries of buildings, 145 of them clans of Japan, 33 hordes of the type `army`. Tribesmen are 19.7% of the people (62% in tribes, 25% in hordes, 9% in settled countries, nearly all on empty land), slaves 7.5% (in 275 of 1566 countries).
+
 ## Export to 1337
 
 ```

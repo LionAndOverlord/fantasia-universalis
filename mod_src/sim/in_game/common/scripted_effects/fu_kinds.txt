@@ -1,0 +1,419 @@
+# Tribes, slaves and the countries that do not live by land (SPEC 9.4a, PLAN 5.9), once a year for the world. Numbers: data/kinds.yaml, history.
+# A country without land takes no part in the other rules of the history, which all ask for num_locations > 0.
+
+fu_kinds = {
+	fu_wild_people = yes
+	fu_end_societies = yes
+	fu_found_houses = yes
+	fu_raise_hordes = yes
+	fu_raise_host = yes
+	fu_tribes = yes
+	debug_log = "FU_KINDS|[GetDateString]|societies [GetGlobalVariable('fu_societies').GetValue]|houses [GetGlobalVariable('fu_house_countries').GetValue]|armies [GetGlobalVariable('fu_armies').GetValue]|tribes [GetGlobalVariable('fu_tribes_count').GetValue]"
+}
+
+# --- societies of pops: they hold the place of people on land without an owner ---
+
+# As many a year as fu_society_tries, until every such place has one. The land that a disaster empties gets its own in time.
+fu_wild_people = {
+	set_global_variable = { name = fu_societies value = 0 }
+	every_country_of_country_type = {
+		type = pop
+		change_global_variable = { name = fu_societies add = 1 }
+	}
+	set_local_variable = { name = fu_tries value = fu_society_tries }
+	while = {
+		limit = { local_var:fu_tries > 0 global_var:fu_societies < fu_society_most }
+		change_local_variable = { name = fu_tries subtract = 1 }
+		clear_saved_scope = fu_seat
+		random_ownable_location = {
+			limit = { fu_is_wild = yes population >= fu_society_people }
+			save_scope_as = fu_seat
+		}
+		if = {
+			limit = { exists = scope:fu_seat }
+			scope:fu_seat = { fu_found_society = yes }
+		}
+		else = { set_local_variable = { name = fu_tries value = 0 } }
+	}
+}
+
+# this = location that got an owner just now. Its people would stay with their society or with the country that left the land,
+# and an owner given by change_pop_owner stays for good, also when the land is conquered. A split makes new people without one.
+# The old, empty group is there until the end of the day and takes in newcomers of its own class, so it becomes soldiers first.
+fu_join_country = {
+	every_pop = {
+		limit = { NOT = { owner ?= location.owner } }
+		change_pop_type = pop_type:soldiers
+	}
+	every_pop = {
+		limit = { NOT = { owner ?= location.owner } }
+		split_pop = { fraction = 1 type = pop_type:tribesmen }
+	}
+}
+
+# this = location. Its largest people takes all places of the area where it is the largest one too.
+fu_found_society = {
+	clear_saved_scope = fu_society
+	dominant_culture = { save_scope_as = fu_wild_culture }
+	dominant_religion = { save_scope_as = fu_wild_faith }
+	random_country = {						# the game makes such a country only in a place that has an owner
+		limit = { is_real_country = yes num_locations > 0 exists = capital }
+		capital = {
+			create_building_country_in_location = { save_scope_as = fu_society }
+		}
+	}
+	if = {
+		limit = { exists = scope:fu_society }
+		scope:fu_society = {
+			change_country_type = pop
+			set_capital = scope:fu_seat
+			change_culture = scope:fu_wild_culture
+			change_religion = scope:fu_wild_faith
+			change_government_type = government_type:tribe
+			fu_new_color = yes
+		}
+	}
+	if = {
+		limit = { exists = scope:fu_society }
+		area = {
+			every_location_in_area = {
+				limit = { fu_is_wild = yes dominant_culture = scope:fu_wild_culture }
+				every_pop = {
+					change_pop_type = pop_type:tribesmen
+					change_pop_owner = scope:fu_society
+				}
+			}
+		}
+		change_global_variable = { name = fu_societies add = 1 }
+	}
+}
+
+# A society whose people are gone or live in a country now.
+fu_end_societies = {
+	every_country_of_country_type = {
+		type = pop
+		limit = { NOT = { any_owned_nomad_pop = { pop_size > 0 } } }
+		add_to_list = fu_gone_societies
+	}
+	every_in_list = {
+		list = fu_gone_societies
+		destroy_building_country = this
+	}
+}
+
+# --- countries of houses in the towns of others ---
+
+fu_found_houses = {
+	set_global_variable = { name = fu_house_countries value = 0 }
+	set_global_variable = { name = fu_leagues value = 0 }
+	set_global_variable = { name = fu_banks value = 0 }
+	set_global_variable = { name = fu_orders value = 0 }
+	every_country_of_country_type = {
+		type = building
+		change_global_variable = { name = fu_house_countries add = 1 }
+		if = { limit = { fu_is_league = yes } change_global_variable = { name = fu_leagues add = 1 } }
+		if = { limit = { fu_is_bank = yes } change_global_variable = { name = fu_banks add = 1 } }
+		if = { limit = { fu_is_order = yes } change_global_variable = { name = fu_orders add = 1 } }
+	}
+	if = {
+		limit = { current_year >= fu_houses_year }
+		if = {
+			limit = { global_var:fu_leagues < fu_league_goal }
+			random = { chance = fu_house_chance fu_found_league = yes }
+		}
+		if = {
+			limit = { global_var:fu_banks < fu_bank_goal }
+			random = { chance = fu_house_chance fu_found_bank = yes }
+		}
+		if = {
+			limit = { global_var:fu_orders < fu_order_goal }
+			random = { chance = fu_house_chance fu_found_order = yes }
+		}
+	}
+}
+
+# In the largest market place of a region that has no such country yet.
+fu_found_league = {
+	clear_saved_scope = fu_seat
+	ordered_ownable_location = {
+		limit = {
+			has_owner = yes
+			is_market_center = yes
+			region = { NOT = { any_location_in_region = { has_building = building_type:fu_league_house } } }
+		}
+		order_by = population
+		max = 1
+		check_range_bounds = no
+		save_scope_as = fu_seat
+	}
+	fu_found_house_country = { reform = fu_trade_league house = fu_league_house government = republic gold = 300 }
+}
+
+fu_found_bank = {
+	clear_saved_scope = fu_seat
+	ordered_ownable_location = {
+		limit = {
+			has_owner = yes
+			NOT = { location_rank = location_rank:rural_settlement }
+			region = { NOT = { any_location_in_region = { has_building = building_type:banking_office } } }
+		}
+		order_by = population
+		max = 1
+		check_range_bounds = no
+		save_scope_as = fu_seat
+	}
+	fu_found_house_country = { reform = banking_country house = banking_office government = republic gold = 500 }
+}
+
+# In a populous place of a faith with many countries.
+fu_found_order = {
+	clear_saved_scope = fu_seat
+	ordered_ownable_location = {
+		limit = {
+			has_owner = yes
+			dominant_religion = owner.religion
+			dominant_religion = { num_countries_in_religion >= 10 }
+			region = { NOT = { any_location_in_region = { has_building = building_type:fu_order_house } } }
+		}
+		order_by = population
+		max = 1
+		check_range_bounds = no
+		save_scope_as = fu_seat
+	}
+	fu_found_house_country = { reform = fu_holy_order house = fu_order_house government = theocracy gold = 200 }
+}
+
+fu_found_house_country = {
+	if = {
+		limit = { exists = scope:fu_seat }
+		clear_saved_scope = fu_houses
+		scope:fu_seat = {
+			create_building_country_in_location = {
+				reforms = { $reform$ }
+				save_scope_as = fu_houses
+				change_culture = scope:fu_seat.dominant_culture
+				change_religion = scope:fu_seat.dominant_religion
+				change_government_type = government_type:$government$
+				set_variable = { name = $house$ value = yes }
+				add_gold = $gold$
+				fu_new_color = yes
+			}
+		}
+		if = {
+			limit = { exists = scope:fu_houses }
+			scope:fu_seat = { change_building_level_in_location = { building = building_type:$house$ value = 1 owner = scope:fu_houses } }
+			while = {
+				count = fu_first_houses
+				scope:fu_houses = { fu_open_house = yes }
+			}
+			set_global_variable = { name = fu_who value = scope:fu_houses }
+			set_global_variable = { name = fu_where value = scope:fu_seat }
+			debug_log = "FU|[GetDateString]|HOUSES|[GetGlobalVariable('fu_who').GetCountry.GetTag]||[GetGlobalVariable('fu_where').GetLocation.GetTag]| $reform$"
+		}
+	}
+}
+
+# --- armies ---
+
+# The largest hordes live by their army; the game lets such a country fall when its armies are beaten.
+fu_raise_hordes = {
+	set_global_variable = { name = fu_armies value = 0 }
+	every_country_of_country_type = {
+		type = army
+		change_global_variable = { name = fu_armies add = 1 }
+	}
+	if = {
+		limit = { global_var:fu_armies < fu_horde_goal }
+		clear_saved_scope = fu_horde
+		ordered_country = {
+			limit = {
+				is_real_country = yes
+				country_type = location
+				government_type = government_type:steppe_horde
+				num_locations >= fu_horde_places
+				is_subject = no
+				in_civil_war = no
+			}
+			order_by = num_locations
+			max = 1
+			check_range_bounds = no
+			save_scope_as = fu_horde
+		}
+		if = {
+			limit = { exists = scope:fu_horde }
+			scope:fu_horde = { fu_become_army = yes }
+		}
+	}
+}
+
+fu_become_army = {
+	set_variable = { name = fu_riders value = { value = num_locations divide = fu_places_of_unit ceiling = yes min = 2 max = 12 } }
+	fu_mount = yes
+	change_country_type = army
+	set_global_variable = { name = fu_who value = this }
+	set_global_variable = { name = fu_where value = capital }
+	debug_log = "FU|[GetDateString]|ARMY|[GetGlobalVariable('fu_who').GetCountry.GetTag]||[GetGlobalVariable('fu_where').GetLocation.GetTag]| horde"
+}
+
+# this = country, which is also in scope:fu_horde. fu_riders: how many units it gets.
+fu_mount = {
+	if = {
+		limit = { NOT = { has_advance = horse_riding_advance } }
+		research_advance = advance_type:horse_riding_advance
+	}
+	if = {
+		limit = { NOT = { has_advance = unlock_horsemen_advance } }
+		research_advance = advance_type:unlock_horsemen_advance
+	}
+	while = {
+		limit = { var:fu_riders > 0 }
+		change_variable = { name = fu_riders subtract = 1 }
+		scope:fu_horde.capital = { create_sub_unit_with_owner = { type = a_horsemen owner = scope:fu_horde origin = scope:fu_horde.capital } }
+	}
+	remove_variable = fu_riders
+}
+
+# this = a country that was conquered just now (fu_end_country). Its army may go on without it.
+fu_remember_host = {
+	if = {
+		limit = { var:fu_most >= fu_host_from exists = capital NOT = { has_global_variable = fu_host_home } }
+		random = {
+			chance = fu_host_chance
+			set_global_variable = { name = fu_host_home value = capital }
+			set_global_variable = { name = fu_host_people value = culture }
+			set_global_variable = { name = fu_host_faith value = religion }
+		}
+	}
+}
+
+# The army of a fallen country camps on empty land near its old capital; those who followed it live there as tribesmen.
+fu_raise_host = {
+	if = {
+		limit = { has_global_variable = fu_host_home }
+		clear_saved_scope = fu_seat
+		clear_saved_scope = fu_horde
+		global_var:fu_host_home = {
+			save_scope_as = fu_home
+			region = {
+				ordered_location_in_region = {
+					limit = { fu_is_free_land = yes }
+					order_by = { value = 0 subtract = "distance_to_squared(scope:fu_home)" }
+					max = 1
+					check_range_bounds = no
+					save_scope_as = fu_seat
+				}
+			}
+		}
+		if = {
+			limit = { exists = scope:fu_seat global_var:fu_countries < fu_max_countries }
+			scope:fu_home = {				# a place with an owner; the army goes to its camp below
+				create_army_country_in_location = {
+					culture = global_var:fu_host_people
+					religion = global_var:fu_host_faith
+					save_scope_as = fu_horde
+				}
+			}
+			if = {
+				limit = { exists = scope:fu_horde }
+				scope:fu_horde = {
+					change_government_type = government_type:steppe_horde
+					add_reform = government_reform:fu_homeless_host
+					add_gold = 1500
+					fu_new_color = yes
+				}
+				scope:fu_seat = {
+					area = {
+						ordered_location_in_area = {
+							limit = { fu_is_free_land = yes }
+							order_by = { value = 0 subtract = "distance_to_squared(scope:fu_seat)" }
+							max = fu_host_camp
+							check_range_bounds = no
+							change_location_owner = scope:fu_horde
+							fu_join_country = yes
+							add_core = scope:fu_horde
+							change_integration_level = core
+						}
+					}
+				}
+				scope:fu_home = {
+					every_pop = {
+						limit = { pop_type = pop_type:peasants culture = global_var:fu_host_people pop_size > 0.5 }
+						split_pop = { fraction = fu_host_followers location = scope:fu_seat type = pop_type:tribesmen }
+					}
+				}
+				scope:fu_horde = {
+					set_capital = scope:fu_seat
+					set_variable = { name = fu_riders value = 6 }
+					fu_mount = yes
+					fu_choose_patron = yes
+					fu_number_country = yes
+				}
+				change_global_variable = { name = fu_countries add = 1 }
+				set_global_variable = { name = fu_who value = scope:fu_horde }
+				set_global_variable = { name = fu_where value = scope:fu_seat }
+				debug_log = "FU|[GetDateString]|SPAWN|[GetGlobalVariable('fu_who').GetCountry.GetTag]||[GetGlobalVariable('fu_where').GetLocation.GetTag]|host [GetGlobalVariable('fu_life_number').GetValue] [GetGlobalVariable('fu_life_people').GetVariable('fu_id').GetFlagName] [GetGlobalVariable('fu_life_faith').GetVariable('fu_id').GetFlagName]"
+			}
+		}
+		remove_global_variable = fu_host_home
+		remove_global_variable = fu_host_people
+		remove_global_variable = fu_host_faith
+	}
+}
+
+# --- tribes ---
+
+# Tribes settle down and small poor countries fall back into tribes: one of the two a year at most.
+fu_tribes = {
+	set_global_variable = { name = fu_tribes_count value = 0 }
+	every_country = {
+		limit = { is_real_country = yes num_locations > 0 government_type = government_type:tribe }
+		change_global_variable = { name = fu_tribes_count add = 1 }
+	}
+	set_global_variable = {
+		name = fu_tribes_share
+		value = { value = global_var:fu_tribes_count multiply = 100 divide = { value = global_var:fu_countries min = 1 } }
+	}
+	if = {
+		limit = { global_var:fu_tribes_share > fu_tribes_high }
+		ordered_country = {
+			limit = { is_real_country = yes num_locations > 0 government_type = government_type:tribe }
+			order_by = country_tax_base
+			max = 1
+			check_range_bounds = no
+			change_government_type = government_type:monarchy
+		}
+	}
+	else_if = {
+		limit = { global_var:fu_tribes_share < fu_tribes_low }
+		random_country = {
+			limit = {
+				is_real_country = yes
+				num_locations > 0
+				num_locations <= fu_tribe_places
+				is_rebel_country = no
+				country_type = location
+				government_type = government_type:monarchy
+				total_population < { value = num_locations multiply = fu_tribe_people }
+				NOT = { any_owned_location = { NOT = { location_rank = location_rank:rural_settlement } } }
+				fu_is_spared_country = no
+			}
+			change_government_type = government_type:tribe
+			every_owned_location = {
+				every_pop = {
+					limit = { pop_type = pop_type:peasants }
+					split_pop = { fraction = fu_tribe_share type = pop_type:tribesmen }
+				}
+			}
+		}
+	}
+}
+
+# --- slaves ---
+
+# root = country. The habit belongs to the people (fu_slavers on a culture); gods that forbid slavery are stronger.
+fu_take_slaves = {
+	if = {
+		limit = { culture = { has_variable = fu_slavers } religion = { NOT = { has_variable = fu_no_slaves } } }
+		add_country_modifier = { modifier = fu_slavers years = 2 mode = replace }
+	}
+}

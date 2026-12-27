@@ -176,7 +176,8 @@ def test_compare_sees_what_differs(data):
             people[k, (r, one)] += n
             faith[k, f] += n
             literate[k, kind] += n * part / 100
-    now = {"owner": {k: v["owner"] for k, v in owned.items()}, "race": race, "faith": faith, "literacy": literate, "people": people,
+    camps = {k: tag for tag, o in data["others"].items() for k in o.get("land", [])}
+    now = {"owner": {k: v["owner"] for k, v in owned.items()} | camps, "race": race, "faith": faith, "literacy": literate, "people": people,
            "good": {k: v["good"] for k, v in land.items()}, "rank": {k: v["rank"] for k, v in owned.items()},
            "development": {k: v["development"] for k, v in owned.items()},
            "capital": {t: c["capital"] for t, c in countries.items()},

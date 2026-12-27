@@ -20,7 +20,7 @@ from worldread import order
 DATE = slice(0, 3)
 TIRED = 0.96                   # each further event of the same kind counts a little less
 FOUNDING = {"start": "founded", "daughter": "daughter", "overseas": "overseas", "collapse": "heir",
-            "control": "heir", "other": "founded"}
+            "control": "heir", "other": "founded", "host": "founded"}
 SIMPLE = {"WAR_START": "war", "WAR_END": "victory", "CIVIL_WAR": "revolt", "COLLAPSE": "collapse", "SCHISM": "schism",
           "HERESY": "heresy", "RACE_EXTINCT": "extinct"}
 ROMAN = ["", "", "II", "III", "IV", "V", "VI", "VII", "VIII", "IX", "X", "XI", "XII", "XIII", "XIV", "XV", "XVI"]

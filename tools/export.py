@@ -267,10 +267,11 @@ class Extract:
             "court_language": v["court_language"], "liturgical_language": v["liturgical_language"],
             "currencies": {k: x for k, x in v["currency_data"].items()},
             "advances": sorted(v.get("researched_advances") or {}),
-            "areas": areas, "provinces": provinces, "government": self.government(c)}
+            "areas": areas, "provinces": provinces, "government": self.government(c),
+            **({"kind": "army"} if v.get("type") == "army" else {})}
 
     def people_in(self, loc):
-        return sum(p["size"] for p in self.world.location_pops(loc)), -loc
+        return sum(p.get("size", 0) for p in self.world.location_pops(loc)), -loc
 
     # --- land -----------------------------------------------------------------------------------
 
@@ -346,6 +347,43 @@ class Extract:
                if v.get("level") and v["owner"] in self.tag]
         return sorted(out)
 
+    # --- countries that do not live by land -----------------------------------------------------
+
+    def others(self):
+        """Societies of pops with their places, leagues, banks and orders with their houses (tools/kinds.py)."""
+        houses, homes = defaultdict(list), defaultdict(lambda: defaultdict(float))
+        for v in entries(self.save["building_manager"]).values():
+            if v.get("level"):
+                houses[v["owner"]].append((v["type"], self.place(v["location"])))
+        societies = {c for c, v in self.world.countries.items() if v.get("country_type") == "Real" and v.get("type") == "pop"}
+        for i, loc in self.world.locations.items():
+            for p in self.world.location_pops(i) if loc.get("owner") is None else []:
+                if p.get("owner") in societies:
+                    homes[self.place(i)][p["owner"]] += p.get("size", 0)
+        places = defaultdict(list)
+        for place, who in homes.items():
+            places[max(who, key=lambda c: (who[c], -c))].append(place)      # a place has one society in the setup
+        rules, out = content.load("kinds")["buildings"], []
+        for c, v in sorted(self.world.countries.items()):
+            if c in self.tag or v.get("country_type") != "Real" or v.get("type") not in ("pop", "building"):
+                continue
+            one = {"race": self.race(v["primary_culture"]), "people": self.people_of(v["primary_culture"]), "faith": self.faith(v["primary_religion"])}
+            if v["type"] == "pop" and places[c]:
+                out.append({"kind": "pop", **one, "places": sorted(places[c])})
+                continue
+            for kind, rule in rules.items():
+                mine = sorted({place for what, place in houses[c] if what == rule["building"]})
+                if v["type"] == "building" and mine:                # by its houses: it may have changed its reform
+                    seat = self.place(v["capital"]) if "capital" in v else None
+                    out.append({"kind": kind, **one, "capital": seat if seat in mine else mine[0], "houses": mine})
+                    break
+        return out
+
+    def slavers(self):
+        """Peoples with the habit of taking slaves, such as orc_2; tools/kinds.py leaves out those whose gods forbid it now."""
+        return sorted(bare(v["name"]) for v in entries(self.save["culture_manager"]).values()
+                      if any(x["flag"] == "fu_slavers" for x in (v.get("variables") or {}).get("data", [])))
+
     # --- faiths and gods ------------------------------------------------------------------------
 
     def gods(self):
@@ -394,7 +432,8 @@ class Extract:
             "markets": sorted(self.place(m["center"]) for m in entries(self.save["market_manager"]).values()),
             "institutions": self.institutions(),
             "relations": self.relations(), "unions": self.unions(), "wars": self.wars(),
-            "gods": self.gods(), "awake": self.awake(), "views": self.world.views()}
+            "gods": self.gods(), "awake": self.awake(), "views": self.world.views(),
+            "others": self.others(), "slavers": self.slavers()}
 
 
 # --- the file ------------------------------------------------------------------------------------
@@ -450,6 +489,12 @@ def write(seed, data):
 
 
 def load(seed):
+    """The world of play: the end of the history with tribes, slaves and the countries that do not live by land."""
+    import kinds                                # it needs modules that need this one
+    return kinds.place(history_end(seed))
+
+
+def history_end(seed):
     path = folder(seed) / "world.json"
     if not path.exists():
         raise SystemExit(f"no {path}; run: python tools/export.py extract --seed {seed}")
@@ -474,7 +519,7 @@ def check_extract(seed, data):
     real = world.real()
     need(len(countries) == len(real), f"{len(countries)} countries, the save has {len(real)}")
     need(len(owned) == sum(map(len, real.values())), "other land than in the save")
-    size = sum(p["size"] for p in world.pops.values())
+    size = sum(p.get("size", 0) for p in world.pops.values())
     found = sum(p[1] for v in land.values() for p in v["pops"])
     need(abs(size - found) < 0.001 * size, f"{found:.0f} thousand people, the save has {size:.0f}")
     need(set(countries) == {v["owner"] for v in owned.values()}, "countries without land or land without a country")
@@ -656,7 +701,8 @@ def compare(data, now):
                 f"{k}: {found.get(k, 0):.2f} instead of {then.get(k, 0):.2f}" for k in worst))
 
     owned = {k: v for k, v in land.items() if "owner" in v}
-    same("owner", {k: v["owner"] for k, v in owned.items()})
+    camps = {k: tag for tag, o in data.get("others", {}).items() for k in o.get("land", [])}
+    same("owner", {k: v["owner"] for k, v in owned.items()} | camps)
     for what, at in [("race", 2), ("faith", 3)]:
         then = Counter()
         for k, v in land.items():

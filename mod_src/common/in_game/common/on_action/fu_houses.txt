@@ -1,0 +1,24 @@
+# Leagues and orders of the AI open new houses (PLAN 5.9). The game trades for them, but in ten years of play it built
+# nothing: it weighs foreign houses only against land that such a country does not have.
+
+yearly_country_pulse = { on_actions = { fu_new_house } }
+
+fu_new_house = {
+	trigger = {
+		is_ai = yes
+		country_type = building
+		at_war = no
+		gold >= 100
+		OR = {
+			fu_is_league = yes
+			fu_is_order = yes
+		}
+	}
+	effect = {
+		fu_open_house = yes
+		if = {
+			limit = { exists = scope:fu_place }
+			add_gold = -60
+		}
+	}
+}

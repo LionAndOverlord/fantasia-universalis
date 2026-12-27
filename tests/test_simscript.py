@@ -13,6 +13,7 @@ import peoples
 import races
 import simscript
 import simworld
+import kinds
 import years
 from paths import GAME_DIR, MOD_SRC
 
@@ -43,7 +44,7 @@ def test_numbers_are_defined_and_used(script):
 
 def test_effects_exist(script):
     defined = set(re.findall(r"^(fu_\w+) = \{", script + goods.MOURN, re.M))
-    called = set(re.findall(r"^\s+(?:.*\{ )?(fu_\w+) = (?:yes|\{)", script, re.M))
+    called = set(re.findall(r"^\s+(?:.*\{ )?(fu_\w+) = (?:yes|\{)", script, re.M)) - {"fu_league_upkeep", "fu_order_upkeep"}    # production methods
     assert called and called <= defined, called - defined
 
 
@@ -56,11 +57,12 @@ def test_modifiers_exist(script, made):
     shared = races.generate() | years.generate()
     static = made["main_menu/common/static_modifiers/fu_miracles.txt"] + made[
         "main_menu/common/static_modifiers/fu_young_world.txt"] + shared["main_menu/common/static_modifiers/fu_races.txt"] + shared[
-        "main_menu/common/static_modifiers/fu_years.txt"] + made["main_menu/common/static_modifiers/fu_upheavals.txt"] + (
+        "main_menu/common/static_modifiers/fu_years.txt"] + made["main_menu/common/static_modifiers/fu_upheavals.txt"] + kinds.of_history()[
+        "main_menu/common/static_modifiers/fu_kinds.txt"] + (
         SIM / "main_menu/common/static_modifiers/fu_sim.txt").read_text(encoding="utf-8")
     texts = made["main_menu/localization/english/fu_sim_l_english.yml"] + shared[
         "main_menu/localization/english/fu_race_traits_l_english.yml"] + shared[
-        "main_menu/localization/english/fu_years_l_english.yml"] + made["main_menu/localization/english/fu_upheavals_l_english.yml"]
+        "main_menu/localization/english/fu_years_l_english.yml"] + made["main_menu/localization/english/fu_upheavals_l_english.yml"] + kinds.common_files()["main_menu/localization/english/fu_kinds_l_english.yml"]
     for name in set(re.findall(r"\bmodifier = (fu_\w+)(?![\w$])", script)) | set(re.findall(r"^(fu_\w+) = \{", static, re.M)):
         assert f"{name} = {{" in static and f"STATIC_MODIFIER_NAME_{name}:" in texts
 
@@ -295,3 +297,20 @@ def test_bonuses_strike_every_kind_of_target(made):
     assert set(re.findall(r"^(fu_wf_\w+) =", made["main_menu/common/static_modifiers/fu_windfalls.txt"], re.M)) == {
         f"fu_wf_{k}" for k in data["kinds"]}
     assert not any("windfall" in f.read_text(encoding="utf-8") for part in ("common", "play") for f in (MOD_SRC / part).rglob("*.txt"))
+
+
+def test_an_argument_of_an_effect_is_one_word(script):
+    """The game takes no block there: the effect then does nothing, without an error in the log."""
+    ours = "|".join(re.findall(r"^(fu_\w+) = \{", script, re.M))
+    plain = re.sub(r"#[^\n]*", "", script)
+    for name, inside in re.findall(rf"^[ \t]+(?:.*?[ \t{{])?({ours}) = \{{((?:[^{{}}]|\{{[^{{}}]*\}})*)\}}", plain, re.M):
+        assert "{" not in inside, f"{name} = {{{inside}}}"
+
+
+def test_empty_land_is_taken_with_its_people(script):
+    """The people of a society stay with it when script gives the land to a country."""
+    plain = re.sub(r"#[^\n]*", "", script)
+    given = re.findall(r"change_pop_owner = (\S+)", plain)
+    assert given == ["scope:fu_society"]
+    for who in ("root", "scope:fu_horde"):
+        assert plain.count(f"change_location_owner = {who}\n") == len(re.findall(rf"change_location_owner = {who}\s+fu_join_country = yes\n", plain)) > 0

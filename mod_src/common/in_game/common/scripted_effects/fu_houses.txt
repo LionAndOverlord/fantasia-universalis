@@ -1,0 +1,49 @@
+# Countries that live by houses in the towns of others (PLAN 5.9), in the history and in play.
+
+# this = a league or an order. A new house in a region where it has one already, never two of a kind in one area.
+fu_open_house = {
+	save_scope_as = fu_builder
+	clear_saved_scope = fu_place
+	random_owned_foreign_building_location = {
+		region = {
+			random_location_in_region = {
+				limit = {
+					has_owner = yes
+					OR = {
+						AND = {						# a great place
+							scope:fu_builder = { fu_is_league = yes }
+							OR = { is_market_center = yes population >= fu_league_people }
+							area = { NOT = { any_location_in_area = { has_building = building_type:fu_league_house } } }
+						}
+						AND = {						# a town
+							scope:fu_builder = { fu_is_bank = yes }
+							NOT = { location_rank = location_rank:rural_settlement }
+							NOT = { has_building = building_type:banking_office }
+						}
+						AND = {						# believers
+							scope:fu_builder = { fu_is_order = yes }
+							dominant_religion = scope:fu_builder.religion
+							population >= fu_order_people
+							area = { NOT = { any_location_in_area = { has_building = building_type:fu_order_house } } }
+						}
+					}
+				}
+				save_scope_as = fu_place
+			}
+		}
+	}
+	if = {
+		limit = { exists = scope:fu_place }
+		if = {
+			limit = { fu_is_league = yes }
+			scope:fu_place = { change_building_level_in_location = { building = building_type:fu_league_house value = 1 owner = scope:fu_builder } }
+		}
+		else_if = {
+			limit = { fu_is_bank = yes }
+			scope:fu_place = { change_building_level_in_location = { building = building_type:banking_office value = 1 owner = scope:fu_builder } }
+		}
+		else = {
+			scope:fu_place = { change_building_level_in_location = { building = building_type:fu_order_house value = 1 owner = scope:fu_builder } }
+		}
+	}
+}

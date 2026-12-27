@@ -405,7 +405,7 @@ def check_countries(world, countries):
     if set(by_faith) != active | {"faith_blood"}:
         errors.append(f"faiths without countries or unknown: {sorted(set(by_faith) ^ (active | {'faith_blood'}))}")
     errors += [f"{f}: {len(own)} countries" for f, own in by_faith.items() if not 5 <= len(own) <= len(countries) * 0.15]
-    free = sum(c["government"] != "monarchy" for c in countries) / len(countries)
+    free = sum(c["government"] not in ("monarchy", "tribe") for c in countries) / len(countries)
     if not 0.15 <= free <= 0.25:
         errors.append(f"{free:.0%} are not monarchies")
     # Nobody starts next to another country, and nearby countries of one race share a faith more often.
