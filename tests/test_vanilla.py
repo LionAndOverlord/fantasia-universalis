@@ -92,6 +92,14 @@ def test_a_statement_gets_a_new_value(monkeypatch):
         "x = { ai_tick = monthly a = b ai_will_do = { value = 100 } } y = { ai_will_do = { value = -1000 } }"
 
 
+def test_text_is_replaced_and_must_be_there(monkeypatch):
+    rel = "in_game/common/decisions/test.txt"
+    assert rewrite(monkeypatch, "x = { limit = { owner = root } }", replace={rel: {"owner = root": "owner ?= root"}}) == \
+        "x = { limit = { owner ?= root } }"
+    with pytest.raises(ValueError):
+        rewrite(monkeypatch, "x = { a = b }", replace={rel: {"owner = root": "owner ?= root"}})
+
+
 def test_other_things_stay(monkeypatch):
     assert rewrite(monkeypatch, "x = { potential = { religion = religion:ours } # religion:catholic\n }") is None
     assert "change_culture" not in rewrite(monkeypatch, "x = { effect = { change_culture = culture:ours } }",

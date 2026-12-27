@@ -4,6 +4,7 @@
 # drop: statements that are taken out wherever they occur.
 # disable: single things that stay in their file but can never be used.
 # change: single statements of a thing with a new value; one that is not there is added.
+# replace: text of a file -> new text, wherever it occurs.
 
 categories:
   world:
@@ -142,6 +143,22 @@ categories:
     change:
       in_game/common/generic_actions/government_conversions.txt:
         tribal_to_monarchy: {ai_will_do: "{ value = 100 }", ai_tick: monthly, ai_tick_frequency: 12}
+
+  errors:               # scripts of the game that fill the error log: they ask a thing that may be missing. "?=" answers "no" without an error
+    replace:
+      in_game/common/customizable_localization/ru_EU5_custom_loc.txt: {"location_rank = location_rank:": "location_rank ?= location_rank:"}
+      in_game/events/disaster/horde_civil_war.txt: {"owner = root": "owner ?= root"}         # people who belong to no country
+      in_game/events/disaster/succession_crisis.txt: {"owner = root": "owner ?= root"}
+      in_game/events/government/republics.txt: {"owner = root": "owner ?= root"}
+      in_game/events/government/parliaments.txt: {"owner = root": "owner ?= root"}
+      in_game/events/government/societal_values.txt: {"owner = root": "owner ?= root"}
+      in_game/common/cabinet_actions/promote_culture.txt:                               # a country without a capital
+        "limit = { this = scope:actor.capital.province }": "limit = { exists = scope:actor.capital this = scope:actor.capital.province }"
+      in_game/common/cabinet_actions/develop_province.txt: {"capital.province = {": "capital.province ?= {"}
+      in_game/common/scripted_diplomatic_objectives/support_elective_heir.txt: {"scope:recipient = {": "scope:recipient ?= {"}
+      in_game/common/international_organizations/independence_movement.txt:
+        "is_at_war_with = root.international_organization_target": "root.international_organization_target ?= { is_at_war_with = scope:recipient }"
+        "scope:target = {": "scope:target ?= {"
 
   hooks:                # asks for the owner of Venice, where nobody may live, and has no events left
     disable:
