@@ -294,8 +294,12 @@ class Extract:
 
     # --- land -----------------------------------------------------------------------------------
 
+    def rights(self):
+        """{location: the rights of a town, such as staple_port}"""
+        return {i: v["type"] for i, v in entries(self.save["townrights_manager"]).items()}
+
     def locations(self):
-        out = {}
+        out, rights = {}, self.rights()
         for i, v in self.world.locations.items():
             pops = [[p["type"], p["size"], self.race(p["culture"]), self.faith(p["religion"]), p.get("literacy", 0),
                      self.people_of(p["culture"])]
@@ -313,6 +317,8 @@ class Extract:
                 one |= {"owner": self.tag[owner], "status": STATUS[stage],
                         "cores": sorted(self.tag[c] for c in v.get("cores", []) if c in self.tag and c != owner),
                         "institutions": v.get("institutions") or {}}
+                if held := sorted(rights[i] for i in v.get("town_rights") or [] if i in rights):
+                    one["rights"] = held
             out[self.place(i)] = one
         return dict(sorted(out.items()))
 
@@ -672,6 +678,8 @@ def state(world):
     out["good"] = {k: v.get("raw_material") for k, v in land.items()}
     out["rank"] = {k: v.get("rank") for k, v in land.items() if v.get("owner") in real}
     out["development"] = {k: v.get("development", 0) for k, v in land.items() if v.get("owner") in real}
+    kinds_of = {i: v["type"] for i, v in entries(s["townrights_manager"]).items()}
+    out["rights"] = {k: sorted(kinds_of[i] for i in v.get("town_rights") or []) for k, v in land.items()}
     out["literacy"] = Counter()                     # who can read, in thousands
     for i in world.locations:
         for p in world.location_pops(i):
@@ -740,6 +748,7 @@ def compare(data, now):
     close("people", then, 0.01)
     same("good", {k: v["good"] for k, v in land.items() if v["good"]})
     same("rank", {k: v["rank"] for k, v in owned.items()})
+    same("rights", {k: v["rights"] for k, v in owned.items() if "rights" in v})
     close("development", {k: v["development"] for k, v in owned.items()}, 0.05)
     literate = Counter()
     for k, v in land.items():

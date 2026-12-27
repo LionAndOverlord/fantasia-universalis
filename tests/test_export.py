@@ -182,6 +182,7 @@ def test_compare_sees_what_differs(data):
     camps = {k: tag for tag, o in data["others"].items() for k in o.get("land", [])}
     now = {"owner": {k: v["owner"] for k, v in owned.items()} | camps, "race": race, "faith": faith, "literacy": literate, "people": people,
            "good": {k: v["good"] for k, v in land.items()}, "rank": {k: v["rank"] for k, v in owned.items()},
+           "rights": {k: v["rights"] for k, v in owned.items() if "rights" in v},
            "development": {k: v["development"] for k, v in owned.items()},
            "capital": {t: c["capital"] for t, c in countries.items()},
            "country faith": {t: c["faith"] for t, c in countries.items()},
@@ -242,8 +243,11 @@ def test_a_home_without_a_level_of_integration_is_core_land():
     place = {"owner": 3, "raw_material": "fu_x", "rank": "rural_settlement", "integration_data": [{"integration": "none", "integration_owner": 3}]}
     world = SimpleNamespace(locations={7: place, 8: place, 9: place | {"integration_data": [{"integration": "integrated", "integration_owner": 3}]}},
                             countries={3: {"capital": 7}}, location_pops=lambda i: [])
-    one = SimpleNamespace(world=world, tag={3: "A0A"}, place=str)
-    assert {k: v["status"] for k, v in export.Extract.locations(one).items()} == {"7": "core", "8": "conquered", "9": "integrated"}
+    one = SimpleNamespace(world=world, tag={3: "A0A"}, place=str, rights=lambda: {5: "staple_port", 6: "granary_town"})
+    place["town_rights"] = [5, 6]
+    out = export.Extract.locations(one)
+    assert {k: v["status"] for k, v in out.items()} == {"7": "core", "8": "conquered", "9": "integrated"}
+    assert out["7"]["rights"] == ["granary_town", "staple_port"] and "rights" not in out["9"]
 
 
 def test_a_law_of_inheritance_fits_the_government():

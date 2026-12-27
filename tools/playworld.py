@@ -162,6 +162,10 @@ def cities(data):
         if data["locations"][loc]["rank"] not in unfit().get(kind, ()))) + "\n"
 
 
+def town_rights(data):
+    return block("townrights_manager", *(f"{loc} = {right}" for loc, v in data["locations"].items() for right in v.get("rights", []))) + "\n"
+
+
 @cache
 def unfit():
     """{building: ranks of a location that cannot have it}. A town that shrank to a village keeps its hospital in the
@@ -289,6 +293,7 @@ def generate(seed=1):
             "02_core": core(data), "03_markets": block("market_manager", *(f"add_market = {m}" for m in data["markets"])) + "\n",
             "04_dynasties": dynasties(data), "05_characters": characters(data), "06_pops": pops(data),
             "07_cities_and_buildings": cities(data), "08_institutions": institutions(data),
+            "24_town_rights": town_rights(data),
             "09_roads": block("road_network", *(f"{a} = {b}" for a, b, _ in data["roads"])) + "\n",
             "10_countries": countries(data), "12_diplomacy": diplomacy(data), "14_development": development(data),
             "15_international_organizations": unions(data), "16_wars": truces(data),
