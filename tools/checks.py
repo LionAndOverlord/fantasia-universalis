@@ -78,8 +78,8 @@ def check_faith_names(world, files):
             if naming.plain(name) in seen:
                 errors.append(f"{key}: {seen[naming.plain(name)]} has the name {name} too")
             seen[naming.plain(name)] = key
-            if lang == "russian" and not re.fullmatch("[А-ЯЁ][а-яё-]+[сц]к", adj):
-                errors.append(f"{key}: not a Russian adjective stem: {adj}")
+            if lang == "russian" and not re.fullmatch("[А-ЯЁ][а-яё-]+[сц]кая", adj):
+                errors.append(f"{key}: not a whole Russian adjective: {adj}")
     return errors
 
 

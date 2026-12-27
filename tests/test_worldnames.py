@@ -66,7 +66,7 @@ def test_faiths_take_their_new_names():
               for i, f in enumerate(world["faiths"])}
     text = worldfiles.faith_files(world, (), called)["main_menu/localization/russian/fu_faiths_l_russian.yml"]
     first = world["faiths"][0]["id"]
-    assert f' fu_{first}: "Вера 0"\n' in text and f' fu_{first}_ADJ: "Верск0"\n' in text
+    assert f' fu_{first}: "Вера 0"\n' in text and f' fu_{first}_ADJ: "Верск0ая"\n' in text and ' fu_creed_0: "Верск0"\n' in text
     assert re.search(rf'^ fu_{first}_desc: ".+ Так\."$', text, re.M)
     assert world["faiths"][0]["name"]["ru"] not in re.findall(rf'^ fu_{world["faiths"][0]["pantheon"]}_desc: "(.*)"$', text, re.M)[0]
 

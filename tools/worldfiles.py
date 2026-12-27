@@ -113,6 +113,12 @@ def slavery(faith, gods):
     return {k: v for view in said if view != "forbidden" for k, v in data["views"][view].items()}
 
 
+def creed(key, stem, number, group=""):
+    """The adjective of a faith as a whole word for the map, and its stem for the texts that add an ending (endings.py)."""
+    whole = {"en": stem["en"], "ru": stem["ru"] + naming.STEM_ENDINGS["f"]}
+    return {f"{key}_ADJ": whole, **{f"{endings.CREED}{group}{k}": stem for k in (number, key)}}
+
+
 def faith_files(world, awake=(), called=None, slaves=False):
     """slaves: write what the gods think of slavery, for play only.
     awake: faiths that slept in year 1 and are there from the first day of this build.
@@ -137,25 +143,27 @@ def faith_files(world, awake=(), called=None, slaves=False):
                                               **(slavery(f, gods) if slaves else {})}),
             block("opinions", *(f"{k} = {v}" for k, v in opinions.items() if v != "neutral")),
             "tags = { pagan_gfx }"))
-        texts[f"fu_{f['id']}"], texts[f"fu_{f['id']}_ADJ"], why = called[f["id"]]
+        texts[f"fu_{f['id']}"], stem, why = called[f["id"]]
+        texts |= creed(f"fu_{f['id']}", stem, i)
         desc = (heresies[f["heresy"]] if f["heresy"] else styles[f["lifestyle"]])["desc"]
         texts[f"fu_{f['id']}_desc"] = desc if why in (None, desc) else {lang: f"{desc[lang]} {why[lang]}" for lang in content.LANGUAGES}
-    for key, f in outcasts["faiths"].items():
+    for i, (key, f) in enumerate(outcasts["faiths"].items(), len(faiths)):
         religions.append(block(
             f"fu_{key}", f"color = {rgb(f['color'])}", "group = fu_godless", f"enable = {NEVER}" if f.get("dormant") and key not in awake else "",
             f"has_{f['currency']} = yes" if "currency" in f else "",
             modifiers("definition_modifier", {**never, **f["modifiers"]}),
             block("opinions", *(f"fu_{o['id']} = enemy" for o in faiths)), "tags = { pagan_gfx }"))
-        texts |= {f"fu_{key}": f["name"], f"fu_{key}_ADJ": naming.outcast_adjective(key), f"fu_{key}_desc": f["desc"]}
+        texts |= {f"fu_{key}": f["name"], f"fu_{key}_desc": f["desc"], **creed(f"fu_{key}", naming.outcast_adjective(key), i)}
 
     groups = [block("fu_godless", f"color = {rgb([90, 50, 60])}")]
     texts["fu_godless"] = outcasts["group"]["name"]
-    texts["fu_godless_ADJ"] = naming.outcast_adjective("group")
+    texts |= creed("fu_godless", naming.outcast_adjective("group"), 0, "group_")
     texts["fu_godless_desc"] = outcasts["group"]["desc"]
     for i, p in enumerate(world["pantheons"]):
         groups.append(block(f"fu_{p['id']}", f"color = {rgb(shade(i, len(world['pantheons'])))}"))
         head = gods[p["head"]]["name"]
-        texts[f"fu_{p['id']}"], texts[f"fu_{p['id']}_ADJ"] = naming.pantheon(head)
+        texts[f"fu_{p['id']}"], stem = naming.pantheon(head)
+        texts |= creed(f"fu_{p['id']}", stem, i + 1, "group_")
         members = [names_of[f["id"]] for f in faiths if f["pantheon"] == p["id"] and f["kind"] == "active"]
         texts[f"fu_{p['id']}_desc"] = {
             "en": f"Faiths that honour {head['en']} as the head of the gods: {', '.join(m['en'] for m in members)}.",

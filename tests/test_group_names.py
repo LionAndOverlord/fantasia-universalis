@@ -24,8 +24,8 @@ def test_both_languages_have_all_groups_and_both_outcasts_even_while_asleep():
         assert len({row[key] for key in keys}) == len(keys)
         assert all(row[key + "_ADJ"] != row[key] for key in keys)
         if folder == "russian":
-            assert all(re.fullmatch("[А-ЯЁ][а-яё]+[сц]к", row[key + "_ADJ"]) for key in keys)
-            assert [row[k + "_ADJ"] for k in fixed] == ["Безбожническ", "Кровозаветск", "Отступническ"]
+            assert all(re.fullmatch("[А-ЯЁ][а-яё]+[сц]кая", row[key + "_ADJ"]) for key in keys)
+            assert [row[k + "_ADJ"] for k in fixed] == ["Безбожническая", "Кровозаветская", "Отступническая"]
         else:
             assert [row[k + "_ADJ"] for k in fixed] == ["Godless", "Bloodsworn", "Apostate"]
 
@@ -38,5 +38,5 @@ def test_validator_checks_godless_adjectives_and_duplicate_group_names():
     path = "main_menu/localization/russian/fu_faiths_l_russian.yml"
     files[path] = files[path].replace("Кровозаветск", "Кровавый Завет").replace("Безбожные учения", "Учение Отступника")
     errors = checks.check_faith_names(world, files)
-    assert any("faith_blood" in e and "stem" in e for e in errors)
+    assert any("faith_blood" in e and "adjective" in e for e in errors)
     assert any("godless" in e and "faith_apostate" in e for e in errors)
