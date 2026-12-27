@@ -65,6 +65,7 @@ python tools/segment.py NAME --mods fu_probe --months 301 --saves "2|26" --optio
 - `weather_monthly_pulse` runs once a month for the whole world; with `current_month = 1` it is a yearly hook without a country.
 - `change_institution_progress = { type = institution:x value = 100 }` works at once, and the country embraces the institution within two months.
 - **Script docs.** The game's own lists are in `.run/docs`: `effects.log`, `triggers.log`, `event_targets.log`, `on_actions.log`, `modifiers.log`, and `data_types_*.txt` with the functions for texts and the interface. They are not in git. Make them again after a game update, about 3 minutes each: `python tools/script_docs.py`, then `python tools/script_docs.py dump_data_types`.
+- **Modifiers.** `python tools/modifier_list.py` makes a page to search in all modifiers, `.run/modifiers.html`: Russian name, what it does, the numbers of the unmodded game. It opens with our own selection for aspects, customs and peoples, `data/modifier_ideas.yaml` (guesses, nothing in the mod reads it). Three of them are never used by the unmodded game.
 - Paradox's notes on file formats are the `readme.txt` files in the game's folders, mostly `game/in_game/common/<type>/readme.txt`.
 - `religious_influence` and `purity` stop at their limits by themselves; script does not have to check.
 - A faith's modifier protects only its own followers. A minority that converts to its ruler's faith gets the modifier of the new faith, so **every** faith must block assimilation.
