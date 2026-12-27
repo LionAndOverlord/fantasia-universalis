@@ -3,6 +3,7 @@
 # files: replaced with an empty file of the same name. "folder/* -a -b" means every file except a.txt and b.txt.
 # drop: statements that are taken out wherever they occur.
 # disable: single things that stay in their file but can never be used.
+# change: single statements of a thing with a new value; one that is not there is added.
 
 categories:
   world:
@@ -136,6 +137,11 @@ categories:
       in_game/common/generic_actions/culture.txt: [change_primary_culture]
       in_game/common/cabinet_actions/form_new_culture.txt: [form_new_culture]
       in_game/common/cabinet_actions/merge_culture_group.txt: [merge_culture_group]
+
+  tribes:               # the AI may make a monarchy of its tribe, as it does with a horde; in vanilla it never does (author, 27.12.2026)
+    change:
+      in_game/common/generic_actions/government_conversions.txt:
+        tribal_to_monarchy: {ai_will_do: "{ value = 100 }", ai_tick: monthly, ai_tick_frequency: 12}
 
   hooks:                # asks for the owner of Venice, where nobody may live, and has no events left
     disable:

@@ -149,14 +149,15 @@ def settings():
 
 
 def plan(categories=None):
-    """What the chosen categories take away; None means all: {folders, files, drop, disable}"""
-    out = {"folders": [], "files": [], "drop": [], "disable": {}}
+    """What the chosen categories take away or change; None means all: {folders, files, drop, disable, change}"""
+    out = {"folders": [], "files": [], "drop": [], "disable": {}, "change": {}}
     for name, c in settings()["categories"].items():
         if categories is None or name in categories:
             out["folders"] += c.get("folders", [])
             out["files"] += [rel for pattern in c.get("files", []) for rel in expand(pattern)]
             out["drop"] += c.get("drop", [])
             out["disable"].update(c.get("disable", {}))
+            out["change"].update(c.get("change", {}))
     return out
 
 
@@ -217,8 +218,8 @@ def missing(folders, files):
 # --- references ---------------------------------------------------------------------------------
 
 class Rewriter:
-    def __init__(self, gone, drop=(), disable=None):
-        self.gone, self.drop, self.disable = gone, set(drop), disable or {}
+    def __init__(self, gone, drop=(), disable=None, change=None):
+        self.gone, self.drop, self.disable, self.change = gone, set(drop), disable or {}, change or {}
         self.links = re.compile(r"(?<![\w:])(" + "|".join(sorted([*gone, *ONLY_IN_SETUP], key=len, reverse=True))
                                 + r"):([\w-]+)")
         self.bare = defaultdict(set)            # key of a statement -> names that no longer exist after it
@@ -309,6 +310,12 @@ class Rewriter:
         for key in self.disable.get(rel, []):
             [thing] = [n for n in tree(rel) if n.key == key]
             self.shut(thing.value, "trigger" if folder == "on_action" else "potential", thing.inner, edits)
+        for key, statements in self.change.get(rel, {}).items():
+            [thing] = [n for n in tree(rel) if n.key == key]
+            for name, value in statements.items():
+                there = [n for n in thing.value if n.key == name]
+                edits.append((there[0].start, there[0].end, f"{name} = {value}") if there
+                             else (thing.inner, thing.inner, f" {name} = {value}"))
         if not edits:
             return None
         text, out, at = load(rel), [], 0
@@ -323,7 +330,7 @@ class Rewriter:
 def make(categories=None):
     """{"files": {path: text} of emptied and rewritten files, "folders": folders for replace_paths}"""
     p = plan(categories)
-    rewriter = Rewriter(missing(p["folders"], set(p["files"])), p["drop"], p["disable"])
+    rewriter = Rewriter(missing(p["folders"], set(p["files"])), p["drop"], p["disable"], p["change"])
     out = {rel: "# Removed by Fantasia Universalis\n" for rel in p["files"] if not in_folder(rel, p["folders"])}
     for rel in sources():
         if rel not in out and not in_folder(rel, p["folders"]):

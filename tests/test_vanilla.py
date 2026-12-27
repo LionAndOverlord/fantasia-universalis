@@ -86,6 +86,12 @@ def test_whitelists_stay_closed(monkeypatch):
         "x = { allowed_culture = ours }"
 
 
+def test_a_statement_gets_a_new_value(monkeypatch):
+    change = {"in_game/common/decisions/test.txt": {"x": {"ai_will_do": "{ value = 100 }", "ai_tick": "monthly"}}}
+    assert rewrite(monkeypatch, "x = { a = b ai_will_do = { value = -1000 } } y = { ai_will_do = { value = -1000 } }", change=change) == \
+        "x = { ai_tick = monthly a = b ai_will_do = { value = 100 } } y = { ai_will_do = { value = -1000 } }"
+
+
 def test_other_things_stay(monkeypatch):
     assert rewrite(monkeypatch, "x = { potential = { religion = religion:ours } # religion:catholic\n }") is None
     assert "change_culture" not in rewrite(monkeypatch, "x = { effect = { change_culture = culture:ours } }",
@@ -113,6 +119,15 @@ def test_no_reference_is_left(made):
     for rel, text in made["files"].items():
         for prefix, name in again.links.findall(re.sub(r"#[^\n]*", "", text)):
             assert name not in again.gone.get(prefix, ()), f"{rel}: {prefix}:{name}"
+
+
+def test_ai_tribes_may_settle_like_hordes(made):
+    actions = {n.key: {c.key: c for c in n.value} for n in
+               vanilla.parse(made["files"]["in_game/common/generic_actions/government_conversions.txt"]) if n.op}
+    horde, tribe = actions["steppe_horde_to_monarchy"], actions["tribal_to_monarchy"]
+    assert [tribe[k].value for k in ("ai_tick", "ai_tick_frequency")] == [horde[k].value for k in ("ai_tick", "ai_tick_frequency")]
+    assert [c.value for c in tribe["ai_will_do"].value] == [c.value for c in horde["ai_will_do"].value] == ["100"]
+    assert [c.value for c in actions["monarchy_to_republic"]["ai_will_do"].value] == ["-1000"]
 
 
 def test_nothing_changes_a_race(made):
