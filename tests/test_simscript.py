@@ -176,6 +176,7 @@ def test_the_young_world_helps_the_poor(made):
     """Two modifiers: the size of the prices fades with the years, the growth of the people does not."""
     text = made["main_menu/common/static_modifiers/fu_young_world.txt"]
     assert "global_population_growth = 0.0255" in text and "create_market_cost_modifier = -0.75" in text
+    assert "global_integration_speed_modifier = 1" in text.split("fu_young_prices")[1]
     assert "price" not in text.split("fu_young_prices")[0] and "cost_modifier" not in text.split("fu_young_prices")[0]
     rates = made["in_game/common/script_values/fu_rates.txt"]
     assert "fu_young_share = { value = 900 subtract = current_year divide = 300 min = 0 max = 1 }" in rates
